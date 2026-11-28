@@ -122,9 +122,10 @@ class MotoActivity : AppCompatActivity() {
         val evento = eventos.find { it.etapa == etapaEscolhida } ?: proximaEtapa
             ?: return null
 
+        val parsers = criarParsersDeData()
         val sessoes = PreparadorDeSessoes.ordenar(
             evento.sessoes.map { it.noFusoDoAparelho() },
-            obterData = { converterDataParaPreparacao(it.data) },
+            obterData = { converterData(it.data, parsers) },
             obterHorario = { it.horario }
         )
 
@@ -192,9 +193,6 @@ class MotoActivity : AppCompatActivity() {
     private fun criarParsersDeData(): List<SimpleDateFormat> =
         listOf("yyyy-MM-dd'T'HH:mm:ss", "yyyy-MM-dd'T'HH:mm", "yyyy-MM-dd", "dd/MM/yyyy", "dd-MM-yyyy")
             .map { formato -> SimpleDateFormat(formato, Locale.US).apply { isLenient = false } }
-
-    private fun converterDataParaPreparacao(data: String): Date? =
-        converterData(data, criarParsersDeData())
 
     private fun converterData(data: String, parsers: List<SimpleDateFormat>): Date? {
         if (data.isBlank()) return null
