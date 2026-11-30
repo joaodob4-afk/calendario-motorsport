@@ -1,884 +1,979 @@
 {
-  "temporada": 2026,
+  "temporada": 2027,
   "categoria": "Moto2",
   "etapas": [
     {
       "etapa": 1,
-      "nome": "PT GRAND PRIX OF THAILAND",
+      "nome": "GRAND PRIX OF THAILAND",
       "circuito": "Buriram",
       "pais": "Tailândia",
-      "inicio": "27/02/2026",
-      "fim": "01/03/2026",
+      "inicio": "05/03/2027",
+      "fim": "07/03/2027",
       "sessoes": [
         {
           "nome": "Treino Livre 1",
-          "data": "26/02/2026",
-          "horario": "23:50"
+          "data": "04/03/2027",
+          "horario": "23:50",
+          "provisorio": true
         },
         {
           "nome": "Treino",
-          "data": "27/02/2026",
-          "horario": "04:05"
+          "data": "05/03/2027",
+          "horario": "04:05",
+          "provisorio": true
         },
         {
           "nome": "Treino Livre 2",
-          "data": "27/02/2026",
-          "horario": "23:25"
+          "data": "05/03/2027",
+          "horario": "23:25",
+          "provisorio": true
         },
         {
           "nome": "Classificação 1",
-          "data": "28/02/2026",
-          "horario": "03:40"
+          "data": "06/03/2027",
+          "horario": "03:40",
+          "provisorio": true
         },
         {
           "nome": "Classificação 2",
-          "data": "28/02/2026",
-          "horario": "04:05"
+          "data": "06/03/2027",
+          "horario": "04:05",
+          "provisorio": true
         },
         {
           "nome": "Corrida",
-          "data": "01/03/2026",
-          "horario": "03:15"
+          "data": "07/03/2027",
+          "horario": "03:15",
+          "provisorio": true
         }
       ]
     },
     {
       "etapa": 2,
-      "nome": "ESTRELLA GALICIA 0,0 GRAND PRIX OF BRAZIL",
-      "circuito": "Goiânia",
-      "pais": "Brasil",
-      "inicio": "20/03/2026",
-      "fim": "22/03/2026",
+      "nome": "GRAND PRIX OF QATAR",
+      "circuito": "Lusail",
+      "pais": "Catar",
+      "inicio": "12/03/2027",
+      "fim": "14/03/2027",
       "sessoes": [
         {
           "nome": "Treino Livre 1",
-          "data": "20/03/2026",
-          "horario": "11:00"
+          "data": "12/03/2027",
+          "horario": "07:50",
+          "provisorio": true
         },
         {
           "nome": "Treino",
-          "data": "20/03/2026",
-          "horario": "15:05"
+          "data": "12/03/2027",
+          "horario": "12:05",
+          "provisorio": true
         },
         {
           "nome": "Treino Livre 2",
-          "data": "21/03/2026",
-          "horario": "09:25"
+          "data": "13/03/2027",
+          "horario": "07:15",
+          "provisorio": true
         },
         {
           "nome": "Classificação 1",
-          "data": "22/03/2026",
-          "horario": "09:40"
+          "data": "13/03/2027",
+          "horario": "11:45",
+          "provisorio": true
         },
         {
           "nome": "Classificação 2",
-          "data": "22/03/2026",
-          "horario": "10:05"
+          "data": "13/03/2027",
+          "horario": "12:10",
+          "provisorio": true
         },
         {
           "nome": "Corrida",
-          "data": "22/03/2026",
-          "horario": "13:25"
+          "data": "14/03/2027",
+          "horario": "11:15",
+          "provisorio": true
         }
       ]
     },
     {
       "etapa": 3,
-      "nome": "RED BULL GRAND PRIX OF THE UNITED STATES",
-      "circuito": "Austin",
-      "pais": "Estados Unidos",
-      "inicio": "27/03/2026",
-      "fim": "29/03/2026",
+      "nome": "GRAND PRIX OF BRAZIL",
+      "circuito": "Goiânia",
+      "pais": "Brasil",
+      "inicio": "02/04/2027",
+      "fim": "04/04/2027",
       "sessoes": [
         {
           "nome": "Treino Livre 1",
-          "data": "27/03/2026",
-          "horario": "11:50"
+          "data": "02/04/2027",
+          "horario": "11:00",
+          "provisorio": true
         },
         {
           "nome": "Treino",
-          "data": "27/03/2026",
-          "horario": "16:05"
+          "data": "02/04/2027",
+          "horario": "15:05",
+          "provisorio": true
         },
         {
           "nome": "Treino Livre 2",
-          "data": "28/03/2026",
-          "horario": "11:25"
+          "data": "03/04/2027",
+          "horario": "09:25",
+          "provisorio": true
         },
         {
           "nome": "Classificação 1",
-          "data": "28/03/2026",
-          "horario": "15:40"
+          "data": "04/04/2027",
+          "horario": "09:40",
+          "provisorio": true
         },
         {
           "nome": "Classificação 2",
-          "data": "28/03/2026",
-          "horario": "16:17"
+          "data": "04/04/2027",
+          "horario": "10:05",
+          "provisorio": true
         },
         {
           "nome": "Corrida",
-          "data": "29/03/2026",
-          "horario": "15:15"
+          "data": "04/04/2027",
+          "horario": "13:25",
+          "provisorio": true
         }
       ]
     },
     {
       "etapa": 4,
-      "nome": "ESTRELLA GALICIA 0,0 GRAND PRIX OF SPAIN",
-      "circuito": "Jerez",
-      "pais": "Espanha",
-      "inicio": "24/04/2026",
-      "fim": "26/04/2026",
-      "sessoes": [
-        {
-          "nome": "Treino Livre 1",
-          "data": "24/04/2026",
-          "horario": "04:50"
-        },
-        {
-          "nome": "Treino",
-          "data": "24/04/2026",
-          "horario": "09:05"
-        },
-        {
-          "nome": "Treino Livre 2",
-          "data": "25/04/2026",
-          "horario": "04:25"
-        },
-        {
-          "nome": "Classificação 1",
-          "data": "25/04/2026",
-          "horario": "08:40"
-        },
-        {
-          "nome": "Classificação 2",
-          "data": "25/04/2026",
-          "horario": "09:05"
-        },
-        {
-          "nome": "Corrida",
-          "data": "26/04/2026",
-          "horario": "07:15"
-        }
-      ]
+      "nome": "GRAND PRIX OF ARGENTINA",
+      "circuito": "CABA",
+      "pais": "Argentina",
+      "inicio": "09/04/2027",
+      "fim": "11/04/2027",
+      "sessoes": []
     },
     {
       "etapa": 5,
-      "nome": "MICHELIN® GRAND PRIX OF FRANCE",
-      "circuito": "Le Mans",
-      "pais": "França",
-      "inicio": "08/05/2026",
-      "fim": "10/05/2026",
+      "nome": "GRAND PRIX OF THE UNITED STATES",
+      "circuito": "Austin",
+      "pais": "Estados Unidos",
+      "inicio": "23/04/2027",
+      "fim": "25/04/2027",
       "sessoes": [
         {
           "nome": "Treino Livre 1",
-          "data": "08/05/2026",
-          "horario": "04:50"
+          "data": "23/04/2027",
+          "horario": "11:50",
+          "provisorio": true
         },
         {
           "nome": "Treino",
-          "data": "08/05/2026",
-          "horario": "09:05"
+          "data": "23/04/2027",
+          "horario": "16:05",
+          "provisorio": true
         },
         {
           "nome": "Treino Livre 2",
-          "data": "09/05/2026",
-          "horario": "04:25"
+          "data": "24/04/2027",
+          "horario": "11:25",
+          "provisorio": true
         },
         {
           "nome": "Classificação 1",
-          "data": "09/05/2026",
-          "horario": "08:40"
+          "data": "24/04/2027",
+          "horario": "15:40",
+          "provisorio": true
         },
         {
           "nome": "Classificação 2",
-          "data": "09/05/2026",
-          "horario": "09:05"
+          "data": "24/04/2027",
+          "horario": "16:17",
+          "provisorio": true
         },
         {
           "nome": "Corrida",
-          "data": "10/05/2026",
-          "horario": "07:20"
+          "data": "25/04/2027",
+          "horario": "15:15",
+          "provisorio": true
         }
       ]
     },
     {
       "etapa": 6,
-      "nome": "MONSTER ENERGY GRAND PRIX OF CATALUNYA",
-      "circuito": "Barcelona",
+      "nome": "GRAND PRIX OF SPAIN",
+      "circuito": "Jerez",
       "pais": "Espanha",
-      "inicio": "15/05/2026",
-      "fim": "17/05/2026",
+      "inicio": "07/05/2027",
+      "fim": "09/05/2027",
       "sessoes": [
         {
           "nome": "Treino Livre 1",
-          "data": "15/05/2026",
-          "horario": "04:50"
+          "data": "07/05/2027",
+          "horario": "04:50",
+          "provisorio": true
         },
         {
           "nome": "Treino",
-          "data": "15/05/2026",
-          "horario": "09:05"
+          "data": "07/05/2027",
+          "horario": "09:05",
+          "provisorio": true
         },
         {
           "nome": "Treino Livre 2",
-          "data": "16/05/2026",
-          "horario": "04:25"
+          "data": "08/05/2027",
+          "horario": "04:25",
+          "provisorio": true
         },
         {
           "nome": "Classificação 1",
-          "data": "16/05/2026",
-          "horario": "08:40"
+          "data": "08/05/2027",
+          "horario": "08:40",
+          "provisorio": true
         },
         {
           "nome": "Classificação 2",
-          "data": "16/05/2026",
-          "horario": "09:05"
+          "data": "08/05/2027",
+          "horario": "09:05",
+          "provisorio": true
         },
         {
           "nome": "Corrida",
-          "data": "17/05/2026",
-          "horario": "07:15"
+          "data": "09/05/2027",
+          "horario": "07:15",
+          "provisorio": true
         }
       ]
     },
     {
       "etapa": 7,
-      "nome": "BREMBO GRAND PRIX OF ITALY",
-      "circuito": "Mugello",
-      "pais": "Itália",
-      "inicio": "29/05/2026",
-      "fim": "31/05/2026",
+      "nome": "GRAND PRIX OF FRANCE",
+      "circuito": "Le Mans",
+      "pais": "França",
+      "inicio": "14/05/2027",
+      "fim": "16/05/2027",
       "sessoes": [
         {
           "nome": "Treino Livre 1",
-          "data": "29/05/2026",
-          "horario": "04:50"
+          "data": "14/05/2027",
+          "horario": "04:50",
+          "provisorio": true
         },
         {
           "nome": "Treino",
-          "data": "29/05/2026",
-          "horario": "09:05"
+          "data": "14/05/2027",
+          "horario": "09:05",
+          "provisorio": true
         },
         {
           "nome": "Treino Livre 2",
-          "data": "30/05/2026",
-          "horario": "04:25"
+          "data": "15/05/2027",
+          "horario": "04:25",
+          "provisorio": true
         },
         {
           "nome": "Classificação 1",
-          "data": "30/05/2026",
-          "horario": "08:40"
+          "data": "15/05/2027",
+          "horario": "08:40",
+          "provisorio": true
         },
         {
           "nome": "Classificação 2",
-          "data": "30/05/2026",
-          "horario": "09:05"
+          "data": "15/05/2027",
+          "horario": "09:05",
+          "provisorio": true
         },
         {
           "nome": "Corrida",
-          "data": "31/05/2026",
-          "horario": "07:15"
+          "data": "16/05/2027",
+          "horario": "07:20",
+          "provisorio": true
         }
       ]
     },
     {
       "etapa": 8,
-      "nome": "GRAND PRIX OF HUNGARY",
-      "circuito": "Balaton Park",
-      "pais": "Hungria",
-      "inicio": "05/06/2026",
-      "fim": "07/06/2026",
+      "nome": "GRAND PRIX OF ITALY",
+      "circuito": "Mugello",
+      "pais": "Itália",
+      "inicio": "28/05/2027",
+      "fim": "30/05/2027",
       "sessoes": [
         {
           "nome": "Treino Livre 1",
-          "data": "05/06/2026",
-          "horario": "04:50"
+          "data": "28/05/2027",
+          "horario": "04:50",
+          "provisorio": true
         },
         {
           "nome": "Treino",
-          "data": "05/06/2026",
-          "horario": "09:05"
+          "data": "28/05/2027",
+          "horario": "09:05",
+          "provisorio": true
         },
         {
           "nome": "Treino Livre 2",
-          "data": "06/06/2026",
-          "horario": "04:25"
+          "data": "29/05/2027",
+          "horario": "04:25",
+          "provisorio": true
         },
         {
           "nome": "Classificação 1",
-          "data": "06/06/2026",
-          "horario": "08:40"
+          "data": "29/05/2027",
+          "horario": "08:40",
+          "provisorio": true
         },
         {
           "nome": "Classificação 2",
-          "data": "06/06/2026",
-          "horario": "09:05"
+          "data": "29/05/2027",
+          "horario": "09:05",
+          "provisorio": true
         },
         {
           "nome": "Corrida",
-          "data": "07/06/2026",
-          "horario": "07:15"
+          "data": "30/05/2027",
+          "horario": "07:15",
+          "provisorio": true
         }
       ]
     },
     {
       "etapa": 9,
-      "nome": "MONSTER ENERGY GRAND PRIX OF CZECHIA",
-      "circuito": "Brno",
-      "pais": "República Tcheca",
-      "inicio": "19/06/2026",
-      "fim": "21/06/2026",
+      "nome": "GRAND PRIX OF CATALONIA",
+      "circuito": "Barcelona",
+      "pais": "Espanha",
+      "inicio": "11/06/2027",
+      "fim": "13/06/2027",
       "sessoes": [
         {
           "nome": "Treino Livre 1",
-          "data": "19/06/2026",
-          "horario": "04:50"
+          "data": "11/06/2027",
+          "horario": "04:50",
+          "provisorio": true
         },
         {
           "nome": "Treino",
-          "data": "19/06/2026",
-          "horario": "09:05"
+          "data": "11/06/2027",
+          "horario": "09:05",
+          "provisorio": true
         },
         {
           "nome": "Treino Livre 2",
-          "data": "20/06/2026",
-          "horario": "04:25"
+          "data": "12/06/2027",
+          "horario": "04:25",
+          "provisorio": true
         },
         {
           "nome": "Classificação 1",
-          "data": "20/06/2026",
-          "horario": "08:40"
+          "data": "12/06/2027",
+          "horario": "08:40",
+          "provisorio": true
         },
         {
           "nome": "Classificação 2",
-          "data": "20/06/2026",
-          "horario": "09:05"
+          "data": "12/06/2027",
+          "horario": "09:05",
+          "provisorio": true
         },
         {
           "nome": "Corrida",
-          "data": "21/06/2026",
-          "horario": "07:15"
+          "data": "13/06/2027",
+          "horario": "07:15",
+          "provisorio": true
         }
       ]
     },
     {
       "etapa": 10,
-      "nome": "TISSOT GRAND PRIX OF THE NETHERLANDS",
+      "nome": "GRAND PRIX OF THE NETHERLANDS",
       "circuito": "Assen",
       "pais": "Holanda",
-      "inicio": "26/06/2026",
-      "fim": "28/06/2026",
+      "inicio": "25/06/2027",
+      "fim": "27/06/2027",
       "sessoes": [
         {
           "nome": "Treino Livre 1",
-          "data": "26/06/2026",
-          "horario": "04:50"
+          "data": "25/06/2027",
+          "horario": "04:50",
+          "provisorio": true
         },
         {
           "nome": "Treino",
-          "data": "26/06/2026",
-          "horario": "09:05"
+          "data": "25/06/2027",
+          "horario": "09:05",
+          "provisorio": true
         },
         {
           "nome": "Treino Livre 2",
-          "data": "27/06/2026",
-          "horario": "04:25"
+          "data": "26/06/2027",
+          "horario": "04:25",
+          "provisorio": true
         },
         {
           "nome": "Classificação 1",
-          "data": "27/06/2026",
-          "horario": "08:40"
+          "data": "26/06/2027",
+          "horario": "08:40",
+          "provisorio": true
         },
         {
           "nome": "Classificação 2",
-          "data": "27/06/2026",
-          "horario": "09:08"
+          "data": "26/06/2027",
+          "horario": "09:08",
+          "provisorio": true
         },
         {
           "nome": "Corrida",
-          "data": "28/06/2026",
-          "horario": "07:15"
+          "data": "27/06/2027",
+          "horario": "07:15",
+          "provisorio": true
         }
       ]
     },
     {
       "etapa": 11,
-      "nome": "LIQUI MOLY GRAND PRIX OF GERMANY",
+      "nome": "GRAND PRIX OF GERMANY",
       "circuito": "Sachsenring",
       "pais": "Alemanha",
-      "inicio": "10/07/2026",
-      "fim": "12/07/2026",
+      "inicio": "09/07/2027",
+      "fim": "11/07/2027",
       "sessoes": [
         {
           "nome": "Treino Livre 1",
-          "data": "10/07/2026",
-          "horario": "04:50"
+          "data": "09/07/2027",
+          "horario": "04:50",
+          "provisorio": true
         },
         {
           "nome": "Treino",
-          "data": "10/07/2026",
-          "horario": "09:05"
+          "data": "09/07/2027",
+          "horario": "09:05",
+          "provisorio": true
         },
         {
           "nome": "Treino Livre 2",
-          "data": "11/07/2026",
-          "horario": "04:25"
+          "data": "10/07/2027",
+          "horario": "04:25",
+          "provisorio": true
         },
         {
           "nome": "Classificação 1",
-          "data": "11/07/2026",
-          "horario": "08:40"
+          "data": "10/07/2027",
+          "horario": "08:40",
+          "provisorio": true
         },
         {
           "nome": "Classificação 2",
-          "data": "11/07/2026",
-          "horario": "09:05"
+          "data": "10/07/2027",
+          "horario": "09:05",
+          "provisorio": true
         },
         {
           "nome": "Corrida",
-          "data": "12/07/2026",
-          "horario": "07:15"
+          "data": "11/07/2027",
+          "horario": "07:15",
+          "provisorio": true
         }
       ]
     },
     {
       "etapa": 12,
-      "nome": "QATAR AIRWAYS GRAND PRIX OF GREAT BRITAIN",
-      "circuito": "Silverstone",
-      "pais": "Reino Unido",
-      "inicio": "07/08/2026",
-      "fim": "09/08/2026",
+      "nome": "GRAND PRIX OF CZECHIA",
+      "circuito": "Brno",
+      "pais": "República Tcheca",
+      "inicio": "16/07/2027",
+      "fim": "18/07/2027",
       "sessoes": [
         {
           "nome": "Treino Livre 1",
-          "data": "07/08/2026",
-          "horario": "06:50"
+          "data": "16/07/2027",
+          "horario": "04:50",
+          "provisorio": true
         },
         {
           "nome": "Treino",
-          "data": "07/08/2026",
-          "horario": "11:05"
+          "data": "16/07/2027",
+          "horario": "09:05",
+          "provisorio": true
         },
         {
           "nome": "Treino Livre 2",
-          "data": "08/08/2026",
-          "horario": "06:25"
+          "data": "17/07/2027",
+          "horario": "04:25",
+          "provisorio": true
         },
         {
           "nome": "Classificação 1",
-          "data": "08/08/2026",
-          "horario": "10:40"
+          "data": "17/07/2027",
+          "horario": "08:40",
+          "provisorio": true
         },
         {
           "nome": "Classificação 2",
-          "data": "08/08/2026",
-          "horario": "11:05"
+          "data": "17/07/2027",
+          "horario": "09:05",
+          "provisorio": true
         },
         {
           "nome": "Corrida",
-          "data": "09/08/2026",
-          "horario": "07:15"
+          "data": "18/07/2027",
+          "horario": "07:15",
+          "provisorio": true
         }
       ]
     },
     {
       "etapa": 13,
-      "nome": "MICHELIN® GRAND PRIX OF ARAGON",
-      "circuito": "Aragón",
-      "pais": "Espanha",
-      "inicio": "28/08/2026",
-      "fim": "30/08/2026",
+      "nome": "GRAND PRIX OF GREAT BRITAIN",
+      "circuito": "Silverstone",
+      "pais": "Reino Unido",
+      "inicio": "13/08/2027",
+      "fim": "15/08/2027",
       "sessoes": [
         {
           "nome": "Treino Livre 1",
-          "data": "28/08/2026",
-          "horario": "04:50"
+          "data": "13/08/2027",
+          "horario": "06:50",
+          "provisorio": true
         },
         {
           "nome": "Treino",
-          "data": "28/08/2026",
-          "horario": "09:05"
+          "data": "13/08/2027",
+          "horario": "11:05",
+          "provisorio": true
         },
         {
           "nome": "Treino Livre 2",
-          "data": "29/08/2026",
-          "horario": "04:25"
+          "data": "14/08/2027",
+          "horario": "06:25",
+          "provisorio": true
         },
         {
           "nome": "Classificação 1",
-          "data": "29/08/2026",
-          "horario": "08:40"
+          "data": "14/08/2027",
+          "horario": "10:40",
+          "provisorio": true
         },
         {
           "nome": "Classificação 2",
-          "data": "29/08/2026",
-          "horario": "09:05"
+          "data": "14/08/2027",
+          "horario": "11:05",
+          "provisorio": true
         },
         {
           "nome": "Corrida",
-          "data": "30/08/2026",
-          "horario": "07:15"
+          "data": "15/08/2027",
+          "horario": "07:15",
+          "provisorio": true
         }
       ]
     },
     {
       "etapa": 14,
-      "nome": "RED BULL GRAND PRIX OF SAN MARINO AND THE RIMINI RIVIERA",
-      "circuito": "Misano",
-      "pais": "San Marino",
-      "inicio": "11/09/2026",
-      "fim": "13/09/2026",
+      "nome": "GRAND PRIX OF AUSTRIA",
+      "circuito": "Spielberg",
+      "pais": "Áustria",
+      "inicio": "27/08/2027",
+      "fim": "29/08/2027",
       "sessoes": [
         {
           "nome": "Treino Livre 1",
-          "data": "11/09/2026",
-          "horario": "04:50"
+          "data": "27/08/2027",
+          "horario": "04:50",
+          "provisorio": true
         },
         {
           "nome": "Treino",
-          "data": "11/09/2026",
-          "horario": "09:05"
+          "data": "27/08/2027",
+          "horario": "09:05",
+          "provisorio": true
         },
         {
           "nome": "Treino Livre 2",
-          "data": "12/09/2026",
-          "horario": "04:25"
+          "data": "28/08/2027",
+          "horario": "04:25",
+          "provisorio": true
         },
         {
           "nome": "Classificação 1",
-          "data": "12/09/2026",
-          "horario": "08:40"
+          "data": "28/08/2027",
+          "horario": "08:40",
+          "provisorio": true
         },
         {
           "nome": "Classificação 2",
-          "data": "12/09/2026",
-          "horario": "09:05"
+          "data": "28/08/2027",
+          "horario": "09:05",
+          "provisorio": true
         },
         {
           "nome": "Corrida",
-          "data": "13/09/2026",
-          "horario": "07:15"
+          "data": "29/08/2027",
+          "horario": "07:15",
+          "provisorio": true
         }
       ]
     },
     {
       "etapa": 15,
-      "nome": "QATAR AIRWAYS GRAND PRIX OF AUSTRIA",
-      "circuito": "Spielberg",
-      "pais": "Áustria",
-      "inicio": "18/09/2026",
-      "fim": "20/09/2026",
+      "nome": "GRAND PRIX OF SAN MARINO AND THE RIMINI RIVIERA",
+      "circuito": "Misano",
+      "pais": "San Marino",
+      "inicio": "10/09/2027",
+      "fim": "12/09/2027",
       "sessoes": [
         {
           "nome": "Treino Livre 1",
-          "data": "18/09/2026",
-          "horario": "04:50"
+          "data": "10/09/2027",
+          "horario": "04:50",
+          "provisorio": true
         },
         {
           "nome": "Treino",
-          "data": "18/09/2026",
-          "horario": "09:05"
+          "data": "10/09/2027",
+          "horario": "09:05",
+          "provisorio": true
         },
         {
           "nome": "Treino Livre 2",
-          "data": "19/09/2026",
-          "horario": "04:25"
+          "data": "11/09/2027",
+          "horario": "04:25",
+          "provisorio": true
         },
         {
           "nome": "Classificação 1",
-          "data": "19/09/2026",
-          "horario": "08:40"
+          "data": "11/09/2027",
+          "horario": "08:40",
+          "provisorio": true
         },
         {
           "nome": "Classificação 2",
-          "data": "19/09/2026",
-          "horario": "09:05"
+          "data": "11/09/2027",
+          "horario": "09:05",
+          "provisorio": true
         },
         {
           "nome": "Corrida",
-          "data": "20/09/2026",
-          "horario": "07:15"
+          "data": "12/09/2027",
+          "horario": "07:15",
+          "provisorio": true
         }
       ]
     },
     {
       "etapa": 16,
-      "nome": "MOTUL GRAND PRIX OF JAPAN",
-      "circuito": "Motegi",
-      "pais": "Japão",
-      "inicio": "02/10/2026",
-      "fim": "04/10/2026",
+      "nome": "GRAND PRIX OF ARAGON",
+      "circuito": "Aragón",
+      "pais": "Espanha",
+      "inicio": "17/09/2027",
+      "fim": "19/09/2027",
       "sessoes": [
         {
           "nome": "Treino Livre 1",
-          "data": "01/10/2026",
-          "horario": "21:50"
+          "data": "17/09/2027",
+          "horario": "04:50",
+          "provisorio": true
         },
         {
           "nome": "Treino",
-          "data": "02/10/2026",
-          "horario": "02:05"
+          "data": "17/09/2027",
+          "horario": "09:05",
+          "provisorio": true
         },
         {
           "nome": "Treino Livre 2",
-          "data": "02/10/2026",
-          "horario": "21:25"
+          "data": "18/09/2027",
+          "horario": "04:25",
+          "provisorio": true
         },
         {
           "nome": "Classificação 1",
-          "data": "03/10/2026",
-          "horario": "01:40"
+          "data": "18/09/2027",
+          "horario": "08:40",
+          "provisorio": true
         },
         {
           "nome": "Classificação 2",
-          "data": "03/10/2026",
-          "horario": "02:05"
+          "data": "18/09/2027",
+          "horario": "09:05",
+          "provisorio": true
         },
         {
           "nome": "Corrida",
-          "data": "04/10/2026",
-          "horario": "00:15"
+          "data": "19/09/2027",
+          "horario": "07:15",
+          "provisorio": true
         }
       ]
     },
     {
       "etapa": 17,
-      "nome": "PERTAMINA GRAND PRIX OF INDONESIA",
-      "circuito": "Mandalika",
-      "pais": "Indonésia",
-      "inicio": "09/10/2026",
-      "fim": "11/10/2026",
+      "nome": "GRAND PRIX OF PORTUGAL",
+      "circuito": "Portimão",
+      "pais": "Portugal",
+      "inicio": "01/10/2027",
+      "fim": "03/10/2027",
       "sessoes": [
         {
           "nome": "Treino Livre 1",
-          "data": "08/10/2026",
-          "horario": "22:50"
+          "data": "01/10/2027",
+          "horario": "06:50",
+          "provisorio": true
         },
         {
           "nome": "Treino",
-          "data": "09/10/2026",
-          "horario": "03:05"
+          "data": "01/10/2027",
+          "horario": "11:05",
+          "provisorio": true
         },
         {
           "nome": "Treino Livre 2",
-          "data": "09/10/2026",
-          "horario": "22:25"
+          "data": "02/10/2027",
+          "horario": "06:25",
+          "provisorio": true
         },
         {
           "nome": "Classificação 1",
-          "data": "10/10/2026",
-          "horario": "02:40"
+          "data": "02/10/2027",
+          "horario": "10:10",
+          "provisorio": true
         },
         {
           "nome": "Classificação 2",
-          "data": "10/10/2026",
-          "horario": "03:05"
+          "data": "02/10/2027",
+          "horario": "10:35",
+          "provisorio": true
         },
         {
           "nome": "Corrida",
-          "data": "11/10/2026",
-          "horario": "02:15"
+          "data": "03/10/2027",
+          "horario": "08:51",
+          "provisorio": true
         }
       ]
     },
     {
       "etapa": 18,
-      "nome": "RED BULL GRAND PRIX OF AUSTRALIA",
-      "circuito": "Phillip Island",
-      "pais": "Austrália",
-      "inicio": "23/10/2026",
-      "fim": "25/10/2026",
+      "nome": "GRAND PRIX OF JAPAN",
+      "circuito": "Motegi",
+      "pais": "Japão",
+      "inicio": "15/10/2027",
+      "fim": "17/10/2027",
       "sessoes": [
         {
           "nome": "Treino Livre 1",
-          "data": "22/10/2026",
-          "horario": "19:50"
+          "data": "14/10/2027",
+          "horario": "21:50",
+          "provisorio": true
         },
         {
           "nome": "Treino",
-          "data": "23/10/2026",
-          "horario": "00:05"
+          "data": "15/10/2027",
+          "horario": "02:05",
+          "provisorio": true
         },
         {
           "nome": "Treino Livre 2",
-          "data": "23/10/2026",
-          "horario": "19:25"
+          "data": "15/10/2027",
+          "horario": "21:25",
+          "provisorio": true
         },
         {
           "nome": "Classificação 1",
-          "data": "23/10/2026",
-          "horario": "23:40"
+          "data": "16/10/2027",
+          "horario": "01:40",
+          "provisorio": true
         },
         {
           "nome": "Classificação 2",
-          "data": "24/10/2026",
-          "horario": "00:05"
+          "data": "16/10/2027",
+          "horario": "02:05",
+          "provisorio": true
         },
         {
           "nome": "Corrida",
-          "data": "24/10/2026",
-          "horario": "22:15"
+          "data": "17/10/2027",
+          "horario": "00:15",
+          "provisorio": true
         }
       ]
     },
     {
       "etapa": 19,
-      "nome": "PETRONAS GRAND PRIX OF MALAYSIA",
+      "nome": "GRAND PRIX OF MALAYSIA",
       "circuito": "Sepang",
       "pais": "Malásia",
-      "inicio": "30/10/2026",
-      "fim": "01/11/2026",
+      "inicio": "22/10/2027",
+      "fim": "24/10/2027",
       "sessoes": [
         {
           "nome": "Treino Livre 1",
-          "data": "29/10/2026",
-          "horario": "22:50"
+          "data": "21/10/2027",
+          "horario": "22:50",
+          "provisorio": true
         },
         {
           "nome": "Treino",
-          "data": "30/10/2026",
-          "horario": "03:05"
+          "data": "22/10/2027",
+          "horario": "03:05",
+          "provisorio": true
         },
         {
           "nome": "Treino Livre 2",
-          "data": "30/10/2026",
-          "horario": "22:25"
+          "data": "22/10/2027",
+          "horario": "22:25",
+          "provisorio": true
         },
         {
           "nome": "Classificação 1",
-          "data": "31/10/2026",
-          "horario": "02:40"
+          "data": "23/10/2027",
+          "horario": "02:40",
+          "provisorio": true
         },
         {
           "nome": "Classificação 2",
-          "data": "31/10/2026",
-          "horario": "03:05"
+          "data": "23/10/2027",
+          "horario": "03:05",
+          "provisorio": true
         },
         {
           "nome": "Corrida",
-          "data": "01/11/2026",
-          "horario": "02:15"
+          "data": "24/10/2027",
+          "horario": "02:15",
+          "provisorio": true
         }
       ]
     },
     {
       "etapa": 20,
-      "nome": "QATAR AIRWAYS GRAND PRIX OF QATAR",
-      "circuito": "Lusail",
-      "pais": "Catar",
-      "inicio": "06/11/2026",
-      "fim": "08/11/2026",
+      "nome": "GRAND PRIX OF INDONESIA",
+      "circuito": "Mandalika",
+      "pais": "Indonésia",
+      "inicio": "29/10/2027",
+      "fim": "31/10/2027",
       "sessoes": [
         {
           "nome": "Treino Livre 1",
-          "data": "06/11/2026",
-          "horario": "07:50"
+          "data": "28/10/2027",
+          "horario": "22:50",
+          "provisorio": true
         },
         {
           "nome": "Treino",
-          "data": "06/11/2026",
-          "horario": "12:05"
+          "data": "29/10/2027",
+          "horario": "03:05",
+          "provisorio": true
         },
         {
           "nome": "Treino Livre 2",
-          "data": "07/11/2026",
-          "horario": "07:15"
+          "data": "29/10/2027",
+          "horario": "22:25",
+          "provisorio": true
         },
         {
           "nome": "Classificação 1",
-          "data": "07/11/2026",
-          "horario": "11:45"
+          "data": "30/10/2027",
+          "horario": "02:40",
+          "provisorio": true
         },
         {
           "nome": "Classificação 2",
-          "data": "07/11/2026",
-          "horario": "12:10"
+          "data": "30/10/2027",
+          "horario": "03:05",
+          "provisorio": true
         },
         {
           "nome": "Corrida",
-          "data": "08/11/2026",
-          "horario": "11:15"
+          "data": "31/10/2027",
+          "horario": "02:15",
+          "provisorio": true
         }
       ]
     },
     {
       "etapa": 21,
-      "nome": "REPSOL GRAND PRIX OF PORTUGAL",
-      "circuito": "Portimão",
-      "pais": "Portugal",
-      "inicio": "20/11/2026",
-      "fim": "22/11/2026",
+      "nome": "GRAND PRIX OF AUSTRALIA",
+      "circuito": "Phillip Island",
+      "pais": "Austrália",
+      "inicio": "12/11/2027",
+      "fim": "14/11/2027",
       "sessoes": [
         {
           "nome": "Treino Livre 1",
-          "data": "20/11/2026",
-          "horario": "06:50"
+          "data": "11/11/2027",
+          "horario": "19:50",
+          "provisorio": true
         },
         {
           "nome": "Treino",
-          "data": "20/11/2026",
-          "horario": "11:05"
+          "data": "12/11/2027",
+          "horario": "00:05",
+          "provisorio": true
         },
         {
           "nome": "Treino Livre 2",
-          "data": "21/11/2026",
-          "horario": "06:25"
+          "data": "12/11/2027",
+          "horario": "19:25",
+          "provisorio": true
         },
         {
           "nome": "Classificação 1",
-          "data": "21/11/2026",
-          "horario": "10:10"
+          "data": "12/11/2027",
+          "horario": "23:40",
+          "provisorio": true
         },
         {
           "nome": "Classificação 2",
-          "data": "21/11/2026",
-          "horario": "10:35"
+          "data": "13/11/2027",
+          "horario": "00:05",
+          "provisorio": true
         },
         {
           "nome": "Corrida",
-          "data": "22/11/2026",
-          "horario": "08:51"
+          "data": "13/11/2027",
+          "horario": "22:15",
+          "provisorio": true
         }
       ]
     },
     {
       "etapa": 22,
-      "nome": "MOTUL GRAND PRIX OF VALENCIA",
+      "nome": "GRAND PRIX OF VALENCIA",
       "circuito": "Valencia",
       "pais": "Espanha",
-      "inicio": "27/11/2026",
-      "fim": "29/11/2026",
+      "inicio": "26/11/2027",
+      "fim": "28/11/2027",
       "sessoes": [
         {
           "nome": "Treino Livre 1",
-          "data": "27/11/2026",
-          "horario": "05:50"
+          "data": "26/11/2027",
+          "horario": "05:50",
+          "provisorio": true
         },
         {
           "nome": "Treino",
-          "data": "27/11/2026",
-          "horario": "10:05"
+          "data": "26/11/2027",
+          "horario": "10:05",
+          "provisorio": true
         },
         {
           "nome": "Treino Livre 2",
-          "data": "28/11/2026",
-          "horario": "05:25"
+          "data": "27/11/2027",
+          "horario": "05:25",
+          "provisorio": true
         },
         {
           "nome": "Classificação 1",
-          "data": "28/11/2026",
-          "horario": "09:40"
+          "data": "27/11/2027",
+          "horario": "09:40",
+          "provisorio": true
         },
         {
           "nome": "Classificação 2",
-          "data": "28/11/2026",
-          "horario": "10:05"
+          "data": "27/11/2027",
+          "horario": "10:05",
+          "provisorio": true
         },
         {
           "nome": "Corrida",
-          "data": "29/11/2026",
-          "horario": "08:15"
+          "data": "28/11/2027",
+          "horario": "08:15",
+          "provisorio": true
         }
       ]
     }
