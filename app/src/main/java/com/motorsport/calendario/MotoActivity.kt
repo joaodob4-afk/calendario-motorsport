@@ -47,11 +47,7 @@ class MotoActivity : AppCompatActivity() {
     private val handlerPrincipal = Handler(Looper.getMainLooper())
     private val geracaoCarregamento = AtomicInteger(0)
 
-    private data class EventoPreparado(
-        val evento: MotoEvent,
-        val etapaEhProxima: Boolean,
-        val sessoes: List<PreparadorDeSessoes.Preparada<MotoSession>>
-    )
+    private var etapaEhProxima = true
 
     /** Classe (MotoGP, Moto2 ou Moto3) recebida pela Intent. */
     private var classe = ClasseMoto.MOTOGP
@@ -83,20 +79,19 @@ class MotoActivity : AppCompatActivity() {
         )
 
         montarTela()
-        mostrarCarregamento()
+
         carregarEvento()
     }
 
-    /** Carrega e prepara a etapa e todas as sessões fora da thread principal. */
+    /** Lê o calendário em segundo plano; a montagem da programação segue o fluxo anterior. */
     private fun carregarEvento() {
         if (!::conteudo.isInitialized || isFinishing || isDestroyed) return
 
         val geracao = geracaoCarregamento.incrementAndGet()
-        val etapaEscolhida = intent.getIntExtra("ETAPA", -1)
 
         executorCarregamento.execute {
             val resultado = runCatching {
-                prepararEvento(MotoCalendarJson.carregar(this, classe), etapaEscolhida)
+                MotoCalendarJson.carregar(this, classe)
             }
 
             handlerPrincipal.post {
@@ -104,46 +99,29 @@ class MotoActivity : AppCompatActivity() {
                     return@post
                 }
 
-                val preparado = resultado.getOrElse {
+                val eventos = resultado.getOrElse {
                     registrarFalha("MotoActivity.carregarEvento", it)
-                    null
+                    emptyList()
                 }
-                mostrarEventoCarregado(preparado)
+                mostrarEventoCarregado(eventos)
             }
         }
     }
 
-    /** Seleção, conversão de fuso e ordenação não devem ocupar a thread que desenha a tela. */
-    private fun prepararEvento(
-        eventos: List<MotoEvent>,
-        etapaEscolhida: Int
-    ): EventoPreparado? {
-        val proximaEtapa = obterProximaEtapa(eventos)
-        val evento = eventos.find { it.etapa == etapaEscolhida } ?: proximaEtapa
-            ?: return null
-
-        val parsers = criarParsersDeData()
-        val sessoes = PreparadorDeSessoes.ordenar(
-            evento.sessoes.map { it.noFusoDoAparelho() },
-            obterData = { converterData(it.data, parsers) },
-            obterHorario = { it.horario }
-        )
-
-        return EventoPreparado(
-            evento = evento,
-            etapaEhProxima = evento == proximaEtapa,
-            sessoes = sessoes
-        )
-    }
-
-    /** Só troca o conteúdo depois que os dados e a programação estiverem prontos. */
-    private fun mostrarEventoCarregado(preparado: EventoPreparado?) {
+    /** Atualiza a interface somente na thread principal, com o resultado mais recente. */
+    private fun mostrarEventoCarregado(eventos: List<MotoEvent>) {
         if (!::conteudo.isInitialized || isFinishing || isDestroyed) return
 
         conteudo.removeAllViews()
 
-        if (preparado != null) {
-            mostrarEvento(preparado)
+        val proximaEtapa = obterProximaEtapa(eventos)
+        val etapaEscolhida = intent.getIntExtra("ETAPA", -1)
+        val evento = eventos.find { it.etapa == etapaEscolhida } ?: proximaEtapa
+
+        etapaEhProxima = evento == null || evento == proximaEtapa
+
+        if (evento != null) {
+            mostrarEvento(evento)
         } else {
             adicionarTexto(
                 getString(R.string.calendario_indisponivel),
@@ -160,51 +138,32 @@ class MotoActivity : AppCompatActivity() {
         }
     }
 
-    private fun mostrarCarregamento() {
-        adicionarTexto(
-            getString(R.string.f1_carregando),
-            14f,
-            verde,
-            true
-        )
-    }
-
     override fun onDestroy() {
         geracaoCarregamento.incrementAndGet()
         executorCarregamento.shutdownNow()
         super.onDestroy()
     }
 
-    private fun obterProximaEtapa(eventos: List<MotoEvent>): MotoEvent? {
-        val parsers = criarParsersDeData()
-        val hoje = SimpleDateFormat("dd/MM/yyyy", Locale.US).format(Date())
-        val dataHoje = converterData(hoje, parsers) ?: return null
+    private fun obterProximaEtapa(
+        eventos: List<MotoEvent>
+    ): MotoEvent? {
+        val hoje = SimpleDateFormat(
+            "dd/MM/yyyy",
+            Locale.US
+        ).format(Date())
+
+        val dataHoje = converterData(hoje) ?: return null
 
         return eventos
             .filter { evento ->
-                val dataFim = converterData(evento.fim, parsers)
+                val dataFim = converterData(evento.fim)
                 dataFim != null && !dataFim.before(dataHoje)
             }
-            .minByOrNull { evento ->
-                converterData(evento.inicio, parsers)?.time ?: Long.MAX_VALUE
+            .sortedBy { evento ->
+                converterData(evento.inicio)?.time
+                    ?: Long.MAX_VALUE
             }
-    }
-
-    private fun criarParsersDeData(): List<SimpleDateFormat> =
-        listOf("yyyy-MM-dd'T'HH:mm:ss", "yyyy-MM-dd'T'HH:mm", "yyyy-MM-dd", "dd/MM/yyyy", "dd-MM-yyyy")
-            .map { formato -> SimpleDateFormat(formato, Locale.US).apply { isLenient = false } }
-
-    private fun converterData(data: String, parsers: List<SimpleDateFormat>): Date? {
-        if (data.isBlank()) return null
-        for (parser in parsers) {
-            try {
-                val resultado = parser.parse(data)
-                if (resultado != null) return resultado
-            } catch (_: Exception) {
-                // Uma data inválida não impede a preparação das outras sessões.
-            }
-        }
-        return null
+            .firstOrNull()
     }
 
     private fun montarTela() {
@@ -272,8 +231,7 @@ class MotoActivity : AppCompatActivity() {
         )
     }
 
-    private fun mostrarEvento(preparado: EventoPreparado) {
-        val evento = preparado.evento
+    private fun mostrarEvento(evento: MotoEvent) {
         conteudo.removeAllViews()
 
         val nomeAutodromo = Autodromos.nome(evento.circuito)
@@ -291,7 +249,7 @@ class MotoActivity : AppCompatActivity() {
 
         conteudo.addView(
             estilo.heroi(
-                eyebrow = if (preparado.etapaEhProxima) getString(R.string.etapa_proxima) else getString(R.string.etapa),
+                eyebrow = if (etapaEhProxima) getString(R.string.etapa_proxima) else getString(R.string.etapa),
                 nome = evento.nome.ifBlank { NomesDeEventos.nome(classe.rotulo, evento.circuito).orEmpty() }
                     .takeIf { it.isNotBlank() }
                     ?.let { Idioma.evento(this, it) }
@@ -332,7 +290,13 @@ class MotoActivity : AppCompatActivity() {
 
         var dataAtual: String? = null
 
-        for (preparada in preparado.sessoes) {
+        val sessoesOrdenadas = PreparadorDeSessoes.ordenar(
+            evento.sessoes.map { it.noFusoDoAparelho() },
+            obterData = { converterData(it.data) },
+            obterHorario = { it.horario }
+        )
+
+        for (preparada in sessoesOrdenadas) {
             val sessao = preparada.sessao
             val dataSessao = formatarDiaPorExtenso(preparada.data, sessao.data)
                 .ifBlank { sessao.data }
