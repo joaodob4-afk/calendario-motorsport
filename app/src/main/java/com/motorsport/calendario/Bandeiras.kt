@@ -75,6 +75,7 @@ internal object Bandeiras {
         "qatar" to "flag_qa",
         "russia" to "flag_ru",
         "arabia saudita" to "flag_sa",
+        "argentina" to "flag_ar",
         "arábia saudita" to "flag_sa",
         "saudi arabia" to "flag_sa",
         "singapore" to "flag_sg",
