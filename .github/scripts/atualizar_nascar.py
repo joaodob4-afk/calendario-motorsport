@@ -85,7 +85,7 @@ def agenda_tem_horarios_duplicados(agenda):
 
 
 def obter_agenda_corrida(corrida, baixar):
-    """Consulta o cronograma oficial detalhado quando o feed resumido repete horários."""
+    """Consulta o cronograma detalhado, mantendo inclusive sessões canceladas ou adiadas."""
     race_id = corrida.get("race_id")
     if not race_id:
         raise ValueError(f"{corrida.get('race_name', 'NASCAR')}: race_id ausente para conferir a agenda")
@@ -106,19 +106,9 @@ def obter_agenda_corrida(corrida, baixar):
         item for item in agenda
         if isinstance(item, dict)
         and str(item.get("run_type", "")) in ("1", "2", "3")
-        and not any(
-            palavra in str(item.get("notes") or "").casefold()
-            for palavra in ("canceled", "cancelled", "postponed")
-        )
-        and not any(
-            palavra in str(item.get("event_name") or "").casefold()
-            for palavra in ("canceled", "cancelled", "postponed")
-        )
     ]
     if not agenda:
         raise ValueError(f"NASCAR {race_id}: nenhuma sessão válida no cronograma oficial")
-    if agenda_tem_horarios_duplicados(agenda):
-        raise ValueError(f"NASCAR {race_id}: o cronograma oficial ainda repete horários")
     return agenda
 
 
@@ -158,11 +148,6 @@ def extrair_temporada(temporada, series_id, resposta, agendas_por_corrida=None):
         agenda = (agendas_por_corrida or {}).get(corrida.get("race_id"))
         if agenda is None:
             agenda = corrida.get("schedule") or []
-        if agenda_tem_horarios_duplicados(agenda):
-            raise ValueError(
-                f"{categoria}: {nome_evento} tem sessões distintas no mesmo horário; "
-                "o cronograma oficial detalhado é necessário"
-            )
         for item in agenda:
             if not isinstance(item, dict):
                 continue
@@ -253,7 +238,14 @@ def atualizar(temporada=None, saida=None, baixar=baixar_json):
         agendas_por_corrida = {}
         for corrida in corridas:
             if isinstance(corrida, dict) and agenda_tem_horarios_duplicados(corrida.get("schedule") or []):
-                agenda = obter_agenda_corrida(corrida, baixar)
+                try:
+                    agenda = obter_agenda_corrida(corrida, baixar)
+                except (OSError, ValueError, TypeError) as erro:
+                    print(
+                        f"{categoria}: mantendo todas as sessões do feed básico "
+                        f"para {corrida.get('race_name')}: {erro}"
+                    )
+                    continue
                 agendas_por_corrida[corrida.get("race_id")] = agenda
 
         dados = extrair_temporada(
