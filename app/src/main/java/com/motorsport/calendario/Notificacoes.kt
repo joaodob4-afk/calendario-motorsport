@@ -140,18 +140,41 @@ internal object Notificacoes {
             ?.createNotificationChannel(canal)
     }
 
-    fun mostrar(context: Context, codigo: Int, titulo: String, texto: String) {
+    fun mostrar(
+        context: Context,
+        codigo: Int,
+        titulo: String,
+        texto: String,
+        categoria: String? = null,
+        local: String? = null,
+        evento: String? = null,
+        inicioMs: Long = 0L
+    ) {
         val app = context.applicationContext
         if (!permitidas(app)) return
 
         criarCanal(app)
 
+        val destino = Intent(app, MainActivity::class.java).apply {
+            action = "${app.packageName}.ABRIR_AVISO.$codigo"
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or
+                Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                Intent.FLAG_ACTIVITY_SINGLE_TOP
+
+            if (!categoria.isNullOrBlank() && inicioMs > 0L) {
+                putExtra(AgendadorDeAvisos.EXTRA_ABRIR_AVISO, true)
+                putExtra(AgendadorDeAvisos.EXTRA_CATEGORIA, categoria)
+                putExtra(AgendadorDeAvisos.EXTRA_LOCAL, local.orEmpty())
+                putExtra(AgendadorDeAvisos.EXTRA_EVENTO, evento.orEmpty())
+                putExtra(AgendadorDeAvisos.EXTRA_INICIO_MS, inicioMs)
+            }
+        }
+
+        // Request code e action exclusivos impedem que uma sessão substitua o destino de outra.
         val abrirApp = PendingIntent.getActivity(
             app,
-            0,
-            Intent(app, MainActivity::class.java).apply {
-                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-            },
+            codigo,
+            destino,
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
 
