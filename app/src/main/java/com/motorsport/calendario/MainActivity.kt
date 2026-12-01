@@ -310,6 +310,7 @@ class MainActivity : AppCompatActivity() {
         val categoria = aviso.getStringExtra(AgendadorDeAvisos.EXTRA_CATEGORIA).orEmpty()
         val local = aviso.getStringExtra(AgendadorDeAvisos.EXTRA_LOCAL).orEmpty()
         val evento = aviso.getStringExtra(AgendadorDeAvisos.EXTRA_EVENTO).orEmpty()
+        val nomeSessao = aviso.getStringExtra(AgendadorDeAvisos.EXTRA_NOME).orEmpty()
         val inicioMs = aviso.getLongExtra(AgendadorDeAvisos.EXTRA_INICIO_MS, 0L)
 
         if (categoria.isBlank() || inicioMs <= 0L) return
@@ -344,7 +345,7 @@ class MainActivity : AppCompatActivity() {
 
         if (etapa != null) {
             categoriaAtual = ""
-            abrirEtapa(etapa)
+            abrirEtapa(etapa, nomeSessao, inicioMs)
         } else {
             // Se o calendário mudou desde o agendamento, não abre um evento possivelmente errado.
             abrirCategoria(categoria)
@@ -907,18 +908,29 @@ class MainActivity : AppCompatActivity() {
 
 
     /** Abre a tela da etapa, de acordo com a categoria (usado pela lista). */
-    private fun abrirEtapa(etapa: Etapa) {
+    private fun abrirEtapa(
+        etapa: Etapa,
+        nomeSessao: String? = null,
+        inicioMs: Long = 0L
+    ) {
         when (etapa.categoria) {
-            "F1" -> abrirEventoF1PelaEtapa(etapa)
-            "F2" -> abrirEventoF2PelaEtapa(etapa)
-            "F3" -> abrirEventoF3PelaEtapa(etapa)
-            "F1 Academy" -> abrirEventoF1AcademyPelaEtapa(etapa)
-            "Formula E" -> abrirEventoFormulaEPelaEtapa(etapa)
-            "IndyCar" -> abrirEventoIndyCarPelaEtapa(etapa)
-            "MotoGP", "Moto2", "Moto3", "WEC" -> abrirEventoMotoPelaEtapa(etapa)
-            "NASCAR Cup Series" -> abrirEventoNascarPelaEtapa(etapa, NascarCupCalendarJson, NascarCupActivity::class.java)
-            "NASCAR O'Reilly Auto Parts Series" -> abrirEventoNascarPelaEtapa(etapa, NascarXfinityCalendarJson, NascarXfinityActivity::class.java)
-            "NASCAR Craftsman Truck Series" -> abrirEventoNascarPelaEtapa(etapa, NascarTruckCalendarJson, NascarTruckActivity::class.java)
+            "F1" -> abrirEventoF1PelaEtapa(etapa, nomeSessao, inicioMs)
+            "F2" -> abrirEventoF2PelaEtapa(etapa, nomeSessao, inicioMs)
+            "F3" -> abrirEventoF3PelaEtapa(etapa, nomeSessao, inicioMs)
+            "F1 Academy" -> abrirEventoF1AcademyPelaEtapa(etapa, nomeSessao, inicioMs)
+            "Formula E" -> abrirEventoFormulaEPelaEtapa(etapa, nomeSessao, inicioMs)
+            "IndyCar" -> abrirEventoIndyCarPelaEtapa(etapa, nomeSessao, inicioMs)
+            "MotoGP", "Moto2", "Moto3", "WEC" -> abrirEventoMotoPelaEtapa(etapa, nomeSessao, inicioMs)
+            "NASCAR Cup Series" -> abrirEventoNascarPelaEtapa(etapa, NascarCupCalendarJson, NascarCupActivity::class.java, nomeSessao, inicioMs)
+            "NASCAR O'Reilly Auto Parts Series" -> abrirEventoNascarPelaEtapa(etapa, NascarXfinityCalendarJson, NascarXfinityActivity::class.java, nomeSessao, inicioMs)
+            "NASCAR Craftsman Truck Series" -> abrirEventoNascarPelaEtapa(etapa, NascarTruckCalendarJson, NascarTruckActivity::class.java, nomeSessao, inicioMs)
+        }
+    }
+
+    private fun Intent.comAvisoSessao(nomeSessao: String?, inicioMs: Long): Intent = apply {
+        if (!nomeSessao.isNullOrBlank() && inicioMs > 0L) {
+            putExtra(AgendadorDeAvisos.EXTRA_NOME, nomeSessao)
+            putExtra(AgendadorDeAvisos.EXTRA_INICIO_MS, inicioMs)
         }
     }
 
@@ -1665,7 +1677,9 @@ class MainActivity : AppCompatActivity() {
     private fun abrirEventoNascarPelaEtapa(
         etapa: Etapa,
         calendario: CalendarioFormulaJunior,
-        tela: Class<out android.app.Activity>
+        tela: Class<out android.app.Activity>,
+        nomeSessao: String? = null,
+        inicioMs: Long = 0L
     ) {
         val eventos = calendario.carregar(this)
             .filter { it.circuito.equals(etapa.circuito, ignoreCase = true) }
@@ -1674,11 +1688,11 @@ class MainActivity : AppCompatActivity() {
             abrirCategoria(etapa.categoria)
             return
         }
-        startActivity(Intent(this, tela).putExtra("ETAPA", evento.etapa))
+        startActivity(Intent(this, tela).putExtra("ETAPA", evento.etapa).comAvisoSessao(nomeSessao, inicioMs))
         overridePendingTransition(R.anim.slide_in_right, R.anim.slide_out_left)
     }
 
-    private fun abrirEventoF1PelaEtapa(etapa: Etapa) {
+    private fun abrirEventoF1PelaEtapa(etapa: Etapa, nomeSessao: String?, inicioMs: Long) {
         val dataCorrida = fimDaEtapa(etapa).toString()
         val localizacao = JSONObject().apply {
             put("locality", etapa.circuito)
@@ -1699,6 +1713,7 @@ class MainActivity : AppCompatActivity() {
         val intent = Intent(this, F1Activity::class.java)
         intent.putExtra("CIRCUIT_ID_F1", etapa.circuitId)
         intent.putExtra("RACE", corrida.toString())
+        intent.comAvisoSessao(nomeSessao, inicioMs)
         startActivity(intent)
         overridePendingTransition(R.anim.slide_in_right, R.anim.slide_out_left)
     }
@@ -1709,26 +1724,27 @@ class MainActivity : AppCompatActivity() {
             java.time.LocalDate.parse(inicio, DateTimeFormatter.ofPattern("dd/MM/uuuu")).toString() == etapa.dataInicio
         }.getOrDefault(false)
 
-    private fun abrirEventoF2PelaEtapa(etapa: Etapa) {
+    private fun abrirEventoF2PelaEtapa(etapa: Etapa, nomeSessao: String?, inicioMs: Long) {
         val doCircuito = F2CalendarJson.carregar(this)
             .filter { it.circuito.equals(etapa.circuito, ignoreCase = true) }
         val encontrado = doCircuito.firstOrNull { mesmaData(it.inicio, etapa) } ?: doCircuito.firstOrNull()
 
         if (encontrado != null) {
-            abrirEventoF2Item(encontrado)
+            abrirEventoF2Item(encontrado, nomeSessao, inicioMs)
         } else {
             abrirCategoria("F2")
         }
     }
 
-    private fun abrirEventoF2Item(evento: F2Event) {
+    private fun abrirEventoF2Item(evento: F2Event, nomeSessao: String?, inicioMs: Long) {
         val intent = Intent(this, F2Activity::class.java)
         intent.putExtra("ETAPA", evento.etapa)
+        intent.comAvisoSessao(nomeSessao, inicioMs)
         startActivity(intent)
         overridePendingTransition(R.anim.slide_in_right, R.anim.slide_out_left)
     }
 
-    private fun abrirEventoMotoPelaEtapa(etapa: Etapa) {
+    private fun abrirEventoMotoPelaEtapa(etapa: Etapa, nomeSessao: String?, inicioMs: Long) {
         val classe = ClasseMoto.porRotulo(etapa.categoria) ?: return
 
         val doCircuito = MotoCalendarJson.carregar(this, classe)
@@ -1739,6 +1755,7 @@ class MainActivity : AppCompatActivity() {
             val intent = Intent(this, MotoActivity::class.java)
             intent.putExtra(ClasseMoto.EXTRA, classe.rotulo)
             intent.putExtra("ETAPA", encontrado.etapa)
+            intent.comAvisoSessao(nomeSessao, inicioMs)
             startActivity(intent)
             overridePendingTransition(R.anim.slide_in_right, R.anim.slide_out_left)
         } else {
@@ -1746,19 +1763,19 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun abrirEventoF3PelaEtapa(etapa: Etapa) {
+    private fun abrirEventoF3PelaEtapa(etapa: Etapa, nomeSessao: String?, inicioMs: Long) {
         val doCircuito = F3CalendarJson.carregar(this)
             .filter { it.circuito.equals(etapa.circuito, ignoreCase = true) }
         val encontrado = doCircuito.firstOrNull { mesmaData(it.inicio, etapa) } ?: doCircuito.firstOrNull()
 
         if (encontrado != null) {
-            abrirEventoF3Item(encontrado)
+            abrirEventoF3Item(encontrado, nomeSessao, inicioMs)
         } else {
             abrirCategoria("F3")
         }
     }
 
-    private fun abrirEventoF1AcademyPelaEtapa(etapa: Etapa) {
+    private fun abrirEventoF1AcademyPelaEtapa(etapa: Etapa, nomeSessao: String?, inicioMs: Long) {
         val doCircuito = F1AcademyCalendarJson.carregar(this)
             .filter { it.circuito.equals(etapa.circuito, ignoreCase = true) }
         val encontrado = doCircuito.firstOrNull { mesmaData(it.inicio, etapa) } ?: doCircuito.firstOrNull()
@@ -1766,6 +1783,7 @@ class MainActivity : AppCompatActivity() {
         if (encontrado != null) {
             val intent = Intent(this, F1AcademyActivity::class.java)
             intent.putExtra("ETAPA", encontrado.etapa)
+            intent.comAvisoSessao(nomeSessao, inicioMs)
             startActivity(intent)
             overridePendingTransition(R.anim.slide_in_right, R.anim.slide_out_left)
         } else {
@@ -1773,33 +1791,33 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun abrirEventoF3Item(evento: F3Event) {
+    private fun abrirEventoF3Item(evento: F3Event, nomeSessao: String?, inicioMs: Long) {
         val intent = Intent(this, F3Activity::class.java)
         intent.putExtra("ETAPA", evento.etapa)
         startActivity(intent)
         overridePendingTransition(R.anim.slide_in_right, R.anim.slide_out_left)
     }
 
-    private fun abrirEventoFormulaEPelaEtapa(etapa: Etapa) {
+    private fun abrirEventoFormulaEPelaEtapa(etapa: Etapa, nomeSessao: String?, inicioMs: Long) {
         val doCircuito = FormulaECalendarJson.carregar(this)
             .filter { it.circuito.equals(etapa.circuito, ignoreCase = true) }
         val encontrado = doCircuito.firstOrNull { mesmaData(it.inicio, etapa) } ?: doCircuito.firstOrNull()
 
         if (encontrado != null) {
-            abrirEventoFormulaEItem(encontrado)
+            abrirEventoFormulaEItem(encontrado, nomeSessao, inicioMs)
         } else {
             abrirCategoria("Formula E")
         }
     }
 
-    private fun abrirEventoFormulaEItem(evento: FormulaEEvent) {
+    private fun abrirEventoFormulaEItem(evento: FormulaEEvent, nomeSessao: String?, inicioMs: Long) {
         val intent = Intent(this, FormulaEActivity::class.java)
         intent.putExtra("ETAPA", evento.etapa)
         startActivity(intent)
         overridePendingTransition(R.anim.slide_in_right, R.anim.slide_out_left)
     }
 
-    private fun abrirEventoIndyCarPelaEtapa(etapa: Etapa) {
+    private fun abrirEventoIndyCarPelaEtapa(etapa: Etapa, nomeSessao: String?, inicioMs: Long) {
         val eventos = IndyCarCalendarJson.carregar(this)
         var encontrado: IndyCarEvent? = null
         val formato = DateTimeFormatter.ofPattern("dd/MM/yyyy")
@@ -1828,13 +1846,13 @@ class MainActivity : AppCompatActivity() {
         }
 
         if (encontrado != null) {
-            abrirEventoIndyCarItem(encontrado)
+            abrirEventoIndyCarItem(encontrado, nomeSessao, inicioMs)
         } else {
             abrirCategoria("IndyCar")
         }
     }
 
-    private fun abrirEventoIndyCarItem(evento: IndyCarEvent) {
+    private fun abrirEventoIndyCarItem(evento: IndyCarEvent, nomeSessao: String?, inicioMs: Long) {
         val intent = Intent(this, IndyCarActivity::class.java)
         intent.putExtra("ETAPA", evento.etapa)
         startActivity(intent)
