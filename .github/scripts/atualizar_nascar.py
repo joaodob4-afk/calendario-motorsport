@@ -73,7 +73,7 @@ def agenda_tem_horarios_duplicados(agenda):
         if not isinstance(item, dict):
             continue
         try:
-            if int(item.get("run_type")) not in (1, 2, 3):
+            if item.get("run_type") is None and not item.get("event_name"):
                 continue
             instante = converter_instante(item.get("start_time_utc") or item.get("start_time"))
         except (TypeError, ValueError):
@@ -105,7 +105,7 @@ def obter_agenda_corrida(corrida, baixar):
     agenda = [
         item for item in agenda
         if isinstance(item, dict)
-        and str(item.get("run_type", "")) in ("1", "2", "3")
+        and (item.get("run_type") is not None or item.get("event_name"))
     ]
     if not agenda:
         raise ValueError(f"NASCAR {race_id}: nenhuma sessão válida no cronograma oficial")
@@ -152,8 +152,8 @@ def extrair_temporada(temporada, series_id, resposta, agendas_por_corrida=None):
             if not isinstance(item, dict):
                 continue
             try:
-                tipo = int(item.get("run_type"))
-                if tipo not in (1, 2, 3):
+                tipo = int(item.get("run_type") or 0)
+                if not item.get("event_name") and tipo not in (1, 2, 3):
                     continue
                 instante = converter_instante(item.get("start_time_utc") or item.get("start_time"))
             except (TypeError, ValueError):
