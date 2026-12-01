@@ -262,7 +262,7 @@ def atualizar(temporada=None, saida=None, baixar=baixar_json):
             if isinstance(corrida, dict) and agenda_tem_horarios_duplicados(corrida.get("schedule") or []):
                 try:
                     agenda = obter_agenda_corrida(corrida, baixar)
-                except (OSError, ValueError, TypeError) as erro:
+                except Exception as erro:  # noqa: BLE001
                     print(
                         f"{categoria}: mantendo todas as sessões do feed básico "
                         f"para {corrida.get('race_name')}: {erro}"
