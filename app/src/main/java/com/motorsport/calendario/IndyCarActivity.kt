@@ -32,6 +32,7 @@ class IndyCarActivity : AppCompatActivity() {
     private lateinit var scrollView: ScrollView
     private val executorCarregamento = Executors.newSingleThreadExecutor()
     private val handlerPrincipal = Handler(Looper.getMainLooper())
+    private val renderizadorDeSessoes = RenderizadorDeSessoes(handlerPrincipal, podeContinuar = { !isFinishing && !isDestroyed })
     private val geracaoCarregamento = AtomicInteger(0)
 
     data class Sessao(
@@ -179,6 +180,7 @@ IndyCarCalendarJson.atualizar(this) {
     override fun onDestroy() {
         geracaoCarregamento.incrementAndGet()
         executorCarregamento.shutdownNow()
+        renderizadorDeSessoes.cancelar()
         super.onDestroy()
     }
 
@@ -232,15 +234,16 @@ IndyCarCalendarJson.atualizar(this) {
             return
         }
 
+        val acoes = mutableListOf<() -> Unit>()
         val grupos = sessoes.groupBy { it.data }.toSortedMap()
 
         for ((data, sessoesDoDia) in grupos) {
-            adicionarGrupoDia(data)
-
+            acoes += { adicionarGrupoDia(data) }
             for (sessao in sessoesDoDia.sortedBy { it.horario ?: "99:99" }) {
-                adicionarSessao(sessao)
+                acoes += { adicionarSessao(sessao) }
             }
         }
+        renderizadorDeSessoes.renderizar(acoes)
 
     }
 

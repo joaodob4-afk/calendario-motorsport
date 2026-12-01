@@ -2,6 +2,8 @@ package com.motorsport.calendario
 
 import android.graphics.Typeface
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -34,6 +36,8 @@ class F1Activity : AppCompatActivity() {
 
     private lateinit var conteudo: LinearLayout
     private lateinit var scrollView: ScrollView
+    private val handlerPrincipal = Handler(Looper.getMainLooper())
+    private val renderizadorDeSessoes = RenderizadorDeSessoes(handlerPrincipal, podeContinuar = { !isFinishing && !isDestroyed })
 
     data class Sessao(
         val nome: String,
@@ -96,6 +100,11 @@ class F1Activity : AppCompatActivity() {
                 }
             }
         }.start()
+    }
+
+    override fun onDestroy() {
+        renderizadorDeSessoes.cancelar()
+        super.onDestroy()
     }
 
     private fun montarTela() {
@@ -456,17 +465,16 @@ class F1Activity : AppCompatActivity() {
             return
         }
 
+        val acoes = mutableListOf<() -> Unit>()
         val grupos = sessoes.groupBy { it.data }.toSortedMap()
 
         for ((data, sessoesDoDia) in grupos) {
-            adicionarGrupoDia(data)
-
-            for (sessao in sessoesDoDia.sortedBy {
-                it.horario?.toInstant() ?: Instant.MAX
-            }) {
-                adicionarSessao(sessao)
+            acoes += { adicionarGrupoDia(data) }
+            for (sessao in sessoesDoDia.sortedBy { it.horario?.toInstant() ?: Instant.MAX }) {
+                acoes += { adicionarSessao(sessao) }
             }
         }
+        renderizadorDeSessoes.renderizar(acoes)
     }
 
     private fun obterTituloGrandPrix(nome: String): String {
