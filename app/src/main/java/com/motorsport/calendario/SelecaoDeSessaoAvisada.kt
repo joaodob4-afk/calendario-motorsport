@@ -28,7 +28,7 @@ internal object SelecaoDeSessaoAvisada {
             LocalDate.parse(data.trim(), formatoData)
         }.getOrNull() ?: return false
 
-        val hora = Regex("""^([01]?\\d|2[0-3]):([0-5]\\d)$""")
+        val hora = Regex("""^([01]?\d|2[0-3]):([0-5]\d)$""")
             .matchEntire(horario.trim()) ?: return false
 
         val instante = dataLocal.atTime(
