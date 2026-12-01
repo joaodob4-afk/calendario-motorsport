@@ -1794,6 +1794,7 @@ class MainActivity : AppCompatActivity() {
     private fun abrirEventoF3Item(evento: F3Event, nomeSessao: String?, inicioMs: Long) {
         val intent = Intent(this, F3Activity::class.java)
         intent.putExtra("ETAPA", evento.etapa)
+        intent.comAvisoSessao(nomeSessao, inicioMs)
         startActivity(intent)
         overridePendingTransition(R.anim.slide_in_right, R.anim.slide_out_left)
     }
@@ -1813,6 +1814,7 @@ class MainActivity : AppCompatActivity() {
     private fun abrirEventoFormulaEItem(evento: FormulaEEvent, nomeSessao: String?, inicioMs: Long) {
         val intent = Intent(this, FormulaEActivity::class.java)
         intent.putExtra("ETAPA", evento.etapa)
+        intent.comAvisoSessao(nomeSessao, inicioMs)
         startActivity(intent)
         overridePendingTransition(R.anim.slide_in_right, R.anim.slide_out_left)
     }
@@ -1855,6 +1857,7 @@ class MainActivity : AppCompatActivity() {
     private fun abrirEventoIndyCarItem(evento: IndyCarEvent, nomeSessao: String?, inicioMs: Long) {
         val intent = Intent(this, IndyCarActivity::class.java)
         intent.putExtra("ETAPA", evento.etapa)
+        intent.comAvisoSessao(nomeSessao, inicioMs)
         startActivity(intent)
         overridePendingTransition(R.anim.slide_in_right, R.anim.slide_out_left)
     }
