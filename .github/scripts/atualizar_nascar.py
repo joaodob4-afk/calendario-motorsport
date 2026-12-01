@@ -66,6 +66,54 @@ def nome_sessao(evento, tipo):
     return nome or "Treino"
 
 
+def agenda_tem_horarios_duplicados(agenda):
+    """Detecta sessões distintas publicadas para o mesmo instante no mesmo evento."""
+    vistos = set()
+    for item in agenda or []:
+        if not isinstance(item, dict):
+            continue
+        try:
+            instante = converter_instante(item.get("start_time_utc") or item.get("start_time"))
+        except (TypeError, ValueError):
+            continue
+        if instante in vistos:
+            return True
+        vistos.add(instante)
+    return False
+
+
+def obter_agenda_corrida(corrida, baixar):
+    """Consulta o cronograma oficial detalhado quando o feed resumido repete horários."""
+    race_id = corrida.get("race_id")
+    if not race_id:
+        raise ValueError(f"{corrida.get('race_name', 'NASCAR')}: race_id ausente para conferir a agenda")
+
+    url = f"https://feed.nascar.com/api/weekendschedule/{race_id}?v=1"
+    agenda = baixar(url)
+    if isinstance(agenda, dict):
+        agenda = agenda.get("weekend_schedule") or agenda.get("schedule") or agenda.get("data")
+    if not isinstance(agenda, list) or not agenda:
+        raise ValueError(f"NASCAR {race_id}: cronograma oficial detalhado vazio")
+
+    agenda = [
+        item for item in agenda
+        if isinstance(item, dict)
+        and not any(
+            palavra in str(item.get("notes") or "").casefold()
+            for palavra in ("canceled", "cancelled", "postponed")
+        )
+        and not any(
+            palavra in str(item.get("event_name") or "").casefold()
+            for palavra in ("canceled", "cancelled", "postponed")
+        )
+    ]
+    if not agenda:
+        raise ValueError(f"NASCAR {race_id}: nenhuma sessão válida no cronograma oficial")
+    if agenda_tem_horarios_duplicados(agenda):
+        raise ValueError(f"NASCAR {race_id}: o cronograma oficial ainda repete horários")
+    return agenda
+
+
 def selecionar_corridas(resposta, series_id):
     """Seleciona somente a série pedida no formato real do feed NASCAR."""
     if isinstance(resposta, list):
@@ -84,7 +132,7 @@ def selecionar_corridas(resposta, series_id):
     raise ValueError(f"Feed NASCAR sem lista válida para series_{series_id}")
 
 
-def extrair_temporada(temporada, series_id, resposta):
+def extrair_temporada(temporada, series_id, resposta, agendas_por_corrida=None):
     """Converte a lista de corridas de uma única série em etapas do app."""
     categoria, _ = SERIES[series_id]
     corridas = selecionar_corridas(resposta, series_id)
@@ -99,14 +147,22 @@ def extrair_temporada(temporada, series_id, resposta):
             continue
 
         sessoes = []
-        for item in corrida.get("schedule") or []:
+        agenda = (agendas_por_corrida or {}).get(corrida.get("race_id"))
+        if agenda is None:
+            agenda = corrida.get("schedule") or []
+        if agenda_tem_horarios_duplicados(agenda):
+            raise ValueError(
+                f"{categoria}: {nome_evento} tem sessões distintas no mesmo horário; "
+                "o cronograma oficial detalhado é necessário"
+            )
+        for item in agenda:
             if not isinstance(item, dict):
                 continue
             try:
                 tipo = int(item.get("run_type"))
                 if tipo not in (1, 2, 3):
                     continue
-                instante = converter_instante(item.get("start_time_utc"))
+                instante = converter_instante(item.get("start_time_utc") or item.get("start_time"))
             except (TypeError, ValueError):
                 continue
             sessoes.append({
@@ -185,7 +241,16 @@ def atualizar(temporada=None, saida=None, baixar=baixar_json):
     resultados = {}
 
     for series_id, (categoria, arquivo) in SERIES.items():
-        dados = extrair_temporada(temporada, series_id, respostas[series_id])
+        corridas = selecionar_corridas(respostas[series_id], series_id)
+        agendas_por_corrida = {}
+        for corrida in corridas:
+            if isinstance(corrida, dict) and agenda_tem_horarios_duplicados(corrida.get("schedule") or []):
+                agenda = obter_agenda_corrida(corrida, baixar)
+                agendas_por_corrida[corrida.get("race_id")] = agenda
+
+        dados = extrair_temporada(
+            temporada, series_id, respostas[series_id], agendas_por_corrida
+        )
         caminho = saida / arquivo
         preservadas = preservar_sessoes_temporada_anterior(dados, ler_existente(caminho) or {})
         print(f"{categoria}: sessões provisórias recuperadas: {preservadas}")
