@@ -339,7 +339,10 @@ def atualizar(temporada=None, saida=None, baixar=baixar_json):
         agendas_por_corrida = {}
         eventos_com_agenda_incompleta = set()
         for corrida in corridas:
-            if isinstance(corrida, dict) and (\n                agenda_tem_horarios_duplicados(corrida.get("schedule") or [])\n                or agenda_tem_sessoes_sem_horario(corrida.get("schedule") or [])\n            ):
+            if isinstance(corrida, dict) and (
+                agenda_tem_horarios_duplicados(corrida.get("schedule") or [])
+                or agenda_tem_sessoes_sem_horario(corrida.get("schedule") or [])
+            ):
                 try:
                     agenda = obter_agenda_corrida(corrida, baixar)
                 except Exception as erro:  # noqa: BLE001
@@ -351,9 +354,12 @@ def atualizar(temporada=None, saida=None, baixar=baixar_json):
                         str(corrida.get("race_name") or "").strip()
                     )
                     continue
-                agendas_por_corrida[corrida.get("race_id")] = mesclar_agendas(
-                    corrida.get("schedule") or [], agenda
-                )
+                agenda_mesclada = mesclar_agendas(corrida.get("schedule") or [], agenda)
+                agendas_por_corrida[corrida.get("race_id")] = agenda_mesclada
+                if agenda_tem_sessoes_sem_horario(agenda_mesclada):
+                    eventos_com_agenda_incompleta.add(
+                        str(corrida.get("race_name") or "").strip()
+                    )
 
         dados = extrair_temporada(
             temporada, series_id, respostas[series_id], agendas_por_corrida
