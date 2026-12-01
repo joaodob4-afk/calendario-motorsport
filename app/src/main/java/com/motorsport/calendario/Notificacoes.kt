@@ -69,7 +69,7 @@ internal object Notificacoes {
             return false
         }
 
-        val editor = preferencias.edit().putLong(chave, agoraMs)
+        val editor = preferencias.edit()
         preferencias.all.forEach { (chaveSalva, valor) ->
             if (chaveSalva.startsWith(PREFIXO_ULTIMO_AVISO) &&
                 valor is Long &&
@@ -78,7 +78,9 @@ internal object Notificacoes {
                 editor.remove(chaveSalva)
             }
         }
-        return editor.commit()
+
+        // Grava por último para que a limpeza nunca remova o registro que acabou de ser atualizado.
+        return editor.putLong(chave, agoraMs).commit()
     }
 
     /** A partir do Android 13 é preciso pedir permissão em tempo de uso. */
