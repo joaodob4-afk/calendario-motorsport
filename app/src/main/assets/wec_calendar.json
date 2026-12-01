@@ -206,11 +206,6 @@
       "fim": "13/06/2027",
       "sessoes": [
         {
-          "nome": "Corrida",
-          "data": "12/06/2027",
-          "horario": "11:00"
-        },
-        {
           "nome": "Treino Livre 1",
           "data": "06/06/2027",
           "horario": "A confirmar"
@@ -264,6 +259,11 @@
           "nome": "Warm-up",
           "data": "12/06/2027",
           "horario": "A confirmar"
+        },
+        {
+          "nome": "Corrida",
+          "data": "12/06/2027",
+          "horario": "11:00"
         }
       ]
     },
