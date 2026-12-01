@@ -73,6 +73,7 @@ class AvisoReceiver : BroadcastReceiver() {
             categoria = categoria,
             local = local,
             evento = evento,
+            nomeSessao = nome,
             inicioMs = inicioMs
         )
     }
