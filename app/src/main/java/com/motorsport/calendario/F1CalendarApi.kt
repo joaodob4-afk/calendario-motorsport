@@ -297,37 +297,48 @@ object F1CalendarApi {
             try {
                 // Prioriza o endpoint detalhado, que inclui as sessões e seus horários.
                 val ano = java.time.LocalDate.now().year
-                val normalizado = try {
-                    val detalhado = baixarTexto(
-                        "https://api.jolpi.ca/f1/alpha/schedules/$ano/"
-                    )
-                    normalizarProgramacaoDetalhada(detalhado)
-                } catch (e: Exception) {
-                    registrarFalha("F1CalendarApi.atualizar", e)
-                    null
-                }
-                if (normalizado != null &&
-                    interpretar(normalizado).size >= MINIMO_CORRIDAS_VALIDAS
-                ) {
+                val respostaDetalhada = baixarCalendarioComValidacao(
+                    app, "https://api.jolpi.ca/f1/alpha/schedules/$ano/", "detalhado"
+                )
+                if (respostaDetalhada?.inalterado == true) {
                     apiRespondeu = true
-                    val comHorariosAnteriores = preservarHorariosDaTemporadaAnterior(
-                        normalizado, lerCacheTexto(app)
-                    )
-                    gravou = gravarCacheSeguro(app.filesDir, comHorariosAnteriores)
                 } else {
-                    // Compatibilidade: se o endpoint detalhado falhar, mantém o calendário básico.
-                    val basico = baixarTexto(URL_API)
-                    apiRespondeu = true
-                    if (
-                        interpretar(basico).size >= MINIMO_CORRIDAS_VALIDAS &&
-                        !cacheDaTemporadaTemSessoes(app, ano)
+                    val normalizado = respostaDetalhada?.texto?.let {
+                        normalizarProgramacaoDetalhada(it)
+                    }
+                    if (normalizado != null &&
+                        interpretar(normalizado).size >= MINIMO_CORRIDAS_VALIDAS
                     ) {
-                        // Não substitui um cache detalhado da mesma temporada por
-                        // um calendário básico, que apagaria treinos e classificação offline.
                         val comHorariosAnteriores = preservarHorariosDaTemporadaAnterior(
-                            basico, lerCacheTexto(app)
+                            normalizado, lerCacheTexto(app)
                         )
                         gravou = gravarCacheSeguro(app.filesDir, comHorariosAnteriores)
+                        if (gravou) {
+                            salvarValidadoresF1(app, respostaDetalhada)
+                            apiRespondeu = true
+                        }
+                    } else {
+                        // Compatibilidade: se o endpoint detalhado falhar, mantém o calendário básico.
+                        val respostaBasica = baixarCalendarioComValidacao(app, URL_API, "basico")
+                        if (respostaBasica?.inalterado == true) {
+                            apiRespondeu = true
+                        } else {
+                            val basico = respostaBasica?.texto
+                            if (basico != null &&
+                                interpretar(basico).size >= MINIMO_CORRIDAS_VALIDAS
+                            ) {
+                                apiRespondeu = true
+                                if (!cacheDaTemporadaTemSessoes(app, ano)) {
+                                    // Não substitui um cache detalhado da mesma temporada por
+                                    // um calendário básico, que apagaria treinos e classificação offline.
+                                    val comHorariosAnteriores = preservarHorariosDaTemporadaAnterior(
+                                        basico, lerCacheTexto(app)
+                                    )
+                                    gravou = gravarCacheSeguro(app.filesDir, comHorariosAnteriores)
+                                }
+                                salvarValidadoresF1(app, respostaBasica)
+                            }
+                        }
                     }
                 }
             } catch (e: Exception) {
@@ -491,7 +502,30 @@ object F1CalendarApi {
         }
     }
 
-    private fun baixarTexto(endereco: String): String {
+    private data class RespostaCalendarioF1(
+        val texto: String?,
+        val etag: String?,
+        val lastModified: String?,
+        val verificadoEm: Long,
+        val chave: String,
+        val inalterado: Boolean = false
+    )
+
+    private fun baixarCalendarioComValidacao(
+        context: Context,
+        endereco: String,
+        identificador: String
+    ): RespostaCalendarioF1? {
+        val preferencias = context.getSharedPreferences("f1_revalidacao_http", Context.MODE_PRIVATE)
+        val chave = "$identificador-${endereco.hashCode()}"
+        val agora = System.currentTimeMillis()
+        val ultimaVerificacao = preferencias.getLong("$chave.verificado_em", 0L)
+        if (ultimaVerificacao > 0L && agora >= ultimaVerificacao &&
+            agora - ultimaVerificacao < INTERVALO_REVALIDACAO_MS
+        ) {
+            return RespostaCalendarioF1(null, null, null, agora, chave, inalterado = true)
+        }
+
         var conexao: HttpURLConnection? = null
         try {
             conexao = URL(endereco).openConnection() as HttpURLConnection
@@ -500,14 +534,46 @@ object F1CalendarApi {
             conexao.requestMethod = "GET"
             conexao.setRequestProperty("User-Agent", "CalendarioMotorsport/1.0")
             conexao.setRequestProperty("Accept", "application/json")
-            if (conexao.responseCode != HttpURLConnection.HTTP_OK) {
-                throw java.io.IOException("HTTP ${conexao.responseCode}")
+            preferencias.getString("$chave.etag", null)?.let {
+                conexao.setRequestProperty("If-None-Match", it)
             }
-            return conexao.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
+            preferencias.getString("$chave.modificado_em", null)?.let {
+                conexao.setRequestProperty("If-Modified-Since", it)
+            }
+
+            return when (conexao.responseCode) {
+                HttpURLConnection.HTTP_NOT_MODIFIED -> {
+                    preferencias.edit().putLong("$chave.verificado_em", agora).apply()
+                    RespostaCalendarioF1(null, null, null, agora, chave, inalterado = true)
+                }
+                HttpURLConnection.HTTP_OK -> RespostaCalendarioF1(
+                    conexao.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() },
+                    conexao.getHeaderField("ETag"),
+                    conexao.getHeaderField("Last-Modified"),
+                    agora,
+                    chave
+                )
+                else -> throw java.io.IOException("HTTP ${conexao.responseCode}")
+            }
         } finally {
             conexao?.disconnect()
         }
     }
+
+    private fun salvarValidadoresF1(context: Context, resposta: RespostaCalendarioF1) {
+        context.getSharedPreferences("f1_revalidacao_http", Context.MODE_PRIVATE)
+            .edit()
+            .putLong("${resposta.chave}.verificado_em", resposta.verificadoEm)
+            .apply {
+                resposta.etag?.let { putString("${resposta.chave}.etag", it) }
+                resposta.lastModified?.let {
+                    putString("${resposta.chave}.modificado_em", it)
+                }
+            }
+            .apply()
+    }
+
+    private const val INTERVALO_REVALIDACAO_MS = 15L * 60L * 1000L
 
     /**
      * Converte o endpoint alpha (data.events[].schedule[]) para o formato
