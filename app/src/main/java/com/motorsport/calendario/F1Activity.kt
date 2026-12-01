@@ -30,7 +30,6 @@ class F1Activity : AppCompatActivity() {
     private val verde: Int get() = estilo.corDeDestaque
     private val branco: Int get() = estilo.textoPrincipal
     private val cinza: Int get() = estilo.textoSuave
-    private val linhaCinza: Int get() = estilo.borda
     private val fundoCorrida: Int get() = estilo.fundoCorrida
 
     // Apesar do nome, é o fuso atual do aparelho (os horários da F1 vêm em UTC).
