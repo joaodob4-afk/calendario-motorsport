@@ -311,7 +311,7 @@ class F1CalendarActivity : AppCompatActivity() {
         val cidade =
             localizacao
                 ?.optString(
-                    "local",
+                    "locality",
                     ""
                 )
                 ?: ""
