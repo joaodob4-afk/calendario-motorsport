@@ -37,6 +37,7 @@ class MotoActivity : AppCompatActivity() {
     private lateinit var conteudo: LinearLayout
     private val executorCarregamento = Executors.newSingleThreadExecutor()
     private val handlerPrincipal = Handler(Looper.getMainLooper())
+    private val renderizadorDeSessoes = RenderizadorDeSessoes(handlerPrincipal, podeContinuar = { !isFinishing && !isDestroyed })
     private val geracaoCarregamento = AtomicInteger(0)
 
     private var etapaEhProxima = true
@@ -123,6 +124,7 @@ class MotoActivity : AppCompatActivity() {
     override fun onDestroy() {
         geracaoCarregamento.incrementAndGet()
         executorCarregamento.shutdownNow()
+        renderizadorDeSessoes.cancelar()
         super.onDestroy()
     }
 
@@ -270,26 +272,26 @@ class MotoActivity : AppCompatActivity() {
             return
         }
 
-        var dataAtual: String? = null
-
         val sessoesOrdenadas = PreparadorDeSessoes.ordenar(
             evento.sessoes.map { it.noFusoDoAparelho() },
             obterData = { converterData(it.data) },
             obterHorario = { it.horario }
         )
 
-        for (preparada in sessoesOrdenadas) {
+        var dataAtual: String? = null
+        val acoes: List<() -> Unit> = sessoesOrdenadas.map { preparada ->
             val sessao = preparada.sessao
             val dataSessao = formatarDiaPorExtenso(preparada.data, sessao.data)
                 .ifBlank { sessao.data }
+            val novoDia = dataSessao != dataAtual
+            dataAtual = dataSessao
 
-            if (dataSessao != dataAtual) {
-                adicionarGrupoDia(dataSessao)
-                dataAtual = dataSessao
+            {
+                if (novoDia) adicionarGrupoDia(dataSessao)
+                adicionarSessao(sessao)
             }
-
-            adicionarSessao(sessao)
         }
+        renderizadorDeSessoes.renderizar(acoes)
     }
 
 
