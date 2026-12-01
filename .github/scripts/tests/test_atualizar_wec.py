@@ -409,6 +409,13 @@ class CalendarioWecEmbutidoTest(unittest.TestCase):
             self.assertTrue(e["circuito"].strip())
             self.assertTrue(e["pais"].strip())
 
+    def test_le_mans_mantem_warmup_antes_da_corrida(self):
+        etapa = next(e for e in self.dados["etapas"] if e["circuito"] == "Circuit de la Sarthe")
+        sessoes = etapa["sessoes"]
+        nomes = [sessao["nome"] for sessao in sessoes]
+        self.assertLess(nomes.index("Warm-up"), nomes.index("Corrida"))
+        self.assertEqual(sessoes[-1]["nome"], "Corrida")
+
     def test_sessoes_validas_e_perto_do_periodo(self):
         for e in self.dados["etapas"]:
             inicio = datetime.strptime(e["inicio"], "%d/%m/%Y")
