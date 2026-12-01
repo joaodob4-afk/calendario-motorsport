@@ -15,6 +15,7 @@ class TraducaoDeSessoesTest {
         assertEquals("Race", t("Corrida"))
         assertEquals("Sprint Race", t("Corrida Sprint"))
         assertEquals("Feature Race 2", t("Corrida Feature 2"))
+        assertEquals("Feature Race 2", t("Corrida Principal 2"))
         assertEquals("Final Practice", t("Treino Final"))
     }
 
@@ -54,8 +55,9 @@ class TraducaoDeSessoesTest {
     fun traduzTodasAsSessoesDaF1AcademyParaPortugues() {
         assertEquals("Treino Livre", TraducaoDeSessoes.paraPortugues("Free Practice"))
         assertEquals("Classificação", TraducaoDeSessoes.paraPortugues("Qualifying"))
-        assertEquals("Corrida Grid Invertido", TraducaoDeSessoes.paraPortugues("Reverse Grid Race"))
-        assertEquals("Corrida Feature", TraducaoDeSessoes.paraPortugues("Feature Race"))
+        assertEquals("Corrida com Grid Invertido", TraducaoDeSessoes.paraPortugues("Reverse Grid Race"))
+        assertEquals("Corrida Principal", TraducaoDeSessoes.paraPortugues("Feature Race"))
+        assertEquals("Corrida Principal 2", TraducaoDeSessoes.paraPortugues("Feature Race 2"))
         assertEquals("Corrida de Abertura", TraducaoDeSessoes.paraPortugues("Opening Race"))
     }
 
@@ -63,7 +65,8 @@ class TraducaoDeSessoesTest {
     fun normalizaEspacosNosNomesDasSessoesDaF1Academy() {
         assertEquals("Reverse Grid Race", t("  Corrida   Grid Invertido  "))
         assertEquals("Feature Race", t("Corrida\u00A0Feature"))
-        assertEquals("Corrida Grid Invertido", TraducaoDeSessoes.paraPortugues("Reverse   Grid Race"))
+        assertEquals("Corrida com Grid Invertido", TraducaoDeSessoes.paraPortugues("Reverse   Grid Race"))
+        assertEquals("Corrida Principal", TraducaoDeSessoes.paraPortugues("Corrida   Feature"))
     }
 
     @Test
