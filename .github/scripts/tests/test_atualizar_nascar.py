@@ -147,6 +147,40 @@ class AtualizarNascarTest(unittest.TestCase):
         )
         self.assertEqual([s["event_name"] for s in agenda], ["Practice"])
 
+    def test_atualizador_consulta_agenda_oficial_quando_feed_repete_horario(self):
+        cup = [corrida("Cracker Barrel 400", "Nashville Superspeedway", [
+            sessao("Practice", 1, "2026-05-30T21:40:00Z"),
+            sessao("Qualifying (Impound)", 2, "2026-05-30T21:40:00Z"),
+            sessao("Race", 3, "2026-05-31T23:00:00Z"),
+        ], race_id=987)]
+        agenda = [
+            sessao("Practice", 1, "2026-05-30T20:30:00Z"),
+            sessao("Qualifying (Impound)", 2, "2026-05-30T21:40:00Z"),
+            sessao("Race", 3, "2026-05-31T23:00:00Z"),
+        ]
+        respostas = {
+            "https://cf.nascar.com/cacher/2026/1/race_list_basic.json": cup,
+            "https://cf.nascar.com/cacher/2026/race_list_basic.json": self.feed_compartilhado,
+            "https://feed.nascar.com/api/weekendschedule/987?v=1": agenda,
+        }
+        chamadas = []
+
+        def baixar(url):
+            chamadas.append(url)
+            return respostas[url]
+
+        with tempfile.TemporaryDirectory() as pasta:
+            atualizar(2026, Path(pasta), baixar)
+            salvo = __import__("json").loads(
+                (Path(pasta) / "nascar_cup_calendar.json").read_text(encoding="utf-8")
+            )
+
+        self.assertIn("https://feed.nascar.com/api/weekendschedule/987?v=1", chamadas)
+        self.assertEqual(
+            [s["horario"] for s in salvo["etapas"][0]["sessoes"]],
+            ["17:30", "18:40", "20:00"],
+        )
+
     def test_atualizador_baixa_feed_cup_e_feed_compartilhado(self):
         respostas = {
             "https://cf.nascar.com/cacher/2026/1/race_list_basic.json": self.cup,
