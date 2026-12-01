@@ -39,7 +39,6 @@ abstract class FormulaJuniorActivity : AppCompatActivity() {
     private val cinza: Int get() = estilo.textoSuave
     private val linhaCinza: Int get() = estilo.borda
     private val fundoCard: Int get() = estilo.superficie
-    private val verdeEscuro: Int get() = estilo.borda
     private val fundoCorrida: Int get() = estilo.fundoCorrida
 
     private val idioma: Locale by lazy { Idioma.locale(this) }
