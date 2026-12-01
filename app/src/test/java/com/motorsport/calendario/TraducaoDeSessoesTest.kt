@@ -82,6 +82,18 @@ class TraducaoDeSessoesTest {
     }
 
     @Test
+    fun traduzQualifyingRaceComoUmaSessaoComposta() {
+        assertEquals(
+            "Corrida de Classificação 1",
+            TraducaoDeSessoes.paraPortugues("Qualifying Race 1")
+        )
+        assertEquals(
+            "Qualifying Race 1",
+            TraducaoDeSessoes.paraIngles("Corrida de Classificação 1")
+        )
+    }
+
+    @Test
     fun reconheceVariacoesDeMaiusculasEMinusculas() {
         assertEquals("Treino Livre 1", TraducaoDeSessoes.paraPortugues("FREE PRACTICE 1"))
         assertEquals("Free Practice 1", t("TREINO LIVRE 1"))
