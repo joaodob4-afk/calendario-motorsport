@@ -321,7 +321,7 @@ class MotoActivity : AppCompatActivity() {
                 Hora.deTexto(this, it)
             }
         }
-        estilo.sessao(conteudo, nomeExibido, horario, corridaPrincipal)
+        estilo.sessao(conteudo, nomeExibido, horario, corridaPrincipal, sessao.provisorio)
     }
     private fun adicionarTexto(
         texto: String,
