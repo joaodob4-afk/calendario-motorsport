@@ -93,7 +93,12 @@ def obter_agenda_corrida(corrida, baixar):
     url = f"https://feed.nascar.com/api/weekendschedule/{race_id}?v=1"
     agenda = baixar(url)
     if isinstance(agenda, dict):
-        agenda = agenda.get("weekend_schedule") or agenda.get("schedule") or agenda.get("data")
+        agenda = (
+            agenda.get("weekend_schedule")
+            or agenda.get("schedule")
+            or agenda.get("data")
+            or ([agenda] if agenda.get("event_name") else None)
+        )
     if not isinstance(agenda, list) or not agenda:
         raise ValueError(f"NASCAR {race_id}: cronograma oficial detalhado vazio")
 
