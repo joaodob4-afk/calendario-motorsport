@@ -81,7 +81,9 @@ internal class FonteDeCalendario<T>(
 
             // Evita repetir downloads/consultas em toda abertura do app. Após o intervalo,
             // a fonte é revalidada com ETag/Last-Modified, baixando o JSON só quando mudou.
-            if (agora - ultimaVerificacao < INTERVALO_REVALIDACAO_MS) return@Thread
+            if (ultimaVerificacao > 0L && agora >= ultimaVerificacao &&
+                agora - ultimaVerificacao < INTERVALO_REVALIDACAO_MS
+            ) return@Thread
 
             try {
                 conexao = URL(urlJson).openConnection() as HttpURLConnection
