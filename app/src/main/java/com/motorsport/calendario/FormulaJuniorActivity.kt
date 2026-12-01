@@ -46,7 +46,7 @@ abstract class FormulaJuniorActivity : AppCompatActivity() {
     private lateinit var conteudo: LinearLayout
     private val executorCarregamento = Executors.newSingleThreadExecutor()
     private val handlerPrincipal = Handler(Looper.getMainLooper())
-    private val renderizadorDeSessoes = RenderizadorDeSessoes(handlerPrincipal) { !isFinishing && !isDestroyed }
+    private val renderizadorDeSessoes = RenderizadorDeSessoes(handlerPrincipal, podeContinuar = { !isFinishing && !isDestroyed })
     private val geracaoCarregamento = AtomicInteger(0)
 
     private var etapaEhProxima = true
