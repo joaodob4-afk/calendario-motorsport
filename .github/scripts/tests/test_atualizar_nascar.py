@@ -110,6 +110,62 @@ class AtualizarNascarTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             extrair_temporada(2026, 1, [])
 
+    def test_detecta_sessoes_sem_horario_para_consultar_agenda_detalhada(self):
+        import atualizar_nascar
+        agenda = [
+            sessao("Practice", 1, "2026-05-30T21:40:00Z"),
+            {"event_name": "Qualifying", "run_type": 2},
+        ]
+        self.assertTrue(atualizar_nascar.agenda_tem_sessoes_sem_horario(agenda))
+        self.assertFalse(
+            atualizar_nascar.agenda_tem_sessoes_sem_horario(
+                [sessao("Practice", 1, "2026-05-30T21:40:00Z")]
+            )
+        )
+
+    def test_falha_na_agenda_com_sessao_sem_horario_preserva_calendario_existente(self):
+        cup = [corrida("Etapa sem horário", "Pista de teste", [
+            sessao("Practice", 1, "2026-05-30T21:40:00Z"),
+            {"event_name": "Qualifying", "run_type": 2},
+        ], race_id=987)]
+        respostas = {
+            "https://cf.nascar.com/cacher/2026/1/race_list_basic.json": cup,
+            "https://cf.nascar.com/cacher/2026/race_list_basic.json": self.feed_compartilhado,
+        }
+        existente = {
+            "temporada": 2026,
+            "etapas": [{
+                "nomeEvento": "Etapa sem horário",
+                "circuito": "Pista de teste",
+                "inicio": "30/05/2026",
+                "fim": "30/05/2026",
+                "sessoes": [
+                    {"nome": "Practice", "data": "30/05/2026", "horario": "18:40"},
+                    {"nome": "Qualifying", "data": "30/05/2026", "horario": "19:40"},
+                ],
+            }],
+        }
+        chamadas = []
+
+        def baixar(url):
+            chamadas.append(url)
+            if url.endswith("/987?v=1"):
+                raise ValueError("agenda detalhada indisponível")
+            return respostas[url]
+
+        with tempfile.TemporaryDirectory() as pasta:
+            caminho = Path(pasta) / "nascar_cup_calendar.json"
+            caminho.write_text(__import__("json").dumps(existente), encoding="utf-8")
+            atualizar(2026, Path(pasta), baixar)
+            salvo = __import__("json").loads(caminho.read_text(encoding="utf-8"))
+
+        self.assertIn("https://feed.nascar.com/api/weekendschedule/987?v=1", chamadas)
+        sessoes = salvo["etapas"][0]["sessoes"]
+        self.assertEqual(
+            [(s["nome"], s["horario"]) for s in sessoes],
+            [("Practice", "18:40"), ("Qualifying", "19:40")],
+        )
+
     def test_agenda_detalhada_corrige_horarios_repetidos_do_feed_resumido(self):
         cup = [corrida("Cracker Barrel 400", "Nashville Superspeedway", [
             sessao("Practice", 1, "2026-05-30T21:40:00Z"),
