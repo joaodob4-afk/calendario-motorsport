@@ -19,6 +19,8 @@
 
     <string name="bloqueio_titulo">Notificações bloqueadas</string>
     <string name="bloqueio_texto">Toque para permitir nas configurações do aparelho.</string>
+    <string name="alarme_exato_titulo">Alarmes exatos desativados</string>
+    <string name="alarme_exato_texto">Os alertas podem chegar com atraso. Toque para permitir horários precisos.</string>
     <string name="botao_teste">Enviar notificação de teste</string>
     <string name="botao_bateria">Desativar restrição de otimização</string>
 

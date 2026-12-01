@@ -20,6 +20,8 @@
 
     <string name="bloqueio_titulo">Notifications blocked</string>
     <string name="bloqueio_texto">Tap to allow in the device settings.</string>
+    <string name="alarme_exato_titulo">Exact alarms are disabled</string>
+    <string name="alarme_exato_texto">Alerts may arrive late. Tap to allow precise scheduling.</string>
     <string name="botao_teste">Send test notification</string>
     <string name="botao_bateria">Disable optimization restriction</string>
 
