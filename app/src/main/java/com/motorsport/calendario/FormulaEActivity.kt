@@ -27,7 +27,6 @@ class FormulaEActivity : AppCompatActivity() {
     private val verde: Int get() = estilo.corDeDestaque
     private val branco: Int get() = estilo.textoPrincipal
     private val cinza: Int get() = estilo.textoSuave
-    private val linhaCinza: Int get() = estilo.borda
     private val fundoCorrida: Int get() = estilo.fundoCorrida
 
     private val idioma: Locale by lazy { Idioma.locale(this) }
