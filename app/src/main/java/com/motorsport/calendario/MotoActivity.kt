@@ -272,11 +272,18 @@ class MotoActivity : AppCompatActivity() {
             return
         }
 
-        val sessoesOrdenadas = PreparadorDeSessoes.ordenar(
-            evento.sessoes.map { it.noFusoDoAparelho() },
-            obterData = { converterData(it.data) },
-            obterHorario = { it.horario }
-        )
+        val sessoesConvertidas = evento.sessoes.map { it.noFusoDoAparelho() }
+        val sessoesOrdenadas = if (classe == ClasseMoto.WEC) {
+            PreparadorDeSessoes.ordenarPorDataPreservandoOrdem(sessoesConvertidas) {
+                converterData(it.data)
+            }
+        } else {
+            PreparadorDeSessoes.ordenar(
+                sessoesConvertidas,
+                obterData = { converterData(it.data) },
+                obterHorario = { it.horario }
+            )
+        }
 
         var dataAtual: String? = null
         val acoes: List<() -> Unit> = sessoesOrdenadas.map { preparada ->

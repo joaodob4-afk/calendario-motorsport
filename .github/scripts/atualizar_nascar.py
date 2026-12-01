@@ -66,6 +66,74 @@ def nome_sessao(evento, tipo):
     return nome or "Treino"
 
 
+def agenda_tem_horarios_duplicados(agenda):
+    """Detecta sessões distintas publicadas para o mesmo instante no mesmo evento."""
+    vistos = set()
+    for item in agenda or []:
+        if not isinstance(item, dict):
+            continue
+        try:
+            if item.get("run_type") is None and not item.get("event_name"):
+                continue
+            instante = converter_instante(item.get("start_time_utc") or item.get("start_time"))
+        except (TypeError, ValueError):
+            continue
+        if instante in vistos:
+            return True
+        vistos.add(instante)
+    return False
+
+
+def obter_agenda_corrida(corrida, baixar):
+    """Consulta o cronograma detalhado, mantendo inclusive sessões canceladas ou adiadas."""
+    race_id = corrida.get("race_id")
+    if not race_id:
+        raise ValueError(f"{corrida.get('race_name', 'NASCAR')}: race_id ausente para conferir a agenda")
+
+    url = f"https://feed.nascar.com/api/weekendschedule/{race_id}?v=1"
+    agenda = baixar(url)
+    if isinstance(agenda, dict):
+        agenda = (
+            agenda.get("weekend_schedule")
+            or agenda.get("schedule")
+            or agenda.get("data")
+            or ([agenda] if agenda.get("event_name") else None)
+        )
+    if not isinstance(agenda, list) or not agenda:
+        raise ValueError(f"NASCAR {race_id}: cronograma oficial detalhado vazio")
+
+    agenda = [
+        item for item in agenda
+        if isinstance(item, dict)
+        and (item.get("run_type") is not None or item.get("event_name"))
+    ]
+    if not agenda:
+        raise ValueError(f"NASCAR {race_id}: nenhuma sessão válida no cronograma oficial")
+    return agenda
+
+
+def mesclar_agendas(schedule_basico, agenda_detalhada):
+    """Usa horários detalhados sem perder sessões presentes no feed básico."""
+    restantes = list(agenda_detalhada or [])
+    resultado = []
+
+    for sessao in schedule_basico or []:
+        nome = str(sessao.get("event_name") or "").strip().casefold()
+        tipo = str(sessao.get("run_type") or "")
+        indice = next(
+            (
+                i for i, item in enumerate(restantes)
+                if str(item.get("event_name") or "").strip().casefold() == nome
+                and str(item.get("run_type") or "") == tipo
+            ),
+            None,
+        )
+        resultado.append(restantes.pop(indice) if indice is not None else sessao)
+
+    resultado.extend(restantes)
+    return resultado
+
+
 def selecionar_corridas(resposta, series_id):
     """Seleciona somente a série pedida no formato real do feed NASCAR."""
     if isinstance(resposta, list):
@@ -84,7 +152,7 @@ def selecionar_corridas(resposta, series_id):
     raise ValueError(f"Feed NASCAR sem lista válida para series_{series_id}")
 
 
-def extrair_temporada(temporada, series_id, resposta):
+def extrair_temporada(temporada, series_id, resposta, agendas_por_corrida=None):
     """Converte a lista de corridas de uma única série em etapas do app."""
     categoria, _ = SERIES[series_id]
     corridas = selecionar_corridas(resposta, series_id)
@@ -99,14 +167,17 @@ def extrair_temporada(temporada, series_id, resposta):
             continue
 
         sessoes = []
-        for item in corrida.get("schedule") or []:
+        agenda = (agendas_por_corrida or {}).get(corrida.get("race_id"))
+        if agenda is None:
+            agenda = corrida.get("schedule") or []
+        for item in agenda:
             if not isinstance(item, dict):
                 continue
             try:
-                tipo = int(item.get("run_type"))
-                if tipo not in (1, 2, 3):
+                tipo = int(item.get("run_type") or 0)
+                if not item.get("event_name") and tipo not in (1, 2, 3):
                     continue
-                instante = converter_instante(item.get("start_time_utc"))
+                instante = converter_instante(item.get("start_time_utc") or item.get("start_time"))
             except (TypeError, ValueError):
                 continue
             sessoes.append({
@@ -185,7 +256,25 @@ def atualizar(temporada=None, saida=None, baixar=baixar_json):
     resultados = {}
 
     for series_id, (categoria, arquivo) in SERIES.items():
-        dados = extrair_temporada(temporada, series_id, respostas[series_id])
+        corridas = selecionar_corridas(respostas[series_id], series_id)
+        agendas_por_corrida = {}
+        for corrida in corridas:
+            if isinstance(corrida, dict) and agenda_tem_horarios_duplicados(corrida.get("schedule") or []):
+                try:
+                    agenda = obter_agenda_corrida(corrida, baixar)
+                except Exception as erro:  # noqa: BLE001
+                    print(
+                        f"{categoria}: mantendo todas as sessões do feed básico "
+                        f"para {corrida.get('race_name')}: {erro}"
+                    )
+                    continue
+                agendas_por_corrida[corrida.get("race_id")] = mesclar_agendas(
+                    corrida.get("schedule") or [], agenda
+                )
+
+        dados = extrair_temporada(
+            temporada, series_id, respostas[series_id], agendas_por_corrida
+        )
         caminho = saida / arquivo
         preservadas = preservar_sessoes_temporada_anterior(dados, ler_existente(caminho) or {})
         print(f"{categoria}: sessões provisórias recuperadas: {preservadas}")

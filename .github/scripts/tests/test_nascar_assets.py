@@ -14,6 +14,26 @@ CALENDARIOS = {
 
 
 class NascarAssetsTest(unittest.TestCase):
+    def test_horario_corrigido_de_nashville_sem_apagar_sessoes(self):
+        cup = json.loads((ASSETS / "nascar_cup_calendar.json").read_text(encoding="utf-8"))
+        nashville = next(e for e in cup["etapas"] if e["nomeEvento"] == "Cracker Barrel 400")
+        horarios = {s["nome"]: s["horario"] for s in nashville["sessoes"]}
+        self.assertEqual(horarios["Practice"], "17:30")
+        self.assertEqual(horarios["Qualifying (Impound)"], "18:40")
+
+        self.assertEqual(len(nashville["sessoes"]), 3)
+
+        xfinity = json.loads((ASSETS / "nascar_xfinity_calendar.json").read_text(encoding="utf-8"))
+        cuervo = next(e for e in xfinity["etapas"] if e["nomeEvento"] == "Cuervo 300")
+        self.assertEqual(
+            [s["nome"] for s in cuervo["sessoes"]],
+            ["Practice", "Qualifying (Impound)", "Practice (Impound)", "Corrida"],
+        )
+        self.assertEqual(
+            [s["horario"] for s in cuervo["sessoes"]],
+            ["17:30", "14:30", "14:30", "18:30"],
+        )
+
     def test_calendarios_nascar_incluem_etapas_e_sessoes(self):
         for arquivo, categoria in CALENDARIOS.items():
             with self.subTest(categoria=categoria):

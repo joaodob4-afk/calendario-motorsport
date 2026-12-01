@@ -132,6 +132,29 @@ class AtualizadorWecTest(unittest.TestCase):
         self.assertEqual(sessoes["Corrida"]["horario"], "11:00")
         self.assertEqual(sessoes["Corrida"]["data"], "12/06/2027")
 
+    def test_preserva_ordem_oficial_quando_warmup_nao_tem_horario(self):
+        html = pagina(
+            "24 Hours of Le Mans",
+            "From 6 to 13 June 2027",
+            "WEC 24 Hours of Le Mans 2027",
+            [
+                ("Warm-up - 24 Hours of Le Mans", "2027-06-12T09:00:00+02:00"),
+                ("Race - 24 Hours of Le Mans", "2027-06-12T16:00:00+02:00"),
+            ],
+        ).replace(
+            "</body>",
+            "<p>June 12th Warm-up TBC</p><p>June 12th Race 04:00 PM</p></body>",
+        )
+        etapa = wec.ler_etapa("24-hours-of-le-mans-2027", html)
+        self.assertEqual(
+            [sessao["nome"] for sessao in etapa["sessoes"]],
+            ["Warm-up", "Corrida"],
+        )
+        self.assertEqual(
+            [sessao["horario"] for sessao in etapa["sessoes"]],
+            ["A confirmar", "11:00"],
+        )
+
     def test_periodo_vem_do_texto_logo_depois_do_titulo(self):
         etapa = wec.ler_etapa("6-hours-of-barcelona-2026", HTML_BARCELONA)
 
@@ -385,6 +408,13 @@ class CalendarioWecEmbutidoTest(unittest.TestCase):
             anterior = inicio
             self.assertTrue(e["circuito"].strip())
             self.assertTrue(e["pais"].strip())
+
+    def test_le_mans_mantem_warmup_antes_da_corrida(self):
+        etapa = next(e for e in self.dados["etapas"] if e["circuito"] == "Circuit de la Sarthe")
+        sessoes = etapa["sessoes"]
+        nomes = [sessao["nome"] for sessao in sessoes]
+        self.assertLess(nomes.index("Warm-up"), nomes.index("Corrida"))
+        self.assertEqual(sessoes[-1]["nome"], "Corrida")
 
     def test_sessoes_validas_e_perto_do_periodo(self):
         for e in self.dados["etapas"]:
