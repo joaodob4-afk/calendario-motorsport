@@ -31,7 +31,6 @@ class F1Activity : AppCompatActivity() {
     private val branco: Int get() = estilo.textoPrincipal
     private val cinza: Int get() = estilo.textoSuave
     private val linhaCinza: Int get() = estilo.borda
-    private val fundoCard: Int get() = estilo.superficie
     private val fundoCorrida: Int get() = estilo.fundoCorrida
 
     // Apesar do nome, é o fuso atual do aparelho (os horários da F1 vêm em UTC).
@@ -660,21 +659,6 @@ class F1Activity : AppCompatActivity() {
         }
     }
 
-    private fun adicionarSeparador() {
-        val separador = View(this).apply {
-            setBackgroundColor(linhaCinza)
-        }
-
-        conteudo.addView(
-            separador,
-            LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                dp(1)
-            ).apply {
-                bottomMargin = dp(16)
-            }
-        )
-    }
 
     private fun adicionarGrupoDia(data: LocalDate) {
         val titulo = data.format(
