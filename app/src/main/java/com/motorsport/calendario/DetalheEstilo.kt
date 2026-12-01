@@ -279,16 +279,26 @@ internal class DetalheEstilo(private val tela: Activity, val categoria: String) 
         nome: String,
         horario: String,
         destaque: Boolean,
-        provisorio: Boolean = false
-    ) {
+        provisorio: Boolean = false,
+        selecionadaAviso: Boolean = false
+    ): View {
         val linha = LinearLayout(tela).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(14f), dp(10f), dp(14f), dp(10f))
             background = GradientDrawable().apply {
                 cornerRadius = dp(10f).toFloat()
-                setColor(if (destaque) fundoCorrida else superficie)
-                setStroke(dp(if (destaque) 1.5f else 1f), if (destaque) corDeDestaque else borda)
+                setColor(
+                    when {
+                        selecionadaAviso -> ColorUtils.blendARGB(superficie, cor, 0.28f)
+                        destaque -> fundoCorrida
+                        else -> superficie
+                    }
+                )
+                setStroke(
+                    dp(if (selecionadaAviso) 2.5f else if (destaque) 1.5f else 1f),
+                    if (selecionadaAviso || destaque) corDeDestaque else borda
+                )
             }
         }
 
@@ -342,6 +352,7 @@ internal class DetalheEstilo(private val tela: Activity, val categoria: String) 
                 LinearLayout.LayoutParams.WRAP_CONTENT
             ).apply { bottomMargin = dp(6f) }
         )
+        return linha
     }
 
     /** Texto do selo do cartão: HOJE, AMANHÃ, "N DIAS", EM ANDAMENTO ou FINALIZADA. */
