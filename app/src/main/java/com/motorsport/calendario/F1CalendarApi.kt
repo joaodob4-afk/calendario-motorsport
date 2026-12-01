@@ -507,6 +507,25 @@ object F1CalendarApi {
         }
     }
 
+    // Usado apenas como último recurso quando as APIs da F1 falham e o cache está antigo.
+    private fun baixarTexto(endereco: String): String {
+        var conexao: HttpURLConnection? = null
+        try {
+            conexao = URL(endereco).openConnection() as HttpURLConnection
+            conexao.connectTimeout = 10000
+            conexao.readTimeout = 10000
+            conexao.requestMethod = "GET"
+            conexao.setRequestProperty("User-Agent", "CalendarioMotorsport/1.0")
+            conexao.setRequestProperty("Accept", "application/json")
+            if (conexao.responseCode != HttpURLConnection.HTTP_OK) {
+                throw java.io.IOException("HTTP ${conexao.responseCode}")
+            }
+            return conexao.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
+        } finally {
+            conexao?.disconnect()
+        }
+    }
+
     private data class RespostaCalendarioF1(
         val texto: String?,
         val etag: String?,
