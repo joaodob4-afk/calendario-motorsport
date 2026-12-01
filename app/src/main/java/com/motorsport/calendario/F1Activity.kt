@@ -240,7 +240,7 @@ class F1Activity : AppCompatActivity() {
 
         if (!circuitId.isNullOrBlank()) {
             val selecionada = try {
-                buscarCorridaPorCircuito(circuitId)
+                buscarCorridaPorCircuito(circuitId, corridaTexto)
             } catch (e: Exception) {
                 registrarFalha("F1Activity.buscarCorridaSelecionada", e)
                 null
@@ -250,13 +250,27 @@ class F1Activity : AppCompatActivity() {
                 corridaEhProxima = false
                 return selecionada
             }
+
+            // Uma etapa escolhida não pode ser substituída silenciosamente pela próxima corrida.
+            corridaEhProxima = false
+            return corridaTexto?.let {
+                try {
+                    JSONObject(it)
+                } catch (e: Exception) {
+                    registrarFalha("F1Activity.buscarCorridaSelecionada", e)
+                    null
+                }
+            }
         }
 
         corridaEhProxima = true
         return buscarProximaCorrida()
     }
 
-    private fun buscarCorridaPorCircuito(circuitId: String): JSONObject? {
+    private fun buscarCorridaPorCircuito(
+        circuitId: String,
+        corridaTexto: String?
+    ): JSONObject? {
         val resposta = requisitarJson(
             "https://api.jolpi.ca/ergast/f1/current/races/?limit=100"
         )
@@ -265,18 +279,16 @@ class F1Activity : AppCompatActivity() {
             .getJSONObject("MRData")
             .getJSONObject("RaceTable")
             .getJSONArray("Races")
-
-        for (i in 0 until races.length()) {
-            val race = races.getJSONObject(i)
-            val id = race.optJSONObject("Circuit")
-                ?.optString("circuitId", "") ?: ""
-
-            if (id.equals(circuitId, ignoreCase = true)) {
-                return race
+        val resumo = corridaTexto?.let {
+            try {
+                JSONObject(it)
+            } catch (e: Exception) {
+                registrarDescarte("F1Activity.buscarCorridaPorCircuito", e)
+                null
             }
         }
 
-        return null
+        return F1CalendarApi.encontrarCorridaCorrespondente(races, circuitId, resumo)
     }
 
     private fun buscarProximaCorrida(): JSONObject? {

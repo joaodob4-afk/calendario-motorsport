@@ -1,6 +1,7 @@
 package com.motorsport.calendario
 
 import android.content.Context
+import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -281,6 +282,70 @@ class F1CachePreservationTest {
             .getJSONObject(0)
 
         assertFalse(corrida.has("FirstPractice"))
+    }
+
+    @Test
+    fun fallbackDaF1EncontraEtapaQuandoIdsDeCircuitoDiferem() {
+        val corridas = JSONArray(
+            """[
+                {
+                    "season":"2026",
+                    "round":"5",
+                    "Circuit":{
+                        "circuitId":"albert_park",
+                        "Location":{"locality":"Melbourne","country":"Australia"}
+                    }
+                }
+            ]"""
+        )
+        val resumo = JSONObject(
+            """{
+                "season":"2026",
+                "round":"5",
+                "Circuit":{
+                    "circuitId":"circuit_5jHWvmoM",
+                    "Location":{"locality":"Melbourne","country":"Australia"}
+                }
+            }"""
+        )
+
+        val resultado = F1CalendarApi.encontrarCorridaCorrespondente(
+            corridas, "circuit_5jHWvmoM", resumo
+        )
+
+        assertEquals("5", resultado?.optString("round"))
+        assertEquals("albert_park", resultado?.getJSONObject("Circuit")?.optString("circuitId"))
+    }
+
+    @Test
+    fun fallbackDaF1NaoConfundeRodadasDeTemporadasDiferentes() {
+        val corridas = JSONArray(
+            """[
+                {
+                    "season":"2026",
+                    "round":"1",
+                    "Circuit":{
+                        "circuitId":"albert_park",
+                        "Location":{"locality":"Melbourne","country":"Australia"}
+                    }
+                }
+            ]"""
+        )
+        val resumo = JSONObject(
+            """{
+                "season":"2027",
+                "round":"1",
+                "Circuit":{
+                    "circuitId":"circuit_5jHWvmoM",
+                    "Location":{"locality":"Melbourne","country":"Australia"}
+                }
+            }"""
+        )
+
+        assertEquals(
+            null,
+            F1CalendarApi.encontrarCorridaCorrespondente(corridas, "circuit_5jHWvmoM", resumo)
+        )
     }
 
 }
