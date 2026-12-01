@@ -267,6 +267,44 @@ class AtualizarNascarTest(unittest.TestCase):
         )
         self.assertEqual(len(sessoes), 4)
 
+    def test_falha_na_agenda_preserva_sessoes_sem_horario_e_nao_quebra_ordenacao(self):
+        dados = {
+            "etapas": [{
+                "nomeEvento": "Etapa teste",
+                "circuito": "Pista teste",
+                "inicio": "30/05/2026",
+                "fim": "31/05/2026",
+                "sessoes": [
+                    {"nome": "Corrida", "data": "31/05/2026", "horario": "20:00"},
+                ],
+            }]
+        }
+        existente = {
+            "etapas": [{
+                "nomeEvento": "Etapa teste",
+                "circuito": "Pista teste",
+                "sessoes": [
+                    {"nome": "Garage Hours", "data": "31/05/2026", "horario": "A confirmar"},
+                    {"nome": "Driver Meeting", "data": "31/05/2026", "horario": ""},
+                    {"nome": "Practice", "data": "30/05/2026", "horario": "17:30"},
+                ],
+            }]
+        }
+
+        preservar_sessoes_publicadas_sem_agenda(
+            dados, existente, {"Etapa teste"}
+        )
+
+        sessoes = dados["etapas"][0]["sessoes"]
+        self.assertEqual(
+            [item["nome"] for item in sessoes],
+            ["Practice", "Corrida", "Garage Hours", "Driver Meeting"],
+        )
+        self.assertEqual(
+            [item["horario"] for item in sessoes[-2:]],
+            ["A confirmar", ""],
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
