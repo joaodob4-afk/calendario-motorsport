@@ -275,7 +275,7 @@ abstract class FormulaJuniorActivity : AppCompatActivity() {
         )
 
         var dataAtual: String? = null
-        val acoes = sessoesOrdenadas.map { preparada ->
+        val acoes: List<() -> Unit> = sessoesOrdenadas.map { preparada ->
             val sessao = preparada.sessao
             val dataSessao = formatarDiaPorExtenso(preparada.data, sessao.data)
                 .ifBlank { sessao.data }
