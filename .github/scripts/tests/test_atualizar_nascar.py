@@ -126,7 +126,7 @@ class AtualizarNascarTest(unittest.TestCase):
         sessoes = dados["etapas"][0]["sessoes"]
         self.assertEqual([s["horario"] for s in sessoes], ["17:30", "18:40", "20:00"])
 
-    def test_agenda_com_horarios_duplicados_e_rejeitada_sem_fonte_secundaria(self):
+    def test_preserva_sessoes_com_mesmo_horario_sem_fonte_secundaria(self):
         cup = [corrida("Etapa", "Pista", [
             sessao("Practice", 1, "2026-05-30T21:40:00Z"),
             sessao("Qualifying", 2, "2026-05-30T21:40:00Z"),
