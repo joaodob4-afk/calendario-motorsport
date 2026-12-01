@@ -19,5 +19,17 @@ class PreparadorDeSessoesTest {
         val resultado = PreparadorDeSessoes.ordenar(sessoes, { runCatching { formato.parse(it.data) }.getOrNull() }, { it.horario })
         assertEquals(listOf("Com data", "Sem data"), resultado.map { it.sessao.nome })
     }
+    @Test fun ordenaPorDiaSemMoverSessoesSemHorarioDaOrdemPublicada() {
+        val formato = SimpleDateFormat("dd/MM/yyyy", Locale.US)
+        val sessoes = listOf(
+            Sessao("Warm-up", "12/06/2027", "A confirmar"),
+            Sessao("Corrida", "12/06/2027", "11:00")
+        )
+        val resultado = PreparadorDeSessoes.ordenarPorDataPreservandoOrdem(sessoes) {
+            formato.parse(it.data)
+        }
+        assertEquals(listOf("Warm-up", "Corrida"), resultado.map { it.sessao.nome })
+    }
+
     private data class Sessao(val nome: String, val data: String, val horario: String)
 }
