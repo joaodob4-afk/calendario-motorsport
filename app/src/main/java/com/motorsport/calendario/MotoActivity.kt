@@ -2,16 +2,14 @@ package com.motorsport.calendario
 
 import android.graphics.Typeface
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
-import java.text.SimpleDateFormat
-import java.util.Date
-import android.os.Handler
-import android.os.Looper
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
