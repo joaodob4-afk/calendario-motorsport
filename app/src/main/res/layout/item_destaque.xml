@@ -136,8 +136,7 @@
 
         <!-- Sessão em andamento ou a próxima. Some quando não há horário confirmado.
              Só a tela inicial preenche; nas telas de categoria fica escondido.
-             Rótulo na largura toda; abaixo, texto (60%) e hora (40%) por peso, para o
-             AjusteDeTexto saber quanto espaço cada texto tem. -->
+             Rótulo na largura toda; abaixo, texto (60%) e hora (40%) por peso. -->
         <LinearLayout
             android:id="@+id/destaqueBlocoSessao"
             android:layout_width="match_parent"
