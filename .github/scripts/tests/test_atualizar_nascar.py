@@ -6,7 +6,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from atualizar_nascar import (
-    extrair_temporada, converter_instante, selecionar_corridas, atualizar
+    extrair_temporada, converter_instante, selecionar_corridas, atualizar,
+    preservar_sessoes_publicadas_sem_agenda
 )
 
 
@@ -221,6 +222,50 @@ class AtualizarNascarTest(unittest.TestCase):
                 "nascar_truck_calendar.json",
             ):
                 self.assertTrue((Path(pasta) / arquivo).is_file())
+
+
+    def test_falha_na_agenda_detalhada_preserva_horarios_e_sessoes_publicados(self):
+        dados = {
+            "etapas": [{
+                "nomeEvento": "Cracker Barrel 400",
+                "circuito": "Nashville Superspeedway",
+                "inicio": "30/05/2026",
+                "fim": "31/05/2026",
+                "sessoes": [
+                    {"nome": "Practice", "data": "30/05/2026", "horario": "18:40"},
+                    {"nome": "Qualifying (Impound)", "data": "30/05/2026", "horario": "18:40"},
+                    {"nome": "Corrida", "data": "31/05/2026", "horario": "20:00"},
+                ],
+            }]
+        }
+        existente = {
+            "etapas": [{
+                "nomeEvento": "Cracker Barrel 400",
+                "circuito": "Nashville Superspeedway",
+                "sessoes": [
+                    {"nome": "Practice", "data": "30/05/2026", "horario": "17:30"},
+                    {"nome": "Qualifying (Impound)", "data": "30/05/2026", "horario": "18:40"},
+                    {"nome": "Corrida", "data": "31/05/2026", "horario": "20:00"},
+                    {"nome": "Garage Hours", "data": "31/05/2026", "horario": "17:00"},
+                ],
+            }]
+        }
+
+        preservadas = preservar_sessoes_publicadas_sem_agenda(
+            dados, existente, {"Cracker Barrel 400"}
+        )
+
+        sessoes = dados["etapas"][0]["sessoes"]
+        self.assertEqual(preservadas, 3)
+        self.assertEqual(
+            [(s["nome"], s["horario"]) for s in sessoes if s["nome"] == "Practice"],
+            [("Practice", "17:30")],
+        )
+        self.assertIn(
+            ("Garage Hours", "17:00"),
+            [(s["nome"], s["horario"]) for s in sessoes],
+        )
+        self.assertEqual(len(sessoes), 4)
 
 
 if __name__ == "__main__":
