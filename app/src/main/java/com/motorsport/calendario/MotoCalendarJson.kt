@@ -127,7 +127,14 @@ internal object MotoCalendarJson {
                         // A data da sessão precisa ser válida.
                         LocalDate.parse(data, formatoData)
 
-                        sessoes.add(MotoSession(nome = nome, data = data, horario = horario))
+                        sessoes.add(
+                            MotoSession(
+                                nome = nome,
+                                data = data,
+                                horario = horario,
+                                provisorio = sessao.optBoolean("provisorio", false)
+                            )
+                        )
                     }
                 }
 
