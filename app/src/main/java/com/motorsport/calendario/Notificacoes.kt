@@ -14,6 +14,7 @@ import android.os.Build
 import android.provider.Settings
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import kotlin.math.abs
 
 /** Canal, permissão e exibição das notificações do app. */
 internal object Notificacoes {
@@ -26,9 +27,59 @@ internal object Notificacoes {
     private const val ARQUIVO_PERMISSAO = "permissao_notificacoes"
     private const val CHAVE_JA_PEDIU = "ja_pediu"
 
+    private const val ARQUIVO_AVISOS_EXIBIDOS = "avisos_sessoes_exibidos"
+    private const val PREFIXO_ULTIMO_AVISO = "sessao:"
+    private const val INTERVALO_ANTI_DUPLICIDADE_MS = 2 * 60 * 1000L
+    private const val RETENCAO_AVISOS_MS = 24 * 60 * 60 * 1000L
+
     /** Falso se o usuário (ou o Android 13+, antes do primeiro pedido) bloqueou as notificações. */
     fun permitidas(context: Context): Boolean =
         NotificationManagerCompat.from(context.applicationContext).areNotificationsEnabled()
+
+    /**
+     * Evita que alarmes atrasados ou entregues juntos mostrem várias notificações da mesma sessão.
+     * A gravação é sincronizada e persistente para cobrir receptores executados em paralelo.
+     * Alertas legítimos da mesma sessão continuam permitidos quando chegam em momentos distintos.
+     */
+    @Synchronized
+    internal fun podeExibirAvisoDaSessao(
+        context: Context,
+        categoria: String,
+        local: String,
+        nomeSessao: String,
+        inicioMs: Long,
+        agoraMs: Long = System.currentTimeMillis()
+    ): Boolean {
+        if (inicioMs <= 0L || nomeSessao.isBlank()) return false
+
+        val chave = PREFIXO_ULTIMO_AVISO + listOf(
+            Formatacao.normalizar(categoria),
+            Formatacao.normalizar(local),
+            Formatacao.normalizar(nomeSessao),
+            inicioMs.toString()
+        ).joinToString("|")
+
+        val preferencias = context.applicationContext.getSharedPreferences(
+            ARQUIVO_AVISOS_EXIBIDOS,
+            Context.MODE_PRIVATE
+        )
+        val ultimoAviso = preferencias.getLong(chave, 0L)
+
+        if (ultimoAviso > 0L && abs(agoraMs - ultimoAviso) < INTERVALO_ANTI_DUPLICIDADE_MS) {
+            return false
+        }
+
+        val editor = preferencias.edit().putLong(chave, agoraMs)
+        preferencias.all.forEach { (chaveSalva, valor) ->
+            if (chaveSalva.startsWith(PREFIXO_ULTIMO_AVISO) &&
+                valor is Long &&
+                agoraMs - valor > RETENCAO_AVISOS_MS
+            ) {
+                editor.remove(chaveSalva)
+            }
+        }
+        return editor.commit()
+    }
 
     /** A partir do Android 13 é preciso pedir permissão em tempo de uso. */
     fun precisaPedirPermissao(context: Context): Boolean =
