@@ -44,6 +44,7 @@ abstract class FormulaJuniorActivity : AppCompatActivity() {
     private val formatoDiaMes by lazy { SimpleDateFormat(getString(R.string.formato_dia_mes), idioma) }
 
     private lateinit var conteudo: LinearLayout
+    private lateinit var scrollView: ScrollView
     private val executorCarregamento = Executors.newSingleThreadExecutor()
     private val handlerPrincipal = Handler(Looper.getMainLooper())
     private val renderizadorDeSessoes = RenderizadorDeSessoes(handlerPrincipal, podeContinuar = { !isFinishing && !isDestroyed })
@@ -160,7 +161,7 @@ abstract class FormulaJuniorActivity : AppCompatActivity() {
             }
         )
 
-        val scrollView = ScrollView(this).apply {
+        scrollView = ScrollView(this).apply {
             isFillViewport = true
             setPadding(dp(18), 0, dp(18), 0)
             clipToPadding = false
@@ -333,7 +334,22 @@ abstract class FormulaJuniorActivity : AppCompatActivity() {
                 Hora.deTexto(this, it)
             }
         }
-        estilo.sessao(conteudo, nomeExibido, horario, corridaPrincipal)
+        val selecionada = SelecaoDeSessaoAvisada.corresponde(
+            this,
+            nomeOriginal,
+            sessao.data,
+            sessao.horario,
+            intent.getStringExtra(AgendadorDeAvisos.EXTRA_NOME).orEmpty(),
+            intent.getLongExtra(AgendadorDeAvisos.EXTRA_INICIO_MS, 0L)
+        )
+        val linha = estilo.sessao(
+            conteudo,
+            nomeExibido,
+            horario,
+            corridaPrincipal,
+            selecionadaAviso = selecionada
+        )
+        if (selecionada) scrollView.post { scrollView.smoothScrollTo(0, linha.top) }
     }
     private fun adicionarTexto(
         texto: String,
