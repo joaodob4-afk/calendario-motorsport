@@ -176,6 +176,35 @@ class PreservacaoTemporadaAnteriorTest(unittest.TestCase):
             ],
         )
 
+    def test_preserva_horarios_de_sessoes_com_nomes_repetidos_por_ocorrencia(self):
+        anterior = {
+            "temporada": 2025,
+            "etapas": [{
+                "circuito": "Pista oval", "pais": "Estados Unidos", "inicio": "01/06/2025",
+                "sessoes": [
+                    {"nome": "Corrida", "data": "01/06/2025", "horario": "14:00"},
+                    {"nome": "Corrida", "data": "02/06/2025", "horario": "18:00"},
+                ],
+            }],
+        }
+        novo = {
+            "temporada": 2026,
+            "etapas": [{
+                "circuito": "Pista oval", "pais": "Estados Unidos", "inicio": "07/06/2026",
+                "sessoes": [
+                    {"nome": "Corrida", "data": "07/06/2026", "horario": "A confirmar"},
+                    {"nome": "Corrida", "data": "08/06/2026", "horario": "A confirmar"},
+                ],
+            }],
+        }
+
+        total = u.preservar_sessoes_temporada_anterior(novo, anterior)
+
+        sessoes = novo["etapas"][0]["sessoes"]
+        self.assertEqual(total, 2)
+        self.assertEqual([s["horario"] for s in sessoes], ["14:00", "18:00"])
+        self.assertTrue(all(s.get("provisorio") for s in sessoes))
+
     def test_horario_oficial_atual_tem_prioridade_sobre_o_anterior(self):
         anterior = {
             "temporada": 2025,
