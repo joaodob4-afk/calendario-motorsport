@@ -32,14 +32,24 @@ class NascarAssetsTest(unittest.TestCase):
 
         xfinity = json.loads((ASSETS / "nascar_xfinity_calendar.json").read_text(encoding="utf-8"))
         cuervo = next(e for e in xfinity["etapas"] if e["nomeEvento"] == "Cuervo 300")
-        self.assertEqual(
-            [s["nome"] for s in cuervo["sessoes"]],
-            ["Practice", "Qualifying (Impound)", "Practice (Impound)", "Corrida"],
-        )
-        self.assertEqual(
-            [s["horario"] for s in cuervo["sessoes"]],
-            ["17:30", "14:30", "14:30", "18:30"],
-        )
+        sessoes_cuervo = cuervo["sessoes"]
+        nomes_cuervo = [s["nome"] for s in sessoes_cuervo]
+        for nome in ("Practice", "Qualifying (Impound)", "Practice (Impound)", "Corrida"):
+            self.assertIn(nome, nomes_cuervo)
+
+        # O feed oficial também contém atividades de equipe e de pista.
+        # Validamos os horários das sessões principais sem exigir que outras
+        # atividades sejam removidas do calendário.
+        for nome, horario in (
+            ("Practice", "17:30"),
+            ("Qualifying (Impound)", "14:30"),
+            ("Practice (Impound)", "14:30"),
+            ("Corrida", "18:30"),
+        ):
+            with self.subTest(sessao=nome):
+                self.assertTrue(
+                    any(s["nome"] == nome and s["horario"] == horario for s in sessoes_cuervo)
+                )
 
     def test_calendarios_nascar_incluem_etapas_e_sessoes(self):
         for arquivo, categoria in CALENDARIOS.items():
