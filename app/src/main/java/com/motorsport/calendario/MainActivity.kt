@@ -35,6 +35,9 @@ class MainActivity : AppCompatActivity() {
     /** Diferente de vazio enquanto a tela de detalhe de uma categoria está aberta. */
     private var categoriaAtual = ""
 
+    /** Destino de uma notificação, processado assim que os calendários locais terminarem de carregar. */
+    private var avisoPendente: Intent? = null
+
     data class Etapa(
         val categoria: String,
         val pais: String,
@@ -279,9 +282,73 @@ class MainActivity : AppCompatActivity() {
 
         mostrarMenu()
 
+        if (intent.getBooleanExtra(AgendadorDeAvisos.EXTRA_ABRIR_AVISO, false)) {
+            avisoPendente = Intent(intent)
+        }
+
         savedInstanceState?.getString(CHAVE_CATEGORIA)
             ?.takeIf { it.isNotEmpty() }
             ?.let { abrirCategoria(it) }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+
+        if (intent.getBooleanExtra(AgendadorDeAvisos.EXTRA_ABRIR_AVISO, false)) {
+            avisoPendente = Intent(intent)
+            processarAvisoPendente()
+        }
+    }
+
+    /** Abre o evento correspondente ao aviso depois que a leitura dos calendários terminar. */
+    private fun processarAvisoPendente() {
+        if (carregandoCalendarios) return
+        val aviso = avisoPendente ?: return
+        avisoPendente = null
+
+        val categoria = aviso.getStringExtra(AgendadorDeAvisos.EXTRA_CATEGORIA).orEmpty()
+        val local = aviso.getStringExtra(AgendadorDeAvisos.EXTRA_LOCAL).orEmpty()
+        val evento = aviso.getStringExtra(AgendadorDeAvisos.EXTRA_EVENTO).orEmpty()
+        val inicioMs = aviso.getLongExtra(AgendadorDeAvisos.EXTRA_INICIO_MS, 0L)
+
+        if (categoria.isBlank() || inicioMs <= 0L) return
+
+        val dataAvisada = java.time.Instant.ofEpochMilli(inicioMs)
+            .atZone(PlanoDeAvisos.BRASILIA)
+            .toLocalDate()
+
+        val candidatas = todasEtapas.filter { etapa ->
+            if (etapa.categoria != categoria) return@filter false
+            val inicio = parseDataSegura(etapa.dataInicio) ?: return@filter false
+            val fim = parseDataSegura(etapa.dataFim) ?: inicio
+            !dataAvisada.isBefore(inicio) && !dataAvisada.isAfter(fim)
+        }
+
+        val porEvento = if (evento.isBlank()) emptyList() else candidatas.filter {
+            it.nomeEvento.equals(evento, ignoreCase = true)
+        }
+        val porLocal = if (local.isBlank()) emptyList() else candidatas.filter { etapa ->
+            listOf(etapa.local, etapa.circuito).any { nome ->
+                nome.isNotBlank() && (
+                    nome.equals(local, ignoreCase = true) ||
+                        nome.contains(local, ignoreCase = true) ||
+                        local.contains(nome, ignoreCase = true)
+                    )
+            }
+        }
+
+        val etapa = porEvento.singleOrNull()
+            ?: porLocal.singleOrNull()
+            ?: candidatas.singleOrNull()
+
+        if (etapa != null) {
+            categoriaAtual = ""
+            abrirEtapa(etapa)
+        } else {
+            // Se o calendário mudou desde o agendamento, não abre um evento possivelmente errado.
+            abrirCategoria(categoria)
+        }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -371,6 +438,8 @@ class MainActivity : AppCompatActivity() {
                     montarChipsDeCategoria()
                     mostrarEtapas(animar = true)
                 }
+
+                processarAvisoPendente()
 
                 if (baixar) baixarCalendariosNovos()
             }

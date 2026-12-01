@@ -23,6 +23,7 @@ internal object AgendadorDeAvisos {
     const val EXTRA_INICIO_MS = "inicio_ms"
     const val EXTRA_CODIGO = "codigo"
     const val EXTRA_NA_HORA = "na_hora_de_comecar"
+    const val EXTRA_ABRIR_AVISO = "abrir_aviso_sessao"
 
     private const val ARQUIVO = "avisos_agendados"
     private const val CHAVE_CODIGOS = "codigos"

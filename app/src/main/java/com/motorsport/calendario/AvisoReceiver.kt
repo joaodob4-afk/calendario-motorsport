@@ -65,7 +65,16 @@ class AvisoReceiver : BroadcastReceiver() {
             .joinToString(" · ")
         val texto = "${nomeParaExibir(context, nome)} · ${textoDeAntecedencia(context, minutos)}"
 
-        Notificacoes.mostrar(context, codigo, titulo.ifBlank { nomeParaExibir(context, nome) }, texto)
+        Notificacoes.mostrar(
+            context,
+            codigo,
+            titulo.ifBlank { nomeParaExibir(context, nome) },
+            texto,
+            categoria = categoria,
+            local = local,
+            evento = evento,
+            inicioMs = inicioMs
+        )
     }
 
     /** Em inglês, traduz o nome da sessão só para exibir. */
