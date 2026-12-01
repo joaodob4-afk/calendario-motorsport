@@ -38,6 +38,8 @@ class MotoCalendarActivity : AppCompatActivity() {
             }
         )
 
+        val eventos = MotoCalendarJson.carregar(this, classe)
+
         val layout =
             LinearLayout(this).apply {
 
@@ -78,7 +80,7 @@ class MotoCalendarActivity : AppCompatActivity() {
             TextView(this).apply {
 
                 text =
-                    getString(R.string.categoria_calendario, classe.tituloGrande, MotoCalendarJson.carregar(this@MotoCalendarActivity, classe).firstOrNull()?.inicio?.takeLast(4) ?: java.time.LocalDate.now().year)
+                    getString(R.string.categoria_calendario, classe.tituloGrande, eventos.firstOrNull()?.inicio?.takeLast(4) ?: java.time.LocalDate.now().year)
 
                 textSize = 27f
 
@@ -104,7 +106,7 @@ class MotoCalendarActivity : AppCompatActivity() {
         )
 
         for (
-            evento in MotoCalendarJson.carregar(this, classe)
+            evento in eventos
         ) {
 
             adicionarEtapa(
