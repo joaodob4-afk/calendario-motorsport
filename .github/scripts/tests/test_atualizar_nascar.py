@@ -136,6 +136,20 @@ class AtualizarNascarTest(unittest.TestCase):
         self.assertEqual([s["nome"] for s in sessoes], ["Practice", "Qualifying"])
         self.assertEqual([s["horario"] for s in sessoes], ["18:40", "18:40"])
 
+    def test_mescla_agendas_sem_perder_sessao_ausente_na_fonte_detalhada(self):
+        import atualizar_nascar
+        basica = [
+            sessao("Practice", 1, "2026-07-04T17:30:00Z"),
+            {**sessao("Qualifying", 2, "2026-07-04T18:00:00Z"), "notes": "Canceled"},
+        ]
+        detalhada = [
+            sessao("Practice", 1, "2026-07-04T17:00:00Z"),
+        ]
+        mesclada = atualizar_nascar.mesclar_agendas(basica, detalhada)
+        self.assertEqual([s["event_name"] for s in mesclada], ["Practice", "Qualifying"])
+        self.assertEqual(mesclada[0]["start_time_utc"], "2026-07-04T17:00:00Z")
+        self.assertEqual(mesclada[1]["notes"], "Canceled")
+
     def test_agenda_secundaria_preserva_sessoes_canceladas_e_postergadas(self):
         import atualizar_nascar
         corrida_teste = {"race_id": 99, "race_name": "Teste"}
