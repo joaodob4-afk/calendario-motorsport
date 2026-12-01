@@ -46,6 +46,7 @@
     <string name="etapa">ETAPA</string>
     <string name="programacao">PROGRAMAÇÃO</string>
     <string name="horarios_indisponiveis">Os horários desta etapa ainda não estão disponíveis.</string>
+    <string name="horario_provisorio">Horário provisório</string>
     <string name="grande_premio_nome">Grande Prêmio</string>
     <string name="grande_premio_titulo">GRANDE PRÊMIO</string>
     <string name="sessao_treino_livre_1">TREINO LIVRE 1</string>
