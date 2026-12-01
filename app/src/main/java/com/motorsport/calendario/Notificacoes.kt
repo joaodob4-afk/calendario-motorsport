@@ -148,6 +148,7 @@ internal object Notificacoes {
         categoria: String? = null,
         local: String? = null,
         evento: String? = null,
+        nomeSessao: String? = null,
         inicioMs: Long = 0L
     ) {
         val app = context.applicationContext
@@ -166,6 +167,7 @@ internal object Notificacoes {
                 putExtra(AgendadorDeAvisos.EXTRA_CATEGORIA, categoria)
                 putExtra(AgendadorDeAvisos.EXTRA_LOCAL, local.orEmpty())
                 putExtra(AgendadorDeAvisos.EXTRA_EVENTO, evento.orEmpty())
+                putExtra(AgendadorDeAvisos.EXTRA_NOME, nomeSessao.orEmpty())
                 putExtra(AgendadorDeAvisos.EXTRA_INICIO_MS, inicioMs)
             }
         }
