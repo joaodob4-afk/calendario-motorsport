@@ -74,21 +74,42 @@ internal class FonteDeCalendario<T>(
         Thread {
             var gravou = false
             var conexao: HttpURLConnection? = null
+            val preferencias = app.getSharedPreferences(PREFERENCIAS_HTTP, Context.MODE_PRIVATE)
+            val chave = urlJson.hashCode().toString()
+            val agora = System.currentTimeMillis()
+            val ultimaVerificacao = preferencias.getLong("$chave.verificado_em", 0L)
+
+            // Evita repetir downloads/consultas em toda abertura do app. Após o intervalo,
+            // a fonte é revalidada com ETag/Last-Modified, baixando o JSON só quando mudou.
+            if (agora - ultimaVerificacao < INTERVALO_REVALIDACAO_MS) return@Thread
 
             try {
                 conexao = URL(urlJson).openConnection() as HttpURLConnection
                 conexao.connectTimeout = 10000
                 conexao.readTimeout = 10000
                 conexao.requestMethod = "GET"
-                conexao.setRequestProperty("Cache-Control", "no-cache")
                 conexao.setRequestProperty("Accept", "application/json")
 
-                if (conexao.responseCode == HttpURLConnection.HTTP_OK) {
-                    val texto = conexao.inputStream
-                        .bufferedReader(Charsets.UTF_8)
-                        .use { it.readText() }
+                preferencias.getString("$chave.etag", null)?.let {
+                    conexao.setRequestProperty("If-None-Match", it)
+                }
+                preferencias.getString("$chave.modificado_em", null)?.let {
+                    conexao.setRequestProperty("If-Modified-Since", it)
+                }
 
-                    gravou = gravarCacheBaixado(app, texto)
+                when (conexao.responseCode) {
+                    HttpURLConnection.HTTP_NOT_MODIFIED -> {
+                        // A cópia local continua atual; só renovamos o momento da verificação.
+                        salvarValidadores(preferencias, chave, conexao, agora)
+                    }
+                    HttpURLConnection.HTTP_OK -> {
+                        val texto = conexao.inputStream
+                            .bufferedReader(Charsets.UTF_8)
+                            .use { it.readText() }
+
+                        gravou = gravarCacheBaixado(app, texto)
+                        if (gravou) salvarValidadores(preferencias, chave, conexao, agora)
+                    }
                 }
             } catch (e: Exception) {
                 registrarFalha("$nome.atualizar", e)
@@ -111,6 +132,26 @@ internal class FonteDeCalendario<T>(
                 }
             }
         }.start()
+    }
+
+    private fun salvarValidadores(
+        preferencias: android.content.SharedPreferences,
+        chave: String,
+        conexao: HttpURLConnection,
+        verificadoEm: Long
+    ) {
+        preferencias.edit()
+            .putLong("$chave.verificado_em", verificadoEm)
+            .putString("$chave.etag", conexao.getHeaderField("ETag")
+                ?: preferencias.getString("$chave.etag", null))
+            .putString("$chave.modificado_em", conexao.getHeaderField("Last-Modified")
+                ?: preferencias.getString("$chave.modificado_em", null))
+            .apply()
+    }
+
+    private companion object {
+        const val PREFERENCIAS_HTTP = "calendario_revalidacao_http"
+        const val INTERVALO_REVALIDACAO_MS = 15L * 60L * 1000L
     }
 
     /**
