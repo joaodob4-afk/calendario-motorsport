@@ -48,6 +48,17 @@ class AvisoReceiver : BroadcastReceiver() {
         val restanteMs = inicioMs - System.currentTimeMillis()
         if (!PlanoDeAvisos.aindaVale(restanteMs)) return
 
+        // Evita notificações repetidas quando mais de um alarme atrasado da mesma sessão
+        // é entregue junto pelo Android. A proteção também cobre receptores em paralelo.
+        if (!Notificacoes.podeExibirAvisoDaSessao(
+                context,
+                categoria,
+                local,
+                nome,
+                inicioMs
+            )
+        ) return
+
         // No aviso da hora de começar o texto é sempre "Começando agora", mesmo que o
         // Android tenha atrasado o alarme em alguns segundos.
         val minutos = if (naHora) 0L else Math.round(restanteMs / 60_000.0)
