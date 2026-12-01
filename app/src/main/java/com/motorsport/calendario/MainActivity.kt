@@ -137,6 +137,26 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    /** Reúne as leituras de sessões disparadas por vários calendários atualizados juntos. */
+    private val recarregarSessoesDaLista = Runnable {
+        if (isFinishing || isDestroyed) return@Runnable
+
+        Thread {
+            val coletadas = coletarSessoes(applicationContext)
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                sessoes = coletadas
+                redesenharListaDepois()
+            }
+        }.start()
+    }
+
+    private fun atualizarSessoesDaListaDepois() {
+        if (isFinishing || isDestroyed) return
+        handlerRedesenho.removeCallbacks(recarregarSessoesDaLista)
+        handlerRedesenho.postDelayed(recarregarSessoesDaLista, 700)
+    }
+
     /**
      * Ao abrir o app, vários calendários terminam de baixar quase ao mesmo tempo. Em vez de
      * refazer a lista inteira a cada um, agrupa tudo em um único redesenho.
@@ -416,13 +436,11 @@ class MainActivity : AppCompatActivity() {
         val app = applicationContext
         Thread {
             val etapas = lerEtapas("recarregar", carga)
-            val coletadas = coletarSessoes(app)
             AgendadorDeAvisos.reagendarEmSegundoPlano(app)
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
                 if (etapas != null) aplicar(etapas)
-                sessoes = coletadas
-                redesenharListaDepois()
+                atualizarSessoesDaListaDepois()
             }
         }.start()
     }
