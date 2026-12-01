@@ -42,6 +42,8 @@ abstract class FormulaJuniorCalendarActivity : AppCompatActivity() {
             }
         )
 
+        val eventos = calendario.carregar(this)
+
         val layout =
             LinearLayout(this).apply {
 
@@ -82,7 +84,7 @@ abstract class FormulaJuniorCalendarActivity : AppCompatActivity() {
             TextView(this).apply {
 
                 text =
-                    getString(R.string.categoria_calendario, getString(tituloRes), calendario.carregar(this@FormulaJuniorCalendarActivity).firstOrNull()?.inicio?.takeLast(4) ?: java.time.LocalDate.now().year)
+                    getString(R.string.categoria_calendario, getString(tituloRes), eventos.firstOrNull()?.inicio?.takeLast(4) ?: java.time.LocalDate.now().year)
 
                 textSize = 27f
 
@@ -108,7 +110,7 @@ abstract class FormulaJuniorCalendarActivity : AppCompatActivity() {
         )
 
         for (
-            evento in calendario.carregar(this)
+            evento in eventos
         ) {
 
             adicionarEtapa(
