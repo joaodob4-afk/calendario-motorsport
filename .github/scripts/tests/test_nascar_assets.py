@@ -14,6 +14,23 @@ CALENDARIOS = {
 
 
 class NascarAssetsTest(unittest.TestCase):
+    def test_horarios_de_nashville_e_chicagoland_nao_se_sobrepoem(self):
+        cup = json.loads((ASSETS / "nascar_cup_calendar.json").read_text(encoding="utf-8"))
+        nashville = next(e for e in cup["etapas"] if e["nomeEvento"] == "Cracker Barrel 400")
+        horarios = {s["nome"]: s["horario"] for s in nashville["sessoes"]}
+        self.assertEqual(horarios["Practice"], "17:30")
+        self.assertEqual(horarios["Qualifying (Impound)"], "18:40")
+
+        xfinity = json.loads((ASSETS / "nascar_xfinity_calendar.json").read_text(encoding="utf-8"))
+        chicagoland = next(e for e in xfinity["etapas"] if e["nomeEvento"] == "Cuervo 300")
+        self.assertEqual(
+            [(s["nome"], s["data"], s["horario"]) for s in chicagoland["sessoes"]],
+            [
+                ("Practice", "04/07/2026", "14:30"),
+                ("Corrida", "04/07/2026", "18:30"),
+            ],
+        )
+
     def test_calendarios_nascar_incluem_etapas_e_sessoes(self):
         for arquivo, categoria in CALENDARIOS.items():
             with self.subTest(categoria=categoria):
