@@ -297,9 +297,14 @@ object F1CalendarApi {
             try {
                 // Prioriza o endpoint detalhado, que inclui as sessões e seus horários.
                 val ano = java.time.LocalDate.now().year
-                val respostaDetalhada = baixarCalendarioComValidacao(
-                    app, "https://api.jolpi.ca/f1/alpha/schedules/$ano/", "detalhado"
-                )
+                val respostaDetalhada = try {
+                    baixarCalendarioComValidacao(
+                        app, "https://api.jolpi.ca/f1/alpha/schedules/$ano/", "detalhado"
+                    )
+                } catch (e: Exception) {
+                    registrarFalha("F1CalendarApi.atualizar.detalhado", e)
+                    null
+                }
                 if (respostaDetalhada?.inalterado == true) {
                     apiRespondeu = true
                 } else {
