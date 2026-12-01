@@ -28,6 +28,16 @@ class NascarAssetsTest(unittest.TestCase):
                     all(etapa.get("sessoes") for etapa in etapas),
                     f"{categoria} tem etapa sem sessão"
                 )
+                for etapa in etapas:
+                    horarios = [
+                        (sessao["data"], sessao["horario"])
+                        for sessao in etapa.get("sessoes", [])
+                        if sessao.get("horario") not in ("", "A confirmar", "TBC", "TBA")
+                    ]
+                    self.assertEqual(
+                        len(horarios), len(set(horarios)),
+                        f"{categoria}, etapa {etapa.get('etapa')}: sessões com horário duplicado"
+                    )
 
 
 if __name__ == "__main__":
