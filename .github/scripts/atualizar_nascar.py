@@ -73,6 +73,8 @@ def agenda_tem_horarios_duplicados(agenda):
         if not isinstance(item, dict):
             continue
         try:
+            if int(item.get("run_type")) not in (1, 2, 3):
+                continue
             instante = converter_instante(item.get("start_time_utc") or item.get("start_time"))
         except (TypeError, ValueError):
             continue
@@ -98,6 +100,7 @@ def obter_agenda_corrida(corrida, baixar):
     agenda = [
         item for item in agenda
         if isinstance(item, dict)
+        and str(item.get("run_type", "")) in ("1", "2", "3")
         and not any(
             palavra in str(item.get("notes") or "").casefold()
             for palavra in ("canceled", "cancelled", "postponed")
