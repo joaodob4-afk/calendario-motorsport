@@ -112,6 +112,28 @@ def obter_agenda_corrida(corrida, baixar):
     return agenda
 
 
+def mesclar_agendas(schedule_basico, agenda_detalhada):
+    """Usa horários detalhados sem perder sessões presentes no feed básico."""
+    restantes = list(agenda_detalhada or [])
+    resultado = []
+
+    for sessao in schedule_basico or []:
+        nome = str(sessao.get("event_name") or "").strip().casefold()
+        tipo = str(sessao.get("run_type") or "")
+        indice = next(
+            (
+                i for i, item in enumerate(restantes)
+                if str(item.get("event_name") or "").strip().casefold() == nome
+                and str(item.get("run_type") or "") == tipo
+            ),
+            None,
+        )
+        resultado.append(restantes.pop(indice) if indice is not None else sessao)
+
+    resultado.extend(restantes)
+    return resultado
+
+
 def selecionar_corridas(resposta, series_id):
     """Seleciona somente a série pedida no formato real do feed NASCAR."""
     if isinstance(resposta, list):
@@ -246,7 +268,9 @@ def atualizar(temporada=None, saida=None, baixar=baixar_json):
                         f"para {corrida.get('race_name')}: {erro}"
                     )
                     continue
-                agendas_por_corrida[corrida.get("race_id")] = agenda
+                agendas_por_corrida[corrida.get("race_id")] = mesclar_agendas(
+                    corrida.get("schedule") or [], agenda
+                )
 
         dados = extrair_temporada(
             temporada, series_id, respostas[series_id], agendas_por_corrida
