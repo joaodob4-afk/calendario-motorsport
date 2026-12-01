@@ -1,6 +1,7 @@
 package com.motorsport.calendario
 
 import android.Manifest
+import android.app.AlarmManager
 import android.app.Activity
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -34,6 +35,31 @@ internal object Notificacoes {
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) !=
             PackageManager.PERMISSION_GRANTED
+
+    /**
+     * Android 12/12L exige acesso especial a alarmes exatos. A partir do Android 13,
+     * este app usa USE_EXACT_ALARM, concedida na instalação para apps de calendário.
+     */
+    fun precisaPermissaoAlarmeExato(context: Context): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
+            Build.VERSION.SDK_INT > Build.VERSION_CODES.S_V2
+        ) return false
+
+        val alarmes = context.getSystemService(AlarmManager::class.java) ?: return false
+        return !alarmes.canScheduleExactAlarms()
+    }
+
+    /** Abre diretamente a tela do acesso especial a alarmes exatos do app. */
+    fun abrirConfiguracoesAlarmeExato(activity: Activity) {
+        val intent = Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM)
+            .setData(Uri.parse("package:${activity.packageName}"))
+        try {
+            activity.startActivity(intent)
+        } catch (e: Exception) {
+            registrarFalha("Notificacoes.abrirConfiguracoesAlarmeExato", e)
+            abrirConfiguracoes(activity)
+        }
+    }
 
     /**
      * Pede a permissão. Depois que o usuário nega duas vezes, o Android deixa de mostrar a
