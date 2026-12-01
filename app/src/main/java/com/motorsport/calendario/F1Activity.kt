@@ -684,7 +684,15 @@ class F1Activity : AppCompatActivity() {
     private fun adicionarSessao(sessao: Sessao) {
         val horario = sessao.horario?.let { Hora.deZonedDateTime(this, it) }
             ?: getString(R.string.a_confirmar)
-        estilo.sessao(conteudo, sessao.nome, horario, sessao.corrida)
+        val selecionada = SelecaoDeSessaoAvisada.corresponde(
+            this,
+            sessao.nome,
+            sessao.horario,
+            intent.getStringExtra(AgendadorDeAvisos.EXTRA_NOME).orEmpty(),
+            intent.getLongExtra(AgendadorDeAvisos.EXTRA_INICIO_MS, 0L)
+        )
+        val linha = estilo.sessao(conteudo, sessao.nome, horario, sessao.corrida, selecionadaAviso = selecionada)
+        if (selecionada) scrollView.post { scrollView.smoothScrollTo(0, linha.top) }
     }
     private fun adicionarTexto(
         texto: String,

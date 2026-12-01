@@ -39,7 +39,8 @@ class IndyCarActivity : AppCompatActivity() {
         val nome: String,
         val data: LocalDate,
         val horario: String?,
-        val corrida: Boolean
+        val corrida: Boolean,
+        val nomeOriginal: String
     )
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -297,7 +298,8 @@ IndyCarCalendarJson.atualizar(this) {
                     nome = Idioma.sessao(this, sessao.nome).uppercase(idioma),
                     data = data,
                     horario = horario,
-                    corrida = sessao.nome.contains("corrida", ignoreCase = true)
+                    corrida = sessao.nome.contains("corrida", ignoreCase = true),
+                    nomeOriginal = sessao.nome
                 )
             )
         }
@@ -315,7 +317,16 @@ IndyCarCalendarJson.atualizar(this) {
     private fun adicionarSessao(sessao: Sessao) {
         val horario = sessao.horario?.let { Hora.deTexto(this, it) }
             ?: getString(R.string.a_confirmar)
-        estilo.sessao(conteudo, sessao.nome, horario, sessao.corrida)
+        val selecionada = SelecaoDeSessaoAvisada.corresponde(
+            this,
+            sessao.nomeOriginal,
+            sessao.data.format(formatoData),
+            sessao.horario.orEmpty(),
+            intent.getStringExtra(AgendadorDeAvisos.EXTRA_NOME).orEmpty(),
+            intent.getLongExtra(AgendadorDeAvisos.EXTRA_INICIO_MS, 0L)
+        )
+        val linha = estilo.sessao(conteudo, sessao.nome, horario, sessao.corrida, selecionadaAviso = selecionada)
+        if (selecionada) scrollView.post { scrollView.smoothScrollTo(0, linha.top) }
     }
     private fun adicionarTexto(
         texto: String,
