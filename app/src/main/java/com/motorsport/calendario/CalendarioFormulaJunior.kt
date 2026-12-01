@@ -15,7 +15,8 @@ abstract class CalendarioFormulaJunior(
     urlJson: String,
     arquivoAsset: String,
     arquivoCache: String,
-    exigirIndiceConfirmado: Boolean = false
+    exigirIndiceConfirmado: Boolean = false,
+    private val filtrarSessao: ((String) -> Boolean)? = null
 ) {
 
     // O calendário pode legitimamente ter menos etapas após uma alteração oficial.
@@ -146,13 +147,15 @@ abstract class CalendarioFormulaJunior(
                     // A data da sessão precisa ser válida.
                     LocalDate.parse(data, formatoData)
 
-                    sessoes.add(
-                        FormulaJuniorSession(
-                            nome = nome,
-                            data = data,
-                            horario = horario
+                    if (filtrarSessao == null || filtrarSessao.invoke(nome)) {
+                        sessoes.add(
+                            FormulaJuniorSession(
+                                nome = nome,
+                                data = data,
+                                horario = horario
+                            )
                         )
-                    )
+                    }
                 }
 
                 eventos.add(
