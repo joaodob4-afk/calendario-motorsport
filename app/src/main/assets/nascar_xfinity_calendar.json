@@ -477,16 +477,6 @@
       "sessoes": [
         {
           "nome": "Practice",
-          "data": "03/07/2026",
-          "horario": "17:30"
-        },
-        {
-          "nome": "Qualifying (Impound)",
-          "data": "04/07/2026",
-          "horario": "14:30"
-        },
-        {
-          "nome": "Practice (Impound)",
           "data": "04/07/2026",
           "horario": "14:30"
         },
