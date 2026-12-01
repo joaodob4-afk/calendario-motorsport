@@ -21,7 +21,14 @@ class NascarAssetsTest(unittest.TestCase):
         self.assertEqual(horarios["Practice"], "17:30")
         self.assertEqual(horarios["Qualifying (Impound)"], "18:40")
 
-        self.assertEqual(len(nashville["sessoes"]), 3)
+        nomes_sessoes = [s["nome"] for s in nashville["sessoes"]]
+        self.assertIn("Practice", nomes_sessoes)
+        self.assertIn("Qualifying (Impound)", nomes_sessoes)
+        self.assertIn("Corrida", nomes_sessoes)
+        self.assertGreaterEqual(
+            len(nashville["sessoes"]), 3,
+            "A correção dos horários não pode apagar outras sessões do evento",
+        )
 
         xfinity = json.loads((ASSETS / "nascar_xfinity_calendar.json").read_text(encoding="utf-8"))
         cuervo = next(e for e in xfinity["etapas"] if e["nomeEvento"] == "Cuervo 300")
