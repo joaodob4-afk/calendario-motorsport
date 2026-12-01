@@ -278,7 +278,8 @@ internal class DetalheEstilo(private val tela: Activity, val categoria: String) 
         destino: LinearLayout,
         nome: String,
         horario: String,
-        destaque: Boolean
+        destaque: Boolean,
+        provisorio: Boolean = false
     ) {
         val linha = LinearLayout(tela).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -291,14 +292,31 @@ internal class DetalheEstilo(private val tela: Activity, val categoria: String) 
             }
         }
 
-        linha.addView(
+        val colunaNome = LinearLayout(tela).apply {
+            orientation = LinearLayout.VERTICAL
+        }
+        colunaNome.addView(
             TextView(tela).apply {
                 text = nome
                 textSize = 13f
                 setTextColor(textoPrincipal)
                 typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
                 maxLines = 2
-            },
+            }
+        )
+        if (provisorio) {
+            colunaNome.addView(
+                TextView(tela).apply {
+                    text = tela.getString(R.string.horario_provisorio)
+                    textSize = 10f
+                    setTextColor(textoSuave)
+                    typeface = Typeface.create("sans-serif", Typeface.NORMAL)
+                    maxLines = 1
+                }
+            )
+        }
+        linha.addView(
+            colunaNome,
             LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         )
 

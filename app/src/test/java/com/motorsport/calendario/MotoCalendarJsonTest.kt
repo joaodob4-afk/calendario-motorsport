@@ -148,4 +148,27 @@ class MotoCalendarJsonTest {
             assertTrue(it, !PlanoDeAvisos.ehCorrida(it))
         }
     }
+    @Test
+    fun preservaIndicadorDeHorarioProvisorio() {
+        val sessao = """{"nome":"Treino Livre 1","data":"27/02/2026","horario":"00:45","provisorio":true}"""
+        val eventos = MotoCalendarJson.interpretar(
+            json(etapas = etapa(1, sessoes = sessao)),
+            ClasseMoto.MOTOGP
+        )
+
+        assertEquals(1, eventos.size)
+        assertTrue(eventos.first().sessoes.first().provisorio)
+    }
+
+    @Test
+    fun sessoesSemIndicadorContinuamComoConfirmadas() {
+        val eventos = MotoCalendarJson.interpretar(
+            json(etapas = etapa(1)),
+            ClasseMoto.MOTOGP
+        )
+
+        assertEquals(1, eventos.size)
+        assertTrue(!eventos.first().sessoes.first().provisorio)
+    }
+
 }

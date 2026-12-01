@@ -47,6 +47,7 @@
     <string name="etapa">ROUND</string>
     <string name="programacao">SCHEDULE</string>
     <string name="horarios_indisponiveis">Session times for this round are not available yet.</string>
+    <string name="horario_provisorio">Provisional time</string>
     <string name="grande_premio_nome">Grand Prix</string>
     <string name="grande_premio_titulo">GRAND PRIX</string>
     <string name="sessao_treino_livre_1">FREE PRACTICE 1</string>
