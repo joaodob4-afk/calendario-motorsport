@@ -1,14 +1,10 @@
 package com.motorsport.calendario
 
-import android.graphics.Color
 import android.graphics.Typeface
-import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.view.Gravity
 import android.view.View
-import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -27,9 +23,6 @@ class FormulaEActivity : AppCompatActivity() {
     private val verde: Int get() = estilo.corDeDestaque
     private val branco: Int get() = estilo.textoPrincipal
     private val cinza: Int get() = estilo.textoSuave
-    private val linhaCinza: Int get() = estilo.borda
-    private val fundoCard: Int get() = estilo.superficie
-    private val verdeEscuro: Int get() = estilo.borda
     private val fundoCorrida: Int get() = estilo.fundoCorrida
 
     private val idioma: Locale by lazy { Idioma.locale(this) }
@@ -306,21 +299,6 @@ class FormulaEActivity : AppCompatActivity() {
         return resultado
     }
 
-    private fun adicionarSeparador() {
-        val separador = View(this).apply {
-            setBackgroundColor(linhaCinza)
-        }
-
-        conteudo.addView(
-            separador,
-            LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                dp(1)
-            ).apply {
-                bottomMargin = dp(16)
-            }
-        )
-    }
 
     private fun adicionarGrupoDia(data: LocalDate) {
         val titulo = data.format(
