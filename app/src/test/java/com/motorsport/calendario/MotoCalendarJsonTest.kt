@@ -104,16 +104,20 @@ class MotoCalendarJsonTest {
     @Test
     fun avisosIncluemSessoesDasMotosEmHorarioDeBrasilia() {
         val context = RuntimeEnvironment.getApplication()
+        val evento = MotoCalendarJson.carregar(context, ClasseMoto.MOTOGP)
+            .first { it.circuito == "Buriram" }
+        val sessao = evento.sessoes.first { it.nome == "Corrida" }
+        val esperado = java.time.LocalDateTime.parse(
+            "${sessao.data} ${sessao.horario}",
+            java.time.format.DateTimeFormatter.ofPattern("dd/MM/uuuu HH:mm")
+        ).atZone(PlanoDeAvisos.BRASILIA).toInstant()
 
         val corrida = ColetorDeSessoes.coletar(context).firstOrNull {
             it.categoria == "MotoGP" && it.nome == "Corrida" && it.local == "Buriram"
         }
 
         assertNotNull("Corrida da MotoGP na Tailândia não encontrada", corrida)
-        assertEquals(
-            ZonedDateTime.of(2026, 3, 1, 5, 0, 0, 0, PlanoDeAvisos.BRASILIA).toInstant(),
-            corrida!!.inicio.toInstant()
-        )
+        assertEquals(esperado, corrida!!.inicio.toInstant())
     }
 
     @Test
