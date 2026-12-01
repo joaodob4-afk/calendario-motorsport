@@ -242,6 +242,62 @@ def extrair_temporada(temporada, series_id, resposta, agendas_por_corrida=None):
     return {"temporada": temporada, "categoria": categoria, "etapas": etapas}
 
 
+def preservar_sessoes_publicadas_sem_agenda(dados, existente, nomes_eventos):
+    """Mantém horários e sessões já publicados quando a agenda detalhada falha."""
+    preservadas = 0
+    antigos = (existente or {}).get("etapas", [])
+    for etapa in dados.get("etapas", []):
+        if etapa.get("nomeEvento") not in nomes_eventos:
+            continue
+        anterior = next(
+            (
+                item for item in antigos
+                if item.get("nomeEvento") == etapa.get("nomeEvento")
+                and item.get("circuito") == etapa.get("circuito")
+            ),
+            None,
+        )
+        if not anterior:
+            continue
+
+        restantes = list(anterior.get("sessoes", []))
+        sessoes = []
+        for sessao in etapa.get("sessoes", []):
+            indice = next(
+                (
+                    i for i, antiga in enumerate(restantes)
+                    if antiga.get("nome") == sessao.get("nome")
+                    and antiga.get("data") == sessao.get("data")
+                ),
+                None,
+            )
+            if indice is not None:
+                antiga = restantes.pop(indice)
+                if antiga.get("horario"):
+                    sessao["horario"] = antiga["horario"]
+                    preservadas += 1
+            sessoes.append(sessao)
+
+        # Uma falha na fonte secundária não é motivo para apagar sessões
+        # já conhecidas, inclusive atividades canceladas ou adiadas.
+        sessoes.extend(restantes)
+        sessoes.sort(
+            key=lambda item: datetime.strptime(
+                f"{item.get('data', '01/01/9999')} {item.get('horario', '23:59')}",
+                "%d/%m/%Y %H:%M",
+            )
+        )
+        etapa["sessoes"] = sessoes
+        if sessoes:
+            etapa["inicio"] = min(
+                (item["data"] for item in sessoes), key=_chave_data
+            )
+            etapa["fim"] = max(
+                (item["data"] for item in sessoes), key=_chave_data
+            )
+    return preservadas
+
+
 def atualizar(temporada=None, saida=None, baixar=baixar_json):
     temporada = temporada or datetime.now(timezone.utc).year
     saida = saida or Path("app/src/main/assets")
@@ -258,14 +314,18 @@ def atualizar(temporada=None, saida=None, baixar=baixar_json):
     for series_id, (categoria, arquivo) in SERIES.items():
         corridas = selecionar_corridas(respostas[series_id], series_id)
         agendas_por_corrida = {}
+        eventos_com_agenda_indisponivel = set()
         for corrida in corridas:
             if isinstance(corrida, dict) and agenda_tem_horarios_duplicados(corrida.get("schedule") or []):
                 try:
                     agenda = obter_agenda_corrida(corrida, baixar)
                 except Exception as erro:  # noqa: BLE001
                     print(
-                        f"{categoria}: mantendo todas as sessões do feed básico "
-                        f"para {corrida.get('race_name')}: {erro}"
+                        f"{categoria}: mantendo os horários e sessões já publicados "
+                        f"para {corrida.get('race_name')} porque a agenda detalhada falhou: {erro}"
+                    )
+                    eventos_com_agenda_indisponivel.add(
+                        str(corrida.get("race_name") or "").strip()
                     )
                     continue
                 agendas_por_corrida[corrida.get("race_id")] = mesclar_agendas(
@@ -276,7 +336,16 @@ def atualizar(temporada=None, saida=None, baixar=baixar_json):
             temporada, series_id, respostas[series_id], agendas_por_corrida
         )
         caminho = saida / arquivo
-        preservadas = preservar_sessoes_temporada_anterior(dados, ler_existente(caminho) or {})
+        existente = ler_existente(caminho) or {}
+        sessoes_reaproveitadas = preservar_sessoes_publicadas_sem_agenda(
+            dados, existente, eventos_com_agenda_indisponivel
+        )
+        if sessoes_reaproveitadas:
+            print(
+                f"{categoria}: horários anteriores mantidos após falha da agenda detalhada: "
+                f"{sessoes_reaproveitadas}"
+            )
+        preservadas = preservar_sessoes_temporada_anterior(dados, existente)
         print(f"{categoria}: sessões provisórias recuperadas: {preservadas}")
         gravou = gravar_se_mudou(caminho, dados)
         resultados[categoria] = {
