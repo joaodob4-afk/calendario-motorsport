@@ -131,10 +131,12 @@ class AtualizarNascarTest(unittest.TestCase):
             sessao("Practice", 1, "2026-05-30T21:40:00Z"),
             sessao("Qualifying", 2, "2026-05-30T21:40:00Z"),
         ])]
-        with self.assertRaisesRegex(ValueError, "cronograma oficial detalhado"):
-            extrair_temporada(2026, 1, cup)
+        dados = extrair_temporada(2026, 1, cup)
+        sessoes = dados["etapas"][0]["sessoes"]
+        self.assertEqual([s["nome"] for s in sessoes], ["Practice", "Qualifying"])
+        self.assertEqual([s["horario"] for s in sessoes], ["18:40", "18:40"])
 
-    def test_agenda_secundaria_remove_sessoes_canceladas_e_postergadas(self):
+    def test_agenda_secundaria_preserva_sessoes_canceladas_e_postergadas(self):
         import atualizar_nascar
         corrida_teste = {"race_id": 99, "race_name": "Teste"}
         respostas = [
@@ -145,7 +147,10 @@ class AtualizarNascarTest(unittest.TestCase):
         agenda = atualizar_nascar.obter_agenda_corrida(
             corrida_teste, lambda url: respostas
         )
-        self.assertEqual([s["event_name"] for s in agenda], ["Practice"])
+        self.assertEqual(
+            [s["event_name"] for s in agenda],
+            ["Practice", "Qualifying", "Practice"],
+        )
 
     def test_atualizador_consulta_agenda_oficial_quando_feed_repete_horario(self):
         cup = [corrida("Cracker Barrel 400", "Nashville Superspeedway", [
