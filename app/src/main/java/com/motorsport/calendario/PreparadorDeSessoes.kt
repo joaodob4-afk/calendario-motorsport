@@ -10,6 +10,14 @@ internal object PreparadorDeSessoes {
         sessoes.map { sessao -> Preparada(sessao, obterData(sessao), extrairMinutos(obterHorario(sessao))) }
             .sortedWith(compareBy<Preparada<T>> { it.data?.time ?: Long.MAX_VALUE }.thenBy { it.minutos })
 
+    /** Ordena por dia, mantendo a ordem publicada entre sessões sem horário confirmado. */
+    fun <T> ordenarPorDataPreservandoOrdem(
+        sessoes: List<T>,
+        obterData: (T) -> Date?
+    ): List<Preparada<T>> =
+        sessoes.map { sessao -> Preparada(sessao, obterData(sessao), 0) }
+            .sortedBy { it.data?.time ?: Long.MAX_VALUE }
+
     private fun extrairMinutos(horario: String): Int {
         val partes = horario.trim().split(":")
         if (partes.size < 2) return Int.MAX_VALUE
