@@ -84,6 +84,20 @@ def agenda_tem_horarios_duplicados(agenda):
     return False
 
 
+def agenda_tem_sessoes_sem_horario(agenda):
+    """Detecta atividades válidas que ainda não têm data/hora publicada."""
+    for item in agenda or []:
+        if not isinstance(item, dict):
+            continue
+        if item.get("run_type") is None and not item.get("event_name"):
+            continue
+        try:
+            converter_instante(item.get("start_time_utc") or item.get("start_time"))
+        except (TypeError, ValueError):
+            return True
+    return False
+
+
 def obter_agenda_corrida(corrida, baixar):
     """Consulta o cronograma detalhado, mantendo inclusive sessões canceladas ou adiadas."""
     race_id = corrida.get("race_id")
@@ -323,23 +337,29 @@ def atualizar(temporada=None, saida=None, baixar=baixar_json):
     for series_id, (categoria, arquivo) in SERIES.items():
         corridas = selecionar_corridas(respostas[series_id], series_id)
         agendas_por_corrida = {}
-        eventos_com_agenda_indisponivel = set()
+        eventos_com_agenda_incompleta = set()
         for corrida in corridas:
-            if isinstance(corrida, dict) and agenda_tem_horarios_duplicados(corrida.get("schedule") or []):
+            if isinstance(corrida, dict) and (
+                agenda_tem_horarios_duplicados(corrida.get("schedule") or [])
+                or agenda_tem_sessoes_sem_horario(corrida.get("schedule") or [])
+            ):
                 try:
                     agenda = obter_agenda_corrida(corrida, baixar)
                 except Exception as erro:  # noqa: BLE001
                     print(
                         f"{categoria}: mantendo os horários e sessões já publicados "
-                        f"para {corrida.get('race_name')} porque a agenda detalhada falhou: {erro}"
+                        f"para {corrida.get('race_name')} porque a agenda detalhada falhou ou está incompleta: {erro}"
                     )
-                    eventos_com_agenda_indisponivel.add(
+                    eventos_com_agenda_incompleta.add(
                         str(corrida.get("race_name") or "").strip()
                     )
                     continue
-                agendas_por_corrida[corrida.get("race_id")] = mesclar_agendas(
-                    corrida.get("schedule") or [], agenda
-                )
+                agenda_mesclada = mesclar_agendas(corrida.get("schedule") or [], agenda)
+                agendas_por_corrida[corrida.get("race_id")] = agenda_mesclada
+                if agenda_tem_sessoes_sem_horario(agenda_mesclada):
+                    eventos_com_agenda_incompleta.add(
+                        str(corrida.get("race_name") or "").strip()
+                    )
 
         dados = extrair_temporada(
             temporada, series_id, respostas[series_id], agendas_por_corrida
@@ -347,7 +367,7 @@ def atualizar(temporada=None, saida=None, baixar=baixar_json):
         caminho = saida / arquivo
         existente = ler_existente(caminho) or {}
         sessoes_reaproveitadas = preservar_sessoes_publicadas_sem_agenda(
-            dados, existente, eventos_com_agenda_indisponivel
+            dados, existente, eventos_com_agenda_incompleta
         )
         if sessoes_reaproveitadas:
             print(
