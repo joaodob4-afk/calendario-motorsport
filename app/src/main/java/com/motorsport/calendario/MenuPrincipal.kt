@@ -63,6 +63,12 @@ internal object MenuPrincipal {
             container.addView(cartaoDeBloqueio(activity))
         }
 
+        if (ativo && Notificacoes.permitidas(activity) &&
+            Notificacoes.precisaPermissaoAlarmeExato(activity)
+        ) {
+            container.addView(cartaoDeAlarmeExato(activity))
+        }
+
         container.addView(botaoDeTeste(activity))
 
         container.addView(rotuloDaBateria(activity))
@@ -273,6 +279,28 @@ internal object MenuPrincipal {
                     Notificacoes.abrirConfiguracoes(activity)
                 }
             }
+        }
+
+    /** Explica que o Android 12 pode atrasar alertas enquanto o acesso especial estiver desligado. */
+    private fun cartaoDeAlarmeExato(activity: Activity): View =
+        LinearLayout(activity).apply {
+            orientation = LinearLayout.VERTICAL
+            isClickable = true
+            isFocusable = true
+            background = comToque(activity, Color.parseColor("#2A2113"), corDoAviso, 8f)
+            setPadding(activity.emPx(16f), activity.emPx(14f), activity.emPx(16f), activity.emPx(14f))
+            layoutParams = parametros(activity, topo = 16f)
+            addView(texto(activity, activity.getString(R.string.alarme_exato_titulo), 15f, corDoAviso, Typeface.BOLD))
+            addView(
+                texto(
+                    activity,
+                    activity.getString(R.string.alarme_exato_texto),
+                    13f,
+                    activity.getColor(R.color.texto_suave),
+                    Typeface.NORMAL
+                ).apply { setPadding(0, activity.emPx(2f), 0, 0) }
+            )
+            setOnClickListener { Notificacoes.abrirConfiguracoesAlarmeExato(activity) }
         }
 
     private fun botaoDeTeste(activity: Activity): View {
