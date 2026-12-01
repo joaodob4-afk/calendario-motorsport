@@ -1719,10 +1719,11 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun abrirEventoIndyCarPelaEtapa(etapa: Etapa) {
+        val eventos = IndyCarCalendarJson.carregar(this)
         var encontrado: IndyCarEvent? = null
         val formato = DateTimeFormatter.ofPattern("dd/MM/yyyy")
 
-        for (item in IndyCarCalendarJson.carregar(this)) {
+        for (item in eventos) {
             try {
                 val inicioIso = java.time.LocalDate.parse(item.inicio, formato).toString()
                 if (
@@ -1740,8 +1741,9 @@ class MainActivity : AppCompatActivity() {
 
         if (encontrado == null) {
             // Mesmo critério das outras categorias: sem data igual, usa o circuito.
-            encontrado = IndyCarCalendarJson.carregar(this)
-                .firstOrNull { it.circuito.equals(etapa.circuito, ignoreCase = true) }
+            encontrado = eventos.firstOrNull {
+                it.circuito.equals(etapa.circuito, ignoreCase = true)
+            }
         }
 
         if (encontrado != null) {
