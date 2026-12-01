@@ -299,7 +299,8 @@ def ler_etapa(caminho, html):
     vistos = set()
     # A página oficial já fornece as sessões na ordem do cronograma. Preservá-la é
     # importante quando horários ainda são TBC: ordenar None por último colocava
-    # o Warm-up depois da Corrida em Le Mans.\n    for momento, nome in sessoes_locais:
+    # o Warm-up depois da Corrida em Le Mans.
+    for momento, nome in sessoes_locais:
         if momento is None:
             # Mantém o dia divulgado pela página, mas não inventa um horário.
             sub = next((s for s in evento.get("subEvent", []) if traduzir_sessao(s.get("name", ""), nome_curto_do_evento(evento.get("name"))) == nome), {})
