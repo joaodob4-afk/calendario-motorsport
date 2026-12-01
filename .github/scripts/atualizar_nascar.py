@@ -281,12 +281,21 @@ def preservar_sessoes_publicadas_sem_agenda(dados, existente, nomes_eventos):
         # Uma falha na fonte secundária não é motivo para apagar sessões
         # já conhecidas, inclusive atividades canceladas ou adiadas.
         sessoes.extend(restantes)
-        sessoes.sort(
-            key=lambda item: datetime.strptime(
-                f"{item.get('data', '01/01/9999')} {item.get('horario', '23:59')}",
-                "%d/%m/%Y %H:%M",
-            )
-        )
+        # Horários provisórios ("A confirmar"), ausentes ou inválidos não podem
+        # interromper a atualização. A ordenação é estável: sessões sem horário
+        # ficam depois das confirmadas no mesmo dia e mantêm a ordem publicada.
+        def chave_sessao(item):
+            try:
+                data = datetime.strptime(str(item.get("data", "")), "%d/%m/%Y").date()
+            except (TypeError, ValueError):
+                data = datetime.max.date()
+            try:
+                horario = datetime.strptime(str(item.get("horario", "")), "%H:%M").time()
+            except (TypeError, ValueError):
+                horario = datetime.max.time()
+            return data, horario
+
+        sessoes.sort(key=chave_sessao)
         etapa["sessoes"] = sessoes
         if sessoes:
             etapa["inicio"] = min(
