@@ -231,6 +231,58 @@ object F1CalendarApi {
         }
     }
 
+    /**
+     * Relaciona a etapa selecionada com a resposta Ergast, mesmo quando a fonte detalhada
+     * usa um ID opaco de circuito. Prioriza ID, depois temporada/rodada e, por último,
+     * uma localização única dentro da mesma temporada.
+     */
+    internal fun encontrarCorridaCorrespondente(
+        corridas: JSONArray,
+        circuitId: String,
+        resumo: JSONObject?
+    ): JSONObject? {
+        val circuitoResumo = resumo?.optJSONObject("Circuit") ?: JSONObject()
+        val localResumo = circuitoResumo.optJSONObject("Location") ?: JSONObject()
+        val temporada = resumo?.optString("season", "").orEmpty().trim()
+        val rodada = resumo?.optString("round", "").orEmpty().trim()
+        val cidade = localResumo.optString("locality", "").trim()
+        val pais = localResumo.optString("country", "").trim()
+
+        fun mesmaTemporada(corrida: JSONObject): Boolean {
+            val temporadaApi = corrida.optString("season", "").trim()
+            return temporada.isBlank() || temporadaApi.isBlank() || temporadaApi == temporada
+        }
+
+        val candidatas = (0 until corridas.length()).mapNotNull { corridas.optJSONObject(it) }
+            .filter(::mesmaTemporada)
+
+        candidatas.firstOrNull { corrida ->
+            corrida.optJSONObject("Circuit")
+                ?.optString("circuitId", "")
+                ?.equals(circuitId, ignoreCase = true) == true
+        }?.let { return it }
+
+        if (rodada.isNotBlank()) {
+            candidatas.firstOrNull { it.optString("round", "").trim() == rodada }
+                ?.let { return it }
+        }
+
+        if (cidade.isNotBlank()) {
+            val porLocal = candidatas.filter { corrida ->
+                val localApi = corrida.optJSONObject("Circuit")?.optJSONObject("Location")
+                    ?: return@filter false
+                val mesmaCidade = localApi.optString("locality", "").trim()
+                    .equals(cidade, ignoreCase = true)
+                val mesmoPais = pais.isBlank() || localApi.optString("country", "").trim()
+                    .equals(pais, ignoreCase = true)
+                mesmaCidade && mesmoPais
+            }
+            if (porLocal.size == 1) return porLocal.single()
+        }
+
+        return null
+    }
+
     fun atualizar(
         context: Context,
         aoTerminar: (() -> Unit)? = null
