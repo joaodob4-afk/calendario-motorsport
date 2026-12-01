@@ -1623,11 +1623,9 @@ class MainActivity : AppCompatActivity() {
         }.getOrDefault(false)
 
     private fun abrirEventoF2PelaEtapa(etapa: Etapa) {
-        var encontrado: F2Event? = null
-
         val doCircuito = F2CalendarJson.carregar(this)
             .filter { it.circuito.equals(etapa.circuito, ignoreCase = true) }
-        encontrado = doCircuito.firstOrNull { mesmaData(it.inicio, etapa) } ?: doCircuito.firstOrNull()
+        val encontrado = doCircuito.firstOrNull { mesmaData(it.inicio, etapa) } ?: doCircuito.firstOrNull()
 
         if (encontrado != null) {
             abrirEventoF2Item(encontrado)
@@ -1662,11 +1660,9 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun abrirEventoF3PelaEtapa(etapa: Etapa) {
-        var encontrado: F3Event? = null
-
         val doCircuito = F3CalendarJson.carregar(this)
             .filter { it.circuito.equals(etapa.circuito, ignoreCase = true) }
-        encontrado = doCircuito.firstOrNull { mesmaData(it.inicio, etapa) } ?: doCircuito.firstOrNull()
+        val encontrado = doCircuito.firstOrNull { mesmaData(it.inicio, etapa) } ?: doCircuito.firstOrNull()
 
         if (encontrado != null) {
             abrirEventoF3Item(encontrado)
@@ -1698,11 +1694,9 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun abrirEventoFormulaEPelaEtapa(etapa: Etapa) {
-        var encontrado: FormulaEEvent? = null
-
         val doCircuito = FormulaECalendarJson.carregar(this)
             .filter { it.circuito.equals(etapa.circuito, ignoreCase = true) }
-        encontrado = doCircuito.firstOrNull { mesmaData(it.inicio, etapa) } ?: doCircuito.firstOrNull()
+        val encontrado = doCircuito.firstOrNull { mesmaData(it.inicio, etapa) } ?: doCircuito.firstOrNull()
 
         if (encontrado != null) {
             abrirEventoFormulaEItem(encontrado)
