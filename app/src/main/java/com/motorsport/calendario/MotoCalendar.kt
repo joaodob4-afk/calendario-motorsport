@@ -5,7 +5,8 @@ import android.content.Intent
 internal data class MotoSession(
     val nome: String,
     val data: String,
-    val horario: String
+    val horario: String,
+    val provisorio: Boolean = false
 )
 
 internal data class MotoEvent(
