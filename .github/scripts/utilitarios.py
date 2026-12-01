@@ -257,6 +257,7 @@ def preservar_sessoes_temporada_anterior(novo, anterior):
             if isinstance(sessao, dict):
                 por_nome.setdefault(_chave_texto(sessao.get("nome")), []).append(sessao)
 
+        ocorrencias_usadas = {}
         for antiga in anterior_etapa.get("sessoes", []):
             if not isinstance(antiga, dict):
                 continue
@@ -267,9 +268,15 @@ def preservar_sessoes_temporada_anterior(novo, anterior):
             if not chave:
                 continue
 
+            # Associa a N-ésima sessão antiga com a N-ésima sessão atual de
+            # mesmo nome. Usar sempre [0] fazia sessões repetidas disputarem
+            # o mesmo destino e deixava as demais sem horário provisório.
+            indice = ocorrencias_usadas.get(chave, 0)
             correspondentes = por_nome.get(chave, [])
-            if correspondentes:
-                destino = correspondentes[0]
+            destino = correspondentes[indice] if indice < len(correspondentes) else None
+            ocorrencias_usadas[chave] = indice + 1
+
+            if destino is not None:
                 horario_atual = str(destino.get("horario") or "").strip()
                 if horario_atual and horario_atual.casefold() not in ("a confirmar", "tbc", "tba"):
                     continue
