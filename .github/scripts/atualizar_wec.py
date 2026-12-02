@@ -413,6 +413,12 @@ def main():
     existente = ler_existente(ARQUIVO) or {}
     preservadas_mesma = preservar_sessoes_mesma_temporada(novo, existente)
     preservadas_anteriores = preservar_sessoes_temporada_anterior(novo, existente)
+    # A preservação pode acrescentar uma sessão que a página omitiu; a corrida continua por último.
+    for etapa in novo["etapas"]:
+        sessoes = etapa.get("sessoes", [])
+        etapa["sessoes"] = [s for s in sessoes if s["nome"].casefold() != "corrida"] + [
+            s for s in sessoes if s["nome"].casefold() == "corrida"
+        ]
     print(
         f"Sessões preservadas da temporada atual: {preservadas_mesma}; "
         f"provisórias da anterior: {preservadas_anteriores}"
