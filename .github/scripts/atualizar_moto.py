@@ -15,7 +15,8 @@ from utilitarios import (  # noqa: E402
     gravar_se_mudou,
     ler_existente,
     obter_leitura_confirmada,
-    preservar_sessoes_mesma_temporada,\n    preservar_sessoes_temporada_anterior,
+    preservar_sessoes_mesma_temporada,
+    preservar_sessoes_temporada_anterior,
     total_de_sessoes,
 )
 
