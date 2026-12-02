@@ -304,6 +304,7 @@ class PreservacaoMesmaTemporadaTest(unittest.TestCase):
             "temporada": "2027",
             "etapas": [{
                 "circuito": "Cidade do México", "pais": "México", "inicio": "15/01/2027",
+                "fim": "15/01/2027",
                 "sessoes": [
                     {"nome": "Corrida (Rodada 1)", "data": "15/01/2027", "horario": "A confirmar"}
                 ],
