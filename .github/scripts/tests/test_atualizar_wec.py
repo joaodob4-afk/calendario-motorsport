@@ -155,6 +155,30 @@ class AtualizadorWecTest(unittest.TestCase):
             ["A confirmar", "11:00"],
         )
 
+
+    def test_corrida_fica_depois_do_warmup_mesmo_se_fonte_lista_primeiro(self):
+        html = pagina(
+            "24 Hours of Le Mans",
+            "From 6 to 13 June 2027",
+            "WEC 24 Hours of Le Mans 2027",
+            [
+                ("Free Practice 1 - 24 Hours of Le Mans", "2027-06-06T07:00:00+02:00"),
+                ("Race - 24 Hours of Le Mans", "2027-06-12T16:00:00+02:00"),
+                ("Warm-up - 24 Hours of Le Mans", "2027-06-12T09:00:00+02:00"),
+            ],
+        ).replace(
+            "</body>",
+            "<p>June 12th Race 04:00 PM</p><p>June 12th Warm-up TBC</p></body>",
+        )
+
+        etapa = wec.ler_etapa("24-hours-of-le-mans-2027", html)
+
+        self.assertEqual(
+            [sessao["nome"] for sessao in etapa["sessoes"]],
+            ["Treino Livre 1", "Warm-up", "Corrida"],
+        )
+        self.assertEqual(etapa["sessoes"][-1]["horario"], "11:00")
+
     def test_periodo_vem_do_texto_logo_depois_do_titulo(self):
         etapa = wec.ler_etapa("6-hours-of-barcelona-2026", HTML_BARCELONA)
 

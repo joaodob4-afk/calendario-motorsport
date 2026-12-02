@@ -9,7 +9,44 @@
       "pais": "Tailândia",
       "inicio": "05/03/2027",
       "fim": "07/03/2027",
-      "sessoes": []
+      "sessoes": [
+        {
+          "nome": "Treino Livre 1",
+          "data": "04/03/2027",
+          "horario": "23:00",
+          "provisorio": true
+        },
+        {
+          "nome": "Treino",
+          "data": "05/03/2027",
+          "horario": "03:15",
+          "provisorio": true
+        },
+        {
+          "nome": "Treino Livre 2",
+          "data": "05/03/2027",
+          "horario": "22:40",
+          "provisorio": true
+        },
+        {
+          "nome": "Classificação 1",
+          "data": "06/03/2027",
+          "horario": "02:45",
+          "provisorio": true
+        },
+        {
+          "nome": "Classificação 2",
+          "data": "06/03/2027",
+          "horario": "03:10",
+          "provisorio": true
+        },
+        {
+          "nome": "Corrida",
+          "data": "07/03/2027",
+          "horario": "02:00",
+          "provisorio": true
+        }
+      ]
     },
     {
       "etapa": 2,
@@ -18,7 +55,44 @@
       "pais": "Catar",
       "inicio": "12/03/2027",
       "fim": "14/03/2027",
-      "sessoes": []
+      "sessoes": [
+        {
+          "nome": "Treino Livre 1",
+          "data": "12/03/2027",
+          "horario": "07:00",
+          "provisorio": true
+        },
+        {
+          "nome": "Treino",
+          "data": "12/03/2027",
+          "horario": "11:15",
+          "provisorio": true
+        },
+        {
+          "nome": "Treino Livre 2",
+          "data": "13/03/2027",
+          "horario": "06:30",
+          "provisorio": true
+        },
+        {
+          "nome": "Classificação 1",
+          "data": "13/03/2027",
+          "horario": "10:50",
+          "provisorio": true
+        },
+        {
+          "nome": "Classificação 2",
+          "data": "13/03/2027",
+          "horario": "11:15",
+          "provisorio": true
+        },
+        {
+          "nome": "Corrida",
+          "data": "14/03/2027",
+          "horario": "10:00",
+          "provisorio": true
+        }
+      ]
     },
     {
       "etapa": 3,
@@ -27,7 +101,44 @@
       "pais": "Brasil",
       "inicio": "02/04/2027",
       "fim": "04/04/2027",
-      "sessoes": []
+      "sessoes": [
+        {
+          "nome": "Treino Livre 1",
+          "data": "02/04/2027",
+          "horario": "10:00",
+          "provisorio": true
+        },
+        {
+          "nome": "Treino",
+          "data": "02/04/2027",
+          "horario": "14:15",
+          "provisorio": true
+        },
+        {
+          "nome": "Treino Livre 2",
+          "data": "03/04/2027",
+          "horario": "08:40",
+          "provisorio": true
+        },
+        {
+          "nome": "Classificação 1",
+          "data": "03/04/2027",
+          "horario": "17:10",
+          "provisorio": true
+        },
+        {
+          "nome": "Classificação 2",
+          "data": "03/04/2027",
+          "horario": "17:35",
+          "provisorio": true
+        },
+        {
+          "nome": "Corrida",
+          "data": "04/04/2027",
+          "horario": "12:30",
+          "provisorio": true
+        }
+      ]
     },
     {
       "etapa": 4,
@@ -45,7 +156,44 @@
       "pais": "Estados Unidos",
       "inicio": "23/04/2027",
       "fim": "25/04/2027",
-      "sessoes": []
+      "sessoes": [
+        {
+          "nome": "Treino Livre 1",
+          "data": "23/04/2027",
+          "horario": "11:00",
+          "provisorio": true
+        },
+        {
+          "nome": "Treino",
+          "data": "23/04/2027",
+          "horario": "15:15",
+          "provisorio": true
+        },
+        {
+          "nome": "Treino Livre 2",
+          "data": "24/04/2027",
+          "horario": "10:40",
+          "provisorio": true
+        },
+        {
+          "nome": "Classificação 1",
+          "data": "24/04/2027",
+          "horario": "14:45",
+          "provisorio": true
+        },
+        {
+          "nome": "Classificação 2",
+          "data": "24/04/2027",
+          "horario": "15:10",
+          "provisorio": true
+        },
+        {
+          "nome": "Corrida",
+          "data": "25/04/2027",
+          "horario": "14:00",
+          "provisorio": true
+        }
+      ]
     },
     {
       "etapa": 6,
@@ -54,7 +202,44 @@
       "pais": "Espanha",
       "inicio": "07/05/2027",
       "fim": "09/05/2027",
-      "sessoes": []
+      "sessoes": [
+        {
+          "nome": "Treino Livre 1",
+          "data": "07/05/2027",
+          "horario": "04:00",
+          "provisorio": true
+        },
+        {
+          "nome": "Treino",
+          "data": "07/05/2027",
+          "horario": "08:15",
+          "provisorio": true
+        },
+        {
+          "nome": "Treino Livre 2",
+          "data": "08/05/2027",
+          "horario": "03:40",
+          "provisorio": true
+        },
+        {
+          "nome": "Classificação 1",
+          "data": "08/05/2027",
+          "horario": "07:45",
+          "provisorio": true
+        },
+        {
+          "nome": "Classificação 2",
+          "data": "08/05/2027",
+          "horario": "08:10",
+          "provisorio": true
+        },
+        {
+          "nome": "Corrida",
+          "data": "09/05/2027",
+          "horario": "06:00",
+          "provisorio": true
+        }
+      ]
     },
     {
       "etapa": 7,
@@ -63,7 +248,44 @@
       "pais": "França",
       "inicio": "14/05/2027",
       "fim": "16/05/2027",
-      "sessoes": []
+      "sessoes": [
+        {
+          "nome": "Treino Livre 1",
+          "data": "14/05/2027",
+          "horario": "04:00",
+          "provisorio": true
+        },
+        {
+          "nome": "Treino",
+          "data": "14/05/2027",
+          "horario": "08:15",
+          "provisorio": true
+        },
+        {
+          "nome": "Treino Livre 2",
+          "data": "15/05/2027",
+          "horario": "03:40",
+          "provisorio": true
+        },
+        {
+          "nome": "Classificação 1",
+          "data": "15/05/2027",
+          "horario": "07:45",
+          "provisorio": true
+        },
+        {
+          "nome": "Classificação 2",
+          "data": "15/05/2027",
+          "horario": "08:10",
+          "provisorio": true
+        },
+        {
+          "nome": "Corrida",
+          "data": "16/05/2027",
+          "horario": "06:05",
+          "provisorio": true
+        }
+      ]
     },
     {
       "etapa": 8,
@@ -72,7 +294,44 @@
       "pais": "Itália",
       "inicio": "28/05/2027",
       "fim": "30/05/2027",
-      "sessoes": []
+      "sessoes": [
+        {
+          "nome": "Treino Livre 1",
+          "data": "28/05/2027",
+          "horario": "04:00",
+          "provisorio": true
+        },
+        {
+          "nome": "Treino",
+          "data": "28/05/2027",
+          "horario": "08:15",
+          "provisorio": true
+        },
+        {
+          "nome": "Treino Livre 2",
+          "data": "29/05/2027",
+          "horario": "03:40",
+          "provisorio": true
+        },
+        {
+          "nome": "Classificação 1",
+          "data": "29/05/2027",
+          "horario": "07:45",
+          "provisorio": true
+        },
+        {
+          "nome": "Classificação 2",
+          "data": "29/05/2027",
+          "horario": "08:10",
+          "provisorio": true
+        },
+        {
+          "nome": "Corrida",
+          "data": "30/05/2027",
+          "horario": "06:00",
+          "provisorio": true
+        }
+      ]
     },
     {
       "etapa": 9,
@@ -81,7 +340,44 @@
       "pais": "Espanha",
       "inicio": "11/06/2027",
       "fim": "13/06/2027",
-      "sessoes": []
+      "sessoes": [
+        {
+          "nome": "Treino Livre 1",
+          "data": "11/06/2027",
+          "horario": "04:00",
+          "provisorio": true
+        },
+        {
+          "nome": "Treino",
+          "data": "11/06/2027",
+          "horario": "08:15",
+          "provisorio": true
+        },
+        {
+          "nome": "Treino Livre 2",
+          "data": "12/06/2027",
+          "horario": "03:40",
+          "provisorio": true
+        },
+        {
+          "nome": "Classificação 1",
+          "data": "12/06/2027",
+          "horario": "07:45",
+          "provisorio": true
+        },
+        {
+          "nome": "Classificação 2",
+          "data": "12/06/2027",
+          "horario": "08:10",
+          "provisorio": true
+        },
+        {
+          "nome": "Corrida",
+          "data": "13/06/2027",
+          "horario": "06:00",
+          "provisorio": true
+        }
+      ]
     },
     {
       "etapa": 10,
@@ -90,7 +386,44 @@
       "pais": "Holanda",
       "inicio": "25/06/2027",
       "fim": "27/06/2027",
-      "sessoes": []
+      "sessoes": [
+        {
+          "nome": "Treino Livre 1",
+          "data": "25/06/2027",
+          "horario": "04:00",
+          "provisorio": true
+        },
+        {
+          "nome": "Treino",
+          "data": "25/06/2027",
+          "horario": "08:20",
+          "provisorio": true
+        },
+        {
+          "nome": "Treino Livre 2",
+          "data": "26/06/2027",
+          "horario": "03:40",
+          "provisorio": true
+        },
+        {
+          "nome": "Classificação 1",
+          "data": "26/06/2027",
+          "horario": "07:45",
+          "provisorio": true
+        },
+        {
+          "nome": "Classificação 2",
+          "data": "26/06/2027",
+          "horario": "08:10",
+          "provisorio": true
+        },
+        {
+          "nome": "Corrida",
+          "data": "27/06/2027",
+          "horario": "06:00",
+          "provisorio": true
+        }
+      ]
     },
     {
       "etapa": 11,
@@ -99,7 +432,44 @@
       "pais": "Alemanha",
       "inicio": "09/07/2027",
       "fim": "11/07/2027",
-      "sessoes": []
+      "sessoes": [
+        {
+          "nome": "Treino Livre 1",
+          "data": "09/07/2027",
+          "horario": "04:00",
+          "provisorio": true
+        },
+        {
+          "nome": "Treino",
+          "data": "09/07/2027",
+          "horario": "08:15",
+          "provisorio": true
+        },
+        {
+          "nome": "Treino Livre 2",
+          "data": "10/07/2027",
+          "horario": "03:40",
+          "provisorio": true
+        },
+        {
+          "nome": "Classificação 1",
+          "data": "10/07/2027",
+          "horario": "07:45",
+          "provisorio": true
+        },
+        {
+          "nome": "Classificação 2",
+          "data": "10/07/2027",
+          "horario": "08:10",
+          "provisorio": true
+        },
+        {
+          "nome": "Corrida",
+          "data": "11/07/2027",
+          "horario": "06:00",
+          "provisorio": true
+        }
+      ]
     },
     {
       "etapa": 12,
@@ -108,7 +478,44 @@
       "pais": "República Tcheca",
       "inicio": "16/07/2027",
       "fim": "18/07/2027",
-      "sessoes": []
+      "sessoes": [
+        {
+          "nome": "Treino Livre 1",
+          "data": "16/07/2027",
+          "horario": "04:00",
+          "provisorio": true
+        },
+        {
+          "nome": "Treino",
+          "data": "16/07/2027",
+          "horario": "08:15",
+          "provisorio": true
+        },
+        {
+          "nome": "Treino Livre 2",
+          "data": "17/07/2027",
+          "horario": "03:40",
+          "provisorio": true
+        },
+        {
+          "nome": "Classificação 1",
+          "data": "17/07/2027",
+          "horario": "07:45",
+          "provisorio": true
+        },
+        {
+          "nome": "Classificação 2",
+          "data": "17/07/2027",
+          "horario": "08:10",
+          "provisorio": true
+        },
+        {
+          "nome": "Corrida",
+          "data": "18/07/2027",
+          "horario": "06:00",
+          "provisorio": true
+        }
+      ]
     },
     {
       "etapa": 13,
@@ -117,7 +524,44 @@
       "pais": "Reino Unido",
       "inicio": "13/08/2027",
       "fim": "15/08/2027",
-      "sessoes": []
+      "sessoes": [
+        {
+          "nome": "Treino Livre 1",
+          "data": "13/08/2027",
+          "horario": "06:00",
+          "provisorio": true
+        },
+        {
+          "nome": "Treino",
+          "data": "13/08/2027",
+          "horario": "10:15",
+          "provisorio": true
+        },
+        {
+          "nome": "Treino Livre 2",
+          "data": "14/08/2027",
+          "horario": "05:40",
+          "provisorio": true
+        },
+        {
+          "nome": "Classificação 1",
+          "data": "14/08/2027",
+          "horario": "09:45",
+          "provisorio": true
+        },
+        {
+          "nome": "Classificação 2",
+          "data": "14/08/2027",
+          "horario": "10:10",
+          "provisorio": true
+        },
+        {
+          "nome": "Corrida",
+          "data": "15/08/2027",
+          "horario": "10:30",
+          "provisorio": true
+        }
+      ]
     },
     {
       "etapa": 14,
@@ -126,7 +570,44 @@
       "pais": "Áustria",
       "inicio": "27/08/2027",
       "fim": "29/08/2027",
-      "sessoes": []
+      "sessoes": [
+        {
+          "nome": "Treino Livre 1",
+          "data": "27/08/2027",
+          "horario": "04:00",
+          "provisorio": true
+        },
+        {
+          "nome": "Treino",
+          "data": "27/08/2027",
+          "horario": "08:15",
+          "provisorio": true
+        },
+        {
+          "nome": "Treino Livre 2",
+          "data": "28/08/2027",
+          "horario": "03:40",
+          "provisorio": true
+        },
+        {
+          "nome": "Classificação 1",
+          "data": "28/08/2027",
+          "horario": "07:45",
+          "provisorio": true
+        },
+        {
+          "nome": "Classificação 2",
+          "data": "28/08/2027",
+          "horario": "08:10",
+          "provisorio": true
+        },
+        {
+          "nome": "Corrida",
+          "data": "29/08/2027",
+          "horario": "06:00",
+          "provisorio": true
+        }
+      ]
     },
     {
       "etapa": 15,
@@ -135,7 +616,44 @@
       "pais": "San Marino",
       "inicio": "10/09/2027",
       "fim": "12/09/2027",
-      "sessoes": []
+      "sessoes": [
+        {
+          "nome": "Treino Livre 1",
+          "data": "10/09/2027",
+          "horario": "04:00",
+          "provisorio": true
+        },
+        {
+          "nome": "Treino",
+          "data": "10/09/2027",
+          "horario": "08:15",
+          "provisorio": true
+        },
+        {
+          "nome": "Treino Livre 2",
+          "data": "11/09/2027",
+          "horario": "03:40",
+          "provisorio": true
+        },
+        {
+          "nome": "Classificação 1",
+          "data": "11/09/2027",
+          "horario": "07:45",
+          "provisorio": true
+        },
+        {
+          "nome": "Classificação 2",
+          "data": "11/09/2027",
+          "horario": "08:10",
+          "provisorio": true
+        },
+        {
+          "nome": "Corrida",
+          "data": "12/09/2027",
+          "horario": "06:00",
+          "provisorio": true
+        }
+      ]
     },
     {
       "etapa": 16,
@@ -144,7 +662,44 @@
       "pais": "Espanha",
       "inicio": "17/09/2027",
       "fim": "19/09/2027",
-      "sessoes": []
+      "sessoes": [
+        {
+          "nome": "Treino Livre 1",
+          "data": "17/09/2027",
+          "horario": "04:00",
+          "provisorio": true
+        },
+        {
+          "nome": "Treino",
+          "data": "17/09/2027",
+          "horario": "08:15",
+          "provisorio": true
+        },
+        {
+          "nome": "Treino Livre 2",
+          "data": "18/09/2027",
+          "horario": "03:40",
+          "provisorio": true
+        },
+        {
+          "nome": "Classificação 1",
+          "data": "18/09/2027",
+          "horario": "07:45",
+          "provisorio": true
+        },
+        {
+          "nome": "Classificação 2",
+          "data": "18/09/2027",
+          "horario": "08:10",
+          "provisorio": true
+        },
+        {
+          "nome": "Corrida",
+          "data": "19/09/2027",
+          "horario": "06:00",
+          "provisorio": true
+        }
+      ]
     },
     {
       "etapa": 17,
@@ -153,7 +708,44 @@
       "pais": "Portugal",
       "inicio": "01/10/2027",
       "fim": "03/10/2027",
-      "sessoes": []
+      "sessoes": [
+        {
+          "nome": "Treino Livre 1",
+          "data": "01/10/2027",
+          "horario": "06:00",
+          "provisorio": true
+        },
+        {
+          "nome": "Treino",
+          "data": "01/10/2027",
+          "horario": "10:15",
+          "provisorio": true
+        },
+        {
+          "nome": "Treino Livre 2",
+          "data": "02/10/2027",
+          "horario": "05:40",
+          "provisorio": true
+        },
+        {
+          "nome": "Classificação 1",
+          "data": "02/10/2027",
+          "horario": "09:15",
+          "provisorio": true
+        },
+        {
+          "nome": "Classificação 2",
+          "data": "02/10/2027",
+          "horario": "09:40",
+          "provisorio": true
+        },
+        {
+          "nome": "Corrida",
+          "data": "03/10/2027",
+          "horario": "07:05",
+          "provisorio": true
+        }
+      ]
     },
     {
       "etapa": 18,
@@ -162,7 +754,44 @@
       "pais": "Japão",
       "inicio": "15/10/2027",
       "fim": "17/10/2027",
-      "sessoes": []
+      "sessoes": [
+        {
+          "nome": "Treino Livre 1",
+          "data": "14/10/2027",
+          "horario": "21:00",
+          "provisorio": true
+        },
+        {
+          "nome": "Treino",
+          "data": "15/10/2027",
+          "horario": "01:15",
+          "provisorio": true
+        },
+        {
+          "nome": "Treino Livre 2",
+          "data": "15/10/2027",
+          "horario": "20:40",
+          "provisorio": true
+        },
+        {
+          "nome": "Classificação 1",
+          "data": "16/10/2027",
+          "horario": "00:45",
+          "provisorio": true
+        },
+        {
+          "nome": "Classificação 2",
+          "data": "16/10/2027",
+          "horario": "01:10",
+          "provisorio": true
+        },
+        {
+          "nome": "Corrida",
+          "data": "16/10/2027",
+          "horario": "23:00",
+          "provisorio": true
+        }
+      ]
     },
     {
       "etapa": 19,
@@ -171,7 +800,44 @@
       "pais": "Malásia",
       "inicio": "22/10/2027",
       "fim": "24/10/2027",
-      "sessoes": []
+      "sessoes": [
+        {
+          "nome": "Treino Livre 1",
+          "data": "21/10/2027",
+          "horario": "22:00",
+          "provisorio": true
+        },
+        {
+          "nome": "Treino",
+          "data": "22/10/2027",
+          "horario": "02:15",
+          "provisorio": true
+        },
+        {
+          "nome": "Treino Livre 2",
+          "data": "22/10/2027",
+          "horario": "21:40",
+          "provisorio": true
+        },
+        {
+          "nome": "Classificação 1",
+          "data": "23/10/2027",
+          "horario": "01:45",
+          "provisorio": true
+        },
+        {
+          "nome": "Classificação 2",
+          "data": "23/10/2027",
+          "horario": "02:10",
+          "provisorio": true
+        },
+        {
+          "nome": "Corrida",
+          "data": "24/10/2027",
+          "horario": "01:00",
+          "provisorio": true
+        }
+      ]
     },
     {
       "etapa": 20,
@@ -180,7 +846,44 @@
       "pais": "Indonésia",
       "inicio": "29/10/2027",
       "fim": "31/10/2027",
-      "sessoes": []
+      "sessoes": [
+        {
+          "nome": "Treino Livre 1",
+          "data": "28/10/2027",
+          "horario": "22:00",
+          "provisorio": true
+        },
+        {
+          "nome": "Treino",
+          "data": "29/10/2027",
+          "horario": "02:15",
+          "provisorio": true
+        },
+        {
+          "nome": "Treino Livre 2",
+          "data": "29/10/2027",
+          "horario": "21:40",
+          "provisorio": true
+        },
+        {
+          "nome": "Classificação 1",
+          "data": "30/10/2027",
+          "horario": "01:45",
+          "provisorio": true
+        },
+        {
+          "nome": "Classificação 2",
+          "data": "30/10/2027",
+          "horario": "02:10",
+          "provisorio": true
+        },
+        {
+          "nome": "Corrida",
+          "data": "31/10/2027",
+          "horario": "01:00",
+          "provisorio": true
+        }
+      ]
     },
     {
       "etapa": 21,
@@ -189,7 +892,44 @@
       "pais": "Austrália",
       "inicio": "12/11/2027",
       "fim": "14/11/2027",
-      "sessoes": []
+      "sessoes": [
+        {
+          "nome": "Treino Livre 1",
+          "data": "11/11/2027",
+          "horario": "19:00",
+          "provisorio": true
+        },
+        {
+          "nome": "Treino",
+          "data": "11/11/2027",
+          "horario": "23:15",
+          "provisorio": true
+        },
+        {
+          "nome": "Treino Livre 2",
+          "data": "12/11/2027",
+          "horario": "18:40",
+          "provisorio": true
+        },
+        {
+          "nome": "Classificação 1",
+          "data": "12/11/2027",
+          "horario": "22:45",
+          "provisorio": true
+        },
+        {
+          "nome": "Classificação 2",
+          "data": "12/11/2027",
+          "horario": "23:10",
+          "provisorio": true
+        },
+        {
+          "nome": "Corrida",
+          "data": "13/11/2027",
+          "horario": "21:00",
+          "provisorio": true
+        }
+      ]
     },
     {
       "etapa": 22,
@@ -198,7 +938,44 @@
       "pais": "Espanha",
       "inicio": "26/11/2027",
       "fim": "28/11/2027",
-      "sessoes": []
+      "sessoes": [
+        {
+          "nome": "Treino Livre 1",
+          "data": "26/11/2027",
+          "horario": "05:00",
+          "provisorio": true
+        },
+        {
+          "nome": "Treino",
+          "data": "26/11/2027",
+          "horario": "09:15",
+          "provisorio": true
+        },
+        {
+          "nome": "Treino Livre 2",
+          "data": "27/11/2027",
+          "horario": "04:40",
+          "provisorio": true
+        },
+        {
+          "nome": "Classificação 1",
+          "data": "27/11/2027",
+          "horario": "08:45",
+          "provisorio": true
+        },
+        {
+          "nome": "Classificação 2",
+          "data": "27/11/2027",
+          "horario": "09:10",
+          "provisorio": true
+        },
+        {
+          "nome": "Corrida",
+          "data": "28/11/2027",
+          "horario": "07:00",
+          "provisorio": true
+        }
+      ]
     }
   ]
 }

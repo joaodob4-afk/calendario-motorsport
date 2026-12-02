@@ -182,6 +182,149 @@ def _data_calendario(texto):
         return None
 
 
+
+def preservar_sessoes_mesma_temporada(novo, anterior):
+    """Não descarta sessões já conhecidas quando a fonte atual as omite.
+
+    Só atua na mesma temporada e associa etapas por identidade/circuito/país.
+    Horários atuais confirmados prevalecem; dados recuperados ficam provisórios.
+    """
+    from copy import deepcopy
+    from datetime import timedelta
+
+    etapas_novas = novo.get("etapas") if isinstance(novo, dict) else None
+    etapas_antigas = anterior.get("etapas") if isinstance(anterior, dict) else None
+    if not isinstance(etapas_novas, list) or not isinstance(etapas_antigas, list):
+        return 0
+    if str(novo.get("temporada", "")) != str(anterior.get("temporada", "")):
+        return 0
+
+    antigas_por_identidade = {}
+    antigas_por_circuito = {}
+    for etapa in etapas_antigas:
+        if not isinstance(etapa, dict) or not isinstance(etapa.get("sessoes"), list):
+            continue
+        if not etapa["sessoes"]:
+            continue
+        identidade = _identidade_etapa(etapa)
+        _, circuito, pais = identidade
+        if not circuito or not pais:
+            continue
+        antigas_por_identidade.setdefault(identidade, []).append(etapa)
+        antigas_por_circuito.setdefault((circuito, pais), []).append(etapa)
+
+    preservadas = 0
+    for etapa in etapas_novas:
+        if not isinstance(etapa, dict):
+            continue
+        identidade = _identidade_etapa(etapa)
+        nome, circuito, pais = identidade
+        if not circuito or not pais:
+            continue
+
+        candidatas = antigas_por_identidade.get(identidade, [])
+        if len(candidatas) != 1:
+            candidatas = antigas_por_circuito.get((circuito, pais), [])
+        if len(candidatas) != 1:
+            continue
+
+        antiga_etapa = candidatas[0]
+        sessoes_atuais = etapa.get("sessoes")
+        if not isinstance(sessoes_atuais, list):
+            sessoes_atuais = []
+            etapa["sessoes"] = sessoes_atuais
+
+        inicio_antigo = _data_calendario(antiga_etapa.get("inicio"))
+        inicio_novo = _data_calendario(etapa.get("inicio"))
+        deslocamento = (
+            inicio_novo - inicio_antigo
+            if inicio_novo and inicio_antigo else timedelta(0)
+        )
+
+        por_nome = {}
+        for sessao in sessoes_atuais:
+            if isinstance(sessao, dict):
+                por_nome.setdefault(_chave_texto(sessao.get("nome")), []).append(sessao)
+
+        ocorrencias = {}
+        for sessao_antiga in antiga_etapa["sessoes"]:
+            if not isinstance(sessao_antiga, dict):
+                continue
+            chave = _chave_texto(sessao_antiga.get("nome"))
+            if not chave:
+                continue
+
+            indice = ocorrencias.get(chave, 0)
+            ocorrencias[chave] = indice + 1
+            correspondentes = por_nome.get(chave, [])
+            destino = correspondentes[indice] if indice < len(correspondentes) else None
+
+            horario_antigo = str(sessao_antiga.get("horario") or "").strip()
+            horario_atual = (
+                str(destino.get("horario") or "").strip() if destino else ""
+            )
+            horario_pendente = horario_atual.casefold() in ("", "a confirmar", "tbc", "tba")
+
+            if destino is not None:
+                if horario_pendente and horario_antigo and horario_antigo.casefold() not in (
+                    "a confirmar", "tbc", "tba"
+                ):
+                    destino["horario"] = horario_antigo
+                    destino["provisorio"] = True
+                    data_antiga = _data_calendario(sessao_antiga.get("data"))
+                    if data_antiga:
+                        destino["data"] = (data_antiga + deslocamento).strftime("%d/%m/%Y")
+                    preservadas += 1
+                elif not destino.get("data"):
+                    data_antiga = _data_calendario(sessao_antiga.get("data"))
+                    if data_antiga:
+                        destino["data"] = (data_antiga + deslocamento).strftime("%d/%m/%Y")
+                continue
+
+            copia = deepcopy(sessao_antiga)
+            data_antiga = _data_calendario(copia.get("data"))
+            if data_antiga:
+                copia["data"] = (data_antiga + deslocamento).strftime("%d/%m/%Y")
+            copia["provisorio"] = True
+            sessoes_atuais.append(copia)
+            por_nome.setdefault(chave, []).append(copia)
+            preservadas += 1
+
+        # Quando todas têm horário, a ordem cronológica evita que sessões recuperadas
+        # apareçam depois da corrida só porque foram acrescentadas ao fim da lista.
+        try:
+            if sessoes_atuais and all(
+                str(s.get("horario") or "").strip().casefold()
+                not in ("", "a confirmar", "tbc", "tba")
+                for s in sessoes_atuais if isinstance(s, dict)
+            ):
+                sessoes_atuais.sort(
+                    key=lambda s: datetime.strptime(
+                        s["data"] + " " + s["horario"], "%d/%m/%Y %H:%M"
+                    )
+                )
+        except (KeyError, TypeError, ValueError):
+            pass
+
+        # O calendário geral pode encurtar o período antes de publicar todas as sessões.
+        # Amplia o intervalo para continuar abrangendo as datas recuperadas.
+        datas_sessoes = [
+            _data_calendario(s.get("data"))
+            for s in sessoes_atuais if isinstance(s, dict)
+        ]
+        datas_sessoes = [d for d in datas_sessoes if d is not None]
+        inicio_etapa = _data_calendario(etapa.get("inicio"))
+        fim_etapa = _data_calendario(etapa.get("fim"))
+        if datas_sessoes:
+            menor = min(datas_sessoes)
+            maior = max(datas_sessoes)
+            if inicio_etapa and menor < inicio_etapa:
+                etapa["inicio"] = menor.strftime("%d/%m/%Y")
+            if fim_etapa and maior > fim_etapa:
+                etapa["fim"] = maior.strftime("%d/%m/%Y")
+
+    return preservadas
+
 def preservar_sessoes_temporada_anterior(novo, anterior):
     """Completa sessões ainda sem horário usando a programação oficial anterior.
 
