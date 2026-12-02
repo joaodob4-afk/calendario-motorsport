@@ -15,7 +15,7 @@ from utilitarios import (  # noqa: E402
     gravar_se_mudou,
     ler_existente,
     obter_leitura_confirmada,
-    preservar_sessoes_temporada_anterior,
+    preservar_sessoes_mesma_temporada,\n    preservar_sessoes_temporada_anterior,
     total_de_sessoes,
 )
 
@@ -286,8 +286,13 @@ def main():
     # Só grava depois que as três classes passaram na validação.
     for arquivo, dados in saidas.items():
         caminho = PASTA / arquivo
-        preservadas = preservar_sessoes_temporada_anterior(dados, ler_existente(caminho) or {})
-        print(f"{dados.get('categoria')}: sessões provisórias recuperadas: {preservadas}")
+        existente = ler_existente(caminho) or {}
+        preservadas_mesma = preservar_sessoes_mesma_temporada(dados, existente)
+        preservadas_anteriores = preservar_sessoes_temporada_anterior(dados, existente)
+        print(
+            f"{dados.get('categoria')}: sessões preservadas da temporada atual: "
+            f"{preservadas_mesma}; provisórias da anterior: {preservadas_anteriores}"
+        )
         if not gravar_se_mudou(caminho, dados):
             print(f"{arquivo}: sem mudanças")
             continue
