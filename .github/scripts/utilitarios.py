@@ -271,8 +271,11 @@ def preservar_sessoes_mesma_temporada(novo, anterior):
                 ):
                     destino["horario"] = horario_antigo
                     destino["provisorio"] = True
+                    data_antiga = _data_calendario(sessao_antiga.get("data"))
+                    if data_antiga:
+                        destino["data"] = (data_antiga + deslocamento).strftime("%d/%m/%Y")
                     preservadas += 1
-                if not destino.get("data"):
+                elif not destino.get("data"):
                     data_antiga = _data_calendario(sessao_antiga.get("data"))
                     if data_antiga:
                         destino["data"] = (data_antiga + deslocamento).strftime("%d/%m/%Y")
