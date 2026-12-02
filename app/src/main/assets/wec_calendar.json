@@ -10,11 +10,6 @@
       "fim": "27/03/2027",
       "sessoes": [
         {
-          "nome": "Corrida",
-          "data": "27/03/2027",
-          "horario": "09:00"
-        },
-        {
           "nome": "Treino Livre 1",
           "data": "25/03/2027",
           "horario": "A confirmar"
@@ -48,6 +43,11 @@
           "nome": "Hyperpole Hypercar",
           "data": "26/03/2027",
           "horario": "A confirmar"
+        },
+        {
+          "nome": "Corrida",
+          "data": "27/03/2027",
+          "horario": "09:00"
         }
       ]
     },
@@ -59,11 +59,6 @@
       "fim": "11/04/2027",
       "sessoes": [
         {
-          "nome": "Corrida",
-          "data": "11/04/2027",
-          "horario": "08:00"
-        },
-        {
           "nome": "Treino Livre 1",
           "data": "09/04/2027",
           "horario": "A confirmar"
@@ -97,6 +92,11 @@
           "nome": "Hyperpole Hypercar",
           "data": "10/04/2027",
           "horario": "A confirmar"
+        },
+        {
+          "nome": "Corrida",
+          "data": "11/04/2027",
+          "horario": "08:00"
         }
       ]
     },
@@ -107,11 +107,6 @@
       "inicio": "23/04/2027",
       "fim": "25/04/2027",
       "sessoes": [
-        {
-          "nome": "Corrida",
-          "data": "25/04/2027",
-          "horario": "08:00"
-        },
         {
           "nome": "Treino Livre 1",
           "data": "23/04/2027",
@@ -126,6 +121,11 @@
           "nome": "Treino Livre 3",
           "data": "24/04/2027",
           "horario": "A confirmar"
+        },
+        {
+          "nome": "Corrida",
+          "data": "25/04/2027",
+          "horario": "08:00"
         },
         {
           "nome": "Classificação LMGT3",
@@ -157,11 +157,6 @@
       "fim": "15/05/2027",
       "sessoes": [
         {
-          "nome": "Corrida",
-          "data": "15/05/2027",
-          "horario": "09:00"
-        },
-        {
           "nome": "Treino Livre 1",
           "data": "13/05/2027",
           "horario": "A confirmar"
@@ -195,6 +190,11 @@
           "nome": "Hyperpole Hypercar",
           "data": "14/05/2027",
           "horario": "A confirmar"
+        },
+        {
+          "nome": "Corrida",
+          "data": "15/05/2027",
+          "horario": "09:00"
         }
       ]
     },
@@ -205,6 +205,11 @@
       "inicio": "06/06/2027",
       "fim": "13/06/2027",
       "sessoes": [
+        {
+          "nome": "Corrida",
+          "data": "12/06/2027",
+          "horario": "11:00"
+        },
         {
           "nome": "Treino Livre 1",
           "data": "06/06/2027",
@@ -259,11 +264,6 @@
           "nome": "Warm-up",
           "data": "12/06/2027",
           "horario": "A confirmar"
-        },
-        {
-          "nome": "Corrida",
-          "data": "12/06/2027",
-          "horario": "11:00"
         }
       ]
     },
