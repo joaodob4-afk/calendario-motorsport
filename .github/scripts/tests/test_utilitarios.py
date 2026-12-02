@@ -319,6 +319,7 @@ class PreservacaoMesmaTemporadaTest(unittest.TestCase):
             ["Treino Livre 1", "Treino Livre 2", "Classificação", "Corrida (Rodada 1)"],
         )
         self.assertEqual(sessoes[-1]["horario"], "18:05")
+        self.assertEqual(novo["etapas"][0]["fim"], "16/01/2027")
         self.assertTrue(all(s.get("provisorio") for s in sessoes))
 
     def test_horario_oficial_atual_tem_prioridade(self):
