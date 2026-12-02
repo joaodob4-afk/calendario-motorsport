@@ -162,9 +162,9 @@ class AtualizadorWecTest(unittest.TestCase):
             "From 6 to 13 June 2027",
             "WEC 24 Hours of Le Mans 2027",
             [
+                ("Free Practice 1 - 24 Hours of Le Mans", "2027-06-06T07:00:00+02:00"),
                 ("Race - 24 Hours of Le Mans", "2027-06-12T16:00:00+02:00"),
                 ("Warm-up - 24 Hours of Le Mans", "2027-06-12T09:00:00+02:00"),
-                ("Free Practice 1 - 24 Hours of Le Mans", "2027-06-06T07:00:00+02:00"),
             ],
         ).replace(
             "</body>",
