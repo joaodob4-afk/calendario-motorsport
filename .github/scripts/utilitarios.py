@@ -287,6 +287,22 @@ def preservar_sessoes_mesma_temporada(novo, anterior):
             por_nome.setdefault(chave, []).append(copia)
             preservadas += 1
 
+        # Quando todas têm horário, a ordem cronológica evita que sessões recuperadas
+        # apareçam depois da corrida só porque foram acrescentadas ao fim da lista.
+        try:
+            if sessoes_atuais and all(
+                str(s.get("horario") or "").strip().casefold()
+                not in ("", "a confirmar", "tbc", "tba")
+                for s in sessoes_atuais if isinstance(s, dict)
+            ):
+                sessoes_atuais.sort(
+                    key=lambda s: datetime.strptime(
+                        s["data"] + " " + s["horario"], "%d/%m/%Y %H:%M"
+                    )
+                )
+        except (KeyError, TypeError, ValueError):
+            pass
+
     return preservadas
 
 def preservar_sessoes_temporada_anterior(novo, anterior):
