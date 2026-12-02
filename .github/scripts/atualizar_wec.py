@@ -18,7 +18,7 @@ from utilitarios import (  # noqa: E402
     gravar_se_mudou,
     ler_existente,
     obter_leitura_confirmada,
-    preservar_sessoes_temporada_anterior,
+    preservar_sessoes_mesma_temporada,\n    preservar_sessoes_temporada_anterior,
     total_de_sessoes,
 )
 
@@ -317,6 +317,11 @@ def ler_etapa(caminho, html):
         vistos.add(item)
         sessoes.append({"nome": item[0], "data": item[1], "horario": item[2]})
 
+    # A corrida fica depois das demais sessões, inclusive quando a fonte JSON-LD a lista primeiro.
+    sessoes = [s for s in sessoes if s["nome"].casefold() != "corrida"] + [
+        s for s in sessoes if s["nome"].casefold() == "corrida"
+    ]
+
     return {
         "circuito": circuito,
         "pais": pais,
@@ -404,8 +409,13 @@ def main():
     novo = montar(por_ano[ano], ano)
     validar(novo)
 
-    preservadas = preservar_sessoes_temporada_anterior(novo, ler_existente(ARQUIVO) or {})
-    print(f"Sessões provisórias recuperadas da temporada anterior: {preservadas}")
+    existente = ler_existente(ARQUIVO) or {}
+    preservadas_mesma = preservar_sessoes_mesma_temporada(novo, existente)
+    preservadas_anteriores = preservar_sessoes_temporada_anterior(novo, existente)
+    print(
+        f"Sessões preservadas da temporada atual: {preservadas_mesma}; "
+        f"provisórias da anterior: {preservadas_anteriores}"
+    )
 
     if not gravar_se_mudou(ARQUIVO, novo):
         print("wec_calendar.json: sem mudanças")
