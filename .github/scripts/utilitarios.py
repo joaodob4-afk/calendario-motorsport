@@ -190,7 +190,7 @@ def preservar_sessoes_mesma_temporada(novo, anterior):
     Horários atuais confirmados prevalecem; dados recuperados ficam provisórios.
     """
     from copy import deepcopy
-    from datetime import timedelta
+    from datetime import datetime, timedelta
 
     etapas_novas = novo.get("etapas") if isinstance(novo, dict) else None
     etapas_antigas = anterior.get("etapas") if isinstance(anterior, dict) else None
