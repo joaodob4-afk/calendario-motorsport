@@ -303,6 +303,23 @@ def preservar_sessoes_mesma_temporada(novo, anterior):
         except (KeyError, TypeError, ValueError):
             pass
 
+        # O calendário geral pode encurtar o período antes de publicar todas as sessões.
+        # Amplia o intervalo para continuar abrangendo as datas recuperadas.
+        datas_sessoes = [
+            _data_calendario(s.get("data"))
+            for s in sessoes_atuais if isinstance(s, dict)
+        ]
+        datas_sessoes = [d for d in datas_sessoes if d is not None]
+        inicio_etapa = _data_calendario(etapa.get("inicio"))
+        fim_etapa = _data_calendario(etapa.get("fim"))
+        if datas_sessoes:
+            menor = min(datas_sessoes)
+            maior = max(datas_sessoes)
+            if inicio_etapa and menor < inicio_etapa:
+                etapa["inicio"] = menor.strftime("%d/%m/%Y")
+            if fim_etapa and maior > fim_etapa:
+                etapa["fim"] = maior.strftime("%d/%m/%Y")
+
     return preservadas
 
 def preservar_sessoes_temporada_anterior(novo, anterior):
