@@ -208,7 +208,15 @@ def extrair_temporada(temporada, series_id, resposta, agendas_por_corrida=None):
                 # Se a fonte informa o nome, ele precisa corresponder a uma
                 # sessão de pista. O run_type sozinho não transforma atividades
                 # como "Drivers Report For Pre-Race" em uma corrida.
-                if nome_original and not eh_sessao_de_pista(nome_original):
+                nome_da_corrida = str(corrida.get("race_name") or "").strip()
+                eh_prova_principal = (
+                    tipo == 3
+                    and nome_original.casefold() == nome_da_corrida.casefold()
+                    and bool(nome_da_corrida)
+                )
+                if nome_original and not (
+                    eh_sessao_de_pista(nome_original) or eh_prova_principal
+                ):
                     continue
                 if not nome_original and tipo not in (1, 2, 3):
                     continue
