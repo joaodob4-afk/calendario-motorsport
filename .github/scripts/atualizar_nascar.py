@@ -3,6 +3,7 @@
 Cup possui endpoint próprio. O'Reilly e Truck compartilham o feed
 geral e são separados pelas chaves series_2 e series_3.
 """
+import re
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
