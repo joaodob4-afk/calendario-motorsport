@@ -15,6 +15,7 @@ from utilitarios import (  # noqa: E402
     gravar_se_mudou,
     ler_existente,
     obter_leitura_confirmada,
+    preservar_horarios_f1_mesma_temporada,
     preservar_horarios_f1_temporada_anterior,
 )
 
@@ -190,7 +191,10 @@ def main():
         return 1
 
     print("Corridas:", len(_corridas(novo)), "| sessões:", _total_de_sessoes(novo))
-    preservados = preservar_horarios_f1_temporada_anterior(novo, ler_existente(SAIDA) or {})
+    existente = ler_existente(SAIDA) or {}
+    preservados_mesma = preservar_horarios_f1_mesma_temporada(novo, existente)
+    preservados = preservar_horarios_f1_temporada_anterior(novo, existente)
+    print(f"Horários preservados da temporada atual: {preservados_mesma}")
     print(f"Horários provisórios recuperados da temporada anterior: {preservados}")
     if not gravar_se_mudou(SAIDA, novo):
         print("Sem mudanças no calendário.")
