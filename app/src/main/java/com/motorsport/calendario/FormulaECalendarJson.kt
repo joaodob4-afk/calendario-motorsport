@@ -31,8 +31,15 @@ object FormulaECalendarJson {
 
     private val regexNumeroRodada = Regex("""(?i)\bRodada\s+(\d+)\b""")
 
-    private fun numeroDaRodada(nome: String): Int? {
-        if (!nome.contains("corrida", ignoreCase = true)) return null
+    internal fun ehCorrida(nome: String): Boolean {
+        val normalizado = Formatacao.normalizar(nome)
+        return normalizado.contains("corrida") ||
+            normalizado.contains("e-prix unleashed") ||
+            normalizado.contains("e prix unleashed")
+    }
+
+    internal fun numeroDaRodada(nome: String): Int? {
+        if (!ehCorrida(nome)) return null
         return regexNumeroRodada.find(nome)?.groupValues?.getOrNull(1)?.toIntOrNull()
     }
 
