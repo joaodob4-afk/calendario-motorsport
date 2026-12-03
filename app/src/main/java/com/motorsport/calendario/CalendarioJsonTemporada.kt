@@ -18,7 +18,7 @@ internal object CalendarioJsonTemporada {
      * Calendários anuais, como "2027", continuam equivalendo ao próprio ano.
      */
     private fun anoDoRotulo(rotulo: String): Int? {
-        val grupos = Regex("""^(\\d{4})(?:/(\\d{2,4}))?$""")
+        val grupos = Regex("""^(\d{4})(?:/(\d{2,4}))?$""")
             .matchEntire(rotulo.trim())?.groupValues ?: return null
         val anoInicial = grupos.getOrNull(1)?.toIntOrNull() ?: return null
         val sufixo = grupos.getOrNull(2).orEmpty()
