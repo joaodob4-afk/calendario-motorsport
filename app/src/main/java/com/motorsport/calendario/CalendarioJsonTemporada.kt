@@ -17,8 +17,9 @@ internal object CalendarioJsonTemporada {
      * "2026/27" equivale a 2027 e "2027/28" equivale a 2028.
      * Calendários anuais, como "2027", continuam equivalendo ao próprio ano.
      */
-    private fun anoDaTemporada(json: String): Int? {
-        val grupos = temporadaNoJson.find(json)?.groupValues ?: return null
+    private fun anoDoRotulo(rotulo: String): Int? {
+        val grupos = Regex("""^(\\d{4})(?:/(\\d{2,4}))?$""")
+            .matchEntire(rotulo.trim())?.groupValues ?: return null
         val anoInicial = grupos.getOrNull(1)?.toIntOrNull() ?: return null
         val sufixo = grupos.getOrNull(2).orEmpty()
         if (sufixo.isBlank()) return anoInicial
@@ -31,10 +32,17 @@ internal object CalendarioJsonTemporada {
         return if (anoFinal < anoInicial) anoFinal + 100 else anoFinal
     }
 
+    private fun anoDaTemporada(json: String): Int? {
+        val grupos = temporadaNoJson.find(json)?.groupValues ?: return null
+        val ano = grupos.getOrNull(1).orEmpty()
+        val sufixo = grupos.getOrNull(2).orEmpty()
+        return anoDoRotulo(ano + if (sufixo.isBlank()) "" else "/$sufixo")
+    }
+
     /** Trata rótulos equivalentes, como 2026/27 e 2027, como a mesma temporada. */
     fun mesmaTemporada(primeiro: String, segundo: String): Boolean {
-        val anoPrimeiro = anoDaTemporada(primeiro) ?: return false
-        val anoSegundo = anoDaTemporada(segundo) ?: return false
+        val anoPrimeiro = anoDoRotulo(primeiro) ?: return false
+        val anoSegundo = anoDoRotulo(segundo) ?: return false
         return anoPrimeiro == anoSegundo
     }
 
