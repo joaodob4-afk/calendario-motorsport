@@ -14,7 +14,11 @@ class NascarSessoesTest {
             "Qualifying",
             "Qualifying (Impound)",
             "Qualifying Race 1",
-            "Corrida"
+            "Corrida",
+            "Race 1",
+            "Race 2",
+            "Corrida 1",
+            "Corrida 2"
         )
 
         assertEquals(nomes, nomes.filter(NascarSessoes::deveExibir))
@@ -24,6 +28,8 @@ class NascarSessoesTest {
     fun ocultaAtividadesDeGaragemCerimoniasEReunioes() {
         val nomes = listOf(
             "Garage Hours",
+            "Race Control",
+            "Race Inspection",
             "Driver Introductions",
             "Driver / Crew Chief Meeting",
             "Technical Inspections",
