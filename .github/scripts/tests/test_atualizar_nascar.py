@@ -251,6 +251,7 @@ class AtualizarNascarTest(unittest.TestCase):
                 "sessoes": [
                     {"nome": "Practice", "data": "30/05/2026", "horario": "18:40"},
                     {"nome": "Qualifying", "data": "30/05/2026", "horario": "19:40"},
+                    {"nome": "Corrida", "data": "31/05/2026", "horario": "20:00"},
                 ],
             }],
         }
@@ -272,8 +273,43 @@ class AtualizarNascarTest(unittest.TestCase):
         sessoes = salvo["etapas"][0]["sessoes"]
         self.assertEqual(
             [(s["nome"], s["horario"]) for s in sessoes],
-            [("Practice", "18:40"), ("Qualifying", "19:40")],
+            [("Practice", "18:40"), ("Qualifying", "19:40"), ("Corrida", "20:00")],
         )
+
+    def test_atualizacao_recusa_etapa_nova_sem_corrida_sem_gravar_assets(self):
+        cup = [corrida("Etapa incompleta", "Pista de teste", [
+            sessao("Practice", 1, "2026-05-30T21:40:00Z"),
+            sessao("Qualifying", 2, "2026-05-30T22:40:00Z"),
+        ])]
+        respostas = {
+            "https://cf.nascar.com/cacher/2026/1/race_list_basic.json": cup,
+            "https://cf.nascar.com/cacher/2026/race_list_basic.json": self.feed_compartilhado,
+        }
+
+        with tempfile.TemporaryDirectory() as pasta:
+            with self.assertRaisesRegex(ValueError, "sem sessão de corrida"):
+                atualizar(2026, Path(pasta), lambda url: respostas[url])
+            self.assertFalse((Path(pasta) / "nascar_cup_calendar.json").exists())
+            self.assertFalse((Path(pasta) / "nascar_xfinity_calendar.json").exists())
+            self.assertFalse((Path(pasta) / "nascar_truck_calendar.json").exists())
+
+    def test_validacao_aceita_corrida_e_recusa_programacao_parcial(self):
+        import atualizar_nascar
+        atualizar_nascar.validar_sessoes_de_corrida({
+            "categoria": "NASCAR Cup Series",
+            "etapas": [{
+                "nomeEvento": "Daytona 500",
+                "sessoes": [{"nome": "Corrida", "data": "15/02/2026", "horario": "15:30"}],
+            }],
+        })
+        with self.assertRaisesRegex(ValueError, "sem sessão de corrida"):
+            atualizar_nascar.validar_sessoes_de_corrida({
+                "categoria": "NASCAR Cup Series",
+                "etapas": [{
+                    "nomeEvento": "Etapa incompleta",
+                    "sessoes": [{"nome": "Practice", "data": "15/02/2026", "horario": "12:00"}],
+                }],
+            })
 
     def test_agenda_detalhada_corrige_horarios_repetidos_do_feed_resumido(self):
         cup = [corrida("Cracker Barrel 400", "Nashville Superspeedway", [
