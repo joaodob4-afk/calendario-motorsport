@@ -323,6 +323,36 @@ class PreservacaoMesmaTemporadaTest(unittest.TestCase):
         self.assertEqual(novo["etapas"][0]["fim"], "16/01/2027")
         self.assertTrue(all(s.get("provisorio") for s in sessoes))
 
+    def test_data_de_sessao_omitida_na_mesma_temporada_nao_e_deslocada(self):
+        anterior = {
+            "temporada": 2027,
+            "etapas": [{
+                "circuito": "Pista", "pais": "Estados Unidos", "inicio": "30/05/2027",
+                "fim": "31/05/2027",
+                "sessoes": [
+                    {"nome": "Treino Livre", "data": "30/05/2027", "horario": "17:00"},
+                    {"nome": "Corrida", "data": "31/05/2027", "horario": "20:00"},
+                ],
+            }],
+        }
+        novo = {
+            "temporada": 2027,
+            "etapas": [{
+                "circuito": "Pista", "pais": "Estados Unidos", "inicio": "31/05/2027",
+                "fim": "31/05/2027",
+                "sessoes": [
+                    {"nome": "Corrida", "data": "31/05/2027", "horario": "A confirmar"},
+                ],
+            }],
+        }
+
+        total = u.preservar_sessoes_mesma_temporada(novo, anterior)
+
+        self.assertEqual(total, 2)
+        self.assertEqual(novo["etapas"][0]["sessoes"][0]["data"], "30/05/2027")
+        self.assertEqual(novo["etapas"][0]["sessoes"][1]["data"], "31/05/2027")
+        self.assertEqual(novo["etapas"][0]["inicio"], "30/05/2027")
+
     def test_horario_oficial_atual_tem_prioridade(self):
         anterior = {
             "temporada": 2027,
