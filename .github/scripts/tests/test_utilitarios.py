@@ -404,6 +404,31 @@ class PreservacaoF1Test(unittest.TestCase):
         self.assertEqual(corrida["FirstPractice"]["date"], "2026-07-03")
         self.assertTrue(corrida["FirstPractice"]["provisorio"])
 
+    def test_preserva_sessoes_omitidas_na_mesma_temporada(self):
+        calendario = {"MRData": {"RaceTable": {"season": "2026", "Races": [{
+            "date": "2026-07-05",
+            "time": "14:00:00Z",
+            "Circuit": {"circuitId": "silverstone", "circuitName": "Silverstone", "Location": {"country": "UK"}},
+            "FirstPractice": {"date": "2026-07-03", "time": "11:30:00Z"},
+            "Qualifying": {"date": "2026-07-04", "time": "15:00:00Z"},
+        }]}}}
+        novo = {"MRData": {"RaceTable": {"season": "2026", "Races": [{
+            "date": "2026-07-05",
+            "Circuit": {"circuitId": "silverstone", "circuitName": "Silverstone", "Location": {"country": "UK"}},
+            "FirstPractice": {"date": "2026-07-03"},
+        }]}}}
+
+        total = u.preservar_horarios_f1_mesma_temporada(novo, calendario)
+
+        corrida = novo["MRData"]["RaceTable"]["Races"][0]
+        self.assertEqual(total, 3)
+        self.assertEqual(corrida["time"], "14:00:00Z")
+        self.assertTrue(corrida["time_provisorio"])
+        self.assertEqual(corrida["FirstPractice"]["time"], "11:30:00Z")
+        self.assertEqual(corrida["FirstPractice"]["date"], "2026-07-03")
+        self.assertEqual(corrida["Qualifying"]["time"], "15:00:00Z")
+        self.assertTrue(corrida["Qualifying"]["provisorio"])
+
     def test_horario_atual_da_f1_nao_e_substituido(self):
         anterior = {"MRData": {"RaceTable": {"Races": [{
             "date": "2025-07-06",
