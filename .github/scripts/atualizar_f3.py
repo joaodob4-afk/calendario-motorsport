@@ -252,6 +252,11 @@ def montar_etapa(slug, html):
 
     if not sessoes:
         raise ValueError(f"{slug}: nenhuma sessão encontrada")
+    if not any(
+        nome.casefold().startswith(("corrida", "race"))
+        for nome, _ in sessoes
+    ):
+        raise ValueError(f"{slug}: programação sem sessão de corrida")
 
     local = ZoneInfo(fuso) if fuso else BRASILIA
     fmt = "%d/%m/%Y"
