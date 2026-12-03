@@ -234,12 +234,10 @@ def preservar_sessoes_mesma_temporada(novo, anterior):
             sessoes_atuais = []
             etapa["sessoes"] = sessoes_atuais
 
-        inicio_antigo = _data_calendario(antiga_etapa.get("inicio"))
-        inicio_novo = _data_calendario(etapa.get("inicio"))
-        deslocamento = (
-            inicio_novo - inicio_antigo
-            if inicio_novo and inicio_antigo else timedelta(0)
-        )
+        # Na mesma temporada, as datas das sessões já pertencem ao mesmo
+        # calendário. Se a fonte omitir os primeiros dias, não deslocamos
+        # artificialmente os treinos para a data da corrida.
+        deslocamento = timedelta(0)
 
         por_nome = {}
         for sessao in sessoes_atuais:
@@ -439,6 +437,84 @@ def preservar_sessoes_temporada_anterior(novo, anterior):
             copia["provisorio"] = True
             sessoes_atuais.append(copia)
             por_nome.setdefault(chave, []).append(copia)
+            atualizadas += 1
+
+    return atualizadas
+
+
+def preservar_horarios_f1_mesma_temporada(novo, anterior):
+    """Recupera sessões omitidas pela API sem substituir horários atuais da F1."""
+    from copy import deepcopy
+
+    def corridas(dados):
+        return (
+            dados.get("MRData", {})
+            .get("RaceTable", {})
+            .get("Races", [])
+            if isinstance(dados, dict) else []
+        )
+
+    temporada_nova = str((novo.get("MRData", {}).get("RaceTable", {}) or {}).get("season", ""))
+    temporada_antiga = str((anterior.get("MRData", {}).get("RaceTable", {}) or {}).get("season", ""))
+    if not temporada_nova or temporada_nova != temporada_antiga:
+        return 0
+
+    def identidade(corrida):
+        circuito = corrida.get("Circuit") or {}
+        local = circuito.get("Location") or {}
+        return (
+            _chave_texto(circuito.get("circuitId")),
+            _chave_texto(circuito.get("circuitName")),
+            _chave_texto(local.get("country")),
+        )
+
+    antigas_por_id = {}
+    antigas_por_nome = {}
+    for corrida in corridas(anterior):
+        circuito_id, circuito_nome, pais = identidade(corrida)
+        if not pais or not (circuito_id or circuito_nome):
+            continue
+        antigas_por_id.setdefault((circuito_id, pais), []).append(corrida)
+        antigas_por_nome.setdefault((circuito_nome, pais), []).append(corrida)
+
+    campos = (
+        "time", "FirstPractice", "SecondPractice", "ThirdPractice",
+        "Qualifying", "SprintQualifying", "SprintShootout", "Sprint",
+    )
+    atualizadas = 0
+    for corrida in corridas(novo):
+        circuito_id, circuito_nome, pais = identidade(corrida)
+        candidatas = antigas_por_id.get((circuito_id, pais), []) if circuito_id else []
+        if len(candidatas) != 1:
+            candidatas = antigas_por_nome.get((circuito_nome, pais), []) if circuito_nome else []
+        if len(candidatas) != 1:
+            continue
+        antiga = candidatas[0]
+
+        for campo in campos:
+            valor_antigo = antiga.get(campo)
+            if campo == "time":
+                if corrida.get(campo) or corrida.get("time_provisorio"):
+                    continue
+                if not valor_antigo or antiga.get("time_provisorio"):
+                    continue
+                corrida[campo] = valor_antigo
+                corrida["time_provisorio"] = True
+                atualizadas += 1
+                continue
+
+            if not isinstance(valor_antigo, dict) or valor_antigo.get("provisorio"):
+                continue
+            if not valor_antigo.get("time"):
+                continue
+            valor_atual = corrida.get(campo)
+            if isinstance(valor_atual, dict) and valor_atual.get("time"):
+                continue
+            copia = deepcopy(valor_antigo)
+            if isinstance(valor_atual, dict) and valor_atual.get("date"):
+                copia["date"] = valor_atual["date"]
+            copia["provisorio"] = True
+            corrida[campo] = copia
             atualizadas += 1
 
     return atualizadas

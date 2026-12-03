@@ -139,6 +139,47 @@ class AtualizarNascarTest(unittest.TestCase):
         self.assertEqual(salvo["etapas"][0]["nomeEvento"], "Etapa recuperada")
         self.assertEqual([s["nome"] for s in salvo["etapas"][0]["sessoes"]], ["Corrida"])
 
+    def test_preserva_sessoes_omitidas_na_mesma_temporada(self):
+        cup = [corrida("Daytona 500", "Daytona International Speedway", [
+            sessao("Race", 3, "2026-02-15T18:30:00Z"),
+        ])]
+        respostas = {
+            "https://cf.nascar.com/cacher/2026/1/race_list_basic.json": cup,
+            "https://cf.nascar.com/cacher/2026/race_list_basic.json": self.feed_compartilhado,
+        }
+        anterior = {
+            "temporada": 2026,
+            "etapas": [{
+                "nomeEvento": "Daytona 500",
+                "circuito": "Daytona International Speedway",
+                "pais": "Estados Unidos",
+                "inicio": "11/02/2026",
+                "fim": "15/02/2026",
+                "sessoes": [
+                    {"nome": "Practice 1", "data": "11/02/2026", "horario": "12:00"},
+                    {"nome": "Qualifying", "data": "12/02/2026", "horario": "15:00"},
+                    {"nome": "Corrida", "data": "15/02/2026", "horario": "15:30"},
+                ],
+            }],
+        }
+
+        with tempfile.TemporaryDirectory() as pasta:
+            caminho = Path(pasta) / "nascar_cup_calendar.json"
+            caminho.write_text(__import__("json").dumps(anterior), encoding="utf-8")
+            atualizar(2026, Path(pasta), lambda url: respostas[url])
+            salvo = __import__("json").loads(caminho.read_text(encoding="utf-8"))
+
+        sessoes = salvo["etapas"][0]["sessoes"]
+        self.assertEqual(
+            [(s["nome"], s["data"], s["horario"]) for s in sessoes],
+            [
+                ("Practice 1", "11/02/2026", "12:00"),
+                ("Qualifying", "12/02/2026", "15:00"),
+                ("Corrida", "15/02/2026", "15:30"),
+            ],
+        )
+        self.assertTrue(all(s.get("provisorio") for s in sessoes[:2]))
+
     def test_falha_de_agenda_vazia_nao_publica_calendarios_parciais(self):
         cup = self.cup
         truck = [
