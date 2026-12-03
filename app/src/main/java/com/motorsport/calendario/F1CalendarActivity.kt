@@ -21,6 +21,8 @@ import java.time.format.DateTimeFormatter
 
 class F1CalendarActivity : AppCompatActivity() {
 
+    private var geracaoCarregamento = 0
+
     override fun onCreate(
         savedInstanceState: Bundle?
     ) {
@@ -139,13 +141,19 @@ class F1CalendarActivity : AppCompatActivity() {
         aplicarInsetsDasBarras()
         pintarBarrasDoSistema(getColor(R.color.fundo_tela))
 
-        // Atualiza o cache em segundo plano; a tela pode abrir usando os dados salvos.
-        F1CalendarApi.atualizar(this)
+        // Primeiro mostra o cache disponível. Quando a atualização terminar, recarrega
+        // a lista para refletir os horários detalhados recém-gravados.
+        carregarCalendario(layout, carregando)
+        F1CalendarApi.atualizar(this) {
+            if (isFinishing || isDestroyed) return@atualizar
 
-        carregarCalendario(
-            layout,
-            carregando
-        )
+            if (layout.childCount > 2) {
+                layout.removeViews(2, layout.childCount - 2)
+            }
+            carregando.text = getString(R.string.f1_carregando_calendario)
+            layout.addView(carregando)
+            carregarCalendario(layout, carregando)
+        }
     }
 
     private fun criarBotaoVoltar(): TextView {
@@ -194,6 +202,7 @@ class F1CalendarActivity : AppCompatActivity() {
         layout: LinearLayout,
         carregando: TextView
     ) {
+        val geracao = ++geracaoCarregamento
 
         Thread {
 
@@ -203,7 +212,9 @@ class F1CalendarActivity : AppCompatActivity() {
                     buscarCorridasF1()
 
                 runOnUiThread {
-                    if (isFinishing || isDestroyed) return@runOnUiThread
+                    if (isFinishing || isDestroyed || geracao != geracaoCarregamento) {
+                        return@runOnUiThread
+                    }
 
                     layout.removeView(
                         carregando
@@ -251,7 +262,9 @@ class F1CalendarActivity : AppCompatActivity() {
             } catch (e: Exception) {
 
                 runOnUiThread {
-                    if (isFinishing || isDestroyed) return@runOnUiThread
+                    if (isFinishing || isDestroyed || geracao != geracaoCarregamento) {
+                        return@runOnUiThread
+                    }
 
                     carregando.text =
                         getString(R.string.f1_erro_calendario, e.javaClass.simpleName)
