@@ -55,6 +55,11 @@ class FormulaECachePreservationTest {
         File(arquivo.parentFile, "${arquivo.name}.new").delete()
     }
 
+    /** Garante que o cache de teste seja mais recente que o asset do APK. */
+    private fun marcarCacheComoRecente(context: Context) {
+        assertTrue(cacheFile(context).setLastModified(System.currentTimeMillis() + 60_000L))
+    }
+
     @Test
     fun calendarioMenorDaMesmaTemporadaPreservaEtapasOmitidas() {
         val context = RuntimeEnvironment.getApplication()
@@ -67,6 +72,7 @@ class FormulaECachePreservationTest {
                 15,
                 org.json.JSONObject(cacheFile(context).readText()).getJSONArray("etapas").length()
             )
+            marcarCacheComoRecente(context)
             assertEquals(15, FormulaECalendarJson.carregar(context).size)
         } finally {
             limpar(context)
@@ -85,6 +91,7 @@ class FormulaECachePreservationTest {
                 16,
                 org.json.JSONObject(cacheFile(context).readText()).getJSONArray("etapas").length()
             )
+            marcarCacheComoRecente(context)
             assertEquals(16, FormulaECalendarJson.carregar(context).size)
         } finally {
             limpar(context)
