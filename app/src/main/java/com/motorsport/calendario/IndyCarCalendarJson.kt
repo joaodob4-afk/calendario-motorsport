@@ -235,6 +235,12 @@ object IndyCarCalendarJson {
             val resultado = JSONArray()
             ordenadas.forEach { resultado.put(it) }
             novo.put("etapas", resultado)
+            if (preservadas > 0) {
+                android.util.Log.i(
+                    "IndyCarCalendarJson",
+                    "Sessões e etapas preservadas na mesma temporada: $preservadas"
+                )
+            }
             novo.toString()
         } catch (e: Exception) {
             registrarFalha("IndyCarCalendarJson.mesclarCache", e)
