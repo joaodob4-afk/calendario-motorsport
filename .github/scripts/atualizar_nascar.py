@@ -324,13 +324,19 @@ def preservar_sessoes_publicadas_sem_agenda(dados, existente, nomes_eventos):
 
 
 def validar_sessoes_de_corrida(dados):
-    """Impede publicar etapas NASCAR sem corrida após reaproveitar sessões conhecidas."""
+    """Impede publicar etapas sem prova, incluindo os Duels classificatórios de Daytona."""
     for etapa in dados.get("etapas", []):
         sessoes = etapa.get("sessoes") or []
-        if not any(
-            str(sessao.get("nome") or "").strip().casefold().startswith(("corrida", "race"))
+        # Os Duels de Daytona são provas classificatórias e o feed os identifica
+        # como "Qualifying Race 1/2", não como "Race". Não aceitar "Qualifying"
+        # isoladamente: uma sessão de classificação comum não substitui a corrida.
+        possui_prova = any(
+            str(sessao.get("nome") or "").strip().casefold().startswith(
+                ("corrida", "race", "qualifying race")
+            )
             for sessao in sessoes
-        ):
+        )
+        if not possui_prova:
             raise ValueError(
                 f"{dados.get('categoria', 'NASCAR')}: {etapa.get('nomeEvento') or etapa.get('circuito')} "
                 "sem sessão de corrida; atualização cancelada para preservar o calendário anterior"
