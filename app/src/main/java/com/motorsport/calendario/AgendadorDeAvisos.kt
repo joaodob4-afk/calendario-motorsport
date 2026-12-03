@@ -10,8 +10,8 @@ import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * Agenda no Android um alarme para cada sessão próxima, de acordo com a escolha feita
- * em [PreferenciasDeAviso]. Cada chamada de [reagendar] cancela os alarmes anteriores e
- * recria a lista inteira, então ela pode ser chamada sempre que algo mudar.
+ * em [PreferenciasDeAviso]. Cada chamada de [reagendar] substitui os alarmes das categorias
+ * lidas corretamente e mantém a fila anterior apenas das categorias que falharam.
  */
 internal object AgendadorDeAvisos {
 
@@ -27,6 +27,7 @@ internal object AgendadorDeAvisos {
 
     private const val ARQUIVO = "avisos_agendados"
     private const val CHAVE_CODIGOS = "codigos"
+    private const val CHAVE_CODIGOS_POR_CATEGORIA = "codigos_por_categoria"
 
     private val trava = Any()
 
@@ -66,6 +67,9 @@ internal object AgendadorDeAvisos {
             // Não apague a fila atual antes de conseguir montar a nova. Se a leitura dos
             // calendários ou o cálculo falhar, os alarmes já registrados continuam válidos.
             val codigosAnteriores = lerCodigos(app)
+            val codigosAnterioresPorCategoria = lerCodigosPorCategoria(app)
+            val codigosMapeados = codigosAnterioresPorCategoria.values.flatten().toSet()
+            val codigosLegados = codigosAnteriores - codigosMapeados
 
             val minutos = PreferenciasDeAviso.minutosSelecionados(app)
             val naHora = PreferenciasDeAviso.avisarNaHora(app)
@@ -73,17 +77,18 @@ internal object AgendadorDeAvisos {
             // Sem nenhuma antecedência e sem o aviso da hora de começar, não há o que agendar.
             if ((minutos.isEmpty() && !naHora) || !Notificacoes.permitidas(app)) {
                 cancelarCodigos(app, alarmes, codigosAnteriores)
-                guardarCodigos(app, emptySet())
+                guardarCodigos(app, FilaDeCodigosDeAviso(emptyMap()))
                 return
             }
 
             val coleta = ColetorDeSessoes.coletarComResultado(app)
             if (coleta.houveFalha) {
-                // Continua agendando as categorias lidas corretamente, mas não remove alarmes
-                // anteriores: eles podem pertencer justamente a uma categoria com erro.
+                // A fila antiga será mantida somente para as categorias que falharam.
                 registrarFalha(
                     "AgendadorDeAvisos.coletaIncompleta",
-                    IllegalStateException("Falha ao ler um ou mais calendários; alarmes anteriores serão preservados")
+                    IllegalStateException(
+                        "Falha ao ler: ${coleta.categoriasComFalha.joinToString()}"
+                    )
                 )
             }
 
@@ -100,8 +105,8 @@ internal object AgendadorDeAvisos {
                 agora
             )
 
-            val agendados = mutableSetOf<String>()
-            var houveFalha = false
+            val agendadosPorCategoria = mutableMapOf<String, MutableSet<String>>()
+            val categoriasComFalha = coleta.categoriasComFalha.toMutableSet()
 
             // Primeiro registre a nova fila. Só depois remova os alarmes antigos; assim uma
             // falha pontual do AlarmManager não deixa o app sem nenhum aviso futuro.
@@ -127,21 +132,23 @@ internal object AgendadorDeAvisos {
 
                 try {
                     agendarAlarme(alarmes, PlanoDeAvisos.momentoDoAlarme(aviso).toEpochMilli(), pendente)
-                    agendados.add(aviso.codigoDoAlarme.toString())
+                    agendadosPorCategoria
+                        .getOrPut(sessao.categoria) { mutableSetOf() }
+                        .add(aviso.codigoDoAlarme.toString())
                 } catch (e: Exception) {
-                    houveFalha = true
+                    categoriasComFalha.add(sessao.categoria)
                     registrarFalha("AgendadorDeAvisos.agendar", e)
                 }
             }
 
-            if (houveFalha || coleta.houveFalha) {
-                // Mantém alarmes antigos em caso de falha parcial e registra os novos que deram certo.
-                guardarCodigos(app, codigosAnteriores + agendados)
-                return
-            }
-
-            cancelarCodigos(app, alarmes, codigosAnteriores - agendados)
-            guardarCodigos(app, agendados)
+            val novaFila = ReconciliadorDeAlarmes.reconciliar(
+                codigosAnterioresPorCategoria,
+                codigosLegados,
+                agendadosPorCategoria.mapValues { it.value.toSet() },
+                categoriasComFalha
+            )
+            cancelarCodigos(app, alarmes, codigosAnteriores - novaFila.todos)
+            guardarCodigos(app, novaFila)
         }
     }
 
@@ -190,10 +197,29 @@ internal object AgendadorDeAvisos {
             .orEmpty()
             .toSet()
 
-    private fun guardarCodigos(context: Context, codigos: Set<String>) {
+    private fun lerCodigosPorCategoria(context: Context): Map<String, Set<String>> {
+        val registros = context.getSharedPreferences(ARQUIVO, Context.MODE_PRIVATE)
+            .getStringSet(CHAVE_CODIGOS_POR_CATEGORIA, emptySet())
+            .orEmpty()
+        val resultado = mutableMapOf<String, MutableSet<String>>()
+        for (registro in registros) {
+            val separador = registro.lastIndexOf('|')
+            if (separador <= 0 || separador == registro.lastIndex) continue
+            val categoria = registro.substring(0, separador)
+            val codigo = registro.substring(separador + 1)
+            resultado.getOrPut(categoria) { mutableSetOf() }.add(codigo)
+        }
+        return resultado.mapValues { it.value.toSet() }
+    }
+
+    private fun guardarCodigos(context: Context, fila: FilaDeCodigosDeAviso) {
+        val registros = fila.porCategoria.flatMap { (categoria, codigos) ->
+            codigos.map { "$categoria|$it" }
+        }.toSet()
         context.getSharedPreferences(ARQUIVO, Context.MODE_PRIVATE)
             .edit()
-            .putStringSet(CHAVE_CODIGOS, codigos)
+            .putStringSet(CHAVE_CODIGOS, fila.todos)
+            .putStringSet(CHAVE_CODIGOS_POR_CATEGORIA, registros)
             .apply()
     }
 }

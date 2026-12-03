@@ -26,7 +26,8 @@ internal object ColetorDeSessoes {
 
     internal data class ResultadoColeta(
         val sessoes: List<SessaoParaAviso>,
-        val houveFalha: Boolean
+        val houveFalha: Boolean,
+        val categoriasComFalha: Set<String> = emptySet()
     )
 
     fun coletar(context: Context): List<SessaoParaAviso> =
@@ -37,79 +38,95 @@ internal object ColetorDeSessoes {
      * não apagar uma fila válida quando um calendário temporariamente não puder ser lido.
      */
     fun coletarComResultado(context: Context): ResultadoColeta {
-        var houveFalha = false
-        fun seguro(origem: String, bloco: () -> List<SessaoParaAviso>) =
-            protegido(origem, bloco) { houveFalha = true }
+        val categoriasComFalha = mutableSetOf<String>()
+        fun seguro(
+            origem: String,
+            categorias: Set<String>,
+            bloco: () -> List<SessaoParaAviso>
+        ) = protegido(origem, bloco) { categoriasComFalha.addAll(categorias) }
 
         val sessoes =
-            seguro("F1") { sessoesDaF1(context) } +
-            seguro("F2") {
+            seguro("F1", setOf("F1")) { sessoesDaF1(context) } +
+            seguro("F2", setOf("F2")) {
                 F2CalendarJson.carregar(context).flatMap { evento ->
                     evento.sessoes.mapNotNull {
                         sessao("F2", evento.circuito, it.nome, it.data, it.horario, NomesDeEventos.nome("F2", evento.circuito))
                     }
                 }
             } +
-            seguro("F3") {
+            seguro("F3", setOf("F3")) {
                 F3CalendarJson.carregar(context).flatMap { evento ->
                     evento.sessoes.mapNotNull {
                         sessao("F3", evento.circuito, it.nome, it.data, it.horario, NomesDeEventos.nome("F3", evento.circuito))
                     }
                 }
             } +
-            seguro("F1 Academy") {
+            seguro("F1 Academy", setOf("F1 Academy")) {
                 F1AcademyCalendarJson.carregar(context).flatMap { evento ->
                     evento.sessoes.mapNotNull {
                         sessao("F1 Academy", evento.circuito, it.nome, it.data, it.horario, NomesDeEventos.nome("F1 Academy", evento.circuito))
                     }
                 }
             } +
-            seguro("IndyCar") {
+            seguro("IndyCar", setOf("IndyCar")) {
                 IndyCarCalendarJson.carregar(context).flatMap { evento ->
                     evento.sessoes.mapNotNull {
                         sessao("IndyCar", evento.circuito, it.nome, it.data, it.horario, evento.nome)
                     }
                 }
             } +
-            seguro("FormulaE") {
+            seguro("FormulaE", setOf("Formula E")) {
                 FormulaECalendarJson.carregar(context).flatMap { evento ->
                     evento.sessoes.mapNotNull {
                         sessao("Formula E", evento.circuito, it.nome, it.data, it.horario, NomesDeEventos.nome("Formula E", evento.circuito))
                     }
                 }
             } +
-            seguro("NASCAR Cup") {
+            seguro("NASCAR Cup", setOf("NASCAR Cup Series")) {
                 NascarCupCalendarJson.carregar(context).flatMap { evento ->
                     evento.sessoes.mapNotNull {
                         sessao("NASCAR Cup Series", evento.circuito, it.nome, it.data, it.horario, evento.nomeEvento.ifBlank { evento.circuito })
                     }
                 }
             } +
-            seguro("NASCAR O'Reilly") {
+            seguro("NASCAR O'Reilly", setOf("NASCAR O'Reilly Auto Parts Series")) {
                 NascarXfinityCalendarJson.carregar(context).flatMap { evento ->
                     evento.sessoes.mapNotNull {
                         sessao("NASCAR O'Reilly Auto Parts Series", evento.circuito, it.nome, it.data, it.horario, evento.nomeEvento.ifBlank { evento.circuito })
                     }
                 }
             } +
-            seguro("NASCAR Truck") {
+            seguro("NASCAR Truck", setOf("NASCAR Craftsman Truck Series")) {
                 NascarTruckCalendarJson.carregar(context).flatMap { evento ->
                     evento.sessoes.mapNotNull {
                         sessao("NASCAR Craftsman Truck Series", evento.circuito, it.nome, it.data, it.horario, evento.nomeEvento.ifBlank { evento.circuito })
                     }
                 }
             } +
-            seguro("Moto") {
-                ClasseMoto.values().flatMap { classe ->
+            ClasseMoto.values().flatMap { classe ->
+                seguro("Moto ${classe.rotulo}", setOf(classe.rotulo)) {
                     MotoCalendarJson.carregar(context, classe).flatMap { evento ->
                         evento.sessoes.mapNotNull {
-                            sessao(classe.rotulo, evento.circuito, it.nome, it.data, it.horario, evento.nome.ifBlank { NomesDeEventos.nome(classe.rotulo, evento.circuito).orEmpty() })
+                            sessao(
+                                classe.rotulo,
+                                evento.circuito,
+                                it.nome,
+                                it.data,
+                                it.horario,
+                                evento.nome.ifBlank {
+                                    NomesDeEventos.nome(classe.rotulo, evento.circuito).orEmpty()
+                                }
+                            )
                         }
                     }
                 }
             }
 
-        return ResultadoColeta(sessoes, houveFalha)
+        return ResultadoColeta(
+            sessoes,
+            categoriasComFalha.isNotEmpty(),
+            categoriasComFalha
+        )
     }
 
     private fun sessao(
