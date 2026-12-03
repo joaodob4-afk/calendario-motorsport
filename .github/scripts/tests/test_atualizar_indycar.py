@@ -14,6 +14,114 @@ SPEC.loader.exec_module(indycar)
 
 
 class AtualizadorIndyCarTest(unittest.TestCase):
+    def test_recupera_horarios_de_milwaukee_por_ordem_do_doubleheader(self):
+        anterior = {
+            "temporada": 2026,
+            "etapas": [
+                {
+                    "nome": "Snap-on Makers and Fixers 250",
+                    "circuito": "Milwaukee Mile",
+                    "pais": "Estados Unidos",
+                    "inicio": "28/08/2026",
+                    "fim": "30/08/2026",
+                    "sessoes": [
+                        {"nome": "Treino Livre", "data": "28/08/2026", "horario": "19:00"},
+                        {"nome": "Classificação", "data": "29/08/2026", "horario": "12:00"},
+                        {"nome": "Corrida 1", "data": "30/08/2026", "horario": "19:00"},
+                    ],
+                },
+                {
+                    "nome": "Snap-on Milwaukee Mile 250",
+                    "circuito": "Milwaukee Mile",
+                    "pais": "Estados Unidos",
+                    "inicio": "29/08/2026",
+                    "fim": "30/08/2026",
+                    "sessoes": [
+                        {"nome": "Classificação", "data": "29/08/2026", "horario": "12:00"},
+                        {"nome": "Corrida 2", "data": "30/08/2026", "horario": "14:00"},
+                    ],
+                },
+            ],
+        }
+        novo = {
+            "temporada": 2027,
+            "etapas": [
+                {
+                    "nome": "Milwaukee Mile - Race 1",
+                    "circuito": "Milwaukee Mile",
+                    "pais": "Estados Unidos",
+                    "inicio": "28/08/2027",
+                    "fim": "28/08/2027",
+                    "sessoes": [
+                        {"nome": "Corrida", "data": "28/08/2027", "horario": "A confirmar"},
+                    ],
+                },
+                {
+                    "nome": "Milwaukee Mile - Race 2",
+                    "circuito": "Milwaukee Mile",
+                    "pais": "Estados Unidos",
+                    "inicio": "29/08/2027",
+                    "fim": "29/08/2027",
+                    "sessoes": [
+                        {"nome": "Corrida", "data": "29/08/2027", "horario": "A confirmar"},
+                    ],
+                },
+            ],
+        }
+
+        total = indycar.preservar_sessoes_indycar_temporada_anterior(novo, anterior)
+
+        self.assertEqual(total, 5)
+        primeira, segunda = [etapa["sessoes"] for etapa in novo["etapas"]]
+        self.assertEqual(
+            [(s["nome"], s["horario"]) for s in primeira],
+            [("Treino Livre", "19:00"), ("Classificação", "12:00"), ("Corrida", "19:00")],
+        )
+        self.assertEqual(
+            [(s["nome"], s["horario"]) for s in segunda],
+            [("Classificação", "12:00"), ("Corrida", "14:00")],
+        )
+        self.assertTrue(all(s.get("provisorio") for etapa in novo["etapas"] for s in etapa["sessoes"]))
+
+    def test_preserva_sessoes_omitidas_na_mesma_temporada(self):
+        anterior = {
+            "temporada": 2027,
+            "etapas": [{
+                "nome": "Etapa",
+                "circuito": "Pista",
+                "pais": "Estados Unidos",
+                "inicio": "01/05/2027",
+                "fim": "03/05/2027",
+                "sessoes": [
+                    {"nome": "Treino Livre", "data": "01/05/2027", "horario": "10:00"},
+                    {"nome": "Classificação", "data": "02/05/2027", "horario": "12:00"},
+                    {"nome": "Corrida", "data": "03/05/2027", "horario": "14:00"},
+                ],
+            }],
+        }
+        novo = {
+            "temporada": 2027,
+            "etapas": [{
+                "nome": "Etapa",
+                "circuito": "Pista",
+                "pais": "Estados Unidos",
+                "inicio": "01/05/2027",
+                "fim": "03/05/2027",
+                "sessoes": [
+                    {"nome": "Corrida", "data": "03/05/2027", "horario": "A confirmar"},
+                ],
+            }],
+        }
+
+        total = preservar_sessoes_mesma_temporada(novo, anterior)
+
+        self.assertEqual(total, 3)
+        self.assertEqual(
+            [sessao["nome"] for sessao in novo["etapas"][0]["sessoes"]],
+            ["Treino Livre", "Classificação", "Corrida"],
+        )
+        self.assertEqual(novo["etapas"][0]["sessoes"][-1]["horario"], "14:00")
+
     def test_aceita_qualquer_quantidade_positiva_de_etapas_da_fonte(self):
         for quantidade in (1, 2, 9, 18, 25):
             with self.subTest(quantidade=quantidade):
