@@ -236,8 +236,12 @@ internal object PlanoDeAvisos {
      * Corridas são as sessões cujo nome começa com "Corrida": corrida principal, sprint,
      * feature e as rodadas da Fórmula E. Treino, classificação, warm-up e shows não entram.
      */
-    fun ehCorrida(nome: String): Boolean =
-        Formatacao.normalizar(nome).startsWith("corrida")
+    fun ehCorrida(nome: String): Boolean {
+        val normalizado = Formatacao.normalizar(nome)
+        return normalizado.startsWith("corrida") ||
+            normalizado.contains("e-prix unleashed") ||
+            normalizado.contains("e prix unleashed")
+    }
 
     /** Falso quando a sessão já começou há tempo demais para o aviso ainda fazer sentido. */
     fun aindaVale(milissegundosAteInicio: Long): Boolean =
