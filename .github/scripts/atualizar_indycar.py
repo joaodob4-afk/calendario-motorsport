@@ -11,7 +11,7 @@ from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from utilitarios import (baixar_texto, formatar_data as fmt, gravar_se_mudou, ler_existente, obter_leitura_confirmada, preservar_sessoes_temporada_anterior)  # noqa: E402
+from utilitarios import (baixar_texto, formatar_data as fmt, gravar_se_mudou, ler_existente, obter_leitura_confirmada, preservar_sessoes_mesma_temporada, preservar_sessoes_temporada_anterior)  # noqa: E402
 
 
 def baixar(url):
@@ -348,6 +348,120 @@ def obter_etapa_confirmada(cartao):
     return montar_etapa(cartao, html_evento)
 
 
+def preservar_sessoes_indycar_temporada_anterior(novo, anterior):
+    """Recupera a programação anterior, inclusive doubleheaders no mesmo circuito.
+
+    Quando há mais de uma etapa no mesmo circuito (Milwaukee), associa as etapas
+    pela ordem das datas, mas somente se as duas temporadas tiverem a mesma
+    quantidade de etapas nesse circuito. O nome da corrida muda entre temporadas;
+    nesses cartões separados, Corrida 1/2 corresponde à Corrida do cartão atual.
+    """
+    from copy import deepcopy
+
+    anterior_ajustado = deepcopy(anterior or {})
+    etapas_novas = novo.get("etapas", [])
+    etapas_antigas = anterior_ajustado.get("etapas", [])
+    novas_por_pista = {}
+    antigas_por_pista = {}
+
+    def chave(etapa):
+        return (
+            str(etapa.get("circuito") or "").strip().casefold(),
+            str(etapa.get("pais") or "").strip().casefold(),
+        )
+
+    def ordenar(etapas):
+        return sorted(
+            etapas,
+            key=lambda etapa: datetime.strptime(etapa["inicio"], "%d/%m/%Y")
+            if etapa.get("inicio") else datetime.max,
+        )
+
+    for etapa in etapas_novas:
+        novas_por_pista.setdefault(chave(etapa), []).append(etapa)
+    for etapa in etapas_antigas:
+        antigas_por_pista.setdefault(chave(etapa), []).append(etapa)
+
+    for pista, antigas in antigas_por_pista.items():
+        novas = novas_por_pista.get(pista, [])
+        if not antigas or len(antigas) != len(novas):
+            continue
+        # Um único evento por pista tem associação inequívoca. Em doubleheaders,
+        # só associa pela ordem quando as duas temporadas têm a mesma quantidade.
+        pares = (
+            [(antigas[0], novas[0])]
+            if len(antigas) == 1
+            else list(zip(ordenar(antigas), ordenar(novas)))
+        )
+        for antiga, atual in pares:
+            # Dá identidade única a cada cartão do doubleheader para que a
+            # rotina compartilhada não confunda as duas etapas do mesmo oval.
+            antiga["nome"] = atual.get("nome") or atual.get("nomeEvento") or ""
+            corrida_atual_pendente = (
+                len(atual.get("sessoes", [])) == 1
+                and str(atual["sessoes"][0].get("nome") or "").strip().casefold() == "corrida"
+            )
+            if corrida_atual_pendente:
+                # O cartão da IndyCar pode trazer só o dia da corrida, não o
+                # início do fim de semana. Alinha a programação antiga à data
+                # da corrida para manter treinos/classificação nos dias corretos.
+                corridas_antigas = [
+                    sessao for sessao in antiga.get("sessoes", [])
+                    if isinstance(sessao, dict)
+                    and re.fullmatch(
+                        r"Corrida(?: [12])?", str(sessao.get("nome") or "").strip(),
+                        flags=re.IGNORECASE,
+                    )
+                ]
+                if corridas_antigas and corridas_antigas[-1].get("data"):
+                    antiga["inicio"] = corridas_antigas[-1]["data"]
+            if any(
+                str(sessao.get("nome") or "").strip().casefold() == "corrida"
+                for sessao in atual.get("sessoes", [])
+                if isinstance(sessao, dict)
+            ):
+                for sessao in antiga.get("sessoes", []):
+                    if isinstance(sessao, dict) and re.fullmatch(
+                        r"Corrida(?: [12])?", str(sessao.get("nome") or "").strip(),
+                        flags=re.IGNORECASE,
+                    ):
+                        sessao["nome"] = "Corrida"
+
+    preservadas = preservar_sessoes_temporada_anterior(novo, anterior_ajustado)
+
+    # As sessões recuperadas são acrescentadas ao calendário atual; reordena
+    # pela data/hora e amplia o intervalo da etapa quando a programação antiga
+    # revela dias anteriores ou posteriores ao cartão atual.
+    for etapa in etapas_novas:
+        def chave_sessao(sessao):
+            try:
+                data = datetime.strptime(str(sessao.get("data") or ""), "%d/%m/%Y")
+            except ValueError:
+                data = datetime.max
+            try:
+                horario = datetime.strptime(
+                    str(sessao.get("horario") or ""), "%H:%M"
+                ).time()
+            except ValueError:
+                from datetime import time
+                horario = time.max
+            return data, horario
+
+        sessoes = etapa.get("sessoes", [])
+        sessoes.sort(key=chave_sessao)
+        datas = []
+        for sessao in sessoes:
+            try:
+                datas.append(datetime.strptime(str(sessao.get("data") or ""), "%d/%m/%Y"))
+            except ValueError:
+                continue
+        if datas:
+            etapa["inicio"] = min(datas).strftime("%d/%m/%Y")
+            etapa["fim"] = max(datas).strftime("%d/%m/%Y")
+
+    return preservadas
+
+
 def main():
     print("Consultando páginas oficiais da IndyCar...")
     try:
@@ -380,8 +494,11 @@ def main():
 
     ano = next(iter(cartoes.values()))["ano"]
     novo = {"indice_confirmado": True, "temporada": ano, "categoria": "IndyCar", "etapas": saida}
-    preservadas = preservar_sessoes_temporada_anterior(novo, ler_existente(SAIDA) or {})
+    existente = ler_existente(SAIDA) or {}
+    preservadas = preservar_sessoes_indycar_temporada_anterior(novo, existente)
+    preservadas_mesma_temporada = preservar_sessoes_mesma_temporada(novo, existente)
     print(f"Sessões provisórias recuperadas da temporada anterior: {preservadas}")
+    print(f"Sessões mantidas da mesma temporada: {preservadas_mesma_temporada}")
     if not gravar_se_mudou(SAIDA, novo):
         print("Sem mudanças no calendário.")
         return 0
