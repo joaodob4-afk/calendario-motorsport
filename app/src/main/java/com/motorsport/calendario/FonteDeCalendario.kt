@@ -25,6 +25,7 @@ internal class FonteDeCalendario<T>(
     private val arquivoAsset: String,
     private val arquivoCache: String,
     private val validarIndiceConfirmado: (String) -> Boolean = { true },
+    private val mesclarCacheDaMesmaTemporada: ((String, String) -> String)? = null,
     private val interpretar: (String) -> List<T>
 ) {
     private val trava = Any()
@@ -199,7 +200,17 @@ internal class FonteDeCalendario<T>(
         if (!indiceConfirmado) return false
 
         return try {
-            gravarAtomicamente(AtomicFile(File(context.filesDir, arquivoCache)), texto)
+            val cacheAnterior = lerCache(context)
+            val conteudoFinal = if (cacheAnterior != null) {
+                mesclarCacheDaMesmaTemporada?.invoke(texto, cacheAnterior) ?: texto
+            } else {
+                texto
+            }
+            if (eventosValidos(conteudoFinal) == null) return false
+            gravarAtomicamente(
+                AtomicFile(File(context.filesDir, arquivoCache)),
+                conteudoFinal
+            )
             true
         } catch (e: Exception) {
             registrarFalha("$nome.gravarCache", e)
