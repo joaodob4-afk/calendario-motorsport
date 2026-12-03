@@ -86,33 +86,33 @@ class FonteDeCalendarioTest {
         }
         val anterior = """
             {
-              "temporada": "2026",
+              "temporada": "2026/27",
               "categoria": "Formula E",
               "etapas": [{
                 "etapa": 1,
                 "circuito": "Tóquio",
                 "pais": "Japão",
-                "inicio": "15/01/2026",
-                "fim": "16/01/2026",
+                "inicio": "15/01/2027",
+                "fim": "16/01/2027",
                 "sessoes": [
-                  {"nome": "Treino Livre", "data": "15/01/2026", "horario": "20:00"},
-                  {"nome": "Corrida (Rodada 1)", "data": "16/01/2026", "horario": "08:00"}
+                  {"nome": "Treino Livre", "data": "15/01/2027", "horario": "20:00"},
+                  {"nome": "Corrida (Rodada 1)", "data": "16/01/2027", "horario": "08:00"}
                 ]
               }]
             }
         """.trimIndent()
         val parcial = """
             {
-              "temporada": "2026",
+              "temporada": "2027",
               "categoria": "Formula E",
               "etapas": [{
                 "etapa": 1,
                 "circuito": "Tóquio",
                 "pais": "Japão",
-                "inicio": "15/01/2026",
-                "fim": "16/01/2026",
+                "inicio": "15/01/2027",
+                "fim": "16/01/2027",
                 "sessoes": [
-                  {"nome": "Treino Livre", "data": "15/01/2026", "horario": "A confirmar"}
+                  {"nome": "Treino Livre", "data": "15/01/2027", "horario": "A confirmar"}
                 ]
               }]
             }
