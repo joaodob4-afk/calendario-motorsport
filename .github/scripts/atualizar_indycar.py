@@ -384,9 +384,16 @@ def preservar_sessoes_indycar_temporada_anterior(novo, anterior):
 
     for pista, antigas in antigas_por_pista.items():
         novas = novas_por_pista.get(pista, [])
-        if len(antigas) <= 1 or len(antigas) != len(novas):
+        if not antigas or len(antigas) != len(novas):
             continue
-        for antiga, atual in zip(ordenar(antigas), ordenar(novas)):
+        # Um único evento por pista tem associação inequívoca. Em doubleheaders,
+        # só associa pela ordem quando as duas temporadas têm a mesma quantidade.
+        pares = (
+            [(antigas[0], novas[0])]
+            if len(antigas) == 1
+            else list(zip(ordenar(antigas), ordenar(novas)))
+        )
+        for antiga, atual in pares:
             # Dá identidade única a cada cartão do doubleheader para que a
             # rotina compartilhada não confunda as duas etapas do mesmo oval.
             antiga["nome"] = atual.get("nome") or atual.get("nomeEvento") or ""
