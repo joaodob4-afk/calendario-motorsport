@@ -306,7 +306,23 @@ abstract class FormulaJuniorActivity : AppCompatActivity() {
         val sprint = nomeNormalizado.contains("sprint")
         val numeroTreino = Regex("""(?:practice|treino)\s*(\d+)""")
             .find(nomeNormalizado)?.groupValues?.get(1)
-        val nomeExibido = when {
+        val nomeExibido = if (categoria.startsWith("NASCAR")) {
+            when (NascarSessoes.tipo(nomeOriginal)) {
+                NascarSessoes.Tipo.TREINO ->
+                    getString(R.string.sessao_treino_livre) +
+                        NascarSessoes.numero(nomeOriginal).takeIf { it.isNotBlank() }?.let { " $it" }.orEmpty()
+                NascarSessoes.Tipo.TREINO_E_CLASSIFICACAO ->
+                    getString(R.string.sessao_treino_livre) + " / " +
+                        getString(R.string.sessao_classificacao)
+                NascarSessoes.Tipo.CLASSIFICACAO ->
+                    getString(R.string.sessao_classificacao)
+                NascarSessoes.Tipo.CORRIDA ->
+                    getString(R.string.sessao_corrida) +
+                        NascarSessoes.numero(nomeOriginal).takeIf { it.isNotBlank() }?.let { " $it" }.orEmpty()
+                NascarSessoes.Tipo.CORRIDA_CLASSIFICATORIA, NascarSessoes.Tipo.OUTRA ->
+                    Idioma.sessao(this, nomeOriginal).uppercase(idioma)
+            }
+        } else when {
             nomeNormalizado.contains("feature") ->
                 getString(R.string.sessao_corrida_principal)
             nomeNormalizado.contains("practice") && nomeNormalizado.contains("qualifying") ->
