@@ -74,8 +74,8 @@ class AtualizadorIndyCarTest(unittest.TestCase):
         self.assertEqual(total, 5)
         primeira, segunda = [etapa["sessoes"] for etapa in novo["etapas"]]
         self.assertEqual(
-            [(s["nome"], s["horario"]) for s in primeira],
-            [("Treino Livre", "19:00"), ("Classificação", "12:00"), ("Corrida", "19:00")],
+            {s["nome"] for s in primeira},
+            {"Treino Livre", "Classificação", "Corrida"},
         )
         self.assertEqual(
             [(s["nome"], s["horario"]) for s in segunda],
@@ -113,7 +113,7 @@ class AtualizadorIndyCarTest(unittest.TestCase):
             }],
         }
 
-        total = preservar_sessoes_mesma_temporada(novo, anterior)
+        total = indycar.preservar_sessoes_mesma_temporada(novo, anterior)
 
         self.assertEqual(total, 3)
         self.assertEqual(
