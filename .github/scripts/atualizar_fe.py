@@ -234,11 +234,16 @@ def preencher_sessoes_etapa(etapa, baixar_html=baixar):
         etapa["sessoes"] = sessoes
 
         # A etapa deve abranger todos os dias publicados na programação oficial.
-        ultimo_dia = max(
+        dias_sessoes = [
             datetime.strptime(sessao["data"], "%d/%m/%Y").date()
             for sessao in sessoes
-        )
+        ]
+        primeiro_dia = min(dias_sessoes)
+        ultimo_dia = max(dias_sessoes)
+        inicio_atual = datetime.strptime(etapa["inicio"], "%d/%m/%Y").date()
         fim_atual = datetime.strptime(etapa["fim"], "%d/%m/%Y").date()
+        if primeiro_dia < inicio_atual:
+            etapa["inicio"] = fmt(primeiro_dia)
         if ultimo_dia > fim_atual:
             etapa["fim"] = fmt(ultimo_dia)
 

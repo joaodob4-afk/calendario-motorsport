@@ -138,6 +138,33 @@ class SessoesOficiaisEventoTest(unittest.TestCase):
             ],
         )
 
+    def test_preencher_sessoes_etapa_amplia_inicio_quando_fuso_cai_no_dia_anterior(self):
+        html = """
+        <table>
+          <tr><th>Session</th><th>Date</th><th>Track time</th></tr>
+          <tr><td>Practice 1</td><td>Fri 15 Jan</td><td>08:00 – 08:45</td></tr>
+          <tr><td>Qualifying</td><td>Fri 15 Jan</td><td>09:00 – 10:00</td></tr>
+          <tr><td>Race</td><td>Fri 15 Jan</td><td>11:00 – 12:00</td></tr>
+        </table>
+        """
+        etapa = {
+            "etapa": 1,
+            "circuito": "Tóquio",
+            "pais": "Japão",
+            "inicio": "15/01/2027",
+            "fim": "15/01/2027",
+            "sessoes": [
+                {"nome": "Corrida (Rodada 1)", "data": "15/01/2027", "horario": "A confirmar"}
+            ],
+        }
+
+        resultado = fe.preencher_sessoes_etapa(etapa, baixar_html=lambda _: html)
+
+        self.assertTrue(resultado)
+        self.assertEqual(etapa["inicio"], "14/01/2027")
+        self.assertEqual(etapa["fim"], "15/01/2027")
+        self.assertTrue(all(s["data"] == "14/01/2027" for s in etapa["sessoes"]))
+
     def test_preenche_sessoes_apenas_para_o_proximo_evento(self):
         etapas = [
             {
