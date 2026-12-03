@@ -317,9 +317,12 @@ class PreservacaoMesmaTemporadaTest(unittest.TestCase):
         self.assertEqual(total, 4)
         self.assertEqual(
             [s["nome"] for s in sessoes],
-            ["Treino Livre 1", "Treino Livre 2", "Classificação", "Corrida (Rodada 1)"],
+            ["Corrida (Rodada 1)", "Treino Livre 1", "Treino Livre 2", "Classificação"],
         )
-        self.assertEqual(sessoes[-1]["horario"], "18:05")
+        self.assertEqual(sessoes[0]["horario"], "18:05")
+        # A data publicada pela fonte atual é mantida, mesmo que fique antes
+        # das demais sessões antigas recuperadas provisoriamente.
+        self.assertEqual(sessoes[0]["data"], "15/01/2027")
         self.assertEqual(novo["etapas"][0]["fim"], "16/01/2027")
         self.assertTrue(all(s.get("provisorio") for s in sessoes))
 
@@ -352,6 +355,60 @@ class PreservacaoMesmaTemporadaTest(unittest.TestCase):
         self.assertEqual(novo["etapas"][0]["sessoes"][0]["data"], "30/05/2027")
         self.assertEqual(novo["etapas"][0]["sessoes"][1]["data"], "31/05/2027")
         self.assertEqual(novo["etapas"][0]["inicio"], "30/05/2027")
+
+    def test_horario_provisorio_nao_substitui_data_oficial_atual(self):
+        anterior = {
+            "temporada": 2027,
+            "etapas": [{
+                "circuito": "Pista", "pais": "Estados Unidos", "inicio": "30/05/2027",
+                "sessoes": [{
+                    "nome": "Corrida", "data": "30/05/2027", "horario": "20:00"
+                }],
+            }],
+        }
+        novo = {
+            "temporada": 2027,
+            "etapas": [{
+                "circuito": "Pista", "pais": "Estados Unidos", "inicio": "31/05/2027",
+                "sessoes": [{
+                    "nome": "Corrida", "data": "31/05/2027", "horario": "A confirmar"
+                }],
+            }],
+        }
+
+        total = u.preservar_sessoes_mesma_temporada(novo, anterior)
+
+        sessao = novo["etapas"][0]["sessoes"][0]
+        self.assertEqual(total, 1)
+        self.assertEqual(sessao["horario"], "20:00")
+        self.assertEqual(sessao["data"], "31/05/2027")
+        self.assertTrue(sessao["provisorio"])
+
+    def test_horario_provisorio_preenche_data_quando_fonte_nao_informou(self):
+        anterior = {
+            "temporada": 2027,
+            "etapas": [{
+                "circuito": "Pista", "pais": "Estados Unidos", "inicio": "30/05/2027",
+                "sessoes": [{
+                    "nome": "Corrida", "data": "30/05/2027", "horario": "20:00"
+                }],
+            }],
+        }
+        novo = {
+            "temporada": 2027,
+            "etapas": [{
+                "circuito": "Pista", "pais": "Estados Unidos", "inicio": "31/05/2027",
+                "sessoes": [{
+                    "nome": "Corrida", "data": "", "horario": "A confirmar"
+                }],
+            }],
+        }
+
+        u.preservar_sessoes_mesma_temporada(novo, anterior)
+
+        sessao = novo["etapas"][0]["sessoes"][0]
+        self.assertEqual(sessao["data"], "30/05/2027")
+        self.assertEqual(sessao["horario"], "20:00")
 
     def test_horario_oficial_atual_tem_prioridade(self):
         anterior = {
