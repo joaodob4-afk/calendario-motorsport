@@ -9,37 +9,37 @@
       "circuito": "Streets of St. Petersburg",
       "local": "St. Petersburg, Florida",
       "pais": "Estados Unidos",
-      "inicio": "07/03/2027",
-      "fim": "09/03/2027",
+      "inicio": "05/03/2027",
+      "fim": "07/03/2027",
       "sessoes": [
         {
-          "nome": "Corrida",
-          "data": "07/03/2027",
-          "horario": "14:00",
-          "provisorio": true
-        },
-        {
           "nome": "Treino Livre 1",
-          "data": "07/03/2027",
+          "data": "05/03/2027",
           "horario": "15:30",
           "provisorio": true
         },
         {
           "nome": "Treino Livre 2",
-          "data": "08/03/2027",
+          "data": "06/03/2027",
           "horario": "11:30",
           "provisorio": true
         },
         {
           "nome": "Classificação",
-          "data": "08/03/2027",
+          "data": "06/03/2027",
           "horario": "18:30",
           "provisorio": true
         },
         {
           "nome": "Warm-up",
-          "data": "09/03/2027",
+          "data": "07/03/2027",
           "horario": "11:00",
+          "provisorio": true
+        },
+        {
+          "nome": "Corrida",
+          "data": "07/03/2027",
+          "horario": "14:00",
           "provisorio": true
         }
       ]
@@ -50,31 +50,31 @@
       "circuito": "Phoenix Raceway",
       "local": "Avondale, Arizona",
       "pais": "Estados Unidos",
-      "inicio": "13/03/2027",
+      "inicio": "12/03/2027",
       "fim": "13/03/2027",
       "sessoes": [
         {
           "nome": "Treino Livre 1",
-          "data": "13/03/2027",
+          "data": "12/03/2027",
           "horario": "12:00",
           "provisorio": true
         },
         {
           "nome": "Classificação",
-          "data": "13/03/2027",
+          "data": "12/03/2027",
           "horario": "16:00",
+          "provisorio": true
+        },
+        {
+          "nome": "Treino Final (High Line)",
+          "data": "12/03/2027",
+          "horario": "18:30",
           "provisorio": true
         },
         {
           "nome": "Corrida",
           "data": "13/03/2027",
           "horario": "17:00",
-          "provisorio": true
-        },
-        {
-          "nome": "Treino Final (High Line)",
-          "data": "13/03/2027",
-          "horario": "18:30",
           "provisorio": true
         }
       ]
@@ -85,37 +85,37 @@
       "circuito": "Streets of Arlington",
       "local": "Arlington, Texas",
       "pais": "Estados Unidos",
-      "inicio": "21/03/2027",
-      "fim": "23/03/2027",
+      "inicio": "19/03/2027",
+      "fim": "21/03/2027",
       "sessoes": [
         {
-          "nome": "Corrida",
-          "data": "21/03/2027",
-          "horario": "12:30",
-          "provisorio": true
-        },
-        {
           "nome": "Treino Livre 1",
-          "data": "21/03/2027",
+          "data": "19/03/2027",
           "horario": "17:00",
           "provisorio": true
         },
         {
           "nome": "Treino Livre 2",
-          "data": "22/03/2027",
+          "data": "20/03/2027",
           "horario": "10:30",
           "provisorio": true
         },
         {
           "nome": "Classificação",
-          "data": "22/03/2027",
+          "data": "20/03/2027",
           "horario": "15:30",
           "provisorio": true
         },
         {
           "nome": "Warm-up",
-          "data": "23/03/2027",
+          "data": "21/03/2027",
           "horario": "10:30",
+          "provisorio": true
+        },
+        {
+          "nome": "Corrida",
+          "data": "21/03/2027",
+          "horario": "12:30",
           "provisorio": true
         }
       ]
@@ -126,37 +126,37 @@
       "circuito": "Barber Motorsports Park",
       "local": "Birmingham, Alabama",
       "pais": "Estados Unidos",
-      "inicio": "04/04/2027",
-      "fim": "06/04/2027",
+      "inicio": "02/04/2027",
+      "fim": "04/04/2027",
       "sessoes": [
         {
-          "nome": "Corrida",
-          "data": "04/04/2027",
-          "horario": "14:00",
-          "provisorio": true
-        },
-        {
           "nome": "Treino Livre 1",
-          "data": "04/04/2027",
+          "data": "02/04/2027",
           "horario": "16:30",
           "provisorio": true
         },
         {
           "nome": "Treino Livre 2",
-          "data": "05/04/2027",
+          "data": "03/04/2027",
           "horario": "12:00",
           "provisorio": true
         },
         {
           "nome": "Classificação",
-          "data": "05/04/2027",
+          "data": "03/04/2027",
           "horario": "15:30",
           "provisorio": true
         },
         {
           "nome": "Warm-up",
-          "data": "06/04/2027",
+          "data": "04/04/2027",
           "horario": "11:00",
+          "provisorio": true
+        },
+        {
+          "nome": "Corrida",
+          "data": "04/04/2027",
+          "horario": "14:00",
           "provisorio": true
         }
       ]
@@ -167,37 +167,37 @@
       "circuito": "Streets of Long Beach",
       "local": "Long Beach, California",
       "pais": "Estados Unidos",
-      "inicio": "18/04/2027",
-      "fim": "20/04/2027",
+      "inicio": "16/04/2027",
+      "fim": "18/04/2027",
       "sessoes": [
         {
-          "nome": "Corrida",
-          "data": "18/04/2027",
-          "horario": "18:30",
-          "provisorio": true
-        },
-        {
           "nome": "Treino Livre 1",
-          "data": "18/04/2027",
+          "data": "16/04/2027",
           "horario": "19:00",
           "provisorio": true
         },
         {
           "nome": "Treino Livre 2",
-          "data": "19/04/2027",
+          "data": "17/04/2027",
           "horario": "14:30",
           "provisorio": true
         },
         {
           "nome": "Classificação",
-          "data": "19/04/2027",
+          "data": "17/04/2027",
           "horario": "19:30",
           "provisorio": true
         },
         {
           "nome": "Warm-up",
-          "data": "20/04/2027",
+          "data": "18/04/2027",
           "horario": "14:00",
+          "provisorio": true
+        },
+        {
+          "nome": "Corrida",
+          "data": "18/04/2027",
+          "horario": "18:30",
           "provisorio": true
         }
       ]
@@ -224,31 +224,31 @@
       "circuito": "IMS Road Course",
       "local": "Indianapolis, Indiana",
       "pais": "Estados Unidos",
-      "inicio": "15/05/2027",
-      "fim": "16/05/2027",
+      "inicio": "14/05/2027",
+      "fim": "15/05/2027",
       "sessoes": [
         {
           "nome": "Treino Livre 1",
-          "data": "15/05/2027",
+          "data": "14/05/2027",
           "horario": "10:00",
           "provisorio": true
         },
         {
           "nome": "Treino Livre 2",
-          "data": "15/05/2027",
+          "data": "14/05/2027",
           "horario": "14:00",
+          "provisorio": true
+        },
+        {
+          "nome": "Classificação",
+          "data": "15/05/2027",
+          "horario": "11:30",
           "provisorio": true
         },
         {
           "nome": "Corrida",
           "data": "15/05/2027",
           "horario": "17:30",
-          "provisorio": true
-        },
-        {
-          "nome": "Classificação",
-          "data": "16/05/2027",
-          "horario": "11:30",
           "provisorio": true
         }
       ]
@@ -259,79 +259,79 @@
       "circuito": "Indianapolis Motor Speedway",
       "local": "Indianapolis, Indiana",
       "pais": "Estados Unidos",
-      "inicio": "30/05/2027",
-      "fim": "09/06/2027",
+      "inicio": "18/05/2027",
+      "fim": "30/05/2027",
       "sessoes": [
         {
           "nome": "Treino Livre 1",
-          "data": "30/05/2027",
+          "data": "18/05/2027",
           "horario": "13:00",
+          "provisorio": true
+        },
+        {
+          "nome": "Treino Livre 2",
+          "data": "19/05/2027",
+          "horario": "13:00",
+          "provisorio": true
+        },
+        {
+          "nome": "Treino Livre 3",
+          "data": "20/05/2027",
+          "horario": "13:00",
+          "provisorio": true
+        },
+        {
+          "nome": "Fast Friday",
+          "data": "21/05/2027",
+          "horario": "15:30",
+          "provisorio": true
+        },
+        {
+          "nome": "Treino Livre 6",
+          "data": "23/05/2027",
+          "horario": "10:30",
+          "provisorio": true
+        },
+        {
+          "nome": "Classificação (All Cars)",
+          "data": "23/05/2027",
+          "horario": "13:00",
+          "provisorio": true
+        },
+        {
+          "nome": "Classificação (Top-12)",
+          "data": "23/05/2027",
+          "horario": "17:00",
+          "provisorio": true
+        },
+        {
+          "nome": "Classificação (Firestone Fast 6)",
+          "data": "23/05/2027",
+          "horario": "19:00",
+          "provisorio": true
+        },
+        {
+          "nome": "Treino Livre 7",
+          "data": "24/05/2027",
+          "horario": "14:00",
+          "provisorio": true
+        },
+        {
+          "nome": "Treino Final (Carb Day)",
+          "data": "28/05/2027",
+          "horario": "12:00",
+          "provisorio": true
+        },
+        {
+          "nome": "Competição de Pit Stop",
+          "data": "28/05/2027",
+          "horario": "15:30",
           "provisorio": true
         },
         {
           "nome": "Corrida",
           "data": "30/05/2027",
           "horario": "13:30",
-          "provisorio": true
-        },
-        {
-          "nome": "Treino Livre 2",
-          "data": "31/05/2027",
-          "horario": "13:00",
-          "provisorio": true
-        },
-        {
-          "nome": "Treino Livre 3",
-          "data": "01/06/2027",
-          "horario": "13:00",
-          "provisorio": true
-        },
-        {
-          "nome": "Fast Friday",
-          "data": "02/06/2027",
-          "horario": "15:30",
-          "provisorio": true
-        },
-        {
-          "nome": "Treino Livre 6",
-          "data": "04/06/2027",
-          "horario": "10:30",
-          "provisorio": true
-        },
-        {
-          "nome": "Classificação (All Cars)",
-          "data": "04/06/2027",
-          "horario": "13:00",
-          "provisorio": true
-        },
-        {
-          "nome": "Classificação (Top-12)",
-          "data": "04/06/2027",
-          "horario": "17:00",
-          "provisorio": true
-        },
-        {
-          "nome": "Classificação (Firestone Fast 6)",
-          "data": "04/06/2027",
-          "horario": "19:00",
-          "provisorio": true
-        },
-        {
-          "nome": "Treino Livre 7",
-          "data": "05/06/2027",
-          "horario": "14:00",
-          "provisorio": true
-        },
-        {
-          "nome": "Treino Final (Carb Day)",
-          "data": "09/06/2027",
-          "horario": "12:00",
-          "provisorio": true
-        },
-        {
-          "nome": "Competição de Pit Stop",
-          "data": "09/06/2027",
-          "horario": "15:30",
           "provisorio": true
         }
       ]
@@ -342,37 +342,37 @@
       "circuito": "Streets of Detroit",
       "local": "Detroit, Michigan",
       "pais": "Estados Unidos",
-      "inicio": "06/06/2027",
-      "fim": "08/06/2027",
+      "inicio": "04/06/2027",
+      "fim": "06/06/2027",
       "sessoes": [
         {
-          "nome": "Corrida",
-          "data": "06/06/2027",
-          "horario": "13:30",
-          "provisorio": true
-        },
-        {
           "nome": "Treino Livre 1",
-          "data": "06/06/2027",
+          "data": "04/06/2027",
           "horario": "16:00",
           "provisorio": true
         },
         {
           "nome": "Treino Livre 2",
-          "data": "07/06/2027",
+          "data": "05/06/2027",
           "horario": "10:00",
           "provisorio": true
         },
         {
           "nome": "Classificação",
-          "data": "07/06/2027",
+          "data": "05/06/2027",
           "horario": "14:00",
           "provisorio": true
         },
         {
           "nome": "Warm-up",
-          "data": "08/06/2027",
+          "data": "06/06/2027",
           "horario": "10:30",
+          "provisorio": true
+        },
+        {
+          "nome": "Corrida",
+          "data": "06/06/2027",
+          "horario": "13:30",
           "provisorio": true
         }
       ]
@@ -383,29 +383,29 @@
       "circuito": "World Wide Technology Raceway",
       "local": "Madison, Illinois",
       "pais": "Estados Unidos",
-      "inicio": "13/06/2027",
+      "inicio": "12/06/2027",
       "fim": "13/06/2027",
       "sessoes": [
         {
           "nome": "Treino Livre 1",
-          "data": "13/06/2027",
+          "data": "12/06/2027",
           "horario": "13:30",
           "provisorio": true
         },
         {
           "nome": "Classificação",
-          "data": "13/06/2027",
+          "data": "12/06/2027",
           "horario": "17:30",
           "provisorio": true
         },
         {
-          "nome": "Corrida",
-          "data": "13/06/2027",
+          "nome": "Treino Final",
+          "data": "12/06/2027",
           "horario": "22:00",
           "provisorio": true
         },
         {
-          "nome": "Treino Final",
+          "nome": "Corrida",
           "data": "13/06/2027",
           "horario": "22:00",
           "provisorio": true
@@ -418,37 +418,37 @@
       "circuito": "Road America",
       "local": "Elkhart Lake, Wisconsin",
       "pais": "Estados Unidos",
-      "inicio": "27/06/2027",
-      "fim": "29/06/2027",
+      "inicio": "25/06/2027",
+      "fim": "27/06/2027",
       "sessoes": [
         {
-          "nome": "Corrida",
-          "data": "27/06/2027",
-          "horario": "15:00",
-          "provisorio": true
-        },
-        {
           "nome": "Treino Livre 1",
-          "data": "27/06/2027",
+          "data": "25/06/2027",
           "horario": "17:00",
           "provisorio": true
         },
         {
           "nome": "Treino Livre 2",
-          "data": "28/06/2027",
+          "data": "26/06/2027",
           "horario": "12:00",
           "provisorio": true
         },
         {
           "nome": "Classificação",
-          "data": "28/06/2027",
+          "data": "26/06/2027",
           "horario": "15:00",
           "provisorio": true
         },
         {
           "nome": "Warm-up",
-          "data": "29/06/2027",
+          "data": "27/06/2027",
           "horario": "12:00",
+          "provisorio": true
+        },
+        {
+          "nome": "Corrida",
+          "data": "27/06/2027",
+          "horario": "15:00",
           "provisorio": true
         }
       ]
@@ -459,37 +459,37 @@
       "circuito": "Mid-Ohio Sports Car Course",
       "local": "Lexington, Ohio",
       "pais": "Estados Unidos",
-      "inicio": "04/07/2027",
-      "fim": "06/07/2027",
+      "inicio": "02/07/2027",
+      "fim": "04/07/2027",
       "sessoes": [
         {
-          "nome": "Corrida",
-          "data": "04/07/2027",
-          "horario": "13:30",
-          "provisorio": true
-        },
-        {
           "nome": "Treino Livre 1",
-          "data": "04/07/2027",
+          "data": "02/07/2027",
           "horario": "16:00",
           "provisorio": true
         },
         {
           "nome": "Treino Livre 2",
-          "data": "05/07/2027",
+          "data": "03/07/2027",
           "horario": "11:00",
           "provisorio": true
         },
         {
           "nome": "Classificação",
-          "data": "05/07/2027",
+          "data": "03/07/2027",
           "horario": "18:15",
           "provisorio": true
         },
         {
           "nome": "Warm-up",
-          "data": "06/07/2027",
+          "data": "04/07/2027",
           "horario": "10:00",
+          "provisorio": true
+        },
+        {
+          "nome": "Corrida",
+          "data": "04/07/2027",
+          "horario": "13:30",
           "provisorio": true
         }
       ]
@@ -516,37 +516,37 @@
       "circuito": "Portland International Raceway",
       "local": "Portland, Oregon",
       "pais": "Estados Unidos",
-      "inicio": "01/08/2027",
-      "fim": "03/08/2027",
+      "inicio": "30/07/2027",
+      "fim": "01/08/2027",
       "sessoes": [
         {
-          "nome": "Corrida",
-          "data": "01/08/2027",
-          "horario": "17:00",
-          "provisorio": true
-        },
-        {
           "nome": "Treino Livre 1",
-          "data": "01/08/2027",
+          "data": "30/07/2027",
           "horario": "18:30",
           "provisorio": true
         },
         {
           "nome": "Treino Livre 2",
-          "data": "02/08/2027",
+          "data": "31/07/2027",
           "horario": "14:00",
           "provisorio": true
         },
         {
           "nome": "Classificação",
-          "data": "02/08/2027",
+          "data": "31/07/2027",
           "horario": "20:00",
           "provisorio": true
         },
         {
           "nome": "Warm-up",
-          "data": "03/08/2027",
+          "data": "01/08/2027",
           "horario": "14:00",
+          "provisorio": true
+        },
+        {
+          "nome": "Corrida",
+          "data": "01/08/2027",
+          "horario": "17:00",
           "provisorio": true
         }
       ]
@@ -557,37 +557,37 @@
       "circuito": "Streets of Markham",
       "local": "Markham, Ontario",
       "pais": "Canadá",
-      "inicio": "15/08/2027",
-      "fim": "16/08/2027",
+      "inicio": "14/08/2027",
+      "fim": "15/08/2027",
       "sessoes": [
         {
           "nome": "Treino Livre 1",
-          "data": "15/08/2027",
+          "data": "14/08/2027",
           "horario": "11:00",
+          "provisorio": true
+        },
+        {
+          "nome": "Treino Livre 2",
+          "data": "14/08/2027",
+          "horario": "15:30",
+          "provisorio": true
+        },
+        {
+          "nome": "Classificação",
+          "data": "14/08/2027",
+          "horario": "19:30",
+          "provisorio": true
+        },
+        {
+          "nome": "Warm-up",
+          "data": "15/08/2027",
+          "horario": "09:30",
           "provisorio": true
         },
         {
           "nome": "Corrida",
           "data": "15/08/2027",
           "horario": "13:00",
-          "provisorio": true
-        },
-        {
-          "nome": "Treino Livre 2",
-          "data": "15/08/2027",
-          "horario": "15:30",
-          "provisorio": true
-        },
-        {
-          "nome": "Classificação",
-          "data": "15/08/2027",
-          "horario": "19:30",
-          "provisorio": true
-        },
-        {
-          "nome": "Warm-up",
-          "data": "16/08/2027",
-          "horario": "09:30",
           "provisorio": true
         }
       ]
@@ -598,25 +598,25 @@
       "circuito": "Milwaukee Mile",
       "local": "West Allis, Wisconsin",
       "pais": "Estados Unidos",
-      "inicio": "28/08/2027",
-      "fim": "29/08/2027",
+      "inicio": "26/08/2027",
+      "fim": "28/08/2027",
       "sessoes": [
         {
-          "nome": "Corrida",
-          "data": "28/08/2027",
-          "horario": "19:00",
-          "provisorio": true
-        },
-        {
           "nome": "Treino Livre",
-          "data": "28/08/2027",
+          "data": "26/08/2027",
           "horario": "19:00",
           "provisorio": true
         },
         {
           "nome": "Classificação",
-          "data": "29/08/2027",
+          "data": "27/08/2027",
           "horario": "12:00",
+          "provisorio": true
+        },
+        {
+          "nome": "Corrida",
+          "data": "28/08/2027",
+          "horario": "19:00",
           "provisorio": true
         }
       ]
@@ -627,12 +627,12 @@
       "circuito": "Milwaukee Mile",
       "local": "West Allis, Wisconsin",
       "pais": "Estados Unidos",
-      "inicio": "29/08/2027",
+      "inicio": "28/08/2027",
       "fim": "29/08/2027",
       "sessoes": [
         {
           "nome": "Classificação",
-          "data": "29/08/2027",
+          "data": "28/08/2027",
           "horario": "12:00",
           "provisorio": true
         },
@@ -650,37 +650,37 @@
       "circuito": "WeatherTech Raceway Laguna Seca",
       "local": "Monterey, California",
       "pais": "Estados Unidos",
-      "inicio": "05/09/2027",
-      "fim": "06/09/2027",
+      "inicio": "03/09/2027",
+      "fim": "05/09/2027",
       "sessoes": [
         {
-          "nome": "Corrida",
-          "data": "05/09/2027",
-          "horario": "15:30",
-          "provisorio": true
-        },
-        {
           "nome": "Treino Livre 1",
-          "data": "05/09/2027",
+          "data": "03/09/2027",
           "horario": "18:00",
           "provisorio": true
         },
         {
           "nome": "Treino Livre 2",
-          "data": "06/09/2027",
+          "data": "04/09/2027",
           "horario": "14:00",
           "provisorio": true
         },
         {
           "nome": "Classificação",
-          "data": "06/09/2027",
+          "data": "04/09/2027",
           "horario": "17:30",
           "provisorio": true
         },
         {
           "nome": "Treino Final",
-          "data": "06/09/2027",
+          "data": "04/09/2027",
           "horario": "21:00",
+          "provisorio": true
+        },
+        {
+          "nome": "Corrida",
+          "data": "05/09/2027",
+          "horario": "15:30",
           "provisorio": true
         }
       ]
