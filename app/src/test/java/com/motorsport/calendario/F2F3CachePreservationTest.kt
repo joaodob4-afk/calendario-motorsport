@@ -55,7 +55,7 @@ class F2F3CachePreservationTest {
     }
 
     @Test
-    fun f2AceitaReducaoDeEtapasNaMesmaTemporada() {
+    fun f2PreservaEtapasOmitidasNaMesmaTemporada() {
         val context = RuntimeEnvironment.getApplication()
         val (cache, backup) = prepareCache(context, "f2_calendar_cache.json")
 
@@ -68,7 +68,7 @@ class F2F3CachePreservationTest {
                     calendarJson("F2", 2026, 10)
                 )
             )
-            assertEquals(10, F2CalendarJson.carregar(context).size)
+            assertEquals(14, F2CalendarJson.carregar(context).size)
         } finally {
             cache.delete()
             backup.delete()
@@ -121,7 +121,7 @@ class F2F3CachePreservationTest {
         val (cache, backup) = prepareCache(context, "f3_calendar_cache.json")
         try {
             assertTrue(F3CalendarJson.gravarCacheSeguro(context, calendarJson("F3", 2027, 5)))
-            assertEquals(5, F3CalendarJson.carregar(context).size)
+            assertEquals(9, F3CalendarJson.carregar(context).size)
         } finally {
             cache.delete()
             backup.delete()
@@ -155,7 +155,7 @@ class F2F3CachePreservationTest {
     }
 
     @Test
-    fun f3AceitaReducaoDeEtapasNaMesmaTemporada() {
+    fun f3PreservaEtapasOmitidasNaMesmaTemporada() {
         val context = RuntimeEnvironment.getApplication()
         val (cache, backup) = prepareCache(context, "f3_calendar_cache.json")
 
@@ -176,7 +176,7 @@ class F2F3CachePreservationTest {
     }
 
     @Test
-    fun f2AceitaRemocaoOuRenomeacaoOficialDeSessao() {
+    fun f2PreservaSessaoOmitidaNaMesmaTemporada() {
         val context = RuntimeEnvironment.getApplication()
         val (cache, backup) = prepareCache(context, "f2_calendar_cache.json")
 
@@ -188,7 +188,8 @@ class F2F3CachePreservationTest {
 
             assertTrue(F2CalendarJson.gravarCacheSeguro(context, semSessaoExistente))
             assertTrue(cache.readText().contains("\"nome\": \"Treino\""))
-            assertFalse(cache.readText().contains("\"nome\": \"Corrida\""))
+            assertTrue(cache.readText().contains("\"nome\": \"Corrida\""))
+            assertTrue(cache.readText().contains("\"provisorio\": true"))
         } finally {
             cache.delete()
             backup.delete()
@@ -196,7 +197,7 @@ class F2F3CachePreservationTest {
     }
 
     @Test
-    fun f3RefleteHorarioAtualDaFonteMesmoQuandoViraAConfirmar() {
+    fun f3PreservaHorarioConhecidoQuandoFonteVoltaAConfirmar() {
         val context = RuntimeEnvironment.getApplication()
         val (cache, backup) = prepareCache(context, "f3_calendar_cache.json")
 
@@ -207,7 +208,8 @@ class F2F3CachePreservationTest {
                 .replace("\"horario\": \"12:30\"", "\"horario\": \"A confirmar\"")
 
             assertTrue(F3CalendarJson.gravarCacheSeguro(context, semHorario))
-            assertTrue(cache.readText().contains("\"horario\": \"A confirmar\""))
+            assertTrue(cache.readText().contains("\"horario\": \"12:30\""))
+            assertTrue(cache.readText().contains("\"provisorio\": true"))
         } finally {
             cache.delete()
             backup.delete()
@@ -239,6 +241,22 @@ class F2F3CachePreservationTest {
             backup.delete()
         }
     }
+    @Test
+    fun f2HorarioOficialNovoSubstituiHorarioPreservado() {
+        val context = RuntimeEnvironment.getApplication()
+        val (cache, backup) = prepareCache(context, "f2_calendar_cache.json")
+        try {
+            assertTrue(F2CalendarJson.gravarCacheSeguro(context, calendarJson("F2", 2026, 14)))
+            val atualizado = calendarJson("F2", 2026, 14)
+                .replace("\"horario\": \"12:30\"", "\"horario\": \"13:45\"")
+            assertTrue(F2CalendarJson.gravarCacheSeguro(context, atualizado))
+            assertTrue(cache.readText().contains("\"horario\": \"13:45\""))
+        } finally {
+            cache.delete()
+            backup.delete()
+        }
+    }
+
     @Test
     fun f2RejeitaJsonDeOutraCategoriaSemAlterarCache() {
         val context = RuntimeEnvironment.getApplication()
