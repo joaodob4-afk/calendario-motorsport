@@ -55,7 +55,7 @@ class F2F3CachePreservationTest {
     }
 
     @Test
-    fun f2AceitaReducaoDeEtapasNaMesmaTemporada() {
+    fun f2PreservaEtapasOmitidasNaMesmaTemporada() {
         val context = RuntimeEnvironment.getApplication()
         val (cache, backup) = prepareCache(context, "f2_calendar_cache.json")
 
@@ -68,7 +68,7 @@ class F2F3CachePreservationTest {
                     calendarJson("F2", 2026, 10)
                 )
             )
-            assertEquals(10, F2CalendarJson.carregar(context).size)
+            assertEquals(14, F2CalendarJson.carregar(context).size)
         } finally {
             cache.delete()
             backup.delete()
@@ -155,7 +155,7 @@ class F2F3CachePreservationTest {
     }
 
     @Test
-    fun f3AceitaReducaoDeEtapasNaMesmaTemporada() {
+    fun f3PreservaEtapasOmitidasNaMesmaTemporada() {
         val context = RuntimeEnvironment.getApplication()
         val (cache, backup) = prepareCache(context, "f3_calendar_cache.json")
 
@@ -168,7 +168,7 @@ class F2F3CachePreservationTest {
                     calendarJson("F3", 2026, 5)
                 )
             )
-            assertEquals(5, F3CalendarJson.carregar(context).size)
+            assertEquals(9, F3CalendarJson.carregar(context).size)
         } finally {
             cache.delete()
             backup.delete()
@@ -176,7 +176,7 @@ class F2F3CachePreservationTest {
     }
 
     @Test
-    fun f2AceitaRemocaoOuRenomeacaoOficialDeSessao() {
+    fun f2PreservaSessaoOmitidaNaMesmaTemporada() {
         val context = RuntimeEnvironment.getApplication()
         val (cache, backup) = prepareCache(context, "f2_calendar_cache.json")
 
@@ -187,8 +187,15 @@ class F2F3CachePreservationTest {
                 .replace("\"nome\": \"Corrida\"", "\"nome\": \"Treino\"")
 
             assertTrue(F2CalendarJson.gravarCacheSeguro(context, semSessaoExistente))
-            assertTrue(cache.readText().contains("\"nome\": \"Treino\""))
-            assertFalse(cache.readText().contains("\"nome\": \"Corrida\""))
+            val etapa = org.json.JSONObject(cache.readText())
+                .getJSONArray("etapas").getJSONObject(0)
+            val sessoes = etapa.getJSONArray("sessoes")
+            val nomes = (0 until sessoes.length()).map { sessoes.getJSONObject(it).getString("nome") }
+            assertTrue("Treino" in nomes)
+            assertTrue("Corrida" in nomes)
+            assertTrue((0 until sessoes.length()).any {
+                sessoes.getJSONObject(it).optBoolean("provisorio")
+            })
         } finally {
             cache.delete()
             backup.delete()
@@ -196,7 +203,7 @@ class F2F3CachePreservationTest {
     }
 
     @Test
-    fun f3RefleteHorarioAtualDaFonteMesmoQuandoViraAConfirmar() {
+    fun f3PreservaHorarioConhecidoQuandoFonteVoltaAConfirmar() {
         val context = RuntimeEnvironment.getApplication()
         val (cache, backup) = prepareCache(context, "f3_calendar_cache.json")
 
@@ -207,7 +214,11 @@ class F2F3CachePreservationTest {
                 .replace("\"horario\": \"12:30\"", "\"horario\": \"A confirmar\"")
 
             assertTrue(F3CalendarJson.gravarCacheSeguro(context, semHorario))
-            assertTrue(cache.readText().contains("\"horario\": \"A confirmar\""))
+            val sessao = org.json.JSONObject(cache.readText())
+                .getJSONArray("etapas").getJSONObject(0)
+                .getJSONArray("sessoes").getJSONObject(0)
+            assertEquals("12:30", sessao.getString("horario"))
+            assertTrue(sessao.optBoolean("provisorio"))
         } finally {
             cache.delete()
             backup.delete()
@@ -239,6 +250,25 @@ class F2F3CachePreservationTest {
             backup.delete()
         }
     }
+    @Test
+    fun f2HorarioOficialNovoSubstituiHorarioPreservado() {
+        val context = RuntimeEnvironment.getApplication()
+        val (cache, backup) = prepareCache(context, "f2_calendar_cache.json")
+        try {
+            assertTrue(F2CalendarJson.gravarCacheSeguro(context, calendarJson("F2", 2026, 14)))
+            val atualizado = calendarJson("F2", 2026, 14)
+                .replace("\"horario\": \"12:30\"", "\"horario\": \"13:45\"")
+            assertTrue(F2CalendarJson.gravarCacheSeguro(context, atualizado))
+            val sessao = org.json.JSONObject(cache.readText())
+                .getJSONArray("etapas").getJSONObject(0)
+                .getJSONArray("sessoes").getJSONObject(0)
+            assertEquals("13:45", sessao.getString("horario"))
+        } finally {
+            cache.delete()
+            backup.delete()
+        }
+    }
+
     @Test
     fun f2RejeitaJsonDeOutraCategoriaSemAlterarCache() {
         val context = RuntimeEnvironment.getApplication()
