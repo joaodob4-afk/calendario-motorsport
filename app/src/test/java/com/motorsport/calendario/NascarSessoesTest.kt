@@ -25,6 +25,26 @@ class NascarSessoesTest {
     }
 
     @Test
+    fun classificaTiposDeSessaoParaTraduzirNaTela() {
+        assertEquals(NascarSessoes.Tipo.TREINO, NascarSessoes.tipo("Practice 1"))
+        assertEquals(
+            NascarSessoes.Tipo.TREINO_E_CLASSIFICACAO,
+            NascarSessoes.tipo("Practice / Qualifying")
+        )
+        assertEquals(
+            NascarSessoes.Tipo.CLASSIFICACAO,
+            NascarSessoes.tipo("Qualifying (Impound)")
+        )
+        assertEquals(
+            NascarSessoes.Tipo.CORRIDA_CLASSIFICATORIA,
+            NascarSessoes.tipo("Qualifying Race 1")
+        )
+        assertEquals(NascarSessoes.Tipo.CORRIDA, NascarSessoes.tipo("Race 2"))
+        assertEquals("1", NascarSessoes.numero("Practice 1"))
+        assertEquals("2", NascarSessoes.numero("Race 2"))
+    }
+
+    @Test
     fun ocultaAtividadesDeGaragemCerimoniasEReunioes() {
         val nomes = listOf(
             "Garage Hours",

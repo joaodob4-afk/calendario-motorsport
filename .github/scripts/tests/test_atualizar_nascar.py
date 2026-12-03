@@ -50,6 +50,36 @@ class AtualizarNascarTest(unittest.TestCase):
             "series_3": self.truck,
         }
 
+    def test_publica_apenas_treino_classificacao_e_corrida(self):
+        agenda = [
+            sessao("Practice 1", 1, "2026-02-11T15:00:00Z"),
+            sessao("Qualifying (Impound)", 2, "2026-02-12T18:00:00Z"),
+            sessao("Qualifying Race 1", 3, "2026-02-12T20:00:00Z"),
+            sessao("Race", 3, "2026-02-15T18:30:00Z"),
+            sessao("Garage Hours", 0, "2026-02-11T10:00:00Z"),
+            sessao("Drivers Report For Pre-Race", 3, "2026-02-15T17:00:00Z"),
+            sessao("Driver Introductions", 0, "2026-02-15T18:00:00Z"),
+            sessao("Autograph Session", 0, "2026-02-14T12:00:00Z"),
+        ]
+        dados = extrair_temporada(
+            2026, 1, [corrida("Daytona 500", "Daytona International Speedway", agenda)]
+        )
+        nomes = [item["nome"] for item in dados["etapas"][0]["sessoes"]]
+        self.assertEqual(
+            nomes,
+            ["Practice 1", "Qualifying (Impound)", "Qualifying Race 1", "Corrida"],
+        )
+
+    def test_nome_de_atividade_nao_vira_corrida_por_run_type(self):
+        agenda = [
+            sessao("Drivers Report For Pre-Race", 3, "2026-02-15T17:00:00Z"),
+            sessao("Driver Introductions", 3, "2026-02-15T18:00:00Z"),
+        ]
+        with self.assertRaisesRegex(ValueError, "veio sem sessões"):
+            extrair_temporada(
+                2026, 1, [corrida("Daytona 500", "Daytona International Speedway", agenda)]
+            )
+
     def test_preserva_nome_oficial_e_sessoes_da_corrida(self):
         dados = extrair_temporada(2026, 1, self.cup)
         etapa = dados["etapas"][0]
