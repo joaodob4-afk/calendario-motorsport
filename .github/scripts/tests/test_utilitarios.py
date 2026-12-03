@@ -391,14 +391,18 @@ class PreservacaoMesmaTemporadaTest(unittest.TestCase):
         self.assertEqual(u.preservar_sessoes_mesma_temporada(novo, anterior), 0)
         self.assertEqual(novo["etapas"][0]["sessoes"], [])
 
-    def test_nao_associa_etapas_ambiguas_do_mesmo_circuito(self):
+    def test_preserva_doubleheader_ambiguo_sem_misturar_sessoes(self):
         anterior = {
             "temporada": 2027,
             "etapas": [
                 {"nome": "Corrida 1", "circuito": "Milwaukee Mile", "pais": "Estados Unidos",
-                 "sessoes": [{"nome": "Corrida", "data": "28/08/2027", "horario": "14:00"}]},
+                 "inicio": "28/08/2027", "sessoes": [
+                     {"nome": "Corrida", "data": "28/08/2027", "horario": "14:00"}
+                 ]},
                 {"nome": "Corrida 2", "circuito": "Milwaukee Mile", "pais": "Estados Unidos",
-                 "sessoes": [{"nome": "Corrida", "data": "29/08/2027", "horario": "15:00"}]},
+                 "inicio": "29/08/2027", "sessoes": [
+                     {"nome": "Corrida", "data": "29/08/2027", "horario": "15:00"}
+                 ]},
             ],
         }
         novo = {
@@ -408,8 +412,70 @@ class PreservacaoMesmaTemporadaTest(unittest.TestCase):
             }],
         }
 
-        self.assertEqual(u.preservar_sessoes_mesma_temporada(novo, anterior), 0)
-        self.assertEqual(novo["etapas"][0]["sessoes"], [])
+        total = u.preservar_sessoes_mesma_temporada(novo, anterior)
+
+        self.assertEqual(total, 2)
+        self.assertEqual(len(novo["etapas"]), 3)
+        etapa_sem_identidade = next(e for e in novo["etapas"] if not e.get("nome"))
+        self.assertEqual(etapa_sem_identidade["sessoes"], [])
+        preservadas = [e for e in novo["etapas"] if e.get("nome")]
+        self.assertEqual({e["nome"] for e in preservadas}, {"Corrida 1", "Corrida 2"})
+        self.assertTrue(all(e["provisorio"] for e in preservadas))
+
+    def test_reinsere_etapa_omitida_na_mesma_temporada(self):
+        anterior = {
+            "temporada": 2027,
+            "etapas": [
+                {
+                    "nome": "GP do Bahrein", "circuito": "Sakhir", "pais": "Bahrein",
+                    "inicio": "01/03/2027", "fim": "02/03/2027",
+                    "sessoes": [
+                        {"nome": "Treino Livre", "data": "01/03/2027", "horario": "10:00"},
+                        {"nome": "Corrida", "data": "02/03/2027", "horario": "14:00"},
+                    ],
+                },
+                {
+                    "nome": "GP da Arábia Saudita", "circuito": "Jeddah", "pais": "Arábia Saudita",
+                    "inicio": "08/03/2027", "fim": "09/03/2027",
+                    "sessoes": [
+                        {"nome": "Treino Livre", "data": "08/03/2027", "horario": "12:00"},
+                        {"nome": "Corrida", "data": "09/03/2027", "horario": "16:00"},
+                    ],
+                },
+                {
+                    "nome": "GP da Austrália", "circuito": "Albert Park", "pais": "Austrália",
+                    "inicio": "15/03/2027", "fim": "16/03/2027",
+                    "sessoes": [
+                        {"nome": "Treino Livre", "data": "15/03/2027", "horario": "10:00"},
+                        {"nome": "Corrida", "data": "16/03/2027", "horario": "14:00"},
+                    ],
+                },
+            ],
+        }
+        novo = {
+            "temporada": 2027,
+            "etapas": [
+                {
+                    "nome": "GP do Bahrein", "circuito": "Sakhir", "pais": "Bahrein",
+                    "inicio": "01/03/2027", "fim": "02/03/2027",
+                    "sessoes": [{"nome": "Corrida", "data": "02/03/2027", "horario": "14:00"}],
+                },
+                {
+                    "nome": "GP da Austrália", "circuito": "Albert Park", "pais": "Austrália",
+                    "inicio": "15/03/2027", "fim": "16/03/2027",
+                    "sessoes": [{"nome": "Corrida", "data": "16/03/2027", "horario": "14:00"}],
+                },
+            ],
+        }
+
+        total = u.preservar_sessoes_mesma_temporada(novo, anterior)
+
+        self.assertEqual(total, 2)
+        self.assertEqual(len(novo["etapas"]), 3)
+        jeddah = next(e for e in novo["etapas"] if e["circuito"] == "Jeddah")
+        self.assertTrue(jeddah["provisorio"])
+        self.assertEqual([s["nome"] for s in jeddah["sessoes"]], ["Treino Livre", "Corrida"])
+        self.assertTrue(all(s["provisorio"] for s in jeddah["sessoes"]))
 
 
 class PreservacaoF1Test(unittest.TestCase):
