@@ -81,6 +81,29 @@ class F1CachePreservationTest {
     }
 
     @Test
+    fun cacheCorrompidoNaoPodeSerRevalidadoComEtag() {
+        assertFalse(F1CalendarApi.cachePodeSerRevalidado(null))
+        assertFalse(F1CalendarApi.cachePodeSerRevalidado("não é JSON"))
+        assertTrue(F1CalendarApi.cachePodeSerRevalidado(jsonComCorridas(1)))
+    }
+
+    @Test
+    fun cacheCorrompidoEhSubstituidoPeloAssetEmbutido() {
+        val context = RuntimeEnvironment.getApplication()
+        limpar(context)
+        val arquivo = cacheFile(context)
+
+        try {
+            arquivo.writeText("JSON corrompido", Charsets.UTF_8)
+            F1CalendarApi.semearDoAsset(context)
+
+            assertTrue(F1CalendarApi.cachePodeSerRevalidado(arquivo.readText(Charsets.UTF_8)))
+        } finally {
+            limpar(context)
+        }
+    }
+
+    @Test
     fun calendarioMenorDaMesmaTemporadaSubstituiCacheQuandoFonteMuda() {
         val context = RuntimeEnvironment.getApplication()
         limpar(context)
