@@ -353,6 +353,60 @@ class PreservacaoMesmaTemporadaTest(unittest.TestCase):
         self.assertEqual(novo["etapas"][0]["sessoes"][1]["data"], "31/05/2027")
         self.assertEqual(novo["etapas"][0]["inicio"], "30/05/2027")
 
+    def test_horario_provisorio_nao_substitui_data_oficial_atual(self):
+        anterior = {
+            "temporada": 2027,
+            "etapas": [{
+                "circuito": "Pista", "pais": "Estados Unidos", "inicio": "30/05/2027",
+                "sessoes": [{
+                    "nome": "Corrida", "data": "30/05/2027", "horario": "20:00"
+                }],
+            }],
+        }
+        novo = {
+            "temporada": 2027,
+            "etapas": [{
+                "circuito": "Pista", "pais": "Estados Unidos", "inicio": "31/05/2027",
+                "sessoes": [{
+                    "nome": "Corrida", "data": "31/05/2027", "horario": "A confirmar"
+                }],
+            }],
+        }
+
+        total = u.preservar_sessoes_mesma_temporada(novo, anterior)
+
+        sessao = novo["etapas"][0]["sessoes"][0]
+        self.assertEqual(total, 1)
+        self.assertEqual(sessao["horario"], "20:00")
+        self.assertEqual(sessao["data"], "31/05/2027")
+        self.assertTrue(sessao["provisorio"])
+
+    def test_horario_provisorio_preenche_data_quando_fonte_nao_informou(self):
+        anterior = {
+            "temporada": 2027,
+            "etapas": [{
+                "circuito": "Pista", "pais": "Estados Unidos", "inicio": "30/05/2027",
+                "sessoes": [{
+                    "nome": "Corrida", "data": "30/05/2027", "horario": "20:00"
+                }],
+            }],
+        }
+        novo = {
+            "temporada": 2027,
+            "etapas": [{
+                "circuito": "Pista", "pais": "Estados Unidos", "inicio": "31/05/2027",
+                "sessoes": [{
+                    "nome": "Corrida", "data": "", "horario": "A confirmar"
+                }],
+            }],
+        }
+
+        u.preservar_sessoes_mesma_temporada(novo, anterior)
+
+        sessao = novo["etapas"][0]["sessoes"][0]
+        self.assertEqual(sessao["data"], "30/05/2027")
+        self.assertEqual(sessao["horario"], "20:00")
+
     def test_horario_oficial_atual_tem_prioridade(self):
         anterior = {
             "temporada": 2027,
