@@ -108,6 +108,11 @@ class AtualizadorF3SessoesTest(unittest.TestCase):
         etapa = f3.montar_etapa("sakhir", html)
         self.assertEqual([s["nome"] for s in etapa["sessoes"]], ["Treino Livre", "Corrida Feature"])
 
+    def test_recusa_etapa_sem_corrida_para_nao_publicar_programacao_parcial(self):
+        html = '<script type="application/ld+json">{"subEvent":[{"name":"Practice","startDate":"2026-06-04T11:25:00Z"},{"name":"Qualifying","startDate":"2026-06-05T11:25:00Z"}]}</script>'
+        with self.assertRaisesRegex(ValueError, "sem sessão de corrida"):
+            f3.montar_etapa("sakhir", html)
+
     def test_avisa_sem_recusar_duas_sessoes_no_mesmo_horario_exibido(self):
         from datetime import datetime, timezone
         instante = datetime(2026, 9, 11, 12, 0, tzinfo=timezone.utc)
