@@ -228,6 +228,11 @@ class PlanoDeAvisosTest {
     }
 
     @Test
+    fun ePrixUnleashedContaComoCorrida() {
+        assertTrue(PlanoDeAvisos.ehCorrida("E-Prix Unleashed (Rodada 8)"))
+    }
+
+    @Test
     fun porPadraoTodasAsSessoesRecebemAviso() {
         val sessoes = listOf(sessao("Treino Livre", 17, 18), sessao("Corrida", 18, 10))
 
