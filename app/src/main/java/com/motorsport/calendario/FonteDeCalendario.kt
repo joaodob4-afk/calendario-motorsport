@@ -318,14 +318,18 @@ internal object MescladorDeCalendarioJson {
             val anterior = JSONObject(anteriorTexto)
             val temporadaNova = novo.optString("temporada")
             val temporadaAnterior = anterior.optString("temporada")
-            if (!CalendarioJsonTemporada.mesmaTemporada(temporadaNova, temporadaAnterior) ||
-                novo.optString("categoria") != anterior.optString("categoria")
+            val categoriaNova = novo.optString("categoria")
+            if (categoriaNova.isBlank() ||
+                !CalendarioJsonTemporada.mesmaTemporada(temporadaNova, temporadaAnterior) ||
+                categoriaNova != anterior.optString("categoria")
             ) return novoTexto
 
             val etapasNovas = novo.optJSONArray("etapas") ?: return novoTexto
             val etapasAntigas = anterior.optJSONArray("etapas") ?: return novoTexto
 
             fun chave(valor: String) = Formatacao.normalizar(valor)
+            val sufixoRodada = Regex("""\\s*\\(rodada\\s+\\d+\\)$""", RegexOption.IGNORE_CASE)
+            fun chaveSessao(valor: String) = chave(valor.replace(sufixoRodada, ""))
             fun data(valor: String): LocalDate? =
                 runCatching { LocalDate.parse(valor, formatoData) }.getOrNull()
             fun nome(etapa: JSONObject): String =
@@ -398,17 +402,17 @@ internal object MescladorDeCalendarioJson {
                 val porNome = mutableMapOf<String, MutableList<JSONObject>>()
                 for (i in 0 until sessoesAtuais.length()) {
                     val sessao = sessoesAtuais.optJSONObject(i) ?: continue
-                    porNome.getOrPut(chave(sessao.optString("nome"))) { mutableListOf() }.add(sessao)
+                    porNome.getOrPut(chaveSessao(sessao.optString("nome"))) { mutableListOf() }.add(sessao)
                 }
 
                 val ocorrencias = mutableMapOf<String, Int>()
                 for (i in 0 until sessoesAntigas.length()) {
                     val sessaoAntiga = sessoesAntigas.optJSONObject(i) ?: continue
-                    val chaveSessao = chave(sessaoAntiga.optString("nome"))
-                    if (chaveSessao.isBlank()) continue
-                    val ocorrencia = ocorrencias.getOrDefault(chaveSessao, 0)
-                    ocorrencias[chaveSessao] = ocorrencia + 1
-                    val destino = porNome[chaveSessao]?.getOrNull(ocorrencia)
+                    val chaveDaSessao = chaveSessao(sessaoAntiga.optString("nome"))
+                    if (chaveDaSessao.isBlank()) continue
+                    val ocorrencia = ocorrencias.getOrDefault(chaveDaSessao, 0)
+                    ocorrencias[chaveDaSessao] = ocorrencia + 1
+                    val destino = porNome[chaveDaSessao]?.getOrNull(ocorrencia)
                     val horarioAntigo = sessaoAntiga.optString("horario").trim()
                     val horarioAtual = destino?.optString("horario").orEmpty().trim()
                     val horarioPendente = horarioAtual.isBlank() ||
@@ -435,7 +439,7 @@ internal object MescladorDeCalendarioJson {
                     val copia = JSONObject(sessaoAntiga.toString())
                     copia.put("provisorio", true)
                     sessoesAtuais.put(copia)
-                    porNome.getOrPut(chaveSessao) { mutableListOf() }.add(copia)
+                    porNome.getOrPut(chaveDaSessao) { mutableListOf() }.add(copia)
                 }
 
                 val ordenadas = (0 until sessoesAtuais.length())
