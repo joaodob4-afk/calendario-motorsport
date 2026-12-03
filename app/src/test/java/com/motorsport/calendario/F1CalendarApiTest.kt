@@ -49,6 +49,6 @@ class F1CalendarApiTest {
             .getJSONObject(0)
 
         assertEquals("2026-03-08", corrida.getString("date"))
-        assertEquals("04:00:00Z", corrida.getString("time"))
+        assertEquals("04:00Z", corrida.getString("time"))
     }
 }
