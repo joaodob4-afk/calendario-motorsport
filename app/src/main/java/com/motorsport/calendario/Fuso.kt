@@ -116,6 +116,24 @@ internal object Fuso {
         }
     }
 
+    /**
+     * Horário completo da API da F1 (data yyyy-MM-dd e hora com offset) no fuso solicitado.
+     * Se a data ou a hora estiverem inválidas, devolve null para a tela mostrar "A confirmar".
+     */
+    fun horarioDaF1(
+        data: String,
+        horario: String,
+        destino: ZoneId = doAparelho()
+    ): ZonedDateTime? {
+        if (data.isBlank() || horario.isBlank()) return null
+        return try {
+            OffsetDateTime.parse("${data.trim()}T${horario.trim()}")
+                .atZoneSameInstant(destino)
+        } catch (e: Exception) {
+            null
+        }
+    }
+
     private fun deslocamentoEmDias(horarioEmBrasilia: ZonedDateTime, destino: ZoneId): Long =
         ChronoUnit.DAYS.between(
             horarioEmBrasilia.toLocalDate(),

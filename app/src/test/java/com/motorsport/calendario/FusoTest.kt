@@ -110,6 +110,27 @@ class FusoTest {
     }
 
     @Test
+    fun horarioDaF1ValidoConverteParaOFusoSolicitado() {
+        val horario = Fuso.horarioDaF1(
+            "2026-03-15",
+            "13:00:00Z",
+            ZoneId.of("America/Sao_Paulo")
+        )
+
+        assertEquals(
+            java.time.ZonedDateTime.of(2026, 3, 15, 10, 0, 0, 0, ZoneId.of("America/Sao_Paulo")),
+            horario
+        )
+    }
+
+    @Test
+    fun horarioDaF1InvalidoNaoViraMeiaNoite() {
+        assertNull(Fuso.horarioDaF1("2026-03-15", "hora-invalida", ZoneId.of("UTC")))
+        assertNull(Fuso.horarioDaF1("data-invalida", "13:00:00Z", ZoneId.of("UTC")))
+        assertNull(Fuso.horarioDaF1("2026-03-15", "", ZoneId.of("UTC")))
+    }
+
+    @Test
     fun dataDaF1UsaOFusoDoAparelho() {
         // Corrida às 02:00 UTC de domingo: ainda é sábado à noite no Brasil.
         assertEquals(
