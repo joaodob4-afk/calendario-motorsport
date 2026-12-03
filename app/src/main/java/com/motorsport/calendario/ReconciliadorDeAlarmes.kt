@@ -1,6 +1,6 @@
 package com.motorsport.calendario
 
-/** Alarm codes currently retained, grouped by the category that created them. */
+/** Códigos de alarmes mantidos, agrupados pela categoria que os criou. */
 internal data class FilaDeCodigosDeAviso(
     val porCategoria: Map<String, Set<String>>,
     val legados: Set<String> = emptySet()
@@ -10,9 +10,9 @@ internal data class FilaDeCodigosDeAviso(
 }
 
 /**
- * Replaces alarms for categories read successfully, but keeps the previous queue for categories
- * whose calendar or AlarmManager operation failed. Legacy codes remain until a complete run can
- * safely identify their category.
+ * Substitui os alarmes das categorias lidas corretamente, mas mantém a fila anterior das
+ * categorias cujo calendário ou agendamento falhou. Códigos antigos sem categoria ficam
+ * preservados até uma execução completa permitir identificá-los com segurança.
  */
 internal object ReconciliadorDeAlarmes {
 
