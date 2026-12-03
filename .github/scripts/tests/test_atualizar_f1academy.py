@@ -112,6 +112,36 @@ class AtualizadorF1AcademyTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             f1a.montar_etapa("<html><head><title>Round 1: Shanghai 13-15 March 2026</title></head></html>")
 
+    def test_validacao_recusa_etapa_sem_sessao_de_corrida(self):
+        calendario = {
+            "etapas": [{
+                "circuito": "Xangai",
+                "sessoes": [
+                    {"nome": "Treino Livre"},
+                    {"nome": "Classificação"},
+                ],
+            }]
+        }
+        with self.assertRaisesRegex(ValueError, "sem sessão de corrida"):
+            f1a.validar_corridas(calendario)
+
+    def test_validacao_aceita_corridas_da_f1_academy(self):
+        f1a.validar_corridas({
+            "etapas": [{
+                "circuito": "Xangai",
+                "sessoes": [
+                    {"nome": "Corrida Grid Invertido"},
+                    {"nome": "Corrida Feature"},
+                ],
+            }]
+        })
+        f1a.validar_corridas({
+            "etapas": [{
+                "circuito": "Las Vegas",
+                "sessoes": [{"nome": "Race 2"}],
+            }]
+        })
+
     def test_temporadas_misturadas_recusam(self):
         antiga = pagina("Round 7: Las Vegas 20-22 November 2025", [sessao("Free Practice", "2025-11-20T18:00:00-08:00")])
         with self.assertRaises(ValueError):
