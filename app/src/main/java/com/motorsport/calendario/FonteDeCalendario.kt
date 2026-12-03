@@ -438,6 +438,7 @@ internal object MescladorDeCalendarioJson {
 
                     val copia = JSONObject(sessaoAntiga.toString())
                     copia.put("provisorio", true)
+                    copia.put("nome_provisorio", true)
                     sessoesAtuais.put(copia)
                     porNome.getOrPut(chaveDaSessao) { mutableListOf() }.add(copia)
                 }
@@ -479,10 +480,43 @@ internal object MescladorDeCalendarioJson {
                 copia.put("provisorio", true)
                 copia.optJSONArray("sessoes")?.let { sessoes ->
                     for (i in 0 until sessoes.length()) {
-                        sessoes.optJSONObject(i)?.put("provisorio", true)
+                        sessoes.optJSONObject(i)?.let {
+                            it.put("provisorio", true)
+                            it.put("nome_provisorio", true)
+                        }
                     }
                 }
                 etapasNovas.put(copia)
+            }
+
+            // Rodadas FE podem ser renumeradas quando a fonte acrescenta/remove uma rodada.
+            // Mantém os números atuais da fonte e tira apenas o sufixo de uma sessão antiga
+            // que colidiria com uma rodada atual; a sessão continua visível como provisória.
+            val regexRodada = Regex("""\\bRodada\\s+(\\d+)\\b""", RegexOption.IGNORE_CASE)
+            val rodadasAtuais = mutableSetOf<Int>()
+            val sessoesProvisorias = mutableListOf<JSONObject>()
+            for (i in 0 until etapasNovas.length()) {
+                val sessoes = etapasNovas.optJSONObject(i)?.optJSONArray("sessoes") ?: continue
+                for (j in 0 until sessoes.length()) {
+                    val sessao = sessoes.optJSONObject(j) ?: continue
+                    val numero = regexRodada.find(sessao.optString("nome"))?.groupValues?.getOrNull(1)?.toIntOrNull()
+                        ?: continue
+                    if (sessao.optBoolean("nome_provisorio")) {
+                        sessoesProvisorias.add(sessao)
+                    } else {
+                        rodadasAtuais.add(numero)
+                    }
+                }
+            }
+            for (sessao in sessoesProvisorias) {
+                val nome = sessao.optString("nome")
+                val numero = regexRodada.find(nome)?.groupValues?.getOrNull(1)?.toIntOrNull() ?: continue
+                if (!rodadasAtuais.add(numero)) {
+                    sessao.put(
+                        "nome",
+                        nome.replace(Regex("""\\s*\\(Rodada\\s+\\d+\\)""", RegexOption.IGNORE_CASE), "")
+                    )
+                }
             }
 
             val ordenadas = (0 until etapasNovas.length())
