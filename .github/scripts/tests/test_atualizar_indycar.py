@@ -78,9 +78,15 @@ class AtualizadorIndyCarTest(unittest.TestCase):
             {"Treino Livre", "Classificação", "Corrida"},
         )
         self.assertEqual(
-            [(s["nome"], s["horario"]) for s in segunda],
-            [("Classificação", "12:00"), ("Corrida", "14:00")],
+            {s["data"] for s in primeira},
+            {"26/08/2027", "27/08/2027", "28/08/2027"},
         )
+        self.assertEqual(
+            [(s["nome"], s["horario"], s["data"]) for s in segunda],
+            [("Classificação", "12:00", "28/08/2027"), ("Corrida", "14:00", "29/08/2027")],
+        )
+        self.assertEqual(novo["etapas"][0]["inicio"], "26/08/2027")
+        self.assertEqual(novo["etapas"][0]["fim"], "28/08/2027")
         self.assertTrue(all(s.get("provisorio") for etapa in novo["etapas"] for s in etapa["sessoes"]))
 
     def test_preserva_sessoes_omitidas_na_mesma_temporada(self):
