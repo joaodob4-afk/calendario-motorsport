@@ -178,6 +178,44 @@ class SessoesOficiaisEventoTest(unittest.TestCase):
         self.assertEqual(etapas[1]["sessoes"][0]["horario"], "A confirmar")
 
 
+    def test_atualiza_evento_em_andamento_e_ignora_evento_encerrado(self):
+        etapas = [
+            {
+                "etapa": 1,
+                "circuito": "Cidade do México",
+                "pais": "México",
+                "inicio": "14/01/2027",
+                "fim": "14/01/2027",
+                "sessoes": [
+                    {"nome": "Corrida (Rodada 1)", "data": "14/01/2027", "horario": "A confirmar"}
+                ],
+            },
+            {
+                "etapa": 2,
+                "circuito": "Cidade do México",
+                "pais": "México",
+                "inicio": "15/01/2027",
+                "fim": "16/01/2027",
+                "sessoes": [
+                    {"nome": "Corrida (Rodada 2)", "data": "15/01/2027", "horario": "A confirmar"}
+                ],
+            },
+        ]
+        urls = []
+
+        def baixar(url):
+            urls.append(url)
+            return self.HTML_MEXICO
+
+        resultado = fe.preencher_sessoes_eventos(
+            etapas, hoje=fe.date(2027, 1, 16), baixar_html=baixar
+        )
+
+        self.assertTrue(resultado)
+        self.assertEqual(urls, ["https://www.fiaformulae.com/en/mexicocity"])
+        self.assertEqual(len(etapas[1]["sessoes"]), 4)
+        self.assertEqual(etapas[0]["sessoes"][0]["horario"], "A confirmar")
+
     def test_etapa_de_rodada_dupla_associa_cada_corrida_a_sua_rodada(self):
         html = """
         <table>
