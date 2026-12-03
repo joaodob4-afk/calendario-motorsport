@@ -19,6 +19,7 @@ from utilitarios import (  # noqa: E402
     gravar_se_mudou,
     ler_existente,
     obter_leitura_confirmada,
+    preservar_sessoes_mesma_temporada,
     preservar_sessoes_temporada_anterior,
 )
 
@@ -217,7 +218,10 @@ def main():
         print("Nada foi alterado.")
         return 1
 
-    preservadas = preservar_sessoes_temporada_anterior(novo, ler_existente(SAIDA) or {})
+    existente = ler_existente(SAIDA) or {}
+    preservadas_mesma = preservar_sessoes_mesma_temporada(novo, existente)
+    preservadas = preservar_sessoes_temporada_anterior(novo, existente)
+    print(f"Sessões preservadas da temporada atual: {preservadas_mesma}")
     print(f"Sessões provisórias recuperadas da temporada anterior: {preservadas}")
     if not gravar_se_mudou(SAIDA, novo):
         print("Sem mudanças no calendário.")
