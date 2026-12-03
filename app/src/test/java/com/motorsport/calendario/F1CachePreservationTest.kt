@@ -120,7 +120,7 @@ class F1CachePreservationTest {
     }
 
     @Test
-    fun calendarioMenorDaMesmaTemporadaSubstituiCacheQuandoFonteMuda() {
+    fun calendarioMenorDaMesmaTemporadaPreservaEtapasAusentes() {
         val context = RuntimeEnvironment.getApplication()
         limpar(context)
         val arquivo = cacheFile(context)
@@ -146,18 +146,17 @@ class F1CachePreservationTest {
                 .getJSONObject("MRData")
                 .getJSONObject("RaceTable")
                 .getJSONArray("Races")
-            assertEquals(10, corridas.length())
-            assertTrue(
-                F1CalendarApi.corridaJsonDoCache(context, "circuito_teste_1")
-                    ?.contains("FirstPractice") == false
-            )
+            assertEquals(20, corridas.length())
+            val treino = corridas.getJSONObject(0).optJSONObject("FirstPractice")
+            assertTrue(treino != null)
+            assertTrue(treino!!.optBoolean("provisorio"))
         } finally {
             limpar(context)
         }
     }
 
     @Test
-    fun calendarioOficialPodeRemoverSessoesDaMesmaTemporada() {
+    fun calendarioDaMesmaTemporadaPreservaSessoesOmitidas() {
         val context = RuntimeEnvironment.getApplication()
         limpar(context)
         val arquivo = cacheFile(context)
@@ -184,14 +183,16 @@ class F1CachePreservationTest {
                 .getJSONObject("RaceTable")
                 .getJSONArray("Races")
             assertEquals(20, corridas.length())
-            assertFalse(corridas.getJSONObject(0).has("FirstPractice"))
+            val treino = corridas.getJSONObject(0).optJSONObject("FirstPractice")
+            assertTrue(treino != null)
+            assertTrue(treino!!.optBoolean("provisorio"))
         } finally {
             limpar(context)
         }
     }
 
     @Test
-    fun remocaoOficialDeSessaoEhAceita() {
+    fun sessaoOmitidaNaMesmaTemporadaContinuaNoCache() {
         val context = RuntimeEnvironment.getApplication()
         limpar(context)
         val arquivo = cacheFile(context)
@@ -220,7 +221,9 @@ class F1CachePreservationTest {
                 .getJSONObject("MRData")
                 .getJSONObject("RaceTable")
                 .getJSONArray("Races").getJSONObject(0)
-            assertFalse(corrida.has("FirstPractice"))
+            val treino = corrida.optJSONObject("FirstPractice")
+            assertTrue(treino != null)
+            assertTrue(treino!!.optBoolean("provisorio"))
         } finally {
             limpar(context)
         }

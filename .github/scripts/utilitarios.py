@@ -184,13 +184,14 @@ def _data_calendario(texto):
 
 
 def preservar_sessoes_mesma_temporada(novo, anterior):
-    """Não descarta sessões já conhecidas quando a fonte atual as omite.
+    """Preserva sessões e etapas já conhecidas quando a fonte atual as omite.
 
-    Só atua na mesma temporada e associa etapas por identidade/circuito/país.
-    Horários atuais confirmados prevalecem; dados recuperados ficam provisórios.
+    Só atua na mesma temporada. Associa eventos por identidade, nome ou circuito,
+    sem misturar doubleheaders; eventos antigos sem correspondência são mantidos
+    como provisórios. Horários atuais confirmados sempre prevalecem.
     """
     from copy import deepcopy
-    from datetime import timedelta
+    from datetime import date, datetime, timedelta
 
     etapas_novas = novo.get("etapas") if isinstance(novo, dict) else None
     etapas_antigas = anterior.get("etapas") if isinstance(anterior, dict) else None
@@ -199,53 +200,120 @@ def preservar_sessoes_mesma_temporada(novo, anterior):
     if str(novo.get("temporada", "")) != str(anterior.get("temporada", "")):
         return 0
 
-    antigas_por_identidade = {}
-    antigas_por_circuito = {}
-    for etapa in etapas_antigas:
-        if not isinstance(etapa, dict) or not isinstance(etapa.get("sessoes"), list):
+    novas_originais = [etapa for etapa in etapas_novas if isinstance(etapa, dict)]
+    antigas = [etapa for etapa in etapas_antigas if isinstance(etapa, dict)]
+
+    def circuito_pais(etapa):
+        _, circuito, pais = _identidade_etapa(etapa)
+        return circuito, pais
+
+    def nome_pais(etapa):
+        nome, _, pais = _identidade_etapa(etapa)
+        return nome, pais
+
+    def data_inicio(etapa):
+        data = _data_calendario(etapa.get("inicio"))
+        if data:
+            return data
+        datas = [
+            _data_calendario(sessao.get("data"))
+            for sessao in etapa.get("sessoes", [])
+            if isinstance(sessao, dict)
+        ]
+        datas = [item for item in datas if item is not None]
+        return min(datas) if datas else None
+
+    # Primeiro associa nomes/identidades exatos. Depois usa nome + país e,
+    # por fim, circuito + país. Cada etapa antiga só pode ser usada uma vez.
+    pares = {}
+    usadas_antigas = set()
+
+    def associar(nova, candidatas):
+        candidatas = [
+            (indice, antiga) for indice, antiga in candidatas
+            if indice not in usadas_antigas
+        ]
+        if len(candidatas) == 1:
+            indice, antiga = candidatas[0]
+            pares[id(nova)] = antiga
+            usadas_antigas.add(indice)
+            return True
+
+        data_nova = data_inicio(nova)
+        if data_nova and candidatas:
+            distancias = [
+                (abs((data_inicio(antiga) - data_nova).days), indice, antiga)
+                for indice, antiga in candidatas
+                if data_inicio(antiga) is not None
+            ]
+            if distancias:
+                distancias.sort(key=lambda item: item[0])
+                if len(distancias) == 1 or distancias[0][0] < distancias[1][0]:
+                    _, indice, antiga = distancias[0]
+                    pares[id(nova)] = antiga
+                    usadas_antigas.add(indice)
+                    return True
+        return False
+
+    for nova in novas_originais:
+        identidade = _identidade_etapa(nova)
+        associar(
+            nova,
+            [
+                (indice, antiga)
+                for indice, antiga in enumerate(antigas)
+                if _identidade_etapa(antiga) == identidade
+            ],
+        )
+
+    for nova in novas_originais:
+        if id(nova) in pares:
             continue
-        if not etapa["sessoes"]:
+        nome, pais = nome_pais(nova)
+        if nome and pais:
+            associar(
+                nova,
+                [
+                    (indice, antiga)
+                    for indice, antiga in enumerate(antigas)
+                    if nome_pais(antiga) == (nome, pais)
+                ],
+            )
+
+    for nova in novas_originais:
+        if id(nova) in pares:
             continue
-        identidade = _identidade_etapa(etapa)
-        _, circuito, pais = identidade
-        if not circuito or not pais:
-            continue
-        antigas_por_identidade.setdefault(identidade, []).append(etapa)
-        antigas_por_circuito.setdefault((circuito, pais), []).append(etapa)
+        circuito, pais = circuito_pais(nova)
+        if circuito and pais:
+            associar(
+                nova,
+                [
+                    (indice, antiga)
+                    for indice, antiga in enumerate(antigas)
+                    if circuito_pais(antiga) == (circuito, pais)
+                ],
+            )
 
     preservadas = 0
-    for etapa in etapas_novas:
-        if not isinstance(etapa, dict):
-            continue
-        identidade = _identidade_etapa(etapa)
-        nome, circuito, pais = identidade
-        if not circuito or not pais:
+    for etapa in novas_originais:
+        antiga_etapa = pares.get(id(etapa))
+        if antiga_etapa is None:
             continue
 
-        candidatas = antigas_por_identidade.get(identidade, [])
-        if len(candidatas) != 1:
-            candidatas = antigas_por_circuito.get((circuito, pais), [])
-        if len(candidatas) != 1:
-            continue
-
-        antiga_etapa = candidatas[0]
         sessoes_atuais = etapa.get("sessoes")
         if not isinstance(sessoes_atuais, list):
             sessoes_atuais = []
             etapa["sessoes"] = sessoes_atuais
 
-        # Na mesma temporada, as datas das sessões já pertencem ao mesmo
-        # calendário. Se a fonte omitir os primeiros dias, não deslocamos
-        # artificialmente os treinos para a data da corrida.
+        # Na mesma temporada, as datas já pertencem ao mesmo calendário.
         deslocamento = timedelta(0)
-
         por_nome = {}
         for sessao in sessoes_atuais:
             if isinstance(sessao, dict):
                 por_nome.setdefault(_chave_texto(sessao.get("nome")), []).append(sessao)
 
         ocorrencias = {}
-        for sessao_antiga in antiga_etapa["sessoes"]:
+        for sessao_antiga in antiga_etapa.get("sessoes", []):
             if not isinstance(sessao_antiga, dict):
                 continue
             chave = _chave_texto(sessao_antiga.get("nome"))
@@ -258,9 +326,7 @@ def preservar_sessoes_mesma_temporada(novo, anterior):
             destino = correspondentes[indice] if indice < len(correspondentes) else None
 
             horario_antigo = str(sessao_antiga.get("horario") or "").strip()
-            horario_atual = (
-                str(destino.get("horario") or "").strip() if destino else ""
-            )
+            horario_atual = str(destino.get("horario") or "").strip() if destino else ""
             horario_pendente = horario_atual.casefold() in ("", "a confirmar", "tbc", "tba")
 
             if destino is not None:
@@ -288,40 +354,58 @@ def preservar_sessoes_mesma_temporada(novo, anterior):
             por_nome.setdefault(chave, []).append(copia)
             preservadas += 1
 
-        # Quando todas têm horário, a ordem cronológica evita que sessões recuperadas
-        # apareçam depois da corrida só porque foram acrescentadas ao fim da lista.
         try:
             if sessoes_atuais and all(
-                str(s.get("horario") or "").strip().casefold()
+                str(sessao.get("horario") or "").strip().casefold()
                 not in ("", "a confirmar", "tbc", "tba")
-                for s in sessoes_atuais if isinstance(s, dict)
+                for sessao in sessoes_atuais if isinstance(sessao, dict)
             ):
                 sessoes_atuais.sort(
-                    key=lambda s: datetime.strptime(
-                        s["data"] + " " + s["horario"], "%d/%m/%Y %H:%M"
+                    key=lambda sessao: datetime.strptime(
+                        sessao["data"] + " " + sessao["horario"], "%d/%m/%Y %H:%M"
                     )
                 )
         except (KeyError, TypeError, ValueError):
             pass
 
-        # O calendário geral pode encurtar o período antes de publicar todas as sessões.
-        # Amplia o intervalo para continuar abrangendo as datas recuperadas.
         datas_sessoes = [
-            _data_calendario(s.get("data"))
-            for s in sessoes_atuais if isinstance(s, dict)
+            _data_calendario(sessao.get("data"))
+            for sessao in sessoes_atuais if isinstance(sessao, dict)
         ]
-        datas_sessoes = [d for d in datas_sessoes if d is not None]
+        datas_sessoes = [data for data in datas_sessoes if data is not None]
         inicio_etapa = _data_calendario(etapa.get("inicio"))
         fim_etapa = _data_calendario(etapa.get("fim"))
         if datas_sessoes:
             menor = min(datas_sessoes)
             maior = max(datas_sessoes)
-            if inicio_etapa and menor < inicio_etapa:
+            if inicio_etapa is None or menor < inicio_etapa:
                 etapa["inicio"] = menor.strftime("%d/%m/%Y")
-            if fim_etapa and maior > fim_etapa:
+            if fim_etapa is None or maior > fim_etapa:
                 etapa["fim"] = maior.strftime("%d/%m/%Y")
 
+    # Etapas ausentes na resposta atual não são descartadas. Elas permanecem
+    # provisórias até a fonte voltar a publicá-las ou a temporada mudar.
+    for indice, antiga in enumerate(antigas):
+        if indice in usadas_antigas:
+            continue
+        copia = deepcopy(antiga)
+        copia["provisorio"] = True
+        sessoes = copia.get("sessoes")
+        if isinstance(sessoes, list):
+            for sessao in sessoes:
+                if isinstance(sessao, dict):
+                    sessao["provisorio"] = True
+            preservadas += len(sessoes)
+        etapas_novas.append(copia)
+
+    etapas_novas.sort(
+        key=lambda etapa: (
+            data_inicio(etapa) if isinstance(etapa, dict) and data_inicio(etapa)
+            else date.max
+        )
+    )
     return preservadas
+
 
 def preservar_sessoes_temporada_anterior(novo, anterior):
     """Completa sessões ainda sem horário usando a programação oficial anterior.
@@ -517,6 +601,30 @@ def preservar_horarios_f1_mesma_temporada(novo, anterior):
             corrida[campo] = copia
             atualizadas += 1
 
+    def chave_corrida(corrida):
+        circuito_id, circuito_nome, pais = identidade(corrida)
+        return (circuito_id or circuito_nome, pais)
+
+    corridas_novas = corridas(novo)
+    chaves_novas = {chave_corrida(corrida) for corrida in corridas_novas}
+    for antiga in corridas(anterior):
+        circuito_id, circuito_nome, pais = identidade(antiga)
+        chave_antiga = chave_corrida(antiga)
+        if not pais or not (circuito_id or circuito_nome) or chave_antiga in chaves_novas:
+            continue
+        copia = deepcopy(antiga)
+        copia["provisorio"] = True
+        if copia.get("time"):
+            copia["time_provisorio"] = True
+        for campo in campos:
+            sessao = copia.get(campo)
+            if isinstance(sessao, dict):
+                sessao["provisorio"] = True
+        corridas_novas.append(copia)
+        chaves_novas.add(chave_antiga)
+        atualizadas += 1
+
+    corridas_novas.sort(key=lambda corrida: str(corrida.get("date") or "9999-12-31"))
     return atualizadas
 
 

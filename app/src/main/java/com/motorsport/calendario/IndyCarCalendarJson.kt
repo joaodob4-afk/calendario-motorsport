@@ -2,9 +2,11 @@ package com.motorsport.calendario
 
 import android.content.Context
 import android.util.AtomicFile
+import org.json.JSONArray
 import org.json.JSONObject
 import java.io.FileOutputStream
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.time.format.ResolverStyle
 import java.util.Locale
@@ -43,8 +45,209 @@ object IndyCarCalendarJson {
         urlJson = URL_JSON,
         arquivoAsset = "indycar_calendar.json",
         arquivoCache = ARQUIVO_CACHE,
-        validarIndiceConfirmado = { texto -> JSONObject(texto).optBoolean("indice_confirmado", false) }
+        validarIndiceConfirmado = { texto -> JSONObject(texto).optBoolean("indice_confirmado", false) },
+        mesclarCacheDaMesmaTemporada = ::mesclarCacheDaMesmaTemporada
     ) { interpretar(it) }
+
+    private fun mesclarCacheDaMesmaTemporada(
+        novoTexto: String,
+        anteriorTexto: String
+    ): String {
+        return try {
+            val novo = JSONObject(novoTexto)
+            val anterior = JSONObject(anteriorTexto)
+            val temporadaNova = novo.optInt("temporada", 0)
+            if (temporadaNova <= 0 || temporadaNova != anterior.optInt("temporada", 0)) {
+                return novoTexto
+            }
+
+            val etapasNovas = novo.optJSONArray("etapas") ?: return novoTexto
+            val etapasAntigas = anterior.optJSONArray("etapas") ?: return novoTexto
+
+            fun chave(valor: String): String = Formatacao.normalizar(valor)
+
+            fun identidade(etapa: JSONObject): String = listOf(
+                chave(etapa.optString("nome")),
+                chave(etapa.optString("circuito")),
+                chave(etapa.optString("pais"))
+            ).joinToString("|")
+
+            fun pista(etapa: JSONObject): String = listOf(
+                chave(etapa.optString("circuito")),
+                chave(etapa.optString("pais"))
+            ).joinToString("|")
+
+            fun data(texto: String): LocalDate? =
+                runCatching { LocalDate.parse(texto, formatoData) }.getOrNull()
+
+            fun dataInicio(etapa: JSONObject): LocalDate? {
+                data(etapa.optString("inicio"))?.let { return it }
+                val sessoes = etapa.optJSONArray("sessoes") ?: return null
+                return (0 until sessoes.length())
+                    .mapNotNull { sessoes.optJSONObject(it)?.optString("data") }
+                    .mapNotNull(::data)
+                    .minOrNull()
+            }
+
+            val antigasPorIdentidade = mutableMapOf<String, MutableList<Int>>()
+            val antigasPorPista = mutableMapOf<String, MutableList<Int>>()
+            for (i in 0 until etapasAntigas.length()) {
+                val etapa = etapasAntigas.optJSONObject(i) ?: continue
+                antigasPorIdentidade.getOrPut(identidade(etapa)) { mutableListOf() }.add(i)
+                antigasPorPista.getOrPut(pista(etapa)) { mutableListOf() }.add(i)
+            }
+
+            val usadas = mutableSetOf<Int>()
+            val etapasAssociadas = mutableMapOf<Int, Int>()
+            for (i in 0 until etapasNovas.length()) {
+                val atual = etapasNovas.optJSONObject(i) ?: continue
+                val exatas = antigasPorIdentidade[identidade(atual)].orEmpty()
+                    .filterNot { it in usadas }
+                val candidatas = if (exatas.size == 1) {
+                    exatas
+                } else {
+                    antigasPorPista[pista(atual)].orEmpty().filterNot { it in usadas }
+                }
+                val antigaIndice = when {
+                    candidatas.size == 1 -> candidatas.single()
+                    candidatas.size > 1 && dataInicio(atual) != null -> {
+                        val dataAtual = dataInicio(atual)!!
+                        val distancias = candidatas.mapNotNull { indice ->
+                            val antiga = etapasAntigas.optJSONObject(indice) ?: return@mapNotNull null
+                            dataInicio(antiga)?.let { indice to kotlin.math.abs(
+                                java.time.temporal.ChronoUnit.DAYS.between(it, dataAtual)
+                            ) }
+                        }.sortedBy { it.second }
+                        if (distancias.size == 1 ||
+                            (distancias.size > 1 && distancias[0].second < distancias[1].second)
+                        ) distancias.firstOrNull()?.first else null
+                    }
+                    else -> null
+                } ?: continue
+                usadas.add(antigaIndice)
+                etapasAssociadas[i] = antigaIndice
+            }
+
+            var preservadas = 0
+            for ((indiceNova, indiceAntiga) in etapasAssociadas) {
+                val atual = etapasNovas.optJSONObject(indiceNova) ?: continue
+                val antiga = etapasAntigas.optJSONObject(indiceAntiga) ?: continue
+                val sessoesAtuais = atual.optJSONArray("sessoes") ?: JSONArray().also {
+                    atual.put("sessoes", it)
+                }
+                val sessoesAntigas = antiga.optJSONArray("sessoes") ?: continue
+                val porNome = mutableMapOf<String, MutableList<JSONObject>>()
+                for (i in 0 until sessoesAtuais.length()) {
+                    val sessao = sessoesAtuais.optJSONObject(i) ?: continue
+                    porNome.getOrPut(chave(sessao.optString("nome"))) { mutableListOf() }.add(sessao)
+                }
+
+                val ocorrencias = mutableMapOf<String, Int>()
+                for (i in 0 until sessoesAntigas.length()) {
+                    val sessaoAntiga = sessoesAntigas.optJSONObject(i) ?: continue
+                    val nome = chave(sessaoAntiga.optString("nome"))
+                    if (nome.isBlank()) continue
+                    val ocorrencia = ocorrencias.getOrDefault(nome, 0)
+                    ocorrencias[nome] = ocorrencia + 1
+                    val destino = porNome[nome]?.getOrNull(ocorrencia)
+                    val horarioAntigo = sessaoAntiga.optString("horario").trim()
+                    val horarioAtual = destino?.optString("horario").orEmpty().trim()
+                    val pendente = horarioAtual.isBlank() ||
+                        horarioAtual.equals("A confirmar", true) ||
+                        horarioAtual.equals("TBA", true) ||
+                        horarioAtual.equals("TBC", true)
+
+                    if (destino != null) {
+                        if (pendente && horarioAntigo.isNotBlank() &&
+                            !horarioAntigo.equals("A confirmar", true) &&
+                            !horarioAntigo.equals("TBA", true) &&
+                            !horarioAntigo.equals("TBC", true)
+                        ) {
+                            destino.put("horario", horarioAntigo)
+                            destino.put("data", sessaoAntiga.optString("data"))
+                            destino.put("provisorio", true)
+                            preservadas++
+                        } else if (destino.optString("data").isBlank()) {
+                            destino.put("data", sessaoAntiga.optString("data"))
+                        }
+                        continue
+                    }
+
+                    val copia = JSONObject(sessaoAntiga.toString())
+                    copia.put("provisorio", true)
+                    sessoesAtuais.put(copia)
+                    porNome.getOrPut(nome) { mutableListOf() }.add(copia)
+                    preservadas++
+                }
+
+                val sessoesOrdenadas = (0 until sessoesAtuais.length())
+                    .mapNotNull { sessoesAtuais.optJSONObject(it) }
+                    .sortedWith(
+                        compareBy<JSONObject> {
+                            data(it.optString("data")) ?: LocalDate.MAX
+                        }.thenBy {
+                            val horario = it.optString("horario")
+                            if (horario.equals("A confirmar", true) ||
+                                horario.equals("TBA", true) || horario.equals("TBC", true)
+                            ) LocalTime.MAX
+                            else runCatching { LocalTime.parse(horario) }.getOrDefault(LocalTime.MAX)
+                        }
+                    )
+                val sessoesOrdenadasJson = JSONArray()
+                sessoesOrdenadas.forEach { sessoesOrdenadasJson.put(it) }
+                atual.put("sessoes", sessoesOrdenadasJson)
+
+                val datas = sessoesOrdenadas.mapNotNull { data(it.optString("data")) }
+                if (datas.isNotEmpty()) {
+                    val inicioAtual = data(atual.optString("inicio"))
+                    val fimAtual = data(atual.optString("fim"))
+                    val menor = datas.minOrNull()!!
+                    val maior = datas.maxOrNull()!!
+                    if (inicioAtual == null || menor.isBefore(inicioAtual)) {
+                        atual.put("inicio", menor.format(formatoData))
+                    }
+                    if (fimAtual == null || maior.isAfter(fimAtual)) {
+                        atual.put("fim", maior.format(formatoData))
+                    }
+                }
+            }
+
+            // Eventos inteiros omitidos permanecem no cache até a fonte voltar a publicá-los.
+            for (i in 0 until etapasAntigas.length()) {
+                if (i in usadas) continue
+                val copia = etapasAntigas.optJSONObject(i)?.let { JSONObject(it.toString()) } ?: continue
+                copia.put("provisorio", true)
+                copia.optJSONArray("sessoes")?.let { sessoes ->
+                    for (j in 0 until sessoes.length()) {
+                        sessoes.optJSONObject(j)?.put("provisorio", true)
+                    }
+                    preservadas += sessoes.length()
+                }
+                etapasNovas.put(copia)
+            }
+
+            val ordenadas = (0 until etapasNovas.length())
+                .mapNotNull { etapasNovas.optJSONObject(it) }
+                .sortedBy { dataInicio(it) ?: LocalDate.MAX }
+            val numeros = ordenadas.map { it.optInt("etapa", 0) }
+            if (numeros.any { it <= 0 } || numeros.size != numeros.toSet().size) {
+                ordenadas.forEachIndexed { indice, etapa -> etapa.put("etapa", indice + 1) }
+            }
+            val resultado = JSONArray()
+            ordenadas.forEach { resultado.put(it) }
+            novo.put("etapas", resultado)
+            if (preservadas > 0) {
+                android.util.Log.i(
+                    "IndyCarCalendarJson",
+                    "Sessões e etapas preservadas na mesma temporada: $preservadas"
+                )
+            }
+            novo.toString()
+        } catch (e: Exception) {
+            registrarFalha("IndyCarCalendarJson.mesclarCache", e)
+            novoTexto
+        }
+    }
 
     /** Cache baixado ou JSON do APK, o que for mais recente. Lista vazia se nenhum for válido. */
     fun carregar(context: Context): List<IndyCarEvent> =
