@@ -138,7 +138,7 @@ object F1CalendarApi {
      * Se ainda não existe cache e o app traz uma cópia embutida do calendário, usa a cópia como
      * ponto de partida. Sem a cópia (ou com cache já criado), não faz nada.
      */
-    fun semearDoAsset(context: Context) {
+    fun semearDoAsset(context: Context): Boolean {
         val app = context.applicationContext
         try {
             val cache = File(app.filesDir, ARQUIVO_CACHE)
@@ -155,17 +155,19 @@ object F1CalendarApi {
                     // Cache baixado antes da última instalação do APK: o asset novo pode ser
                     // mais recente. Só substitui se a temporada do asset não for mais antiga.
                     val instalacao = app.packageManager.getPackageInfo(app.packageName, 0).lastUpdateTime
-                    if (cache.lastModified() >= instalacao) return
-                    val doAsset = temporadaDe(texto()) ?: return
+                    if (cache.lastModified() >= instalacao) return false
+                    val doAsset = temporadaDe(texto()) ?: return false
                     val doCache = temporadaDe(cacheAtual)
-                    if (doCache != null && doAsset < doCache) return
+                    if (doCache != null && doAsset < doCache) return false
                 }
             }
-            gravarCacheSeguro(app.filesDir, texto())
+            return gravarCacheSeguro(app.filesDir, texto())
         } catch (e: java.io.FileNotFoundException) {
             // Este build não traz a cópia embutida: nada a semear.
+            return false
         } catch (e: Exception) {
             registrarFalha("F1CalendarApi.semearDoAsset", e)
+            return false
         }
     }
 
@@ -302,9 +304,8 @@ object F1CalendarApi {
         val app = context.applicationContext
 
         Thread {
-            var gravou = false
+            var gravou = semearDoAsset(app)
             var apiRespondeu = false
-            semearDoAsset(app)
 
             try {
                 // Prioriza o endpoint detalhado, que inclui as sessões e seus horários.
