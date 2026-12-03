@@ -188,6 +188,19 @@ def montar_calendario(etapas):
     return {"temporada": anos.pop(), "categoria": "F1 Academy", "etapas": saida}
 
 
+def validar_corridas(calendario):
+    """Não publica uma temporada com etapas cuja fonte omitiu todas as corridas."""
+    for etapa in calendario.get("etapas", []):
+        sessoes = etapa.get("sessoes") or []
+        if not any(
+            str(sessao.get("nome") or "").strip().casefold().startswith(("corrida", "race"))
+            for sessao in sessoes
+        ):
+            raise ValueError(
+                f"{etapa.get('circuito') or 'F1 Academy'}: programação sem sessão de corrida"
+            )
+
+
 def main():
     print("Consultando o site oficial da F1 Academy...")
     try:
@@ -221,6 +234,12 @@ def main():
     existente = ler_existente(SAIDA) or {}
     preservadas_mesma = preservar_sessoes_mesma_temporada(novo, existente)
     preservadas = preservar_sessoes_temporada_anterior(novo, existente)
+    try:
+        validar_corridas(novo)
+    except ValueError as erro:
+        print("ERRO:", erro)
+        print("Nada foi alterado.")
+        return 1
     print(f"Sessões preservadas da temporada atual: {preservadas_mesma}")
     print(f"Sessões provisórias recuperadas da temporada anterior: {preservadas}")
     if not gravar_se_mudou(SAIDA, novo):
