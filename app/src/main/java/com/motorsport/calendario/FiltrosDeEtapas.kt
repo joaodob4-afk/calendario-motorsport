@@ -127,9 +127,9 @@ internal object RegrasDeFiltro {
 
     /**
      * Os horários (instantes exatos) das sessões de cada etapa. A sessão é da etapa se for da
-     * mesma categoria e cair entre dois dias antes do início e dois depois do fim (as etapas de
-     * uma mesma categoria nunca ficam tão perto uma da outra). Etapa sem nenhuma sessão com
-     * horário confirmado não aparece no resultado.
+     * mesma categoria e cair entre dois dias antes do início e dois depois do fim. Quando a
+     * fonte informa o nome do evento, ele também desambigua etapas próximas (doubleheaders).
+     * Etapa sem nenhuma sessão com horário confirmado não aparece no resultado.
      */
     private fun sessoesPorEtapa(
         etapas: List<MainActivity.Etapa>,
