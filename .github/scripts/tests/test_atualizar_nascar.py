@@ -116,7 +116,6 @@ class AtualizarNascarTest(unittest.TestCase):
             extrair_temporada(2026, 1, sem_agenda)
 
     def test_agenda_detalhada_recupera_corrida_quando_feed_basico_vem_vazio(self):
-        import atualizar_nascar
         cup = [corrida("Etapa recuperada", "Pista teste", [], race_id=987)]
         agenda = [sessao("Race", 3, "2026-08-01T18:00:00Z")]
         respostas = {
@@ -124,12 +123,21 @@ class AtualizarNascarTest(unittest.TestCase):
             "https://cf.nascar.com/cacher/2026/race_list_basic.json": self.feed_compartilhado,
             "https://feed.nascar.com/api/weekendschedule/987?v=1": agenda,
         }
+        chamadas = []
 
-        dados = atualizar_nascar.extrair_temporada(
-            2026, 1, cup, {987: agenda}
-        )
-        self.assertEqual(dados["etapas"][0]["nomeEvento"], "Etapa recuperada")
-        self.assertEqual([s["nome"] for s in dados["etapas"][0]["sessoes"]], ["Corrida"])
+        def baixar(url):
+            chamadas.append(url)
+            return respostas[url]
+
+        with tempfile.TemporaryDirectory() as pasta:
+            atualizar(2026, Path(pasta), baixar)
+            salvo = __import__("json").loads(
+                (Path(pasta) / "nascar_cup_calendar.json").read_text(encoding="utf-8")
+            )
+
+        self.assertIn("https://feed.nascar.com/api/weekendschedule/987?v=1", chamadas)
+        self.assertEqual(salvo["etapas"][0]["nomeEvento"], "Etapa recuperada")
+        self.assertEqual([s["nome"] for s in salvo["etapas"][0]["sessoes"]], ["Corrida"])
 
     def test_falha_de_agenda_vazia_nao_publica_calendarios_parciais(self):
         cup = self.cup
