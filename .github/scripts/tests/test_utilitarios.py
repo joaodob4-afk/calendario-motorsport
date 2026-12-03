@@ -525,6 +525,35 @@ class PreservacaoF1Test(unittest.TestCase):
         self.assertEqual(corrida["Qualifying"]["time"], "15:00:00Z")
         self.assertTrue(corrida["Qualifying"]["provisorio"])
 
+    def test_preserva_corrida_omitida_na_mesma_temporada(self):
+        calendario = {"MRData": {"RaceTable": {"season": "2026", "Races": [
+            {
+                "date": "2026-03-01", "time": "14:00:00Z",
+                "Circuit": {"circuitId": "bahrain", "circuitName": "Bahrain", "Location": {"country": "Bahrain"}},
+            },
+            {
+                "date": "2026-03-08", "time": "14:00:00Z",
+                "Circuit": {"circuitId": "jeddah", "circuitName": "Jeddah", "Location": {"country": "Saudi Arabia"}},
+                "FirstPractice": {"date": "2026-03-06", "time": "12:00:00Z"},
+            },
+        ]}}}
+        novo = {"MRData": {"RaceTable": {"season": "2026", "Races": [
+            {
+                "date": "2026-03-01", "time": "14:00:00Z",
+                "Circuit": {"circuitId": "bahrain", "circuitName": "Bahrain", "Location": {"country": "Bahrain"}},
+            },
+        ]}}}
+
+        total = u.preservar_horarios_f1_mesma_temporada(novo, calendario)
+
+        corridas = novo["MRData"]["RaceTable"]["Races"]
+        self.assertEqual(len(corridas), 2)
+        jeddah = next(c for c in corridas if c["Circuit"]["circuitId"] == "jeddah")
+        self.assertTrue(jeddah["provisorio"])
+        self.assertTrue(jeddah["time_provisorio"])
+        self.assertTrue(jeddah["FirstPractice"]["provisorio"])
+        self.assertGreater(total, 0)
+
     def test_horario_atual_da_f1_nao_e_substituido(self):
         anterior = {"MRData": {"RaceTable": {"Races": [{
             "date": "2025-07-06",
