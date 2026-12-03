@@ -152,16 +152,11 @@ class FormulaECachePreservationTest {
                 15,
                 org.json.JSONObject(cacheFile(context).readText()).getJSONArray("etapas").length()
             )
-            assertEquals(15, FormulaECalendarJson.carregar(context).size)
-            assertEquals(
-                2,
-                FormulaECalendarJson.carregar(context).first().sessoes.size
-            )
-            assertTrue(
-                FormulaECalendarJson.carregar(context).first().sessoes.any {
-                    it.nome == "Corrida"
-                }
-            )
+            marcarCacheComoRecente(context)
+            val eventos = FormulaECalendarJson.carregar(context)
+            assertEquals(15, eventos.size)
+            assertEquals(2, eventos.first().sessoes.size)
+            assertTrue(eventos.first().sessoes.any { it.nome == "Corrida" })
         } finally {
             limpar(context)
         }
