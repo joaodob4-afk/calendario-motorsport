@@ -89,6 +89,48 @@ class AtualizadorIndyCarTest(unittest.TestCase):
         self.assertEqual(novo["etapas"][0]["fim"], "28/08/2027")
         self.assertTrue(all(s.get("provisorio") for etapa in novo["etapas"] for s in etapa["sessoes"]))
 
+    def test_alinha_datas_da_programacao_anterior_ao_dia_da_corrida(self):
+        anterior = {
+            "temporada": 2026,
+            "etapas": [{
+                "nome": "Etapa antiga",
+                "circuito": "Pista",
+                "pais": "Estados Unidos",
+                "inicio": "01/05/2026",
+                "fim": "03/05/2026",
+                "sessoes": [
+                    {"nome": "Treino Livre", "data": "01/05/2026", "horario": "10:00"},
+                    {"nome": "Classificação", "data": "02/05/2026", "horario": "12:00"},
+                    {"nome": "Corrida", "data": "03/05/2026", "horario": "14:00"},
+                ],
+            }],
+        }
+        novo = {
+            "temporada": 2027,
+            "etapas": [{
+                "nome": "Etapa atual",
+                "circuito": "Pista",
+                "pais": "Estados Unidos",
+                "inicio": "04/05/2027",
+                "fim": "04/05/2027",
+                "sessoes": [
+                    {"nome": "Corrida", "data": "04/05/2027", "horario": "A confirmar"},
+                ],
+            }],
+        }
+
+        total = indycar.preservar_sessoes_indycar_temporada_anterior(novo, anterior)
+
+        self.assertEqual(total, 3)
+        self.assertEqual(
+            [(s["nome"], s["data"]) for s in novo["etapas"][0]["sessoes"]],
+            [
+                ("Treino Livre", "02/05/2027"),
+                ("Classificação", "03/05/2027"),
+                ("Corrida", "04/05/2027"),
+            ],
+        )
+
     def test_preserva_sessoes_omitidas_na_mesma_temporada(self):
         anterior = {
             "temporada": 2027,
