@@ -9,7 +9,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from utilitarios import (baixar_json, formatar_data, gravar_se_mudou, ler_existente, preservar_sessoes_temporada_anterior)  # noqa: E402
+from utilitarios import (baixar_json, formatar_data, gravar_se_mudou, ler_existente, preservar_sessoes_mesma_temporada, preservar_sessoes_temporada_anterior)  # noqa: E402
 
 BASE = "https://cf.nascar.com/cacher"
 BRASILIA = ZoneInfo("America/Sao_Paulo")
@@ -392,8 +392,12 @@ def atualizar(temporada=None, saida=None, baixar=baixar_json):
                 f"{categoria}: horários anteriores mantidos após falha da agenda detalhada: "
                 f"{sessoes_reaproveitadas}"
             )
+        preservadas_mesma = preservar_sessoes_mesma_temporada(dados, existente)
         preservadas = preservar_sessoes_temporada_anterior(dados, existente)
-        print(f"{categoria}: sessões provisórias recuperadas: {preservadas}")
+        print(
+            f"{categoria}: sessões preservadas da temporada atual: {preservadas_mesma}; "
+            f"provisórias da anterior: {preservadas}"
+        )
         atualizacoes_pendentes.append((caminho, dados))
         resultados[categoria] = {"etapas": len(dados["etapas"])}
 
