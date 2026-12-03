@@ -88,6 +88,22 @@ class F1CachePreservationTest {
     }
 
     @Test
+    fun cacheAusenteDescartaEtagsAntigosAntesDeSemearAsset() {
+        val context = RuntimeEnvironment.getApplication()
+        limpar(context)
+        val preferencias = context.getSharedPreferences("f1_revalidacao_http", Context.MODE_PRIVATE)
+        preferencias.edit().putString("basico-etag-antigo", "antigo").apply()
+
+        try {
+            assertTrue(F1CalendarApi.semearDoAsset(context))
+            assertTrue(preferencias.all.isEmpty())
+        } finally {
+            limpar(context)
+            preferencias.edit().clear().apply()
+        }
+    }
+
+    @Test
     fun cacheCorrompidoEhSubstituidoPeloAssetEmbutido() {
         val context = RuntimeEnvironment.getApplication()
         limpar(context)
