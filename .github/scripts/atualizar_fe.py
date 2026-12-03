@@ -251,12 +251,19 @@ def preencher_sessoes_etapa(etapa, baixar_html=baixar):
         return False
 
 
+def etapa_ativa_ou_futura(etapa, hoje):
+    """Inclui eventos em andamento até o último dia publicado no calendário."""
+    inicio = datetime.strptime(etapa["inicio"], "%d/%m/%Y").date()
+    fim = datetime.strptime(etapa.get("fim") or etapa["inicio"], "%d/%m/%Y").date()
+    return fim >= hoje and inicio <= fim
+
+
 def preencher_sessoes_eventos(etapas, hoje=None, baixar_html=baixar):
-    """Consulta todas as etapas futuras, sem parar quando uma ainda não tem horários."""
+    """Consulta eventos em andamento e futuros, sem parar em etapas sem horários."""
     hoje = hoje or date.today()
     futuras = [
         etapa for etapa in etapas
-        if datetime.strptime(etapa["inicio"], "%d/%m/%Y").date() >= hoje
+        if etapa_ativa_ou_futura(etapa, hoje)
     ]
     if not futuras:
         print("Não há eventos futuros para consultar sessões.")
@@ -276,7 +283,7 @@ def preencher_sessoes_proximo_evento(etapas, hoje=None, baixar_html=baixar):
     hoje = hoje or date.today()
     proximas = [
         etapa for etapa in etapas
-        if datetime.strptime(etapa["inicio"], "%d/%m/%Y").date() >= hoje
+        if etapa_ativa_ou_futura(etapa, hoje)
     ]
     if not proximas:
         print("Não há próximo evento para consultar sessões.")
