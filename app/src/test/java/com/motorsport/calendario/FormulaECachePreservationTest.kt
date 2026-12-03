@@ -56,14 +56,14 @@ class FormulaECachePreservationTest {
     }
 
     @Test
-    fun calendarioMenorDaMesmaTemporadaSegueQuantidadePublicada() {
+    fun calendarioMenorDaMesmaTemporadaPreservaEtapasOmitidas() {
         val context = RuntimeEnvironment.getApplication()
         limpar(context)
 
         try {
             assertTrue(FormulaECalendarJson.gravarCacheSeValido(context, jsonComEtapas(15)))
             assertTrue(FormulaECalendarJson.gravarCacheSeValido(context, jsonComEtapas(13)))
-            assertEquals(13, FormulaECalendarJson.carregar(context).size)
+            assertEquals(15, FormulaECalendarJson.carregar(context).size)
         } finally {
             limpar(context)
         }
@@ -84,7 +84,7 @@ class FormulaECachePreservationTest {
     }
 
     @Test
-    fun refleteHorarioAtualDaFonteMesmoQuandoViraAConfirmar() {
+    fun preservaHorarioConhecidoQuandoFonteVoltaAConfirmar() {
         val context = RuntimeEnvironment.getApplication()
         limpar(context)
         val arquivo = cacheFile(context)
@@ -102,14 +102,20 @@ class FormulaECachePreservationTest {
                     jsonComEtapas(15, horario = "A confirmar")
                 )
             )
-            assertTrue(AtomicFile(arquivo).openRead().bufferedReader().use { it.readText() }.contains("\"horario\":\"A confirmar\""))
+            val cache = org.json.JSONObject(
+                AtomicFile(arquivo).openRead().bufferedReader().use { it.readText() }
+            )
+            val sessao = cache.getJSONArray("etapas").getJSONObject(0)
+                .getJSONArray("sessoes").getJSONObject(0)
+            assertEquals("19:30", sessao.getString("horario"))
+            assertTrue(sessao.optBoolean("provisorio"))
         } finally {
             limpar(context)
         }
     }
 
     @Test
-    fun sessaoRemovidaPelaFonteOficialEPermitida() {
+    fun sessaoOmitidaPelaFonteContinuaNoCache() {
         val context = RuntimeEnvironment.getApplication()
         limpar(context)
 
@@ -129,8 +135,13 @@ class FormulaECachePreservationTest {
             )
             assertEquals(15, FormulaECalendarJson.carregar(context).size)
             assertEquals(
-                1,
+                2,
                 FormulaECalendarJson.carregar(context).first().sessoes.size
+            )
+            assertTrue(
+                FormulaECalendarJson.carregar(context).first().sessoes.any {
+                    it.nome == "Corrida"
+                }
             )
         } finally {
             limpar(context)
