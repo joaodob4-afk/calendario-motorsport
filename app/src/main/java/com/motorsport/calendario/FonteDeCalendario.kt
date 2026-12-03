@@ -316,8 +316,9 @@ internal object MescladorDeCalendarioJson {
         return try {
             val novo = JSONObject(novoTexto)
             val anterior = JSONObject(anteriorTexto)
-            val temporada = novo.optString("temporada")
-            if (temporada.isBlank() || temporada != anterior.optString("temporada") ||
+            val temporadaNova = novo.optString("temporada")
+            val temporadaAnterior = anterior.optString("temporada")
+            if (!CalendarioJsonTemporada.mesmaTemporada(temporadaNova, temporadaAnterior) ||
                 novo.optString("categoria") != anterior.optString("categoria")
             ) return novoTexto
 
