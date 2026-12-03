@@ -77,13 +77,21 @@ internal class FonteDeCalendario<T>(
             val preferencias = app.getSharedPreferences(PREFERENCIAS_HTTP, Context.MODE_PRIVATE)
             val chave = urlJson.hashCode().toString()
             val agora = System.currentTimeMillis()
+            val cacheValido = cachePodeSerRevalidado(app)
             val ultimaVerificacao = preferencias.getLong("$chave.verificado_em", 0L)
 
-            // Evita repetir downloads/consultas em toda abertura do app. Após o intervalo,
-            // a fonte é revalidada com ETag/Last-Modified, baixando o JSON só quando mudou.
-            if (ultimaVerificacao > 0L && agora >= ultimaVerificacao &&
+            // Só usa o intervalo e os validadores HTTP quando há uma cópia local íntegra.
+            // Sem cache válido, força uma resposta completa para recuperar o arquivo.
+            if (cacheValido && ultimaVerificacao > 0L && agora >= ultimaVerificacao &&
                 agora - ultimaVerificacao < INTERVALO_REVALIDACAO_MS
             ) return@Thread
+            if (!cacheValido) {
+                preferencias.edit()
+                    .remove("$chave.etag")
+                    .remove("$chave.modificado_em")
+                    .remove("$chave.verificado_em")
+                    .apply()
+            }
 
             try {
                 conexao = URL(urlJson).openConnection() as HttpURLConnection
@@ -92,15 +100,20 @@ internal class FonteDeCalendario<T>(
                 conexao.requestMethod = "GET"
                 conexao.setRequestProperty("Accept", "application/json")
 
-                preferencias.getString("$chave.etag", null)?.let {
-                    conexao.setRequestProperty("If-None-Match", it)
-                }
-                preferencias.getString("$chave.modificado_em", null)?.let {
-                    conexao.setRequestProperty("If-Modified-Since", it)
+                if (cacheValido) {
+                    preferencias.getString("$chave.etag", null)?.let {
+                        conexao.setRequestProperty("If-None-Match", it)
+                    }
+                    preferencias.getString("$chave.modificado_em", null)?.let {
+                        conexao.setRequestProperty("If-Modified-Since", it)
+                    }
                 }
 
                 when (conexao.responseCode) {
                     HttpURLConnection.HTTP_NOT_MODIFIED -> {
+                        if (!cacheValido) {
+                            throw java.io.IOException("HTTP 304 sem cache local válido")
+                        }
                         // A cópia local continua atual; só renovamos o momento da verificação.
                         salvarValidadores(preferencias, chave, conexao, agora)
                     }
@@ -135,6 +148,9 @@ internal class FonteDeCalendario<T>(
             }
         }.start()
     }
+
+    internal fun cachePodeSerRevalidado(context: Context): Boolean =
+        lerCache(context) != null
 
     private fun salvarValidadores(
         preferencias: android.content.SharedPreferences,
