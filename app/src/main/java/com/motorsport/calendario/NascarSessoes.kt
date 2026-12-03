@@ -23,9 +23,11 @@ internal object NascarSessoes {
         val normalizado = normalizar(nome)
         return when {
             normalizado == "practice / qualifying" -> Tipo.TREINO_E_CLASSIFICACAO
-            normalizado.startsWith("practice") || normalizado.startsWith("treino") -> Tipo.TREINO
-            normalizado.startsWith("qualifying race") -> Tipo.CORRIDA_CLASSIFICATORIA
-            normalizado.startsWith("qualifying") || normalizado.startsWith("classificacao") -> Tipo.CLASSIFICACAO
+            Regex("^practice(?:\\s+\\d+)?(?:\\s*\\(impound\\))?$").matches(normalizado) ||
+                Regex("^treino(?:\\s+livre)?(?:\\s+\\d+)?$").matches(normalizado) -> Tipo.TREINO
+            Regex("^qualifying\\s+race\\s+\\d+$").matches(normalizado) -> Tipo.CORRIDA_CLASSIFICATORIA
+            Regex("^qualifying(?:\\s*\\(impound\\))?$").matches(normalizado) ||
+                Regex("^classificacao(?:\\s+\\d+)?$").matches(normalizado) -> Tipo.CLASSIFICACAO
             Regex("^(?:race|corrida)(?:\\s+\\d+)?$").matches(normalizado) -> Tipo.CORRIDA
             else -> Tipo.OUTRA
         }
