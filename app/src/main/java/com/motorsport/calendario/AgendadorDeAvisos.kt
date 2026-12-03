@@ -10,8 +10,8 @@ import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * Agenda no Android um alarme para cada sessão próxima, de acordo com a escolha feita
- * em [PreferenciasDeAviso]. Cada chamada de [reagendar] cancela os alarmes anteriores e
- * recria a lista inteira, então ela pode ser chamada sempre que algo mudar.
+ * em [PreferenciasDeAviso]. Cada chamada de [reagendar] substitui os alarmes das categorias
+ * lidas corretamente e mantém a fila anterior apenas das categorias que falharam.
  */
 internal object AgendadorDeAvisos {
 
