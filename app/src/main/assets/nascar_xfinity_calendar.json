@@ -7,68 +7,18 @@
       "nomeEvento": "United Rentals 300",
       "circuito": "Daytona International Speedway",
       "pais": "Estados Unidos",
-      "inicio": "10/02/2026",
+      "inicio": "13/02/2026",
       "fim": "14/02/2026",
       "sessoes": [
-        {
-          "nome": "Random Drawing (Qualifying Lineup)",
-          "data": "10/02/2026",
-          "horario": "16:00"
-        },
-        {
-          "nome": "Driver / Crew Chief Meeting",
-          "data": "10/02/2026",
-          "horario": "19:00"
-        },
-        {
-          "nome": "Haulers Enter",
-          "data": "13/02/2026",
-          "horario": "08:00"
-        },
-        {
-          "nome": "Team Access for Equipment Set Up Permitted",
-          "data": "13/02/2026",
-          "horario": "11:00"
-        },
-        {
-          "nome": "Garage Hours",
-          "data": "13/02/2026",
-          "horario": "11:30"
-        },
-        {
-          "nome": "Mandatory Spotters Meeting",
-          "data": "13/02/2026",
-          "horario": "12:30"
-        },
-        {
-          "nome": "Autograph Session",
-          "data": "13/02/2026",
-          "horario": "15:00"
-        },
         {
           "nome": "Practice",
           "data": "13/02/2026",
           "horario": "18:30"
         },
         {
-          "nome": "Garage Hours",
-          "data": "14/02/2026",
-          "horario": "09:00"
-        },
-        {
           "nome": "Qualifying (Impound)",
           "data": "14/02/2026",
           "horario": "12:00"
-        },
-        {
-          "nome": "Grid Access Open to Properly Credentialed Guests (Until End of Anthem)",
-          "data": "14/02/2026",
-          "horario": "18:15"
-        },
-        {
-          "nome": "Driver Introductions",
-          "data": "14/02/2026",
-          "horario": "18:30"
         },
         {
           "nome": "Corrida",
@@ -82,53 +32,13 @@
       "nomeEvento": "Bennett Transportation & Logistics 250",
       "circuito": "Atlanta Motor Speedway",
       "pais": "Estados Unidos",
-      "inicio": "19/02/2026",
+      "inicio": "20/02/2026",
       "fim": "21/02/2026",
       "sessoes": [
-        {
-          "nome": "Driver / Crew Chief Meeting",
-          "data": "19/02/2026",
-          "horario": "19:01"
-        },
-        {
-          "nome": "Haulers Enter",
-          "data": "20/02/2026",
-          "horario": "11:00"
-        },
-        {
-          "nome": "Team Access for Equipment Set Up Permitted",
-          "data": "20/02/2026",
-          "horario": "12:30"
-        },
-        {
-          "nome": "Garage Hours",
-          "data": "20/02/2026",
-          "horario": "13:00"
-        },
         {
           "nome": "Qualifying (Impound)",
           "data": "20/02/2026",
           "horario": "19:00"
-        },
-        {
-          "nome": "Team Access To Haulers Permitted",
-          "data": "21/02/2026",
-          "horario": "12:30"
-        },
-        {
-          "nome": "Garage Hours",
-          "data": "21/02/2026",
-          "horario": "14:30"
-        },
-        {
-          "nome": "Grid Access Open to Properly Credentialed Guests (Until End of Anthem)",
-          "data": "21/02/2026",
-          "horario": "18:35"
-        },
-        {
-          "nome": "Driver Introductions",
-          "data": "21/02/2026",
-          "horario": "18:40"
         },
         {
           "nome": "Corrida",
@@ -142,29 +52,9 @@
       "nomeEvento": "Focused Health 250",
       "circuito": "Circuit of The Americas",
       "pais": "Estados Unidos",
-      "inicio": "26/02/2026",
+      "inicio": "27/02/2026",
       "fim": "28/02/2026",
       "sessoes": [
-        {
-          "nome": "Driver / Crew Chief Meeting",
-          "data": "26/02/2026",
-          "horario": "20:00"
-        },
-        {
-          "nome": "Haulers Enter",
-          "data": "27/02/2026",
-          "horario": "12:00"
-        },
-        {
-          "nome": "Team Access for Equipment Set Up Permitted",
-          "data": "27/02/2026",
-          "horario": "13:30"
-        },
-        {
-          "nome": "Garage Hours",
-          "data": "27/02/2026",
-          "horario": "14:00"
-        },
         {
           "nome": "Practice",
           "data": "27/02/2026",
@@ -176,34 +66,9 @@
           "horario": "20:05"
         },
         {
-          "nome": "Team Access To Haulers Permitted",
-          "data": "28/02/2026",
-          "horario": "12:00"
-        },
-        {
-          "nome": "Garage Hours",
-          "data": "28/02/2026",
-          "horario": "13:00"
-        },
-        {
-          "nome": "Grid Access Open to Properly Credentialed Guests (Until End of Anthem)",
-          "data": "28/02/2026",
-          "horario": "16:25"
-        },
-        {
-          "nome": "Driver Introductions",
-          "data": "28/02/2026",
-          "horario": "16:30"
-        },
-        {
           "nome": "Corrida",
           "data": "28/02/2026",
           "horario": "17:00"
-        },
-        {
-          "nome": "Victory Lane Celebration",
-          "data": "28/02/2026",
-          "horario": "19:30"
         }
       ]
     },
@@ -212,34 +77,9 @@
       "nomeEvento": "GOVX 200",
       "circuito": "Phoenix Raceway",
       "pais": "Estados Unidos",
-      "inicio": "05/03/2026",
+      "inicio": "06/03/2026",
       "fim": "07/03/2026",
       "sessoes": [
-        {
-          "nome": "Driver / Crew Chief Meeting",
-          "data": "05/03/2026",
-          "horario": "21:00"
-        },
-        {
-          "nome": "Haulers Enter",
-          "data": "06/03/2026",
-          "horario": "12:00"
-        },
-        {
-          "nome": "Team Access for Equipment Set Up Permitted",
-          "data": "06/03/2026",
-          "horario": "15:00"
-        },
-        {
-          "nome": "Garage Hours",
-          "data": "06/03/2026",
-          "horario": "15:30"
-        },
-        {
-          "nome": "Autograph Session",
-          "data": "06/03/2026",
-          "horario": "17:00"
-        },
         {
           "nome": "Practice",
           "data": "06/03/2026",
@@ -249,26 +89,6 @@
           "nome": "Qualifying (Impound)",
           "data": "06/03/2026",
           "horario": "22:05"
-        },
-        {
-          "nome": "Team Access To Haulers Permitted",
-          "data": "07/03/2026",
-          "horario": "14:00"
-        },
-        {
-          "nome": "Garage Hours",
-          "data": "07/03/2026",
-          "horario": "16:00"
-        },
-        {
-          "nome": "Grid Access Open to Properly Credentialed Guests (Until End of Anthem)",
-          "data": "07/03/2026",
-          "horario": "20:00"
-        },
-        {
-          "nome": "Driver Introductions",
-          "data": "07/03/2026",
-          "horario": "21:10"
         },
         {
           "nome": "Corrida",
@@ -282,34 +102,9 @@
       "nomeEvento": "The LiUNA",
       "circuito": "Las Vegas Motor Speedway",
       "pais": "Estados Unidos",
-      "inicio": "13/03/2026",
+      "inicio": "14/03/2026",
       "fim": "14/03/2026",
       "sessoes": [
-        {
-          "nome": "Haulers Enter",
-          "data": "13/03/2026",
-          "horario": "16:00"
-        },
-        {
-          "nome": "Team Access for Equipment Set Up Permitted",
-          "data": "13/03/2026",
-          "horario": "17:30"
-        },
-        {
-          "nome": "Garage Hours",
-          "data": "13/03/2026",
-          "horario": "18:00"
-        },
-        {
-          "nome": "Driver / Crew Chief Meeting",
-          "data": "13/03/2026",
-          "horario": "21:00"
-        },
-        {
-          "nome": "Garage Hours",
-          "data": "14/03/2026",
-          "horario": "11:30"
-        },
         {
           "nome": "Practice",
           "data": "14/03/2026",
@@ -319,21 +114,6 @@
           "nome": "Qualifying (Impound)",
           "data": "14/03/2026",
           "horario": "14:05"
-        },
-        {
-          "nome": "Autograph Session",
-          "data": "14/03/2026",
-          "horario": "15:30"
-        },
-        {
-          "nome": "Grid Access Open to Properly Credentialed Guests (Until End of Anthem)",
-          "data": "14/03/2026",
-          "horario": "17:50"
-        },
-        {
-          "nome": "Driver Introductions",
-          "data": "14/03/2026",
-          "horario": "17:55"
         },
         {
           "nome": "Corrida",
@@ -347,34 +127,9 @@
       "nomeEvento": "Sport Clips Haircuts VFW Help a Hero 200",
       "circuito": "Darlington Raceway",
       "pais": "Estados Unidos",
-      "inicio": "19/03/2026",
+      "inicio": "21/03/2026",
       "fim": "21/03/2026",
       "sessoes": [
-        {
-          "nome": "Driver / Crew Chief Meeting",
-          "data": "19/03/2026",
-          "horario": "18:00"
-        },
-        {
-          "nome": "Haulers Enter",
-          "data": "20/03/2026",
-          "horario": "10:00"
-        },
-        {
-          "nome": "Team Access for Equipment Set Up Permitted",
-          "data": "20/03/2026",
-          "horario": "11:30"
-        },
-        {
-          "nome": "Garage Hours",
-          "data": "20/03/2026",
-          "horario": "12:00"
-        },
-        {
-          "nome": "Garage Hours",
-          "data": "21/03/2026",
-          "horario": "11:30"
-        },
         {
           "nome": "Practice",
           "data": "21/03/2026",
@@ -384,21 +139,6 @@
           "nome": "Qualifying (Impound)",
           "data": "21/03/2026",
           "horario": "14:05"
-        },
-        {
-          "nome": "Move Vehicles to Pit Road",
-          "data": "21/03/2026",
-          "horario": "17:30"
-        },
-        {
-          "nome": "Grid Access Open to Properly Credentialed Guests (Until End of Anthem)",
-          "data": "21/03/2026",
-          "horario": "17:55"
-        },
-        {
-          "nome": "Driver Introductions",
-          "data": "21/03/2026",
-          "horario": "18:00"
         },
         {
           "nome": "Corrida",
@@ -412,34 +152,9 @@
       "nomeEvento": "NFPA 250",
       "circuito": "Martinsville Speedway",
       "pais": "Estados Unidos",
-      "inicio": "26/03/2026",
+      "inicio": "27/03/2026",
       "fim": "28/03/2026",
       "sessoes": [
-        {
-          "nome": "Driver / Crew Chief Meeting",
-          "data": "26/03/2026",
-          "horario": "18:00"
-        },
-        {
-          "nome": "Haulers Enter",
-          "data": "27/03/2026",
-          "horario": "09:30"
-        },
-        {
-          "nome": "Team Access for Equipment Set Up Permitted",
-          "data": "27/03/2026",
-          "horario": "10:00"
-        },
-        {
-          "nome": "Garage Hours",
-          "data": "27/03/2026",
-          "horario": "11:30"
-        },
-        {
-          "nome": "Haulers Exit",
-          "data": "27/03/2026",
-          "horario": "12:00"
-        },
         {
           "nome": "Practice",
           "data": "27/03/2026",
@@ -451,34 +166,9 @@
           "horario": "18:35"
         },
         {
-          "nome": "Move Vehicles to Pit Road",
-          "data": "28/03/2026",
-          "horario": "11:30"
-        },
-        {
-          "nome": "Garage Hours",
-          "data": "28/03/2026",
-          "horario": "12:00"
-        },
-        {
-          "nome": "Grid Access Open to Properly Credentialed Guests (Until End of Anthem)",
-          "data": "28/03/2026",
-          "horario": "15:50"
-        },
-        {
-          "nome": "Driver Introductions",
-          "data": "28/03/2026",
-          "horario": "15:55"
-        },
-        {
           "nome": "Corrida",
           "data": "28/03/2026",
           "horario": "16:30"
-        },
-        {
-          "nome": "Haulers Enter",
-          "data": "28/03/2026",
-          "horario": "22:30"
         }
       ]
     },
@@ -487,29 +177,9 @@
       "nomeEvento": "North Carolina Education Lottery 250 Presented by Black's Tire",
       "circuito": "Rockingham Speedway",
       "pais": "Estados Unidos",
-      "inicio": "02/04/2026",
+      "inicio": "03/04/2026",
       "fim": "04/04/2026",
       "sessoes": [
-        {
-          "nome": "Driver / Crew Chief Meeting",
-          "data": "02/04/2026",
-          "horario": "18:00"
-        },
-        {
-          "nome": "Haulers Enter",
-          "data": "03/04/2026",
-          "horario": "08:00"
-        },
-        {
-          "nome": "Team Access for Equipment Set Up Permitted",
-          "data": "03/04/2026",
-          "horario": "09:00"
-        },
-        {
-          "nome": "Garage Hours",
-          "data": "03/04/2026",
-          "horario": "09:30"
-        },
         {
           "nome": "Practice",
           "data": "03/04/2026",
@@ -519,21 +189,6 @@
           "nome": "Qualifying (Impound)",
           "data": "03/04/2026",
           "horario": "15:35"
-        },
-        {
-          "nome": "Garage Hours",
-          "data": "04/04/2026",
-          "horario": "11:30"
-        },
-        {
-          "nome": "Grid Access Open to Properly Credentialed Guests (Until End of Anthem)",
-          "data": "04/04/2026",
-          "horario": "14:50"
-        },
-        {
-          "nome": "Driver Introductions",
-          "data": "04/04/2026",
-          "horario": "15:00"
         },
         {
           "nome": "Corrida",
@@ -547,29 +202,9 @@
       "nomeEvento": "Suburban Propane 300",
       "circuito": "Bristol Motor Speedway",
       "pais": "Estados Unidos",
-      "inicio": "09/04/2026",
+      "inicio": "11/04/2026",
       "fim": "11/04/2026",
       "sessoes": [
-        {
-          "nome": "Driver / Crew Chief Meeting",
-          "data": "09/04/2026",
-          "horario": "18:00"
-        },
-        {
-          "nome": "Haulers Enter",
-          "data": "11/04/2026",
-          "horario": "08:00"
-        },
-        {
-          "nome": "Team Access for Equipment Set Up Permitted",
-          "data": "11/04/2026",
-          "horario": "09:30"
-        },
-        {
-          "nome": "Garage Hours",
-          "data": "11/04/2026",
-          "horario": "10:00"
-        },
         {
           "nome": "Practice",
           "data": "11/04/2026",
@@ -579,16 +214,6 @@
           "nome": "Qualifying (Impound)",
           "data": "11/04/2026",
           "horario": "16:05"
-        },
-        {
-          "nome": "Grid Access Open to Properly Credentialed Guests (Until End of Anthem)",
-          "data": "11/04/2026",
-          "horario": "19:50"
-        },
-        {
-          "nome": "Driver Introductions",
-          "data": "11/04/2026",
-          "horario": "20:05"
         },
         {
           "nome": "Corrida",
@@ -602,29 +227,9 @@
       "nomeEvento": "Kansas Lottery 300",
       "circuito": "Kansas Speedway",
       "pais": "Estados Unidos",
-      "inicio": "16/04/2026",
+      "inicio": "17/04/2026",
       "fim": "18/04/2026",
       "sessoes": [
-        {
-          "nome": "Driver / Crew Chief Meeting",
-          "data": "16/04/2026",
-          "horario": "19:00"
-        },
-        {
-          "nome": "Haulers Enter",
-          "data": "17/04/2026",
-          "horario": "09:00"
-        },
-        {
-          "nome": "Team Access for Equipment Set Up Permitted",
-          "data": "17/04/2026",
-          "horario": "14:30"
-        },
-        {
-          "nome": "Garage Hours",
-          "data": "17/04/2026",
-          "horario": "15:00"
-        },
         {
           "nome": "Practice",
           "data": "17/04/2026",
@@ -634,31 +239,6 @@
           "nome": "Qualifying (Impound)",
           "data": "17/04/2026",
           "horario": "21:05"
-        },
-        {
-          "nome": "Team Access To Haulers Permitted",
-          "data": "18/04/2026",
-          "horario": "11:30"
-        },
-        {
-          "nome": "Garage Hours",
-          "data": "18/04/2026",
-          "horario": "16:00"
-        },
-        {
-          "nome": "Autograph Session",
-          "data": "18/04/2026",
-          "horario": "16:15"
-        },
-        {
-          "nome": "Grid Access Open to Properly Credentialed Guests (Until End of Anthem)",
-          "data": "18/04/2026",
-          "horario": "19:20"
-        },
-        {
-          "nome": "Driver Introductions",
-          "data": "18/04/2026",
-          "horario": "19:25"
         },
         {
           "nome": "Corrida",
@@ -672,53 +252,13 @@
       "nomeEvento": "AG-PRO 300",
       "circuito": "Talladega Superspeedway",
       "pais": "Estados Unidos",
-      "inicio": "23/04/2026",
+      "inicio": "24/04/2026",
       "fim": "25/04/2026",
       "sessoes": [
-        {
-          "nome": "Driver / Crew Chief Meeting",
-          "data": "23/04/2026",
-          "horario": "19:00"
-        },
-        {
-          "nome": "Haulers Enter",
-          "data": "24/04/2026",
-          "horario": "09:00"
-        },
-        {
-          "nome": "Team Access for Equipment Set Up Permitted",
-          "data": "24/04/2026",
-          "horario": "11:00"
-        },
-        {
-          "nome": "Garage Hours",
-          "data": "24/04/2026",
-          "horario": "11:30"
-        },
         {
           "nome": "Qualifying (Impound)",
           "data": "24/04/2026",
           "horario": "18:30"
-        },
-        {
-          "nome": "Team Access To Haulers Permitted",
-          "data": "25/04/2026",
-          "horario": "11:30"
-        },
-        {
-          "nome": "Garage Hours",
-          "data": "25/04/2026",
-          "horario": "13:00"
-        },
-        {
-          "nome": "Grid Access Open to Properly Credentialed Guests (Until End of Anthem)",
-          "data": "25/04/2026",
-          "horario": "16:15"
-        },
-        {
-          "nome": "Driver Introductions",
-          "data": "25/04/2026",
-          "horario": "16:20"
         },
         {
           "nome": "Corrida",
@@ -732,29 +272,9 @@
       "nomeEvento": "Andy's Frozen Custard 340",
       "circuito": "Texas Motor Speedway",
       "pais": "Estados Unidos",
-      "inicio": "30/04/2026",
+      "inicio": "01/05/2026",
       "fim": "02/05/2026",
       "sessoes": [
-        {
-          "nome": "Driver / Crew Chief Meeting",
-          "data": "30/04/2026",
-          "horario": "19:00"
-        },
-        {
-          "nome": "Haulers Enter",
-          "data": "01/05/2026",
-          "horario": "11:00"
-        },
-        {
-          "nome": "Team Access for Equipment Set Up Permitted",
-          "data": "01/05/2026",
-          "horario": "12:30"
-        },
-        {
-          "nome": "Garage Hours",
-          "data": "01/05/2026",
-          "horario": "13:00"
-        },
         {
           "nome": "Practice",
           "data": "01/05/2026",
@@ -764,21 +284,6 @@
           "nome": "Qualifying (Impound)",
           "data": "01/05/2026",
           "horario": "19:05"
-        },
-        {
-          "nome": "Garage Hours",
-          "data": "02/05/2026",
-          "horario": "12:30"
-        },
-        {
-          "nome": "Grid Access Open to Properly Credentialed Guests (Until End of Anthem)",
-          "data": "02/05/2026",
-          "horario": "15:45"
-        },
-        {
-          "nome": "Driver Introductions",
-          "data": "02/05/2026",
-          "horario": "15:55"
         },
         {
           "nome": "Corrida",
@@ -792,34 +297,9 @@
       "nomeEvento": "Mission 200 at The Glen",
       "circuito": "Watkins Glen International",
       "pais": "Estados Unidos",
-      "inicio": "07/05/2026",
+      "inicio": "09/05/2026",
       "fim": "09/05/2026",
       "sessoes": [
-        {
-          "nome": "Driver / Crew Chief Meeting",
-          "data": "07/05/2026",
-          "horario": "18:00"
-        },
-        {
-          "nome": "Haulers Enter",
-          "data": "08/05/2026",
-          "horario": "08:00"
-        },
-        {
-          "nome": "Team Access for Equipment Set Up Permitted",
-          "data": "08/05/2026",
-          "horario": "12:00"
-        },
-        {
-          "nome": "Garage Hours",
-          "data": "08/05/2026",
-          "horario": "12:30"
-        },
-        {
-          "nome": "Garage Hours",
-          "data": "09/05/2026",
-          "horario": "10:00"
-        },
         {
           "nome": "Practice",
           "data": "09/05/2026",
@@ -829,16 +309,6 @@
           "nome": "Qualifying (Impound)",
           "data": "09/05/2026",
           "horario": "12:35"
-        },
-        {
-          "nome": "Grid Access Open to Properly Credentialed Guests (Until End of Anthem)",
-          "data": "09/05/2026",
-          "horario": "16:20"
-        },
-        {
-          "nome": "Driver Introductions",
-          "data": "09/05/2026",
-          "horario": "16:25"
         },
         {
           "nome": "Corrida",
@@ -852,34 +322,9 @@
       "nomeEvento": "BetRivers 200",
       "circuito": "Dover Motor Speedway",
       "pais": "Estados Unidos",
-      "inicio": "14/05/2026",
+      "inicio": "16/05/2026",
       "fim": "16/05/2026",
       "sessoes": [
-        {
-          "nome": "Driver / Crew Chief Meeting",
-          "data": "14/05/2026",
-          "horario": "18:00"
-        },
-        {
-          "nome": "Haulers Enter",
-          "data": "15/05/2026",
-          "horario": "10:00"
-        },
-        {
-          "nome": "Team Access for Equipment Set Up Permitted",
-          "data": "15/05/2026",
-          "horario": "12:00"
-        },
-        {
-          "nome": "Garage Hours",
-          "data": "15/05/2026",
-          "horario": "12:30"
-        },
-        {
-          "nome": "Garage Hours",
-          "data": "16/05/2026",
-          "horario": "09:00"
-        },
         {
           "nome": "Practice",
           "data": "16/05/2026",
@@ -889,16 +334,6 @@
           "nome": "Qualifying (Impound)",
           "data": "16/05/2026",
           "horario": "11:35"
-        },
-        {
-          "nome": "Grid Access Open to Properly Credentialed Guests (Until End of Anthem)",
-          "data": "16/05/2026",
-          "horario": "16:25"
-        },
-        {
-          "nome": "Driver Introductions",
-          "data": "16/05/2026",
-          "horario": "16:30"
         },
         {
           "nome": "Corrida",
@@ -912,34 +347,9 @@
       "nomeEvento": "Charbroil 300",
       "circuito": "Charlotte Motor Speedway",
       "pais": "Estados Unidos",
-      "inicio": "21/05/2026",
+      "inicio": "23/05/2026",
       "fim": "23/05/2026",
       "sessoes": [
-        {
-          "nome": "Driver / Crew Chief Meeting",
-          "data": "21/05/2026",
-          "horario": "18:00"
-        },
-        {
-          "nome": "Haulers Enter",
-          "data": "22/05/2026",
-          "horario": "11:30"
-        },
-        {
-          "nome": "Team Access for Equipment Set Up Permitted",
-          "data": "22/05/2026",
-          "horario": "12:30"
-        },
-        {
-          "nome": "Garage Hours",
-          "data": "22/05/2026",
-          "horario": "13:00"
-        },
-        {
-          "nome": "Garage Hours",
-          "data": "23/05/2026",
-          "horario": "10:30"
-        },
         {
           "nome": "Practice",
           "data": "23/05/2026",
@@ -949,16 +359,6 @@
           "nome": "Qualifying (Impound)",
           "data": "23/05/2026",
           "horario": "13:05"
-        },
-        {
-          "nome": "Grid Access Open to Properly Credentialed Guests (Until End of Anthem)",
-          "data": "23/05/2026",
-          "horario": "17:15"
-        },
-        {
-          "nome": "Driver Introductions",
-          "data": "23/05/2026",
-          "horario": "17:25"
         },
         {
           "nome": "Corrida",
@@ -972,34 +372,9 @@
       "nomeEvento": "Sports Illustrated Resorts 250",
       "circuito": "Nashville Superspeedway",
       "pais": "Estados Unidos",
-      "inicio": "28/05/2026",
+      "inicio": "30/05/2026",
       "fim": "30/05/2026",
       "sessoes": [
-        {
-          "nome": "Driver / Crew Chief Meeting",
-          "data": "28/05/2026",
-          "horario": "19:00"
-        },
-        {
-          "nome": "Haulers Enter",
-          "data": "29/05/2026",
-          "horario": "13:00"
-        },
-        {
-          "nome": "Team Access for Equipment Set Up Permitted",
-          "data": "29/05/2026",
-          "horario": "14:30"
-        },
-        {
-          "nome": "Garage Hours",
-          "data": "29/05/2026",
-          "horario": "15:00"
-        },
-        {
-          "nome": "Garage Hours",
-          "data": "30/05/2026",
-          "horario": "13:30"
-        },
         {
           "nome": "Qualifying (Impound)",
           "data": "30/05/2026",
@@ -1009,16 +384,6 @@
           "nome": "Practice",
           "data": "30/05/2026",
           "horario": "16:10"
-        },
-        {
-          "nome": "Grid Access Open to Properly Credentialed Guests (Until End of Anthem)",
-          "data": "30/05/2026",
-          "horario": "19:50"
-        },
-        {
-          "nome": "Driver Introductions",
-          "data": "30/05/2026",
-          "horario": "19:55"
         },
         {
           "nome": "Corrida",
@@ -1032,44 +397,9 @@
       "nomeEvento": "MillerTech Battery 250 presented by KOA",
       "circuito": "Pocono Raceway",
       "pais": "Estados Unidos",
-      "inicio": "11/06/2026",
+      "inicio": "13/06/2026",
       "fim": "13/06/2026",
       "sessoes": [
-        {
-          "nome": "Driver / Crew Chief Meeting",
-          "data": "11/06/2026",
-          "horario": "18:00"
-        },
-        {
-          "nome": "Haulers Enter",
-          "data": "12/06/2026",
-          "horario": "10:00"
-        },
-        {
-          "nome": "Team Access for Equipment Set Up Permitted",
-          "data": "12/06/2026",
-          "horario": "13:30"
-        },
-        {
-          "nome": "Garage Hours",
-          "data": "12/06/2026",
-          "horario": "14:00"
-        },
-        {
-          "nome": "Driver Competition Briefing",
-          "data": "12/06/2026",
-          "horario": "15:00"
-        },
-        {
-          "nome": "Garage Hours",
-          "data": "13/06/2026",
-          "horario": "10:00"
-        },
-        {
-          "nome": "Autograph Session",
-          "data": "13/06/2026",
-          "horario": "10:00"
-        },
         {
           "nome": "Practice",
           "data": "13/06/2026",
@@ -1079,16 +409,6 @@
           "nome": "Qualifying (Impound)",
           "data": "13/06/2026",
           "horario": "12:35"
-        },
-        {
-          "nome": "Grid Access Open to Properly Credentialed Guests (Until End of Anthem)",
-          "data": "13/06/2026",
-          "horario": "16:20"
-        },
-        {
-          "nome": "Driver Introductions",
-          "data": "13/06/2026",
-          "horario": "16:30"
         },
         {
           "nome": "Corrida",
@@ -1102,73 +422,18 @@
       "nomeEvento": "United Rentals Driven to Serve 250",
       "circuito": "San Diego Street Course",
       "pais": "Estados Unidos",
-      "inicio": "17/06/2026",
+      "inicio": "19/06/2026",
       "fim": "20/06/2026",
       "sessoes": [
-        {
-          "nome": "Driver / Crew Chief Meeting",
-          "data": "17/06/2026",
-          "horario": "21:00"
-        },
-        {
-          "nome": "Hauler Arrival Window",
-          "data": "17/06/2026",
-          "horario": "22:00"
-        },
-        {
-          "nome": "Haulers Enter",
-          "data": "18/06/2026",
-          "horario": "14:00"
-        },
-        {
-          "nome": "Team Access for Equipment Set Up Permitted",
-          "data": "19/06/2026",
-          "horario": "11:00"
-        },
-        {
-          "nome": "Garage Hours",
-          "data": "19/06/2026",
-          "horario": "13:30"
-        },
-        {
-          "nome": "Autograph Session",
-          "data": "19/06/2026",
-          "horario": "13:30"
-        },
         {
           "nome": "Practice",
           "data": "19/06/2026",
           "horario": "16:30"
         },
         {
-          "nome": "Garage Hours",
-          "data": "20/06/2026",
-          "horario": "12:30"
-        },
-        {
           "nome": "Qualifying (Impound)",
           "data": "20/06/2026",
           "horario": "14:00"
-        },
-        {
-          "nome": "Full-Field Photo (ALL DRIVERS)",
-          "data": "20/06/2026",
-          "horario": "16:55"
-        },
-        {
-          "nome": "Drivers Report For Pre-Race",
-          "data": "20/06/2026",
-          "horario": "17:00"
-        },
-        {
-          "nome": "Grid Access Open to Properly Credentialed Guests (Until End of Anthem)",
-          "data": "20/06/2026",
-          "horario": "17:20"
-        },
-        {
-          "nome": "Driver Introductions",
-          "data": "20/06/2026",
-          "horario": "17:30"
         },
         {
           "nome": "Corrida",
@@ -1182,29 +447,9 @@
       "nomeEvento": "Pit Boss/FoodMaxx 250",
       "circuito": "Sonoma Raceway",
       "pais": "Estados Unidos",
-      "inicio": "23/06/2026",
+      "inicio": "26/06/2026",
       "fim": "27/06/2026",
       "sessoes": [
-        {
-          "nome": "Haulers Enter",
-          "data": "23/06/2026",
-          "horario": "11:30"
-        },
-        {
-          "nome": "Driver / Crew Chief Meeting",
-          "data": "25/06/2026",
-          "horario": "21:00"
-        },
-        {
-          "nome": "Team Access for Equipment Set Up Permitted",
-          "data": "26/06/2026",
-          "horario": "11:00"
-        },
-        {
-          "nome": "Garage Hours",
-          "data": "26/06/2026",
-          "horario": "12:00"
-        },
         {
           "nome": "Practice",
           "data": "26/06/2026",
@@ -1214,31 +459,6 @@
           "nome": "Qualifying (Impound)",
           "data": "26/06/2026",
           "horario": "18:05"
-        },
-        {
-          "nome": "Team Access To Haulers Permitted",
-          "data": "27/06/2026",
-          "horario": "13:30"
-        },
-        {
-          "nome": "Garage Hours",
-          "data": "27/06/2026",
-          "horario": "14:00"
-        },
-        {
-          "nome": "Autograph Session",
-          "data": "27/06/2026",
-          "horario": "14:30"
-        },
-        {
-          "nome": "Grid Access Open to Properly Credentialed Guests (Until End of Anthem)",
-          "data": "27/06/2026",
-          "horario": "17:45"
-        },
-        {
-          "nome": "Driver Introductions",
-          "data": "27/06/2026",
-          "horario": "17:55"
         },
         {
           "nome": "Corrida",
@@ -1252,38 +472,13 @@
       "nomeEvento": "Cuervo 300",
       "circuito": "Chicagoland Speedway",
       "pais": "Estados Unidos",
-      "inicio": "02/07/2026",
+      "inicio": "03/07/2026",
       "fim": "04/07/2026",
       "sessoes": [
-        {
-          "nome": "Driver / Crew Chief Meeting",
-          "data": "02/07/2026",
-          "horario": "19:00"
-        },
-        {
-          "nome": "Haulers Enter",
-          "data": "03/07/2026",
-          "horario": "12:00"
-        },
-        {
-          "nome": "Team Access for Equipment Set Up Permitted",
-          "data": "03/07/2026",
-          "horario": "14:00"
-        },
-        {
-          "nome": "Garage Hours",
-          "data": "03/07/2026",
-          "horario": "14:30"
-        },
         {
           "nome": "Practice",
           "data": "03/07/2026",
           "horario": "17:30"
-        },
-        {
-          "nome": "Garage Hours",
-          "data": "04/07/2026",
-          "horario": "09:30"
         },
         {
           "nome": "Qualifying (Impound)",
@@ -1294,16 +489,6 @@
           "nome": "Practice (Impound)",
           "data": "04/07/2026",
           "horario": "14:30"
-        },
-        {
-          "nome": "Grid Access Open to Properly Credentialed Guests (Until End of Anthem)",
-          "data": "04/07/2026",
-          "horario": "17:40"
-        },
-        {
-          "nome": "Driver Introductions",
-          "data": "04/07/2026",
-          "horario": "17:50"
         },
         {
           "nome": "Corrida",
@@ -1317,53 +502,13 @@
       "nomeEvento": "Focused Health 250",
       "circuito": "Atlanta Motor Speedway",
       "pais": "Estados Unidos",
-      "inicio": "09/07/2026",
+      "inicio": "11/07/2026",
       "fim": "11/07/2026",
       "sessoes": [
-        {
-          "nome": "Driver / Crew Chief Meeting",
-          "data": "09/07/2026",
-          "horario": "18:00"
-        },
-        {
-          "nome": "Haulers Enter",
-          "data": "10/07/2026",
-          "horario": "11:00"
-        },
-        {
-          "nome": "Team Access for Equipment Set Up Permitted",
-          "data": "10/07/2026",
-          "horario": "12:30"
-        },
-        {
-          "nome": "Garage Hours",
-          "data": "10/07/2026",
-          "horario": "13:00"
-        },
-        {
-          "nome": "Garage Hours",
-          "data": "11/07/2026",
-          "horario": "10:30"
-        },
         {
           "nome": "Qualifying (Impound)",
           "data": "11/07/2026",
           "horario": "12:00"
-        },
-        {
-          "nome": "Autograph Session",
-          "data": "11/07/2026",
-          "horario": "14:00"
-        },
-        {
-          "nome": "Grid Access Open to Properly Credentialed Guests (Until End of Anthem)",
-          "data": "11/07/2026",
-          "horario": "19:25"
-        },
-        {
-          "nome": "Driver Introductions",
-          "data": "11/07/2026",
-          "horario": "19:35"
         },
         {
           "nome": "Corrida",
@@ -1377,58 +522,18 @@
       "nomeEvento": "Pennzoil 250 presented by Take 5 Oil Change",
       "circuito": "Indianapolis Motor Speedway",
       "pais": "Estados Unidos",
-      "inicio": "23/07/2026",
+      "inicio": "24/07/2026",
       "fim": "25/07/2026",
       "sessoes": [
-        {
-          "nome": "Driver / Crew Chief Meeting",
-          "data": "23/07/2026",
-          "horario": "18:00"
-        },
-        {
-          "nome": "Haulers Enter",
-          "data": "23/07/2026",
-          "horario": "21:00"
-        },
-        {
-          "nome": "Team Access for Equipment Set Up Permitted",
-          "data": "24/07/2026",
-          "horario": "10:00"
-        },
-        {
-          "nome": "Garage Hours",
-          "data": "24/07/2026",
-          "horario": "11:00"
-        },
         {
           "nome": "Practice",
           "data": "24/07/2026",
           "horario": "13:00"
         },
         {
-          "nome": "Garage Hours",
-          "data": "25/07/2026",
-          "horario": "08:00"
-        },
-        {
           "nome": "Qualifying (Impound)",
           "data": "25/07/2026",
           "horario": "13:00"
-        },
-        {
-          "nome": "BRICK WALK (ALL DRIVERS)",
-          "data": "25/07/2026",
-          "horario": "16:05"
-        },
-        {
-          "nome": "Grid Access Open to Properly Credentialed Guests (Until End of Anthem)",
-          "data": "25/07/2026",
-          "horario": "16:15"
-        },
-        {
-          "nome": "Driver Introductions",
-          "data": "25/07/2026",
-          "horario": "16:25"
         },
         {
           "nome": "Corrida",
@@ -1442,34 +547,9 @@
       "nomeEvento": "HyVee Perks 250",
       "circuito": "Iowa Speedway",
       "pais": "Estados Unidos",
-      "inicio": "06/08/2026",
+      "inicio": "08/08/2026",
       "fim": "08/08/2026",
       "sessoes": [
-        {
-          "nome": "Driver / Crew Chief Meeting",
-          "data": "06/08/2026",
-          "horario": "19:00"
-        },
-        {
-          "nome": "Haulers Enter",
-          "data": "07/08/2026",
-          "horario": "12:00"
-        },
-        {
-          "nome": "Team Access for Equipment Set Up Permitted",
-          "data": "07/08/2026",
-          "horario": "14:30"
-        },
-        {
-          "nome": "Garage Hours",
-          "data": "07/08/2026",
-          "horario": "15:00"
-        },
-        {
-          "nome": "Garage Hours",
-          "data": "08/08/2026",
-          "horario": "11:00"
-        },
         {
           "nome": "Practice",
           "data": "08/08/2026",
@@ -1479,16 +559,6 @@
           "nome": "Qualifying",
           "data": "08/08/2026",
           "horario": "13:35"
-        },
-        {
-          "nome": "Grid Access Open to Properly Credentialed Guests (Until End of Anthem)",
-          "data": "08/08/2026",
-          "horario": "17:20"
-        },
-        {
-          "nome": "Driver Introductions",
-          "data": "08/08/2026",
-          "horario": "17:25"
         },
         {
           "nome": "Corrida",
@@ -1502,48 +572,13 @@
       "nomeEvento": "Winn-Dixie 250 Powered by Coca-Cola",
       "circuito": "Daytona International Speedway",
       "pais": "Estados Unidos",
-      "inicio": "27/08/2026",
+      "inicio": "28/08/2026",
       "fim": "28/08/2026",
       "sessoes": [
-        {
-          "nome": "Haulers Enter",
-          "data": "27/08/2026",
-          "horario": "11:00"
-        },
-        {
-          "nome": "Team Access for Equipment Set Up Permitted",
-          "data": "27/08/2026",
-          "horario": "12:30"
-        },
-        {
-          "nome": "Garage Hours",
-          "data": "27/08/2026",
-          "horario": "13:00"
-        },
-        {
-          "nome": "Driver / Crew Chief Meeting",
-          "data": "27/08/2026",
-          "horario": "18:00"
-        },
-        {
-          "nome": "Garage Hours",
-          "data": "28/08/2026",
-          "horario": "13:00"
-        },
         {
           "nome": "Qualifying (Impound)",
           "data": "28/08/2026",
           "horario": "16:00"
-        },
-        {
-          "nome": "Grid Access Open to Properly Credentialed Guests (Until End of Anthem)",
-          "data": "28/08/2026",
-          "horario": "19:45"
-        },
-        {
-          "nome": "Driver Introductions",
-          "data": "28/08/2026",
-          "horario": "19:50"
         },
         {
           "nome": "Corrida",
@@ -1557,34 +592,9 @@
       "nomeEvento": "Fleetio 200",
       "circuito": "Darlington Raceway",
       "pais": "Estados Unidos",
-      "inicio": "04/09/2026",
+      "inicio": "05/09/2026",
       "fim": "05/09/2026",
       "sessoes": [
-        {
-          "nome": "Haulers Enter",
-          "data": "04/09/2026",
-          "horario": "10:00"
-        },
-        {
-          "nome": "Team Access for Equipment Set Up Permitted",
-          "data": "04/09/2026",
-          "horario": "11:30"
-        },
-        {
-          "nome": "Garage Hours",
-          "data": "04/09/2026",
-          "horario": "12:00"
-        },
-        {
-          "nome": "Driver / Crew Chief Meeting",
-          "data": "04/09/2026",
-          "horario": "18:00"
-        },
-        {
-          "nome": "Garage Hours",
-          "data": "05/09/2026",
-          "horario": "13:00"
-        },
         {
           "nome": "Practice",
           "data": "05/09/2026",
@@ -1594,21 +604,6 @@
           "nome": "Qualifying (Impound)",
           "data": "05/09/2026",
           "horario": "15:35"
-        },
-        {
-          "nome": "Move Vehicles to Pit Road",
-          "data": "05/09/2026",
-          "horario": "19:40"
-        },
-        {
-          "nome": "Grid Access Open to Properly Credentialed Guests (Until End of Anthem)",
-          "data": "05/09/2026",
-          "horario": "19:55"
-        },
-        {
-          "nome": "Driver Introductions",
-          "data": "05/09/2026",
-          "horario": "20:00"
         },
         {
           "nome": "Corrida",
@@ -1622,39 +617,9 @@
       "nomeEvento": "Nu Way 225 Powered by Bobcat and Sauced by Blues Hog",
       "circuito": "World Wide Technology Raceway",
       "pais": "Estados Unidos",
-      "inicio": "11/09/2026",
+      "inicio": "12/09/2026",
       "fim": "12/09/2026",
       "sessoes": [
-        {
-          "nome": "Haulers Enter",
-          "data": "11/09/2026",
-          "horario": "13:00"
-        },
-        {
-          "nome": "Team Access for Equipment Set Up Permitted",
-          "data": "11/09/2026",
-          "horario": "14:30"
-        },
-        {
-          "nome": "Garage Hours",
-          "data": "11/09/2026",
-          "horario": "15:00"
-        },
-        {
-          "nome": "Driver / Crew Chief Meeting",
-          "data": "11/09/2026",
-          "horario": "19:00"
-        },
-        {
-          "nome": "Garage Hours",
-          "data": "12/09/2026",
-          "horario": "12:30"
-        },
-        {
-          "nome": "Autograph Session",
-          "data": "12/09/2026",
-          "horario": "12:30"
-        },
         {
           "nome": "Practice",
           "data": "12/09/2026",
@@ -1664,16 +629,6 @@
           "nome": "Qualifying (Impound)",
           "data": "12/09/2026",
           "horario": "15:05"
-        },
-        {
-          "nome": "Grid Access Open to Properly Credentialed Guests (Until End of Anthem)",
-          "data": "12/09/2026",
-          "horario": "19:50"
-        },
-        {
-          "nome": "Driver Introductions",
-          "data": "12/09/2026",
-          "horario": "20:00"
         },
         {
           "nome": "Corrida",
@@ -1687,29 +642,9 @@
       "nomeEvento": "Food City 300",
       "circuito": "Bristol Motor Speedway",
       "pais": "Estados Unidos",
-      "inicio": "16/09/2026",
+      "inicio": "18/09/2026",
       "fim": "18/09/2026",
       "sessoes": [
-        {
-          "nome": "Driver / Crew Chief Meeting",
-          "data": "16/09/2026",
-          "horario": "18:00"
-        },
-        {
-          "nome": "Haulers Enter",
-          "data": "18/09/2026",
-          "horario": "08:00"
-        },
-        {
-          "nome": "Team Access for Equipment Set Up Permitted",
-          "data": "18/09/2026",
-          "horario": "09:30"
-        },
-        {
-          "nome": "Garage Hours",
-          "data": "18/09/2026",
-          "horario": "10:00"
-        },
         {
           "nome": "Practice",
           "data": "18/09/2026",
@@ -1719,16 +654,6 @@
           "nome": "Qualifying (Impound)",
           "data": "18/09/2026",
           "horario": "16:05"
-        },
-        {
-          "nome": "Grid Access Open to Properly Credentialed Guests (Until End of Anthem)",
-          "data": "18/09/2026",
-          "horario": "19:50"
-        },
-        {
-          "nome": "Driver Introductions",
-          "data": "18/09/2026",
-          "horario": "20:00"
         },
         {
           "nome": "Corrida",
@@ -1742,39 +667,9 @@
       "nomeEvento": "Focused Health 302",
       "circuito": "Las Vegas Motor Speedway",
       "pais": "Estados Unidos",
-      "inicio": "02/10/2026",
+      "inicio": "03/10/2026",
       "fim": "03/10/2026",
       "sessoes": [
-        {
-          "nome": "Haulers Enter",
-          "data": "02/10/2026",
-          "horario": "16:00"
-        },
-        {
-          "nome": "Team Access for Equipment Set Up Permitted",
-          "data": "02/10/2026",
-          "horario": "17:30"
-        },
-        {
-          "nome": "Garage Hours",
-          "data": "02/10/2026",
-          "horario": "18:00"
-        },
-        {
-          "nome": "Driver / Crew Chief Meeting",
-          "data": "02/10/2026",
-          "horario": "21:00"
-        },
-        {
-          "nome": "Team Access To Haulers Permitted",
-          "data": "03/10/2026",
-          "horario": "12:00"
-        },
-        {
-          "nome": "Garage Hours",
-          "data": "03/10/2026",
-          "horario": "13:30"
-        },
         {
           "nome": "Practice",
           "data": "03/10/2026",
@@ -1784,21 +679,6 @@
           "nome": "Qualifying (Impound)",
           "data": "03/10/2026",
           "horario": "16:05"
-        },
-        {
-          "nome": "Autograph Session",
-          "data": "03/10/2026",
-          "horario": "17:45"
-        },
-        {
-          "nome": "Grid Access Open to Properly Credentialed Guests (Until End of Anthem)",
-          "data": "03/10/2026",
-          "horario": "19:55"
-        },
-        {
-          "nome": "Driver Introductions",
-          "data": "03/10/2026",
-          "horario": "20:05"
         },
         {
           "nome": "Corrida",
@@ -1812,34 +692,9 @@
       "nomeEvento": "Blue Cross NC 300",
       "circuito": "Charlotte Motor Speedway",
       "pais": "Estados Unidos",
-      "inicio": "08/10/2026",
+      "inicio": "10/10/2026",
       "fim": "11/10/2026",
       "sessoes": [
-        {
-          "nome": "Driver / Crew Chief Meeting",
-          "data": "08/10/2026",
-          "horario": "18:00"
-        },
-        {
-          "nome": "Haulers Enter",
-          "data": "09/10/2026",
-          "horario": "09:30"
-        },
-        {
-          "nome": "Team Access for Equipment Set Up Permitted",
-          "data": "09/10/2026",
-          "horario": "11:00"
-        },
-        {
-          "nome": "Garage Hours",
-          "data": "09/10/2026",
-          "horario": "11:30"
-        },
-        {
-          "nome": "Garage Hours",
-          "data": "10/10/2026",
-          "horario": "08:00"
-        },
         {
           "nome": "Practice (Impound)",
           "data": "10/10/2026",
@@ -1849,26 +704,6 @@
           "nome": "Qualifying (Impound)",
           "data": "10/10/2026",
           "horario": "10:35"
-        },
-        {
-          "nome": "Team Access To Haulers Permitted",
-          "data": "11/10/2026",
-          "horario": "13:00"
-        },
-        {
-          "nome": "Garage Hours",
-          "data": "11/10/2026",
-          "horario": "17:00"
-        },
-        {
-          "nome": "Grid Access Open to Properly Credentialed Guests (Until End of Anthem)",
-          "data": "11/10/2026",
-          "horario": "20:20"
-        },
-        {
-          "nome": "Driver Introductions",
-          "data": "11/10/2026",
-          "horario": "20:25"
         },
         {
           "nome": "Corrida",
@@ -1882,34 +717,9 @@
       "nomeEvento": "Timberland PRO 200",
       "circuito": "Phoenix Raceway",
       "pais": "Estados Unidos",
-      "inicio": "15/10/2026",
+      "inicio": "17/10/2026",
       "fim": "17/10/2026",
       "sessoes": [
-        {
-          "nome": "Driver / Crew Chief Meeting",
-          "data": "15/10/2026",
-          "horario": "21:00"
-        },
-        {
-          "nome": "Haulers Enter",
-          "data": "16/10/2026",
-          "horario": "13:30"
-        },
-        {
-          "nome": "Team Access for Equipment Set Up Permitted",
-          "data": "16/10/2026",
-          "horario": "17:00"
-        },
-        {
-          "nome": "Garage Hours",
-          "data": "16/10/2026",
-          "horario": "17:30"
-        },
-        {
-          "nome": "Garage Hours",
-          "data": "17/10/2026",
-          "horario": "13:30"
-        },
         {
           "nome": "Practice",
           "data": "17/10/2026",
@@ -1919,26 +729,6 @@
           "nome": "Qualifying (Impound)",
           "data": "17/10/2026",
           "horario": "16:05"
-        },
-        {
-          "nome": "Autograph Session",
-          "data": "17/10/2026",
-          "horario": "17:30"
-        },
-        {
-          "nome": "Move Vehicles to Pit Road",
-          "data": "17/10/2026",
-          "horario": "19:30"
-        },
-        {
-          "nome": "Grid Access Open to Properly Credentialed Guests (Until End of Anthem)",
-          "data": "17/10/2026",
-          "horario": "19:45"
-        },
-        {
-          "nome": "Driver Introductions",
-          "data": "17/10/2026",
-          "horario": "19:55"
         },
         {
           "nome": "Corrida",
@@ -1952,48 +742,13 @@
       "nomeEvento": "The Progress Group 250",
       "circuito": "Talladega Superspeedway",
       "pais": "Estados Unidos",
-      "inicio": "22/10/2026",
+      "inicio": "24/10/2026",
       "fim": "24/10/2026",
       "sessoes": [
-        {
-          "nome": "Driver / Crew Chief Meeting",
-          "data": "22/10/2026",
-          "horario": "19:00"
-        },
-        {
-          "nome": "Haulers Enter",
-          "data": "23/10/2026",
-          "horario": "09:00"
-        },
-        {
-          "nome": "Team Access for Equipment Set Up Permitted",
-          "data": "23/10/2026",
-          "horario": "10:00"
-        },
-        {
-          "nome": "Garage Hours",
-          "data": "23/10/2026",
-          "horario": "10:30"
-        },
-        {
-          "nome": "Garage Hours",
-          "data": "24/10/2026",
-          "horario": "09:30"
-        },
         {
           "nome": "Qualifying (Impound)",
           "data": "24/10/2026",
           "horario": "12:00"
-        },
-        {
-          "nome": "Grid Access Open to Properly Credentialed Guests (Until End of Anthem)",
-          "data": "24/10/2026",
-          "horario": "15:50"
-        },
-        {
-          "nome": "Driver Introductions",
-          "data": "24/10/2026",
-          "horario": "16:05"
         },
         {
           "nome": "Corrida",
@@ -2007,34 +762,9 @@
       "nomeEvento": "National Debt Relief 250",
       "circuito": "Martinsville Speedway",
       "pais": "Estados Unidos",
-      "inicio": "29/10/2026",
+      "inicio": "30/10/2026",
       "fim": "31/10/2026",
       "sessoes": [
-        {
-          "nome": "Driver / Crew Chief Meeting",
-          "data": "29/10/2026",
-          "horario": "18:00"
-        },
-        {
-          "nome": "Haulers Enter",
-          "data": "30/10/2026",
-          "horario": "09:30"
-        },
-        {
-          "nome": "Team Access for Equipment Set Up Permitted",
-          "data": "30/10/2026",
-          "horario": "10:00"
-        },
-        {
-          "nome": "Garage Hours",
-          "data": "30/10/2026",
-          "horario": "11:00"
-        },
-        {
-          "nome": "Haulers Exit",
-          "data": "30/10/2026",
-          "horario": "11:30"
-        },
         {
           "nome": "Practice",
           "data": "30/10/2026",
@@ -2046,34 +776,9 @@
           "horario": "17:05"
         },
         {
-          "nome": "Garage Hours",
-          "data": "31/10/2026",
-          "horario": "12:30"
-        },
-        {
-          "nome": "Move Vehicles to Pit Road",
-          "data": "31/10/2026",
-          "horario": "12:30"
-        },
-        {
-          "nome": "Grid Access Open to Properly Credentialed Guests (Until End of Anthem)",
-          "data": "31/10/2026",
-          "horario": "16:40"
-        },
-        {
-          "nome": "Driver Introductions",
-          "data": "31/10/2026",
-          "horario": "16:45"
-        },
-        {
           "nome": "Corrida",
           "data": "31/10/2026",
           "horario": "17:00"
-        },
-        {
-          "nome": "Haulers Enter",
-          "data": "31/10/2026",
-          "horario": "20:00"
         }
       ]
     },
@@ -2082,58 +787,18 @@
       "nomeEvento": "NASCAR O'Reilly Auto Parts Series Championship Race",
       "circuito": "Homestead-Miami Speedway",
       "pais": "Estados Unidos",
-      "inicio": "04/11/2026",
+      "inicio": "06/11/2026",
       "fim": "07/11/2026",
       "sessoes": [
-        {
-          "nome": "Driver / Crew Chief Meeting",
-          "data": "04/11/2026",
-          "horario": "19:00"
-        },
-        {
-          "nome": "Haulers Enter",
-          "data": "06/11/2026",
-          "horario": "10:00"
-        },
-        {
-          "nome": "Team Access for Equipment Set Up Permitted",
-          "data": "06/11/2026",
-          "horario": "14:30"
-        },
-        {
-          "nome": "Garage Hours",
-          "data": "06/11/2026",
-          "horario": "15:00"
-        },
         {
           "nome": "Practice",
           "data": "06/11/2026",
           "horario": "18:00"
         },
         {
-          "nome": "Garage Hours",
-          "data": "07/11/2026",
-          "horario": "10:00"
-        },
-        {
           "nome": "Qualifying (Impound)",
           "data": "07/11/2026",
           "horario": "15:00"
-        },
-        {
-          "nome": "Drivers Report For Pre-Race",
-          "data": "07/11/2026",
-          "horario": "18:10"
-        },
-        {
-          "nome": "Grid Access Open to Properly Credentialed Guests (Until End of Anthem)",
-          "data": "07/11/2026",
-          "horario": "18:15"
-        },
-        {
-          "nome": "Driver Introductions",
-          "data": "07/11/2026",
-          "horario": "18:25"
         },
         {
           "nome": "Corrida",
