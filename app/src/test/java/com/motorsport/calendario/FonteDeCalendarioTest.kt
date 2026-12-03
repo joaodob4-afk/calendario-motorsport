@@ -103,6 +103,22 @@ class FonteDeCalendarioTest {
     }
 
     @Test
+    fun cacheInvalidoNaoPodeUsarValidadoresHttp() {
+        val fonte = fonte()
+        val arquivo = File(context.filesDir, arquivoCache)
+        arquivo.writeText(json(2026, 3), Charsets.UTF_8)
+        assertTrue(fonte.cachePodeSerRevalidado(context))
+
+        arquivo.writeText("""{"temporada": 2026, "etapas": []}""", Charsets.UTF_8)
+        assertFalse(fonte.cachePodeSerRevalidado(context))
+    }
+
+    @Test
+    fun cacheAusenteNaoPodeUsarValidadoresHttp() {
+        assertFalse(fonte().cachePodeSerRevalidado(context))
+    }
+
+    @Test
     fun conteudoInvalidoNaoCriaArquivoDeCache() {
         assertFalse(fonte().gravarCache(context, "lixo"))
         assertFalse(File(context.filesDir, arquivoCache).exists())
