@@ -387,7 +387,7 @@ fun etapasOmitidasNaMesmaTemporadaContinuamNoCache() {
 }
 
 @Test
-fun refleteHorariosPublicadosNasDuasCorridasDeMilwaukee() {
+fun preservaHorariosAnterioresNasDuasCorridasDeMilwaukee() {
     val context = RuntimeEnvironment.getApplication()
     val (arquivoCache, arquivoBackup) = prepararArquivos(context)
 
@@ -405,12 +405,12 @@ fun refleteHorariosPublicadosNasDuasCorridasDeMilwaukee() {
         val eventos = IndyCarCalendarJson.carregar(context)
         assertEquals(2, eventos.size)
         assertEquals(
-            "A confirmar",
+            "19:00",
             eventos.first { it.nome == "Snap-on Makers and Fixers 250" }
                 .sessoes.first { it.nome == "Corrida 1" }.horario
         )
         assertEquals(
-            "A confirmar",
+            "14:00",
             eventos.first { it.nome == "Snap-on Milwaukee Mile 250" }
                 .sessoes.first { it.nome == "Corrida 2" }.horario
         )
