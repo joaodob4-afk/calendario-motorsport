@@ -543,11 +543,11 @@ class AtualizarNascarTest(unittest.TestCase):
             [(s["nome"], s["horario"]) for s in sessoes if s["nome"] == "Practice"],
             [("Practice", "17:30")],
         )
-        self.assertIn(
-            ("Garage Hours", "17:00"),
-            [(s["nome"], s["horario"]) for s in sessoes],
+        self.assertNotIn(
+            "Garage Hours",
+            [s["nome"] for s in sessoes],
         )
-        self.assertEqual(len(sessoes), 4)
+        self.assertEqual(len(sessoes), 3)
 
     def test_falha_na_agenda_preserva_sessoes_sem_horario_e_nao_quebra_ordenacao(self):
         dados = {
@@ -580,12 +580,10 @@ class AtualizarNascarTest(unittest.TestCase):
         sessoes = dados["etapas"][0]["sessoes"]
         self.assertEqual(
             [item["nome"] for item in sessoes],
-            ["Practice", "Corrida", "Garage Hours", "Driver Meeting"],
+            ["Practice", "Corrida"],
         )
-        self.assertEqual(
-            [item["horario"] for item in sessoes[-2:]],
-            ["A confirmar", ""],
-        )
+        self.assertNotIn("Garage Hours", [item["nome"] for item in sessoes])
+        self.assertNotIn("Driver Meeting", [item["nome"] for item in sessoes])
 
 
 if __name__ == "__main__":
