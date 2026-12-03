@@ -103,11 +103,20 @@ internal object ColetorDeSessoes {
                     }
                 }
             } +
-            seguro("Moto", ClasseMoto.values().map { it.rotulo }.toSet()) {
-                ClasseMoto.values().flatMap { classe ->
+            ClasseMoto.values().flatMap { classe ->
+                seguro("Moto ${classe.rotulo}", setOf(classe.rotulo)) {
                     MotoCalendarJson.carregar(context, classe).flatMap { evento ->
                         evento.sessoes.mapNotNull {
-                            sessao(classe.rotulo, evento.circuito, it.nome, it.data, it.horario, evento.nome.ifBlank { NomesDeEventos.nome(classe.rotulo, evento.circuito).orEmpty() })
+                            sessao(
+                                classe.rotulo,
+                                evento.circuito,
+                                it.nome,
+                                it.data,
+                                it.horario,
+                                evento.nome.ifBlank {
+                                    NomesDeEventos.nome(classe.rotulo, evento.circuito).orEmpty()
+                                }
+                            )
                         }
                     }
                 }
