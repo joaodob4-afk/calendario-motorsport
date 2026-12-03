@@ -843,6 +843,18 @@ object F1CalendarApi {
                     !texto.equals("TBA", ignoreCase = true)
             }
 
+            fun campoConhecido(objeto: JSONObject, campo: String): Boolean {
+                val valor = objeto.optString(campo, "")
+                if (!conhecido(valor)) return false
+                return when (campo) {
+                    "date" -> runCatching { LocalDate.parse(valor) }.isSuccess
+                    "time" -> runCatching {
+                        OffsetDateTime.parse("2000-01-01T$valor")
+                    }.isSuccess
+                    else -> true
+                }
+            }
+
             fun circuitoId(corrida: JSONObject): String =
                 corrida.optJSONObject("Circuit")?.optString("circuitId", "")?.trim().orEmpty()
 
@@ -861,8 +873,7 @@ object F1CalendarApi {
                 val antiga = antigasPorCircuito[id] ?: continue
 
                 for (campo in listOf("date", "time")) {
-                    if (!conhecido(nova.optString(campo, "")) &&
-                        conhecido(antiga.optString(campo, ""))
+                    if (!campoConhecido(nova, campo) && campoConhecido(antiga, campo)
                     ) {
                         nova.put(campo, antiga.optString(campo))
                         nova.put(
@@ -883,8 +894,7 @@ object F1CalendarApi {
                     }
 
                     for (campo in listOf("date", "time")) {
-                        if (!conhecido(sessaoNova.optString(campo, "")) &&
-                            conhecido(sessaoAntiga.optString(campo, ""))
+                        if (!campoConhecido(sessaoNova, campo) && campoConhecido(sessaoAntiga, campo)
                         ) {
                             sessaoNova.put(campo, sessaoAntiga.optString(campo))
                             sessaoNova.put("provisorio", true)
@@ -901,10 +911,10 @@ object F1CalendarApi {
 
                 val copia = JSONObject(antiga.toString())
                 copia.put("provisorio", true)
-                if (conhecido(copia.optString("time", ""))) {
+                if (campoConhecido(copia, "time")) {
                     copia.put("time_provisorio", true)
                 }
-                if (conhecido(copia.optString("date", ""))) {
+                if (campoConhecido(copia, "date")) {
                     copia.put("date_provisorio", true)
                 }
                 for (nomeSessao in SESSOES) {
