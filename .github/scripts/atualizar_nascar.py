@@ -202,7 +202,9 @@ def extrair_temporada(temporada, series_id, resposta, agendas_por_corrida=None):
             })
 
         if not sessoes:
-            continue
+            raise ValueError(
+                f"{categoria}: {nome_evento} ({pista}) veio sem sessões no feed oficial"
+            )
         sessoes.sort(key=lambda s: s["_instante"])
         inicio, fim = sessoes[0]["_instante"], sessoes[-1]["_instante"]
 
@@ -333,33 +335,49 @@ def atualizar(temporada=None, saida=None, baixar=baixar_json):
     }
     respostas[3] = respostas[2]
     resultados = {}
+    atualizacoes_pendentes = []
 
     for series_id, (categoria, arquivo) in SERIES.items():
         corridas = selecionar_corridas(respostas[series_id], series_id)
         agendas_por_corrida = {}
         eventos_com_agenda_incompleta = set()
         for corrida in corridas:
-            if isinstance(corrida, dict) and (
-                agenda_tem_horarios_duplicados(corrida.get("schedule") or [])
-                or agenda_tem_sessoes_sem_horario(corrida.get("schedule") or [])
-            ):
-                try:
-                    agenda = obter_agenda_corrida(corrida, baixar)
-                except Exception as erro:  # noqa: BLE001
-                    print(
-                        f"{categoria}: mantendo os horários e sessões já publicados "
-                        f"para {corrida.get('race_name')} porque a agenda detalhada falhou ou está incompleta: {erro}"
-                    )
-                    eventos_com_agenda_incompleta.add(
-                        str(corrida.get("race_name") or "").strip()
-                    )
-                    continue
-                agenda_mesclada = mesclar_agendas(corrida.get("schedule") or [], agenda)
-                agendas_por_corrida[corrida.get("race_id")] = agenda_mesclada
-                if agenda_tem_sessoes_sem_horario(agenda_mesclada):
-                    eventos_com_agenda_incompleta.add(
-                        str(corrida.get("race_name") or "").strip()
-                    )
+            if not isinstance(corrida, dict):
+                continue
+            agenda_basica = corrida.get("schedule") or []
+            agenda_vazia = not agenda_basica
+            precisa_agenda_detalhada = (
+                agenda_vazia
+                or agenda_tem_horarios_duplicados(agenda_basica)
+                or agenda_tem_sessoes_sem_horario(agenda_basica)
+            )
+            if not precisa_agenda_detalhada:
+                continue
+
+            try:
+                agenda = obter_agenda_corrida(corrida, baixar)
+            except Exception as erro:  # noqa: BLE001
+                if agenda_vazia:
+                    # Sem agenda básica e sem a agenda detalhada, não há base
+                    # segura para descartar esta prova ou publicar um calendário parcial.
+                    raise ValueError(
+                        f"{categoria}: agenda ausente para {corrida.get('race_name')}; "
+                        "atualização cancelada para preservar o calendário anterior"
+                    ) from erro
+                print(
+                    f"{categoria}: mantendo os horários e sessões já publicados "
+                    f"para {corrida.get('race_name')} porque a agenda detalhada falhou ou está incompleta: {erro}"
+                )
+                eventos_com_agenda_incompleta.add(
+                    str(corrida.get("race_name") or "").strip()
+                )
+                continue
+            agenda_mesclada = mesclar_agendas(agenda_basica, agenda)
+            agendas_por_corrida[corrida.get("race_id")] = agenda_mesclada
+            if agenda_tem_sessoes_sem_horario(agenda_mesclada):
+                eventos_com_agenda_incompleta.add(
+                    str(corrida.get("race_name") or "").strip()
+                )
 
         dados = extrair_temporada(
             temporada, series_id, respostas[series_id], agendas_por_corrida
@@ -376,11 +394,14 @@ def atualizar(temporada=None, saida=None, baixar=baixar_json):
             )
         preservadas = preservar_sessoes_temporada_anterior(dados, existente)
         print(f"{categoria}: sessões provisórias recuperadas: {preservadas}")
-        gravou = gravar_se_mudou(caminho, dados)
-        resultados[categoria] = {
-            "etapas": len(dados["etapas"]),
-            "alterado": gravou,
-        }
+        atualizacoes_pendentes.append((caminho, dados))
+        resultados[categoria] = {"etapas": len(dados["etapas"])}
+
+    # Só publica depois que as três séries foram montadas e validadas. Assim,
+    # uma resposta parcial de Truck/Xfinity não deixa Cup atualizada isoladamente.
+    for caminho, dados in atualizacoes_pendentes:
+        resultados[dados["categoria"]]["alterado"] = gravar_se_mudou(caminho, dados)
+
     return resultados
 
 
