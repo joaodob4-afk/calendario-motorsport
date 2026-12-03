@@ -89,6 +89,46 @@ class OrdemPorPrimeiraSessaoTest {
     }
 
     @Test
+    fun doubleheaderDaIndyCarAssociaSessaoAoEventoCorreto() {
+        val primeira = MainActivity.Etapa(
+            categoria = "IndyCar",
+            pais = "Estados Unidos",
+            circuito = "Milwaukee Mile",
+            data = "",
+            dataInicio = "2027-08-28",
+            dataFim = "2027-08-28",
+            nomeEvento = "Milwaukee Mile - Race 1"
+        )
+        val segunda = MainActivity.Etapa(
+            categoria = "IndyCar",
+            pais = "Estados Unidos",
+            circuito = "Milwaukee Mile",
+            data = "",
+            dataInicio = "2027-08-29",
+            dataFim = "2027-08-29",
+            nomeEvento = "Milwaukee Mile - Race 2"
+        )
+        val corrida1 = SessaoParaAviso(
+            "IndyCar", "West Allis, Wisconsin", "Corrida",
+            ZonedDateTime.of(2027, 8, 28, 15, 0, 0, 0, saoPaulo),
+            "Milwaukee Mile - Race 1"
+        )
+        val corrida2 = SessaoParaAviso(
+            "IndyCar", "West Allis, Wisconsin", "Corrida",
+            ZonedDateTime.of(2027, 8, 29, 15, 0, 0, 0, saoPaulo),
+            "Milwaukee Mile - Race 2"
+        )
+
+        val primeiras = RegrasDeFiltro.primeirasSessoes(
+            listOf(primeira, segunda),
+            listOf(corrida1, corrida2)
+        )
+
+        assertEquals(corrida1.inicio.toInstant(), primeiras[primeira])
+        assertEquals(corrida2.inicio.toInstant(), primeiras[segunda])
+    }
+
+    @Test
     fun categoriaComAcentoEMaiusculaCasaComASessao() {
         val formulaE = etapa("Fórmula E", "Londres", "2026-10-24", "2026-10-25")
         val sessoes = listOf(sessao("formula e", 24, 6))
