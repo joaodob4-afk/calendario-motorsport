@@ -306,7 +306,7 @@ fun sessaoOmitidaNaMesmaTemporadaContinuaNoCache() {
 }
 
 @Test
-fun refleteHorarioAtualQuandoFonteRetornaAConfirmar() {
+fun horarioPendenteNaoApagaHorarioAnterior() {
     val context = RuntimeEnvironment.getApplication()
     val (arquivoCache, arquivoBackup) = prepararArquivos(context)
 
