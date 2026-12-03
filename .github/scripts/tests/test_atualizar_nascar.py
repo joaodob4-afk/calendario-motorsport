@@ -311,6 +311,33 @@ class AtualizarNascarTest(unittest.TestCase):
                 }],
             })
 
+    def test_validacao_aceita_duels_como_corridas_classificatorias(self):
+        import atualizar_nascar
+        atualizar_nascar.validar_sessoes_de_corrida({
+            "categoria": "NASCAR Cup Series",
+            "etapas": [{
+                "nomeEvento": "America 250 Florida Duel at DAYTONA",
+                "sessoes": [
+                    {"nome": "Qualifying Race 1", "data": "12/02/2026", "horario": "21:00"},
+                    {"nome": "Qualifying Race 2", "data": "12/02/2026", "horario": "22:45"},
+                ],
+            }],
+        })
+
+    def test_classificacao_comum_nao_substitui_uma_corrida(self):
+        import atualizar_nascar
+        with self.assertRaisesRegex(ValueError, "sem sessão de corrida"):
+            atualizar_nascar.validar_sessoes_de_corrida({
+                "categoria": "NASCAR Cup Series",
+                "etapas": [{
+                    "nomeEvento": "Etapa incompleta",
+                    "sessoes": [
+                        {"nome": "Practice", "data": "15/02/2026", "horario": "12:00"},
+                        {"nome": "Qualifying", "data": "15/02/2026", "horario": "13:00"},
+                    ],
+                }],
+            })
+
     def test_agenda_detalhada_corrige_horarios_repetidos_do_feed_resumido(self):
         cup = [corrida("Cracker Barrel 400", "Nashville Superspeedway", [
             sessao("Practice", 1, "2026-05-30T21:40:00Z"),
