@@ -145,7 +145,11 @@ object F1CalendarApi {
             val texto = {
                 app.assets.open(ASSET_CALENDARIO).bufferedReader(Charsets.UTF_8).use { it.readText() }
             }
-            if (cache.isFile) {
+            if (!cache.isFile) {
+                // Validadores antigos não podem representar um cache que já não existe.
+                app.getSharedPreferences("f1_revalidacao_http", Context.MODE_PRIVATE)
+                    .edit().clear().apply()
+            } else {
                 val cacheAtual = cache.readText(Charsets.UTF_8)
                 if (!cachePodeSerRevalidado(cacheAtual)) {
                     // Um ETag não pode validar um arquivo local corrompido.
