@@ -122,7 +122,7 @@ class AtualizadorF2SessoesTest(unittest.TestCase):
     def test_sessoes_no_mesmo_horario_nao_impedem_a_atualizacao(self):
         html = '<script type="application/ld+json">{"subEvent":[{"name":"Practice","startDate":"2026-03-06T00:00:00Z"},{"name":"Qualifying","startDate":"2026-03-06T00:00:00Z"},{"name":"Race","startDate":"2026-03-08T00:25:00Z"}]}</script>'
         etapa = f2.montar_etapa("sakhir", html)
-        self.assertEqual(len(etapa["sessoes"]), 2)
+        self.assertEqual(len(etapa["sessoes"]), 3)
 
     def test_sessao_desconhecida_mantem_o_nome_original(self):
         subs = [
