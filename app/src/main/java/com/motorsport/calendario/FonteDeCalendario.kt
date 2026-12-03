@@ -492,7 +492,7 @@ internal object MescladorDeCalendarioJson {
             // Rodadas FE podem ser renumeradas quando a fonte acrescenta/remove uma rodada.
             // Mantém os números atuais da fonte e tira apenas o sufixo de uma sessão antiga
             // que colidiria com uma rodada atual; a sessão continua visível como provisória.
-            val regexRodada = Regex("""\\bRodada\\s+(\\d+)\\b""", RegexOption.IGNORE_CASE)
+            val regexRodada = Regex("""\bRodada\s+(\d+)\b""", RegexOption.IGNORE_CASE)
             val rodadasAtuais = mutableSetOf<Int>()
             val sessoesProvisorias = mutableListOf<JSONObject>()
             for (i in 0 until etapasNovas.length()) {
@@ -514,7 +514,7 @@ internal object MescladorDeCalendarioJson {
                 if (!rodadasAtuais.add(numero)) {
                     sessao.put(
                         "nome",
-                        nome.replace(Regex("""\\s*\\(Rodada\\s+\\d+\\)""", RegexOption.IGNORE_CASE), "")
+                        nome.replace(Regex("""\s*\(Rodada\s+\d+\)""", RegexOption.IGNORE_CASE), "")
                     )
                 }
             }
