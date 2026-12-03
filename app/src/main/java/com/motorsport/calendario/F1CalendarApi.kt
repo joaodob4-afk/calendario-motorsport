@@ -634,7 +634,7 @@ object F1CalendarApi {
      * Converte o endpoint alpha (data.events[].schedule[]) para o formato
      * Ergast já consumido pelas telas de calendário e detalhes.
      */
-    private fun normalizarProgramacaoDetalhada(texto: String): String? {
+    internal fun normalizarProgramacaoDetalhada(texto: String): String? {
         return try {
             val raiz = JSONObject(texto).getJSONObject("data")
             val eventos = raiz.getJSONArray("events")
