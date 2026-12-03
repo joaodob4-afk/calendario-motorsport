@@ -78,10 +78,8 @@ def normalizar(resposta, ano_padrao=None):
             elif codigo in CAMPOS_DE_SESSAO:
                 sessoes[CAMPOS_DE_SESSAO[codigo]] = {"date": data, "time": hora}
 
-        if not data_corrida and agenda and isinstance(agenda[0], dict):
-            primeira = _instante(agenda[0].get("timestamp"))
-            if primeira is not None:
-                data_corrida = primeira.date().isoformat()
+        # A data da etapa deve vir explicitamente da sessão de corrida (R).
+        # Usar o primeiro treino como fallback pode deslocar a corrida para outro dia.
         if not data_corrida:
             raise ValueError(f"F1: rodada {rodada.get('number') or i + 1} sem data de corrida")
 

@@ -62,13 +62,11 @@ class NormalizarTest(unittest.TestCase):
         self.assertNotIn("SecondPractice", corrida)
         self.assertNotIn("ThirdPractice", corrida)
 
-    def test_sem_corrida_usa_primeira_sessao(self):
+    def test_sem_sessao_de_corrida_rejeita_data_do_primeiro_treino(self):
         sem_r = evento(1, "x", 15)
         sem_r["schedule"] = [sem_r["schedule"][0]]
-        corridas = f1.normalizar(resposta(sem_r))["MRData"]["RaceTable"]["Races"]
-        self.assertEqual(len(corridas), 1)
-        self.assertEqual(corridas[0]["date"], "2026-03-13")
-        self.assertNotIn("time", corridas[0])
+        with self.assertRaisesRegex(ValueError, "sem data de corrida"):
+            f1.normalizar(resposta(sem_r))
 
     def test_evento_sem_circuito_e_rejeitado(self):
         ruim = {"round": {"number": 1, "name": "x"}, "schedule": []}
