@@ -83,11 +83,12 @@ internal object AgendadorDeAvisos {
 
             val coleta = ColetorDeSessoes.coletarComResultado(app)
             if (coleta.houveFalha) {
-                // Continua agendando as categorias lidas corretamente, mas não remove alarmes
-                // anteriores: eles podem pertencer justamente a uma categoria com erro.
+                // A fila antiga será mantida somente para as categorias que falharam.
                 registrarFalha(
                     "AgendadorDeAvisos.coletaIncompleta",
-                    IllegalStateException("Falha ao ler um ou mais calendários; alarmes anteriores serão preservados")
+                    IllegalStateException(
+                        "Falha ao ler: ${coleta.categoriasComFalha.joinToString()}"
+                    )
                 )
             }
 
