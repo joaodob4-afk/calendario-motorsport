@@ -187,9 +187,8 @@ def horario_publicado(html, nome_sessao, evento_curto, momento):
         hora = datetime.strptime(valor.upper().replace(" ", ""), formato).time()
         return datetime.combine(momento.date(), hora, tzinfo=momento.tzinfo)
 
-    # Se a página já sinaliza horários pendentes, nunca usamos o horário genérico do JSON-LD.
-    if re.search(r"\b(?:TBC|TBA)\b", texto, flags=re.I):
-        return None
+    # Um TBC de outra sessão não invalida o horário desta sessão no JSON-LD.
+    # Só tratamos como pendente quando o rótulo específico foi encontrado acima.
     return momento
 
 
