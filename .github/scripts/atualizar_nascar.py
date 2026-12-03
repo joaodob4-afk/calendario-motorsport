@@ -66,6 +66,20 @@ def nome_sessao(evento, tipo):
     return nome or "Treino"
 
 
+def eh_sessao_de_pista(nome):
+    """Aceita apenas treino, classificação e corrida; exclui atividades de paddock."""
+    normalizado = " ".join(str(nome or "").strip().casefold().split())
+    return bool(re.fullmatch(
+        r"(?:practice(?:\s+\d+)?(?:\s*\(impound\))?|"
+        r"practice\s*/\s*qualifying|"
+        r"qualifying(?:\s*\(impound\))?|"
+        r"qualifying\s+race\s+\d+|race(?:\s+\d+)?|"
+        r"treino(?:\s+livre)?(?:\s+\d+)?|"
+        r"classifica(?:ção|cao)(?:\s+\d+)?|corrida(?:\s+\d+)?)",
+        normalizado,
+    ))
+
+
 def agenda_tem_horarios_duplicados(agenda):
     """Detecta sessões distintas publicadas para o mesmo instante no mesmo evento."""
     vistos = set()
@@ -187,16 +201,22 @@ def extrair_temporada(temporada, series_id, resposta, agendas_por_corrida=None):
         for item in agenda:
             if not isinstance(item, dict):
                 continue
+            nome_original = str(item.get("event_name") or "").strip()
             try:
                 tipo = int(item.get("run_type") or 0)
-                if not item.get("event_name") and tipo not in (1, 2, 3):
+                # Se a fonte informa o nome, ele precisa corresponder a uma
+                # sessão de pista. O run_type sozinho não transforma atividades
+                # como "Drivers Report For Pre-Race" em uma corrida.
+                if nome_original and not eh_sessao_de_pista(nome_original):
+                    continue
+                if not nome_original and tipo not in (1, 2, 3):
                     continue
                 instante = converter_instante(item.get("start_time_utc") or item.get("start_time"))
             except (TypeError, ValueError):
                 continue
             sessoes.append({
                 "_instante": instante,
-                "nome": nome_sessao(str(item.get("event_name") or "").strip(), tipo),
+                "nome": nome_sessao(nome_original, tipo),
                 "data": formatar_data(instante),
                 "horario": instante.strftime("%H:%M"),
             })
