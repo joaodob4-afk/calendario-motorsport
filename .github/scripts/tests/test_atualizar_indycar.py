@@ -187,14 +187,14 @@ class AtualizadorIndyCarTest(unittest.TestCase):
             2027: {"abertura": {"data": (3, 7)}},
         }
         self.assertEqual(
-            indycar.escolher_ano_cartoes(cartoes, indycar.date(2026, 12, 3)),
+            indycar.escolher_ano_cartoes(cartoes, date(2026, 12, 3)),
             2027,
         )
 
     def test_nao_pula_uma_temporada_para_ano_futuro_distante(self):
         cartoes = {2028: {"abertura": {"data": (3, 7)}}}
         with self.assertRaisesRegex(ValueError, "temporada atual ou próxima"):
-            indycar.escolher_ano_cartoes(cartoes, indycar.date(2026, 12, 3))
+            indycar.escolher_ano_cartoes(cartoes, date(2026, 12, 3))
 
     def test_aceita_qualquer_quantidade_positiva_de_etapas_da_fonte(self):
         for quantidade in (1, 2, 9, 18, 25):
