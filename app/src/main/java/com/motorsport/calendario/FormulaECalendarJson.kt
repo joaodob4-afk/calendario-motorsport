@@ -170,14 +170,16 @@ object FormulaECalendarJson {
 
                 require(nome.isNotBlank()) { "Sessão sem nome" }
 
-                // Contabiliza apenas corridas identificadas como "Rodada N".
+                // A sessão identifica a corrida mesmo quando a fonte não informa o número.
                 val numeroRodada = numeroDaRodada(nome)
-                if (numeroRodada != null) {
-                    require(numeroRodada > 0) { "Número de rodada inválido" }
-                    require(numerosRodadas.add(numeroRodada)) {
-                        "Número de rodada repetido"
-                    }
+                if (ehCorrida(nome)) {
                     corridasNestaEtapa++
+                    if (numeroRodada != null) {
+                        require(numeroRodada > 0) { "Número de rodada inválido" }
+                        require(numerosRodadas.add(numeroRodada)) {
+                            "Número de rodada repetido"
+                        }
+                    }
                 }
 
                 // Confirma que a data da sessão existe e está no
