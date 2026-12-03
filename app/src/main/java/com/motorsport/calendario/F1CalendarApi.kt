@@ -146,13 +146,20 @@ object F1CalendarApi {
                 app.assets.open(ASSET_CALENDARIO).bufferedReader(Charsets.UTF_8).use { it.readText() }
             }
             if (cache.isFile) {
-                // Cache baixado antes da última instalação do APK: o asset novo pode ser mais
-                // recente. Só substitui se a temporada do asset não for mais antiga.
-                val instalacao = app.packageManager.getPackageInfo(app.packageName, 0).lastUpdateTime
-                if (cache.lastModified() >= instalacao) return
-                val doAsset = temporadaDe(texto()) ?: return
-                val doCache = temporadaDe(cache.readText(Charsets.UTF_8))
-                if (doCache != null && doAsset < doCache) return
+                val cacheAtual = cache.readText(Charsets.UTF_8)
+                if (!cachePodeSerRevalidado(cacheAtual)) {
+                    // Um ETag não pode validar um arquivo local corrompido.
+                    app.getSharedPreferences("f1_revalidacao_http", Context.MODE_PRIVATE)
+                        .edit().clear().apply()
+                } else {
+                    // Cache baixado antes da última instalação do APK: o asset novo pode ser
+                    // mais recente. Só substitui se a temporada do asset não for mais antiga.
+                    val instalacao = app.packageManager.getPackageInfo(app.packageName, 0).lastUpdateTime
+                    if (cache.lastModified() >= instalacao) return
+                    val doAsset = temporadaDe(texto()) ?: return
+                    val doCache = temporadaDe(cacheAtual)
+                    if (doCache != null && doAsset < doCache) return
+                }
             }
             gravarCacheSeguro(app.filesDir, texto())
         } catch (e: java.io.FileNotFoundException) {
@@ -161,6 +168,11 @@ object F1CalendarApi {
             registrarFalha("F1CalendarApi.semearDoAsset", e)
         }
     }
+
+    internal fun cachePodeSerRevalidado(texto: String?): Boolean =
+        !texto.isNullOrBlank() && runCatching {
+            interpretar(texto).size >= MINIMO_CORRIDAS_VALIDAS
+        }.getOrDefault(false)
 
     private fun temporadaDe(json: String): Int? =
         try {
@@ -543,11 +555,19 @@ object F1CalendarApi {
         val preferencias = context.getSharedPreferences("f1_revalidacao_http", Context.MODE_PRIVATE)
         val chave = "$identificador-${endereco.hashCode()}"
         val agora = System.currentTimeMillis()
+        val cacheValido = cachePodeSerRevalidado(lerCacheTexto(context))
         val ultimaVerificacao = preferencias.getLong("$chave.verificado_em", 0L)
-        if (ultimaVerificacao > 0L && agora >= ultimaVerificacao &&
+        if (cacheValido && ultimaVerificacao > 0L && agora >= ultimaVerificacao &&
             agora - ultimaVerificacao < INTERVALO_REVALIDACAO_MS
         ) {
             return RespostaCalendarioF1(null, null, null, agora, chave, inalterado = true)
+        }
+        if (!cacheValido) {
+            preferencias.edit()
+                .remove("$chave.etag")
+                .remove("$chave.modificado_em")
+                .remove("$chave.verificado_em")
+                .apply()
         }
 
         var conexao: HttpURLConnection? = null
@@ -558,15 +578,20 @@ object F1CalendarApi {
             conexao.requestMethod = "GET"
             conexao.setRequestProperty("User-Agent", "CalendarioMotorsport/1.0")
             conexao.setRequestProperty("Accept", "application/json")
-            preferencias.getString("$chave.etag", null)?.let {
-                conexao.setRequestProperty("If-None-Match", it)
-            }
-            preferencias.getString("$chave.modificado_em", null)?.let {
-                conexao.setRequestProperty("If-Modified-Since", it)
+            if (cacheValido) {
+                preferencias.getString("$chave.etag", null)?.let {
+                    conexao.setRequestProperty("If-None-Match", it)
+                }
+                preferencias.getString("$chave.modificado_em", null)?.let {
+                    conexao.setRequestProperty("If-Modified-Since", it)
+                }
             }
 
             return when (conexao.responseCode) {
                 HttpURLConnection.HTTP_NOT_MODIFIED -> {
+                    if (!cacheValido) {
+                        throw java.io.IOException("HTTP 304 sem cache local válido")
+                    }
                     preferencias.edit().putLong("$chave.verificado_em", agora).apply()
                     RespostaCalendarioF1(null, null, null, agora, chave, inalterado = true)
                 }
