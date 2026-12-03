@@ -31,6 +31,13 @@ internal object CalendarioJsonTemporada {
         return if (anoFinal < anoInicial) anoFinal + 100 else anoFinal
     }
 
+    /** Trata rótulos equivalentes, como 2026/27 e 2027, como a mesma temporada. */
+    fun mesmaTemporada(primeiro: String, segundo: String): Boolean {
+        val anoPrimeiro = anoDaTemporada(primeiro) ?: return false
+        val anoSegundo = anoDaTemporada(segundo) ?: return false
+        return anoPrimeiro == anoSegundo
+    }
+
     fun selecionar(cache: String?, asset: String?, cacheAnteriorAoApk: Boolean = false): String? {
         if (cache.isNullOrBlank()) return asset
         if (asset.isNullOrBlank()) return cache
