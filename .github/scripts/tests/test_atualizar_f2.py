@@ -147,7 +147,7 @@ class AtualizadorF2SessoesTest(unittest.TestCase):
 
 
     def test_nova_etapa_aceita_endereco_postal_address(self):
-        html = '''<script type="application/ld+json">{"location":{"name":"Novo Circuito","address":{"@type":"PostalAddress","addressLocality":"Nova Cidade","addressRegion":"Região","addressCountry":{"@type":"Country","name":"Novo País"}}},"subEvent":[{"name":"Practice","startDate":"2026-03-06T00:00:00Z"}]}</script>'''
+        html = '''<script type="application/ld+json">{"location":{"name":"Novo Circuito","address":{"@type":"PostalAddress","addressLocality":"Nova Cidade","addressRegion":"Região","addressCountry":{"@type":"Country","name":"Novo País"}}},"subEvent":[{"name":"Practice","startDate":"2026-03-06T00:00:00Z"},{"name":"Race","startDate":"2026-03-08T00:25:00Z"}]}</script>'''
         etapa = f2.montar_etapa("novo-circuito", html)
         self.assertEqual(etapa["circuito"], "Novo Circuito")
         self.assertEqual(etapa["pais"], "Novo País")
