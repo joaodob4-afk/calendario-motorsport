@@ -363,6 +363,7 @@ class MainActivity : AppCompatActivity() {
 
     /** true até a primeira leitura dos calendários terminar (evita o aviso "nenhuma etapa"). */
     private var carregandoCalendarios = true
+    private var carregamentoCalendariosEmAndamento = false
 
     /** Lê as sessões (cache ou JSON do APK); um problema aqui só desfaz a ordem por horário. */
     private fun coletarSessoes(app: android.content.Context): List<SessaoParaAviso> =
@@ -387,6 +388,8 @@ class MainActivity : AppCompatActivity() {
      * nunca sobrescrever uma atualização.
      */
     private fun carregarCalendarios(baixar: Boolean = true) {
+        if (carregamentoCalendariosEmAndamento) return
+        carregamentoCalendariosEmAndamento = true
         val app = applicationContext
 
         Thread {
@@ -415,7 +418,11 @@ class MainActivity : AppCompatActivity() {
             val coletadas = coletarSessoes(app)
 
             runOnUiThread {
-                if (isFinishing || isDestroyed) return@runOnUiThread
+                if (isFinishing || isDestroyed) {
+                    carregamentoCalendariosEmAndamento = false
+                    return@runOnUiThread
+                }
+                carregamentoCalendariosEmAndamento = false
 
                 etapasF1Dinamicas = f1
                 etapasF2Dinamicas = f2
@@ -530,14 +537,14 @@ class MainActivity : AppCompatActivity() {
             MenuPrincipal.montar(this, it)
         }
 
-        // Etapas passam a "finalizadas" na virada do dia e algumas horas depois da última sessão:
-        // se o app ficou aberto ou em segundo plano, refaz a lista.
+        // Releitura periódica ao voltar do segundo plano: atualiza o que mudou nas fontes
+        // e recalcula etapas finalizadas sem depender de fechar e abrir o app.
         val ultima = dataDaUltimaLista
         val passouUmTempo = System.currentTimeMillis() - instanteDaUltimaLista > 10 * 60 * 1000L
         if (categoriaAtual.isEmpty() && ultima != null &&
             (ultima != java.time.LocalDate.now() || passouUmTempo)
         ) {
-            mostrarEtapas()
+            carregarCalendarios(baixar = true)
         }
     }
 
