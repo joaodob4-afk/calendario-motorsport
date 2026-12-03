@@ -656,22 +656,11 @@ class F1Activity : AppCompatActivity() {
         dataTexto: String,
         horaTexto: String
     ): ZonedDateTime? {
-        if (dataTexto.isBlank() || horaTexto.isBlank()) {
-            return null
+        val horario = Fuso.horarioDaF1(dataTexto, horaTexto, brasilia)
+        if (horario == null && dataTexto.isNotBlank() && horaTexto.isNotBlank()) {
+            registrarDescarte("F1Activity.converterHorario", IllegalArgumentException("horário da F1 inválido"))
         }
-
-        return try {
-            OffsetDateTime.parse("${dataTexto}T${horaTexto}")
-                .atZoneSameInstant(brasilia)
-        } catch (e: Exception) {
-            registrarDescarte("F1Activity.converterHorario", e)
-            try {
-                LocalDate.parse(dataTexto).atStartOfDay(brasilia)
-            } catch (e: Exception) {
-                registrarDescarte("F1Activity.converterHorario", e)
-                null
-            }
-        }
+        return horario
     }
 
 
