@@ -295,7 +295,7 @@ class FormulaEActivity : AppCompatActivity() {
                     nome = Idioma.sessao(this, sessao.nome).uppercase(idioma),
                     data = data,
                     horario = horario,
-                    corrida = sessao.nome.contains("corrida", ignoreCase = true),
+                    corrida = FormulaECalendarJson.ehCorrida(sessao.nome),
                     nomeOriginal = sessao.nome
                 )
             )
