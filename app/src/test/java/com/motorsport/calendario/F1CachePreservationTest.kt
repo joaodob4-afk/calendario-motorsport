@@ -95,7 +95,7 @@ class F1CachePreservationTest {
 
         try {
             arquivo.writeText("JSON corrompido", Charsets.UTF_8)
-            F1CalendarApi.semearDoAsset(context)
+            assertTrue(F1CalendarApi.semearDoAsset(context))
 
             assertTrue(F1CalendarApi.cachePodeSerRevalidado(arquivo.readText(Charsets.UTF_8)))
         } finally {
