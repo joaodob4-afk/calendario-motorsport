@@ -63,6 +63,10 @@ class FormulaECachePreservationTest {
         try {
             assertTrue(FormulaECalendarJson.gravarCacheSeValido(context, jsonComEtapas(15)))
             assertTrue(FormulaECalendarJson.gravarCacheSeValido(context, jsonComEtapas(13)))
+            assertEquals(
+                15,
+                org.json.JSONObject(cacheFile(context).readText()).getJSONArray("etapas").length()
+            )
             assertEquals(15, FormulaECalendarJson.carregar(context).size)
         } finally {
             limpar(context)
@@ -77,6 +81,10 @@ class FormulaECachePreservationTest {
         try {
             assertTrue(FormulaECalendarJson.gravarCacheSeValido(context, jsonComEtapas(12)))
             assertTrue(FormulaECalendarJson.gravarCacheSeValido(context, jsonComEtapas(16)))
+            assertEquals(
+                16,
+                org.json.JSONObject(cacheFile(context).readText()).getJSONArray("etapas").length()
+            )
             assertEquals(16, FormulaECalendarJson.carregar(context).size)
         } finally {
             limpar(context)
@@ -132,6 +140,10 @@ class FormulaECachePreservationTest {
                     context,
                     jsonComEtapas(15, removerSegundaCorridaPrimeiraEtapa = true)
                 )
+            )
+            assertEquals(
+                15,
+                org.json.JSONObject(cacheFile(context).readText()).getJSONArray("etapas").length()
             )
             assertEquals(15, FormulaECalendarJson.carregar(context).size)
             assertEquals(
