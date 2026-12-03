@@ -234,12 +234,10 @@ def preservar_sessoes_mesma_temporada(novo, anterior):
             sessoes_atuais = []
             etapa["sessoes"] = sessoes_atuais
 
-        inicio_antigo = _data_calendario(antiga_etapa.get("inicio"))
-        inicio_novo = _data_calendario(etapa.get("inicio"))
-        deslocamento = (
-            inicio_novo - inicio_antigo
-            if inicio_novo and inicio_antigo else timedelta(0)
-        )
+        # Na mesma temporada, as datas das sessões já pertencem ao mesmo
+        # calendário. Se a fonte omitir os primeiros dias, não deslocamos
+        # artificialmente os treinos para a data da corrida.
+        deslocamento = timedelta(0)
 
         por_nome = {}
         for sessao in sessoes_atuais:
@@ -272,7 +270,7 @@ def preservar_sessoes_mesma_temporada(novo, anterior):
                     destino["horario"] = horario_antigo
                     destino["provisorio"] = True
                     data_antiga = _data_calendario(sessao_antiga.get("data"))
-                    if data_antiga:
+                    if data_antiga and not destino.get("data"):
                         destino["data"] = (data_antiga + deslocamento).strftime("%d/%m/%Y")
                     preservadas += 1
                 elif not destino.get("data"):
