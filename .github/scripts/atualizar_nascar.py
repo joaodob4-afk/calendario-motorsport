@@ -323,6 +323,20 @@ def preservar_sessoes_publicadas_sem_agenda(dados, existente, nomes_eventos):
     return preservadas
 
 
+def validar_sessoes_de_corrida(dados):
+    """Impede publicar etapas NASCAR sem corrida após reaproveitar sessões conhecidas."""
+    for etapa in dados.get("etapas", []):
+        sessoes = etapa.get("sessoes") or []
+        if not any(
+            str(sessao.get("nome") or "").strip().casefold().startswith(("corrida", "race"))
+            for sessao in sessoes
+        ):
+            raise ValueError(
+                f"{dados.get('categoria', 'NASCAR')}: {etapa.get('nomeEvento') or etapa.get('circuito')} "
+                "sem sessão de corrida; atualização cancelada para preservar o calendário anterior"
+            )
+
+
 def atualizar(temporada=None, saida=None, baixar=baixar_json):
     temporada = temporada or datetime.now(timezone.utc).year
     saida = saida or Path("app/src/main/assets")
@@ -394,6 +408,8 @@ def atualizar(temporada=None, saida=None, baixar=baixar_json):
             )
         preservadas_mesma = preservar_sessoes_mesma_temporada(dados, existente)
         preservadas = preservar_sessoes_temporada_anterior(dados, existente)
+        # Só valida depois de reaproveitar sessões do cache atual e da temporada anterior.
+        validar_sessoes_de_corrida(dados)
         print(
             f"{categoria}: sessões preservadas da temporada atual: {preservadas_mesma}; "
             f"provisórias da anterior: {preservadas}"
