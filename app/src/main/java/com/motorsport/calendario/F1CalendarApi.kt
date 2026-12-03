@@ -135,8 +135,8 @@ object F1CalendarApi {
     )
 
     /**
-     * Se ainda não existe cache e o app traz uma cópia embutida do calendário, usa a cópia como
-     * ponto de partida. Sem a cópia (ou com cache já criado), não faz nada.
+     * Se o cache estiver ausente ou inválido, usa a cópia embutida como ponto de partida.
+     * Um cache válido e mais recente é mantido.
      */
     fun semearDoAsset(context: Context): Boolean {
         val app = context.applicationContext
