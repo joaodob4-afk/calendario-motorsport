@@ -390,6 +390,24 @@ def preservar_sessoes_indycar_temporada_anterior(novo, anterior):
             # Dá identidade única a cada cartão do doubleheader para que a
             # rotina compartilhada não confunda as duas etapas do mesmo oval.
             antiga["nome"] = atual.get("nome") or atual.get("nomeEvento") or ""
+            corrida_atual_pendente = (
+                len(atual.get("sessoes", [])) == 1
+                and str(atual["sessoes"][0].get("nome") or "").strip().casefold() == "corrida"
+            )
+            if corrida_atual_pendente:
+                # O cartão da IndyCar pode trazer só o dia da corrida, não o
+                # início do fim de semana. Alinha a programação antiga à data
+                # da corrida para manter treinos/classificação nos dias corretos.
+                corridas_antigas = [
+                    sessao for sessao in antiga.get("sessoes", [])
+                    if isinstance(sessao, dict)
+                    and re.fullmatch(
+                        r"Corrida(?: [12])?", str(sessao.get("nome") or "").strip(),
+                        flags=re.IGNORECASE,
+                    )
+                ]
+                if corridas_antigas and corridas_antigas[-1].get("data"):
+                    antiga["inicio"] = corridas_antigas[-1]["data"]
             if any(
                 str(sessao.get("nome") or "").strip().casefold() == "corrida"
                 for sessao in atual.get("sessoes", [])
@@ -405,7 +423,8 @@ def preservar_sessoes_indycar_temporada_anterior(novo, anterior):
     preservadas = preservar_sessoes_temporada_anterior(novo, anterior_ajustado)
 
     # As sessões recuperadas são acrescentadas ao calendário atual; reordena
-    # pela data/hora para não deixar treinos depois da corrida.
+    # pela data/hora e amplia o intervalo da etapa quando a programação antiga
+    # revela dias anteriores ou posteriores ao cartão atual.
     for etapa in etapas_novas:
         def chave_sessao(sessao):
             try:
@@ -421,7 +440,17 @@ def preservar_sessoes_indycar_temporada_anterior(novo, anterior):
                 horario = time.max
             return data, horario
 
-        etapa.get("sessoes", []).sort(key=chave_sessao)
+        sessoes = etapa.get("sessoes", [])
+        sessoes.sort(key=chave_sessao)
+        datas = []
+        for sessao in sessoes:
+            try:
+                datas.append(datetime.strptime(str(sessao.get("data") or ""), "%d/%m/%Y"))
+            except ValueError:
+                continue
+        if datas:
+            etapa["inicio"] = min(datas).strftime("%d/%m/%Y")
+            etapa["fim"] = max(datas).strftime("%d/%m/%Y")
 
     return preservadas
 
