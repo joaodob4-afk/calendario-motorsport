@@ -31,8 +31,15 @@ object FormulaECalendarJson {
 
     private val regexNumeroRodada = Regex("""(?i)\bRodada\s+(\d+)\b""")
 
-    private fun numeroDaRodada(nome: String): Int? {
-        if (!nome.contains("corrida", ignoreCase = true)) return null
+    internal fun ehCorrida(nome: String): Boolean {
+        val normalizado = Formatacao.normalizar(nome)
+        return normalizado.contains("corrida") ||
+            normalizado.contains("e-prix unleashed") ||
+            normalizado.contains("e prix unleashed")
+    }
+
+    internal fun numeroDaRodada(nome: String): Int? {
+        if (!ehCorrida(nome)) return null
         return regexNumeroRodada.find(nome)?.groupValues?.getOrNull(1)?.toIntOrNull()
     }
 
@@ -163,14 +170,16 @@ object FormulaECalendarJson {
 
                 require(nome.isNotBlank()) { "Sessão sem nome" }
 
-                // Contabiliza apenas corridas identificadas como "Rodada N".
+                // A sessão identifica a corrida mesmo quando a fonte não informa o número.
                 val numeroRodada = numeroDaRodada(nome)
-                if (numeroRodada != null) {
-                    require(numeroRodada > 0) { "Número de rodada inválido" }
-                    require(numerosRodadas.add(numeroRodada)) {
-                        "Número de rodada repetido"
-                    }
+                if (ehCorrida(nome)) {
                     corridasNestaEtapa++
+                    if (numeroRodada != null) {
+                        require(numeroRodada > 0) { "Número de rodada inválido" }
+                        require(numerosRodadas.add(numeroRodada)) {
+                            "Número de rodada repetido"
+                        }
+                    }
                 }
 
                 // Confirma que a data da sessão existe e está no
