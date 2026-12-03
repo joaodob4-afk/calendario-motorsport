@@ -87,20 +87,50 @@ def linhas_de_texto(trecho):
     return [l for l in linhas if l]
 
 
+def escolher_ano_cartoes(cartoes_por_ano, hoje=None):
+    """Escolhe a temporada mais próxima que ainda não terminou.
+
+    Só permite a temporada seguinte ao ano atual. Isso evita que um cartão
+    futuro isolado (por exemplo, de 2028) faça o app pular uma temporada inteira.
+    """
+    hoje = hoje or datetime.now(NY).date()
+    anos = sorted(
+        ano for ano, cartoes in cartoes_por_ano.items()
+        if cartoes and ano <= hoje.year + 1
+    )
+    if not anos:
+        raise ValueError("Nenhuma temporada atual ou próxima encontrada na fonte oficial")
+
+    if hoje.year in anos:
+        atuais = cartoes_por_ano[hoje.year].values()
+        datas = [
+            datetime(hoje.year, cartao["data"][0], cartao["data"][1]).date()
+            for cartao in atuais if cartao.get("data")
+        ]
+        # Sem datas completas não é seguro concluir que a temporada terminou.
+        sem_data = any(not cartao.get("data") for cartao in atuais)
+        if sem_data or not datas or max(datas) >= hoje:
+            return hoje.year
+
+    futuras = [ano for ano in anos if ano > hoje.year]
+    if futuras:
+        return min(futuras)
+    anteriores = [ano for ano in anos if ano <= hoje.year]
+    return max(anteriores)
+
+
 def extrair_cartoes(html):
-    """Retorna {slug: dados_do_cartao} da temporada mais recente da lista."""
+    """Retorna os cartões da temporada atual ou da próxima já publicada."""
     padrao = re.compile(r'<a href="(/Schedule/(\d{4})/([^"/?#]+))"[^>]*class="event-card-link"')
     achados = list(padrao.finditer(html))
     if not achados:
         raise ValueError("Nenhum cartão de etapa encontrado")
 
-    ano = max(int(m.group(2)) for m in achados)
-    cartoes = {}
-
+    cartoes_por_ano = {}
     for i, m in enumerate(achados):
-        if int(m.group(2)) != ano:
-            continue
+        ano = int(m.group(2))
         slug = m.group(3)
+        cartoes = cartoes_por_ano.setdefault(ano, {})
         if slug in cartoes:
             continue
 
@@ -136,7 +166,9 @@ def extrair_cartoes(html):
             "data": data,
             "hora": hora,
         }
-    return cartoes
+
+    ano = escolher_ano_cartoes(cartoes_por_ano)
+    return cartoes_por_ano[ano]
 
 
 def converter_hora(ano, mes, dia, h, m, ampm):
