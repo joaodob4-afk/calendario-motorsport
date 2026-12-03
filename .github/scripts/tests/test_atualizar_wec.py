@@ -132,6 +132,26 @@ class AtualizadorWecTest(unittest.TestCase):
         self.assertEqual(sessoes["Corrida"]["horario"], "11:00")
         self.assertEqual(sessoes["Corrida"]["data"], "12/06/2027")
 
+    def test_tbc_de_outra_sessao_nao_invalida_horario_jsonld(self):
+        html = pagina(
+            "24 Hours of Le Mans",
+            "From 6 to 13 June 2027",
+            "WEC 24 Hours of Le Mans 2027",
+            [
+                ("Free Practice 1 - 24 Hours of Le Mans", "2027-06-06T07:00:00+02:00"),
+                ("Warm-up - 24 Hours of Le Mans", "2027-06-12T09:00:00+02:00"),
+            ],
+        ).replace(
+            "</body>",
+            "<p>June 12th Warm-up TBC</p></body>",
+        )
+
+        etapa = wec.ler_etapa("24-hours-of-le-mans-2027", html)
+        sessoes = {s["nome"]: s for s in etapa["sessoes"]}
+
+        self.assertEqual(sessoes["Treino Livre 1"]["horario"], "02:00")
+        self.assertEqual(sessoes["Warm-up"]["horario"], "A confirmar")
+
     def test_preserva_ordem_oficial_quando_warmup_nao_tem_horario(self):
         html = pagina(
             "24 Hours of Le Mans",
