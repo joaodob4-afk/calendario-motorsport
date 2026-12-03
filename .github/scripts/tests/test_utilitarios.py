@@ -470,7 +470,8 @@ class PreservacaoMesmaTemporadaTest(unittest.TestCase):
 
         total = u.preservar_sessoes_mesma_temporada(novo, anterior)
 
-        self.assertEqual(total, 2)
+        # Duas sessões ausentes nas etapas atuais e duas da etapa Jeddah recuperada.
+        self.assertEqual(total, 4)
         self.assertEqual(len(novo["etapas"]), 3)
         jeddah = next(e for e in novo["etapas"] if e["circuito"] == "Jeddah")
         self.assertTrue(jeddah["provisorio"])
