@@ -66,6 +66,91 @@ class FonteDeCalendarioTest {
     }
 
     @Test
+    fun cacheComumPreservaSessoesMotoEFormulaEQuandoRespostaParcialEInvalidaSozinha() {
+        val fonte = FonteDeCalendario(
+            "TesteFormulaE",
+            "http://localhost/nao-usado",
+            "nao_existe.json",
+            arquivoCache
+        ) { texto ->
+            val etapas = JSONObject(texto).getJSONArray("etapas")
+            require(etapas.length() > 0)
+            (0 until etapas.length()).map { indice ->
+                val sessoes = etapas.getJSONObject(indice).getJSONArray("sessoes")
+                require((0 until sessoes.length()).any {
+                    val nome = sessoes.getJSONObject(it).getString("nome")
+                    nome.contains("Corrida") || nome.contains("E-Prix Unleashed")
+                }) { "etapa sem corrida" }
+                etapas.getJSONObject(indice).optString("circuito")
+            }
+        }
+        val anterior = """
+            {
+              "temporada": "2026",
+              "categoria": "Formula E",
+              "etapas": [{
+                "etapa": 1,
+                "circuito": "Tóquio",
+                "pais": "Japão",
+                "inicio": "15/01/2026",
+                "fim": "16/01/2026",
+                "sessoes": [
+                  {"nome": "Treino Livre", "data": "15/01/2026", "horario": "20:00"},
+                  {"nome": "Corrida (Rodada 1)", "data": "16/01/2026", "horario": "08:00"}
+                ]
+              }]
+            }
+        """.trimIndent()
+        val parcial = """
+            {
+              "temporada": "2026",
+              "categoria": "Formula E",
+              "etapas": [{
+                "etapa": 1,
+                "circuito": "Tóquio",
+                "pais": "Japão",
+                "inicio": "15/01/2026",
+                "fim": "16/01/2026",
+                "sessoes": [
+                  {"nome": "Treino Livre", "data": "15/01/2026", "horario": "A confirmar"}
+                ]
+              }]
+            }
+        """.trimIndent()
+
+        assertTrue(fonte.gravarCache(context, anterior))
+        assertTrue(fonte.gravarCache(context, parcial))
+
+        val cache = JSONObject(File(context.filesDir, arquivoCache).readText())
+        val sessoes = cache.getJSONArray("etapas").getJSONObject(0).getJSONArray("sessoes")
+        assertEquals(2, sessoes.length())
+        assertEquals("20:00", sessoes.getJSONObject(0).getString("horario"))
+        assertTrue((0 until sessoes.length()).any {
+            sessoes.getJSONObject(it).getString("nome") == "Corrida (Rodada 1)"
+        })
+    }
+
+    @Test
+    fun cacheComumNaoMesclaTemporadasDiferentes() {
+        val fonte = FonteDeCalendario(
+            "TesteMoto",
+            "http://localhost/nao-usado",
+            "nao_existe.json",
+            arquivoCache
+        ) { interpretar(it) }
+        val anterior = """{"temporada": 2026, "categoria": "MotoGP", "etapas": [{"etapa":1,"circuito":"Buriram","pais":"Tailândia","inicio":"05/03/2026","fim":"07/03/2026","sessoes":[{"nome":"Corrida","data":"07/03/2026","horario":"05:00"}]}]}"""
+        val nova = """{"temporada": 2027, "categoria": "MotoGP", "etapas": [{"etapa":1,"circuito":"Buriram","pais":"Tailândia","inicio":"05/03/2027","fim":"07/03/2027","sessoes":[{"nome":"Corrida","data":"07/03/2027","horario":"A confirmar"}]}]}"""
+
+        assertTrue(fonte.gravarCache(context, anterior))
+        assertTrue(fonte.gravarCache(context, nova))
+        val cache = JSONObject(File(context.filesDir, arquivoCache).readText())
+        assertEquals("2027", cache.optString("temporada"))
+        val sessao = cache.getJSONArray("etapas").getJSONObject(0)
+            .getJSONArray("sessoes").getJSONObject(0)
+        assertEquals("A confirmar", sessao.getString("horario"))
+    }
+
+    @Test
     fun cacheValidoEGravadoELido() {
         val fonte = fonte()
 
