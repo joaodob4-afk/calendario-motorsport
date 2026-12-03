@@ -686,22 +686,10 @@ object F1CalendarApi {
                         sessões.put(campo, JSONObject().put("date", data).put("time", hora))
                     }
                 }
-                if (dataCorrida.isBlank()) {
-                    val primeira = agenda.optJSONObject(0)
-                    val timestamp = primeira?.optString("timestamp", "") ?: ""
-                    if (timestamp.isNotBlank() && timestamp != "null") {
-                        dataCorrida = try {
-                            java.time.OffsetDateTime.parse(timestamp)
-                                .withOffsetSameInstant(java.time.ZoneOffset.UTC)
-                                .toLocalDate().toString()
-                        } catch (e: Exception) {
-                            registrarDescarte("F1CalendarApi.normalizarProgramacaoDetalhada", e)
-                            try { java.time.Instant.parse(timestamp).toString().substring(0, 10) }
-                            catch (e: Exception) { registrarDescarte("F1CalendarApi.normalizarProgramacaoDetalhada", e); "" }
-                        }
-                    }
-                }
-                if (dataCorrida.isBlank()) continue
+                // Sem a sessão R, não há como afirmar que a data do primeiro treino
+                // seja a data da corrida. Rejeita a resposta detalhada inteira para que
+                // o fluxo use o calendário básico/cache, sem publicar uma data inventada.
+                if (dataCorrida.isBlank()) return null
                 val local = JSONObject()
                     .put("locality", circuito.optString("locality", ""))
                     .put("country", circuito.optString("country", ""))
