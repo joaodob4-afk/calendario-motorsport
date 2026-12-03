@@ -25,7 +25,13 @@ internal class RenderizadorDeSessoes(
 
             val limite = minOf(indice + tamanhoLote, acoes.size)
             while (indice < limite) {
-                acoes[indice++]()
+                val indiceAtual = indice++
+                try {
+                    acoes[indiceAtual]()
+                } catch (e: Exception) {
+                    // Uma linha com dados inesperados não pode interromper a programação inteira.
+                    registrarFalha("RenderizadorDeSessoes.renderizar", e)
+                }
             }
 
             if (indice < acoes.size) {
