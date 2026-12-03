@@ -402,7 +402,28 @@ def preservar_sessoes_indycar_temporada_anterior(novo, anterior):
                     ):
                         sessao["nome"] = "Corrida"
 
-    return preservar_sessoes_temporada_anterior(novo, anterior_ajustado)
+    preservadas = preservar_sessoes_temporada_anterior(novo, anterior_ajustado)
+
+    # As sessões recuperadas são acrescentadas ao calendário atual; reordena
+    # pela data/hora para não deixar treinos depois da corrida.
+    for etapa in etapas_novas:
+        def chave_sessao(sessao):
+            try:
+                data = datetime.strptime(str(sessao.get("data") or ""), "%d/%m/%Y")
+            except ValueError:
+                data = datetime.max
+            try:
+                horario = datetime.strptime(
+                    str(sessao.get("horario") or ""), "%H:%M"
+                ).time()
+            except ValueError:
+                from datetime import time
+                horario = time.max
+            return data, horario
+
+        etapa.get("sessoes", []).sort(key=chave_sessao)
+
+    return preservadas
 
 
 def main():
