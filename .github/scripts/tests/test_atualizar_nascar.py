@@ -110,6 +110,66 @@ class AtualizarNascarTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             extrair_temporada(2026, 1, [])
 
+    def test_corrida_sem_agenda_nao_e_descartada_silenciosamente(self):
+        sem_agenda = [corrida("Etapa sem agenda", "Pista teste", [])]
+        with self.assertRaisesRegex(ValueError, "Etapa sem agenda"):
+            extrair_temporada(2026, 1, sem_agenda)
+
+    def test_agenda_detalhada_recupera_corrida_quando_feed_basico_vem_vazio(self):
+        import atualizar_nascar
+        cup = [corrida("Etapa recuperada", "Pista teste", [], race_id=987)]
+        agenda = [sessao("Race", 3, "2026-08-01T18:00:00Z")]
+        respostas = {
+            "https://cf.nascar.com/cacher/2026/1/race_list_basic.json": cup,
+            "https://cf.nascar.com/cacher/2026/race_list_basic.json": self.feed_compartilhado,
+            "https://feed.nascar.com/api/weekendschedule/987?v=1": agenda,
+        }
+
+        dados = atualizar_nascar.extrair_temporada(
+            2026, 1, cup, {987: agenda}
+        )
+        self.assertEqual(dados["etapas"][0]["nomeEvento"], "Etapa recuperada")
+        self.assertEqual([s["nome"] for s in dados["etapas"][0]["sessoes"]], ["Corrida"])
+
+    def test_falha_de_agenda_vazia_nao_publica_calendarios_parciais(self):
+        cup = self.cup
+        truck = [
+            self.truck[0],
+            corrida("Etapa Truck sem agenda", "Charlotte Motor Speedway", [], race_id=987),
+        ]
+        feed = {"series_2": self.xfinity, "series_3": truck}
+        respostas = {
+            "https://cf.nascar.com/cacher/2026/1/race_list_basic.json": cup,
+            "https://cf.nascar.com/cacher/2026/race_list_basic.json": feed,
+        }
+
+        def baixar(url):
+            if url.endswith("/987?v=1"):
+                raise ValueError("agenda detalhada indisponível")
+            return respostas[url]
+
+        with tempfile.TemporaryDirectory() as pasta:
+            diretorio = Path(pasta)
+            originais = {}
+            for arquivo in (
+                "nascar_cup_calendar.json",
+                "nascar_xfinity_calendar.json",
+                "nascar_truck_calendar.json",
+            ):
+                caminho = diretorio / arquivo
+                original = '{"marcador": "nao alterar"}'
+                caminho.write_text(original, encoding="utf-8")
+                originais[arquivo] = original
+
+            with self.assertRaisesRegex(ValueError, "Etapa Truck sem agenda"):
+                atualizar(2026, diretorio, baixar)
+
+            for arquivo, original in originais.items():
+                self.assertEqual(
+                    (diretorio / arquivo).read_text(encoding="utf-8"),
+                    original,
+                )
+
     def test_detecta_sessoes_sem_horario_para_consultar_agenda_detalhada(self):
         import atualizar_nascar
         agenda = [
