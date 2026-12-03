@@ -14,7 +14,7 @@ internal object NascarSessoes {
             normalizado.startsWith("treino") ||
             normalizado.startsWith("qualifying") ||
             normalizado.startsWith("classificacao") ||
-            Regex("^race(?:\\\\s+\\\\d+)?$").matches(normalizado) ||
-            Regex("^corrida(?:\\\\s+\\\\d+)?$").matches(normalizado)
+            Regex("^race(?:\\s+\\d+)?$").matches(normalizado) ||
+            Regex("^corrida(?:\\s+\\d+)?$").matches(normalizado)
     }
 }
