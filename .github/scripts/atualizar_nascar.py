@@ -81,6 +81,21 @@ def eh_sessao_de_pista(nome):
     ))
 
 
+def filtrar_sessoes_de_pista(dados):
+    """Copia o calendário existente sem atividades que não são sessões de pista."""
+    from copy import deepcopy
+
+    filtrado = deepcopy(dados or {})
+    for etapa in filtrado.get("etapas", []):
+        if not isinstance(etapa, dict):
+            continue
+        etapa["sessoes"] = [
+            sessao for sessao in etapa.get("sessoes", [])
+            if isinstance(sessao, dict) and eh_sessao_de_pista(sessao.get("nome"))
+        ]
+    return filtrado
+
+
 def agenda_tem_horarios_duplicados(agenda):
     """Detecta sessões distintas publicadas para o mesmo instante no mesmo evento."""
     vistos = set()
@@ -305,7 +320,10 @@ def preservar_sessoes_publicadas_sem_agenda(dados, existente, nomes_eventos):
         if not anterior:
             continue
 
-        restantes = list(anterior.get("sessoes", []))
+        restantes = [
+            sessao for sessao in anterior.get("sessoes", [])
+            if isinstance(sessao, dict) and eh_sessao_de_pista(sessao.get("nome"))
+        ]
         sessoes = []
         for sessao in etapa.get("sessoes", []):
             indice = next(
@@ -433,16 +451,17 @@ def atualizar(temporada=None, saida=None, baixar=baixar_json):
         )
         caminho = saida / arquivo
         existente = ler_existente(caminho) or {}
+        existente_de_pista = filtrar_sessoes_de_pista(existente)
         sessoes_reaproveitadas = preservar_sessoes_publicadas_sem_agenda(
-            dados, existente, eventos_com_agenda_incompleta
+            dados, existente_de_pista, eventos_com_agenda_incompleta
         )
         if sessoes_reaproveitadas:
             print(
                 f"{categoria}: horários anteriores mantidos após falha da agenda detalhada: "
                 f"{sessoes_reaproveitadas}"
             )
-        preservadas_mesma = preservar_sessoes_mesma_temporada(dados, existente)
-        preservadas = preservar_sessoes_temporada_anterior(dados, existente)
+        preservadas_mesma = preservar_sessoes_mesma_temporada(dados, existente_de_pista)
+        preservadas = preservar_sessoes_temporada_anterior(dados, existente_de_pista)
         # Só valida depois de reaproveitar sessões do cache atual e da temporada anterior.
         validar_sessoes_de_corrida(dados)
         print(

@@ -50,6 +50,30 @@ class AtualizarNascarTest(unittest.TestCase):
             "series_3": self.truck,
         }
 
+    def test_cache_de_preservacao_descarta_atividades_que_nao_sao_sessoes(self):
+        import atualizar_nascar
+        existente = {
+            "temporada": 2026,
+            "etapas": [{
+                "sessoes": [
+                    {"nome": "Practice 1", "data": "11/02/2026", "horario": "12:00"},
+                    {"nome": "Garage Hours", "data": "11/02/2026", "horario": "08:00"},
+                    {"nome": "Drivers Report For Pre-Race", "data": "15/02/2026", "horario": "14:00"},
+                    {"nome": "Qualifying", "data": "12/02/2026", "horario": "15:00"},
+                    {"nome": "Corrida", "data": "15/02/2026", "horario": "15:30"},
+                ],
+            }],
+        }
+
+        filtrado = atualizar_nascar.filtrar_sessoes_de_pista(existente)
+
+        self.assertEqual(
+            [s["nome"] for s in filtrado["etapas"][0]["sessoes"]],
+            ["Practice 1", "Qualifying", "Corrida"],
+        )
+        # O calendário original não é mutado; só a cópia usada na preservação muda.
+        self.assertEqual(len(existente["etapas"][0]["sessoes"]), 5)
+
     def test_publica_apenas_treino_classificacao_e_corrida(self):
         agenda = [
             sessao("Practice 1", 1, "2026-02-11T15:00:00Z"),
@@ -519,11 +543,11 @@ class AtualizarNascarTest(unittest.TestCase):
             [(s["nome"], s["horario"]) for s in sessoes if s["nome"] == "Practice"],
             [("Practice", "17:30")],
         )
-        self.assertIn(
-            ("Garage Hours", "17:00"),
-            [(s["nome"], s["horario"]) for s in sessoes],
+        self.assertNotIn(
+            "Garage Hours",
+            [s["nome"] for s in sessoes],
         )
-        self.assertEqual(len(sessoes), 4)
+        self.assertEqual(len(sessoes), 3)
 
     def test_falha_na_agenda_preserva_sessoes_sem_horario_e_nao_quebra_ordenacao(self):
         dados = {
@@ -556,12 +580,10 @@ class AtualizarNascarTest(unittest.TestCase):
         sessoes = dados["etapas"][0]["sessoes"]
         self.assertEqual(
             [item["nome"] for item in sessoes],
-            ["Practice", "Corrida", "Garage Hours", "Driver Meeting"],
+            ["Practice", "Corrida"],
         )
-        self.assertEqual(
-            [item["horario"] for item in sessoes[-2:]],
-            ["A confirmar", ""],
-        )
+        self.assertNotIn("Garage Hours", [item["nome"] for item in sessoes])
+        self.assertNotIn("Driver Meeting", [item["nome"] for item in sessoes])
 
 
 if __name__ == "__main__":
