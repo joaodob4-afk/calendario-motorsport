@@ -76,20 +76,25 @@ internal object RegrasDeFiltro {
     ): List<MainActivity.Etapa> {
         if (sessoes.isEmpty()) return etapas
 
-        val ultimas = ultimasSessoes(etapas, sessoes)
+        val ultimas = ultimaSessaoPorEtapa(etapas, sessoes)
         val fuso = ZoneId.systemDefault()
 
         return etapas.map { etapa ->
             val ultima = ultimas[etapa]
-            if (ultima == null || Formatacao.normalizar(etapa.categoria) == "wec") {
+            if (
+                ultima == null ||
+                Formatacao.normalizar(etapa.categoria) == "wec" ||
+                !sessaoDefineFimDaEtapa(ultima.nome)
+            ) {
                 etapa
             } else {
-                val diaDaUltima = ultima.atZone(fuso).toLocalDate()
+                val instante = ultima.inicio.toInstant()
+                val diaDaUltima = instante.atZone(fuso).toLocalDate()
                 if (diaDaUltima.isBefore(fim(etapa, diaDaUltima))) {
                     etapa
                 } else {
                     etapa.copy(
-                        terminaEmMs = ultima.plus(Duration.ofHours(HORAS_APOS_ULTIMA_SESSAO)).toEpochMilli()
+                        terminaEmMs = instante.plus(Duration.ofHours(HORAS_APOS_ULTIMA_SESSAO)).toEpochMilli()
                     )
                 }
             }
@@ -122,35 +127,54 @@ internal object RegrasDeFiltro {
 
     /**
      * Os horários (instantes exatos) das sessões de cada etapa. A sessão é da etapa se for da
-     * mesma categoria e cair entre dois dias antes do início e dois depois do fim (as etapas de
-     * uma mesma categoria nunca ficam tão perto uma da outra). Etapa sem nenhuma sessão com
-     * horário confirmado não aparece no resultado.
+     * mesma categoria e cair entre dois dias antes do início e dois depois do fim. Quando a
+     * fonte informa o nome do evento, ele também desambigua etapas próximas (doubleheaders).
+     * Etapa sem nenhuma sessão com horário confirmado não aparece no resultado.
      */
     private fun sessoesPorEtapa(
         etapas: List<MainActivity.Etapa>,
         sessoes: List<SessaoParaAviso>
-    ): Map<MainActivity.Etapa, List<Instant>> {
+    ): Map<MainActivity.Etapa, List<SessaoParaAviso>> {
         if (sessoes.isEmpty()) return emptyMap()
 
         val porCategoria = sessoes.groupBy { Formatacao.normalizar(it.categoria) }
-        val resultado = HashMap<MainActivity.Etapa, List<Instant>>()
+        val resultado = HashMap<MainActivity.Etapa, List<SessaoParaAviso>>()
 
         for (etapa in etapas) {
             val inicio = inicio(etapa) ?: continue
             val fim = lerData(etapa.dataFim)?.takeIf { !it.isBefore(inicio) } ?: inicio
             val daCategoria = porCategoria[Formatacao.normalizar(etapa.categoria)] ?: continue
+            val eventoDaEtapa = Formatacao.normalizar(etapa.nomeEvento)
 
-            val instantes = daCategoria
-                .filter {
-                    val dia = it.inicio.toLocalDate()
+            val correspondentes = daCategoria.filter {
+                val dia = it.inicio.toLocalDate()
+                val dentroDoPeriodo =
                     !dia.isBefore(inicio.minusDays(2)) && !dia.isAfter(fim.plusDays(2))
-                }
-                .map { it.inicio.toInstant() }
+                val eventoDaSessao = Formatacao.normalizar(it.evento)
+                val mesmoEvento = eventoDaEtapa.isBlank() ||
+                    eventoDaSessao.isBlank() || eventoDaSessao == eventoDaEtapa
+                dentroDoPeriodo && mesmoEvento
+            }
 
-            if (instantes.isNotEmpty()) resultado[etapa] = instantes
+            if (correspondentes.isNotEmpty()) resultado[etapa] = correspondentes
         }
 
         return resultado
+    }
+
+    private fun ultimaSessaoPorEtapa(
+        etapas: List<MainActivity.Etapa>,
+        sessoes: List<SessaoParaAviso>
+    ): Map<MainActivity.Etapa, SessaoParaAviso> =
+        sessoesPorEtapa(etapas, sessoes).mapValues { (_, lista) ->
+            lista.maxBy { it.inicio.toInstant() }
+        }
+
+    /** Só a corrida principal (não sprint/abertura/grid invertido) define o fim do evento. */
+    private fun sessaoDefineFimDaEtapa(nome: String): Boolean {
+        val normalizado = Formatacao.normalizar(nome)
+        if (!PlanoDeAvisos.ehCorrida(nome)) return false
+        return listOf("sprint", "grid invertido", "abertura").none { it in normalizado }
     }
 
     /** Quando começa a primeira sessão de cada etapa. */
@@ -158,14 +182,18 @@ internal object RegrasDeFiltro {
         etapas: List<MainActivity.Etapa>,
         sessoes: List<SessaoParaAviso>
     ): Map<MainActivity.Etapa, Instant> =
-        sessoesPorEtapa(etapas, sessoes).mapValues { (_, instantes) -> instantes.minOf { it } }
+        sessoesPorEtapa(etapas, sessoes).mapValues { (_, lista) ->
+            lista.minBy { it.inicio.toInstant() }.inicio.toInstant()
+        }
 
     /** Quando começa a última sessão de cada etapa (em geral, a corrida). */
     fun ultimasSessoes(
         etapas: List<MainActivity.Etapa>,
         sessoes: List<SessaoParaAviso>
     ): Map<MainActivity.Etapa, Instant> =
-        sessoesPorEtapa(etapas, sessoes).mapValues { (_, instantes) -> instantes.maxOf { it } }
+        ultimaSessaoPorEtapa(etapas, sessoes).mapValues { (_, sessao) ->
+            sessao.inicio.toInstant()
+        }
 
     /**
      * A lista da tela inicial: todos os filtros aplicados. A ordem é a de quem começa mais cedo:

@@ -61,6 +61,26 @@ class FimPorHorarioTest {
     }
 
     @Test
+    fun classificacaoNoUltimoDiaNaoFinalizaEtapaComCorridaPendente() {
+        val lista = RegrasDeFiltro.comFimPorHorario(
+            listOf(etapa("F1")),
+            listOf(sessao("F1", "Classificação", 25, 15))
+        )
+
+        assertEquals(0L, lista.single().terminaEmMs)
+    }
+
+    @Test
+    fun corridaSprintNaoFinalizaEtapaEnquantoFeatureNaoAcontece() {
+        val lista = RegrasDeFiltro.comFimPorHorario(
+            listOf(etapa("F2")),
+            listOf(sessao("F2", "Corrida Sprint", 25, 15))
+        )
+
+        assertEquals(0L, lista.single().terminaEmMs)
+    }
+
+    @Test
     fun resistenciaFicaSoComODia() {
         val lista = RegrasDeFiltro.comFimPorHorario(
             listOf(etapa("WEC")),
