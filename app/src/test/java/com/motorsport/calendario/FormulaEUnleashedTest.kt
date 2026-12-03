@@ -16,6 +16,12 @@ class FormulaEUnleashedTest {
     }
 
     @Test
+    fun ePrixUnleashedSemNumeroContinuaReconhecidoComoCorrida() {
+        assertTrue(FormulaECalendarJson.ehCorrida("E-Prix Unleashed"))
+        assertEquals(null, FormulaECalendarJson.numeroDaRodada("E-Prix Unleashed"))
+    }
+
+    @Test
     fun treinoEClassificacaoNaoSaoCorridas() {
         assertFalse(FormulaECalendarJson.ehCorrida("Treino Livre"))
         assertFalse(FormulaECalendarJson.ehCorrida("Classificação"))
