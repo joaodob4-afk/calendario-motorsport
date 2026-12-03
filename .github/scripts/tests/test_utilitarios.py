@@ -317,9 +317,12 @@ class PreservacaoMesmaTemporadaTest(unittest.TestCase):
         self.assertEqual(total, 4)
         self.assertEqual(
             [s["nome"] for s in sessoes],
-            ["Treino Livre 1", "Treino Livre 2", "Classificação", "Corrida (Rodada 1)"],
+            ["Corrida (Rodada 1)", "Treino Livre 1", "Treino Livre 2", "Classificação"],
         )
-        self.assertEqual(sessoes[-1]["horario"], "18:05")
+        self.assertEqual(sessoes[0]["horario"], "18:05")
+        # A data publicada pela fonte atual é mantida, mesmo que fique antes
+        # das demais sessões antigas recuperadas provisoriamente.
+        self.assertEqual(sessoes[0]["data"], "15/01/2027")
         self.assertEqual(novo["etapas"][0]["fim"], "16/01/2027")
         self.assertTrue(all(s.get("provisorio") for s in sessoes))
 
