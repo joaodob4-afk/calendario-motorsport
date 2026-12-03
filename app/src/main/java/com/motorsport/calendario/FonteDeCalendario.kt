@@ -328,7 +328,7 @@ internal object MescladorDeCalendarioJson {
             val etapasAntigas = anterior.optJSONArray("etapas") ?: return novoTexto
 
             fun chave(valor: String) = Formatacao.normalizar(valor)
-            val sufixoRodada = Regex("""\\s*\\(rodada\\s+\\d+\\)$""", RegexOption.IGNORE_CASE)
+            val sufixoRodada = Regex("""\s*\(rodada\s+\d+\)$""", RegexOption.IGNORE_CASE)
             fun chaveSessao(valor: String) = chave(valor.replace(sufixoRodada, ""))
             fun data(valor: String): LocalDate? =
                 runCatching { LocalDate.parse(valor, formatoData) }.getOrNull()
