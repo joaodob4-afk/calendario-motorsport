@@ -1,6 +1,7 @@
 """Testes de regressão offline para o atualizador da IndyCar."""
 import importlib.util
 import json
+from datetime import date
 import tempfile
 import unittest
 from pathlib import Path
@@ -176,7 +177,7 @@ class AtualizadorIndyCarTest(unittest.TestCase):
             2027: {"abertura": {"data": (3, 7)}},
         }
         self.assertEqual(
-            indycar.escolher_ano_cartoes(cartoes, indycar.date(2026, 12, 3)),
+            indycar.escolher_ano_cartoes(cartoes, date(2026, 12, 3)),
             2026,
         )
 
