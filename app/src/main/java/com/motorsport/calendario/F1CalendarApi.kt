@@ -816,10 +816,8 @@ object F1CalendarApi {
     }
 
     /**
-     * A fonte oficial controla a lista de corridas e sessões. Mesclamos somente
-     * campos vazios de uma corrida/sessão que continua existindo, para não perder
-     * um horário conhecido quando a fonte ainda não o publicou. Corridas e sessões
-     * removidas não são recriadas; valores oficiais não vazios sempre prevalecem.
+     * A fonte oficial pode atualizar horários, mas uma resposta parcial da mesma temporada
+     * não deve apagar sessões ou etapas já conhecidas. Campos oficiais não vazios prevalecem.
      */
     private fun mesclarCamposConhecidos(destino: File, novoTexto: String): String {
         if (!destino.isFile) return novoTexto
@@ -829,54 +827,103 @@ object F1CalendarApi {
             val tabelaNova = raizNova.getJSONObject("MRData").getJSONObject("RaceTable")
             val tabelaAntiga = JSONObject(destino.readText(Charsets.UTF_8))
                 .getJSONObject("MRData").getJSONObject("RaceTable")
-            val corridasNovas = tabelaNova.getJSONArray("Races")
-            val corridasAntigas = tabelaAntiga.getJSONArray("Races")
-
             if (tabelaNova.optString("season", "") != tabelaAntiga.optString("season", "")) {
                 return novoTexto
             }
 
+            val corridasNovas = tabelaNova.getJSONArray("Races")
+            val corridasAntigas = tabelaAntiga.getJSONArray("Races")
+
             fun conhecido(valor: String): Boolean {
-                val v = valor.trim()
-                return v.isNotEmpty() &&
-                    !v.equals("null", ignoreCase = true) &&
-                    !v.equals("A confirmar", ignoreCase = true) &&
-                    !v.equals("TBD", ignoreCase = true) &&
-                    !v.equals("TBA", ignoreCase = true)
+                val texto = valor.trim()
+                return texto.isNotEmpty() &&
+                    !texto.equals("null", ignoreCase = true) &&
+                    !texto.equals("A confirmar", ignoreCase = true) &&
+                    !texto.equals("TBD", ignoreCase = true) &&
+                    !texto.equals("TBA", ignoreCase = true)
             }
+
+            fun circuitoId(corrida: JSONObject): String =
+                corrida.optJSONObject("Circuit")?.optString("circuitId", "")?.trim().orEmpty()
 
             val antigasPorCircuito = mutableMapOf<String, JSONObject>()
             for (i in 0 until corridasAntigas.length()) {
-                val corrida = corridasAntigas.optJSONObject(i) ?: continue
-                val id = corrida.optJSONObject("Circuit")
-                    ?.optString("circuitId", "")?.trim().orEmpty()
-                if (id.isNotBlank()) antigasPorCircuito[id] = corrida
+                val antiga = corridasAntigas.optJSONObject(i) ?: continue
+                val id = circuitoId(antiga)
+                if (id.isNotBlank()) antigasPorCircuito[id] = antiga
             }
 
+            val idsNovos = mutableSetOf<String>()
             for (i in 0 until corridasNovas.length()) {
                 val nova = corridasNovas.optJSONObject(i) ?: continue
-                val id = nova.optJSONObject("Circuit")
-                    ?.optString("circuitId", "")?.trim().orEmpty()
+                val id = circuitoId(nova)
+                if (id.isNotBlank()) idsNovos.add(id)
                 val antiga = antigasPorCircuito[id] ?: continue
 
                 for (campo in listOf("date", "time")) {
                     if (!conhecido(nova.optString(campo, "")) &&
-                        conhecido(antiga.optString(campo, ""))) {
+                        conhecido(antiga.optString(campo, ""))
+                    ) {
                         nova.put(campo, antiga.optString(campo))
+                        nova.put(
+                            if (campo == "time") "time_provisorio" else "date_provisorio",
+                            true
+                        )
                     }
                 }
 
                 for (nomeSessao in SESSOES) {
-                    val sessaoNova = nova.optJSONObject(nomeSessao) ?: continue
                     val sessaoAntiga = antiga.optJSONObject(nomeSessao) ?: continue
+                    val sessaoNova = nova.optJSONObject(nomeSessao)
+                    if (sessaoNova == null) {
+                        val copia = JSONObject(sessaoAntiga.toString())
+                        copia.put("provisorio", true)
+                        nova.put(nomeSessao, copia)
+                        continue
+                    }
+
                     for (campo in listOf("date", "time")) {
                         if (!conhecido(sessaoNova.optString(campo, "")) &&
-                            conhecido(sessaoAntiga.optString(campo, ""))) {
+                            conhecido(sessaoAntiga.optString(campo, ""))
+                        ) {
                             sessaoNova.put(campo, sessaoAntiga.optString(campo))
+                            sessaoNova.put("provisorio", true)
                         }
                     }
                 }
             }
+
+            // Corridas inteiras omitidas pela resposta também permanecem no cache.
+            for (i in 0 until corridasAntigas.length()) {
+                val antiga = corridasAntigas.optJSONObject(i) ?: continue
+                val id = circuitoId(antiga)
+                if (id.isBlank() || id in idsNovos) continue
+
+                val copia = JSONObject(antiga.toString())
+                copia.put("provisorio", true)
+                if (conhecido(copia.optString("time", ""))) {
+                    copia.put("time_provisorio", true)
+                }
+                if (conhecido(copia.optString("date", ""))) {
+                    copia.put("date_provisorio", true)
+                }
+                for (nomeSessao in SESSOES) {
+                    copia.optJSONObject(nomeSessao)?.put("provisorio", true)
+                }
+                corridasNovas.put(copia)
+            }
+
+            // As etapas recuperadas entram na posição cronológica correta.
+            val ordenadas = (0 until corridasNovas.length())
+                .mapNotNull { corridasNovas.optJSONObject(it) }
+                .sortedBy { corrida ->
+                    runCatching { LocalDate.parse(corrida.optString("date")) }
+                        .getOrDefault(LocalDate.MAX)
+                }
+            val resultado = JSONArray()
+            ordenadas.forEach { resultado.put(it) }
+            tabelaNova.put("Races", resultado)
+
             raizNova.toString()
         } catch (e: Exception) {
             registrarFalha("F1CalendarApi.conhecido", e)
