@@ -11,6 +11,7 @@ import java.io.FileOutputStream
 import java.net.HttpURLConnection
 import java.net.URL
 import java.time.LocalDate
+import java.time.OffsetDateTime
 
 /**
  * Monta a lista de etapas da F1 a partir da API Jolpica,
