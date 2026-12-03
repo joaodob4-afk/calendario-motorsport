@@ -601,12 +601,16 @@ def preservar_horarios_f1_mesma_temporada(novo, anterior):
             corrida[campo] = copia
             atualizadas += 1
 
+    def chave_corrida(corrida):
+        circuito_id, circuito_nome, pais = identidade(corrida)
+        return (circuito_id or circuito_nome, pais)
+
     corridas_novas = corridas(novo)
-    identidades_novas = {identidade(corrida) for corrida in corridas_novas}
+    chaves_novas = {chave_corrida(corrida) for corrida in corridas_novas}
     for antiga in corridas(anterior):
-        identidade_antiga = identidade(antiga)
-        circuito_id, circuito_nome, pais = identidade_antiga
-        if not pais or not (circuito_id or circuito_nome) or identidade_antiga in identidades_novas:
+        circuito_id, circuito_nome, pais = identidade(antiga)
+        chave_antiga = chave_corrida(antiga)
+        if not pais or not (circuito_id or circuito_nome) or chave_antiga in chaves_novas:
             continue
         copia = deepcopy(antiga)
         copia["provisorio"] = True
@@ -617,7 +621,7 @@ def preservar_horarios_f1_mesma_temporada(novo, anterior):
             if isinstance(sessao, dict):
                 sessao["provisorio"] = True
         corridas_novas.append(copia)
-        identidades_novas.add(identidade_antiga)
+        chaves_novas.add(chave_antiga)
         atualizadas += 1
 
     corridas_novas.sort(key=lambda corrida: str(corrida.get("date") or "9999-12-31"))
