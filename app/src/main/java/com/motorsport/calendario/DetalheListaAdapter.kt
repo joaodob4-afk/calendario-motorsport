@@ -1,0 +1,60 @@
+package com.motorsport.calendario
+
+import android.content.Context
+import android.view.View
+import android.view.ViewGroup
+import android.widget.FrameLayout
+import androidx.recyclerview.widget.RecyclerView
+
+/**
+ * Lista virtualizada dos detalhes. As linhas são criadas somente quando entram na área
+ * visível, em vez de inflar todas as sessões dentro de um ScrollView.
+ */
+internal class DetalheListaAdapter : RecyclerView.Adapter<DetalheListaAdapter.ItemHolder>() {
+
+    data class Item(
+        val criar: (Context) -> View,
+        val margemSuperiorDp: Int = 0,
+        val margemInferiorDp: Int = 0
+    )
+
+    class ItemHolder(val container: FrameLayout) : RecyclerView.ViewHolder(container)
+
+    private var itens: List<Item> = emptyList()
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ItemHolder =
+        ItemHolder(FrameLayout(parent.context))
+
+    override fun onBindViewHolder(holder: ItemHolder, position: Int) {
+        val item = itens[position]
+        val container = holder.container
+        container.removeAllViews()
+
+        val view = item.criar(container.context)
+        (view.parent as? ViewGroup)?.removeView(view)
+
+        val densidade = container.resources.displayMetrics.density
+        container.addView(
+            view,
+            FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply {
+                topMargin = (item.margemSuperiorDp * densidade).toInt()
+                bottomMargin = (item.margemInferiorDp * densidade).toInt()
+            }
+        )
+    }
+
+    override fun getItemCount(): Int = itens.size
+
+    override fun onViewRecycled(holder: ItemHolder) {
+        holder.container.removeAllViews()
+        super.onViewRecycled(holder)
+    }
+
+    fun substituir(novosItens: List<Item>) {
+        itens = novosItens.toList()
+        notifyDataSetChanged()
+    }
+}
