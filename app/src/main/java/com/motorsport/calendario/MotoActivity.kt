@@ -41,7 +41,6 @@ class MotoActivity : AppCompatActivity() {
     private var posicaoSessaoAvisada = RecyclerView.NO_POSITION
     private val executorCarregamento = Executors.newSingleThreadExecutor()
     private val handlerPrincipal = Handler(Looper.getMainLooper())
-    private val renderizadorDeSessoes = RenderizadorDeSessoes(handlerPrincipal, podeContinuar = { !isFinishing && !isDestroyed })
     private val geracaoCarregamento = AtomicInteger(0)
 
     private var etapaEhProxima = true
@@ -128,7 +127,6 @@ class MotoActivity : AppCompatActivity() {
     override fun onDestroy() {
         geracaoCarregamento.incrementAndGet()
         executorCarregamento.shutdownNow()
-        renderizadorDeSessoes.cancelar()
         super.onDestroy()
     }
 
@@ -180,6 +178,7 @@ class MotoActivity : AppCompatActivity() {
             clipToPadding = false
             overScrollMode = View.OVER_SCROLL_NEVER
             isVerticalScrollBarEnabled = false
+            itemAnimator = null
         }
 
         raiz.addView(
@@ -402,7 +401,7 @@ class MotoActivity : AppCompatActivity() {
     private fun publicarDetalhes() {
         adapterDetalhes.substituir(itensDetalhe)
         if (posicaoSessaoAvisada != RecyclerView.NO_POSITION) {
-            listaDetalhes.post { listaDetalhes.scrollToPosition(posicaoSessaoAvisada) }
+            listaDetalhes.post { listaDetalhes.smoothScrollToPosition(posicaoSessaoAvisada) }
         }
     }
 
