@@ -2,8 +2,6 @@ package com.motorsport.calendario
 
 import android.graphics.Typeface
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -39,8 +37,6 @@ class F1Activity : AppCompatActivity() {
     private val itensDetalhe = mutableListOf<DetalheListaAdapter.Item>()
     private val adapterDetalhes = DetalheListaAdapter()
     private var posicaoSessaoAvisada = RecyclerView.NO_POSITION
-    private val handlerPrincipal = Handler(Looper.getMainLooper())
-    private val renderizadorDeSessoes = RenderizadorDeSessoes(handlerPrincipal, podeContinuar = { !isFinishing && !isDestroyed })
 
     data class Sessao(
         val nome: String,
@@ -106,11 +102,6 @@ class F1Activity : AppCompatActivity() {
         }.start()
     }
 
-    override fun onDestroy() {
-        renderizadorDeSessoes.cancelar()
-        super.onDestroy()
-    }
-
     private fun montarTela() {
         val raiz = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -141,6 +132,7 @@ class F1Activity : AppCompatActivity() {
             clipToPadding = false
             overScrollMode = View.OVER_SCROLL_NEVER
             isVerticalScrollBarEnabled = false
+            itemAnimator = null
         }
 
         raiz.addView(
@@ -797,7 +789,7 @@ class F1Activity : AppCompatActivity() {
     private fun publicarDetalhes() {
         adapterDetalhes.substituir(itensDetalhe)
         if (posicaoSessaoAvisada != RecyclerView.NO_POSITION) {
-            listaDetalhes.post { listaDetalhes.scrollToPosition(posicaoSessaoAvisada) }
+            listaDetalhes.post { listaDetalhes.smoothScrollToPosition(posicaoSessaoAvisada) }
         }
     }
 
