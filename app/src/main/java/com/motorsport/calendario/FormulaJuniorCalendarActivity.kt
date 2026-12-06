@@ -279,7 +279,7 @@ abstract class FormulaJuniorCalendarActivity : AppCompatActivity() {
             evento.etapa
         )
 
-        startActivity(
+        NavegacaoInterna.abrir(this, 
             intent
         )
 
