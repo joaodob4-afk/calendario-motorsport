@@ -487,14 +487,7 @@ registrarDescarte("F1CalendarActivity.converterParaBrasilia", e)
             race.toString()
         )
 
-        startActivity(
-            intent
-        )
-
-        overridePendingTransition(
-            R.anim.slide_in_right,
-            R.anim.slide_out_left
-        )
+        NavegacaoInterna.abrir(this, intent)
     }
 
     private fun buscarCorridasF1(): JSONArray {

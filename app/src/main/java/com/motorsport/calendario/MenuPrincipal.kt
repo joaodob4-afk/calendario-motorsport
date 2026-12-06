@@ -248,7 +248,7 @@ internal object MenuPrincipal {
 
             setOnClickListener {
                 // Transição padrão do Android, tanto ao abrir quanto ao sair.
-                activity.startActivity(Intent(activity, PersonalizarAlertasActivity::class.java))
+                NavegacaoInterna.abrir(activity, Intent(activity, PersonalizarAlertasActivity::class.java))
             }
         }
     }

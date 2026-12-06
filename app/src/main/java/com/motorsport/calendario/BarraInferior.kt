@@ -108,8 +108,7 @@ internal object BarraInferior {
     private fun aoTocar(activity: Activity, item: ItemDaBarra) {
         val destino = item.destino
         if (item.pronto && destino != null) {
-            activity.startActivity(Intent(activity, destino))
-            activity.overridePendingTransition(R.anim.slide_in_right, R.anim.slide_out_left)
+            NavegacaoInterna.abrir(activity, Intent(activity, destino))
             return
         }
 

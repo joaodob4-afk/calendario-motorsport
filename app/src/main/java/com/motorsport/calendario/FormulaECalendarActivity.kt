@@ -303,13 +303,6 @@ class FormulaECalendarActivity : AppCompatActivity() {
             evento.etapa
         )
 
-        startActivity(
-            intent
-        )
-
-        overridePendingTransition(
-            R.anim.slide_in_right,
-            R.anim.slide_out_left
-        )
+        NavegacaoInterna.abrir(this, intent)
     }
 }
