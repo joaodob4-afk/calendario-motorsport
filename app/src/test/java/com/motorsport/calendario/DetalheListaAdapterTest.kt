@@ -43,7 +43,7 @@ class DetalheListaAdapterTest {
         adapter.substituir(
             listOf(
                 DetalheListaAdapter.Item(criar = { TextView(it) }),
-                DetalheListaAdapter.Item { TextView(it) }
+                DetalheListaAdapter.Item(criar = { TextView(it) })
             )
         )
 
