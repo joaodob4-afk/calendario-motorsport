@@ -1628,41 +1628,34 @@ class MainActivity : AppCompatActivity() {
         calendario.setOnClickListener {
             when (categoriaAtual) {
                 "F1" -> {
-                    startActivity(Intent(this, F1CalendarActivity::class.java))
-                    overridePendingTransition(R.anim.slide_in_right, R.anim.slide_out_left)
+                    NavegacaoInterna.abrir(this, Intent(this, F1CalendarActivity::class.java))
                 }
 
                 "F2" -> {
-                    startActivity(Intent(this, F2CalendarActivity::class.java))
-                    overridePendingTransition(R.anim.slide_in_right, R.anim.slide_out_left)
+                    NavegacaoInterna.abrir(this, Intent(this, F2CalendarActivity::class.java))
                 }
 
                 "F3" -> {
-                    startActivity(Intent(this, F3CalendarActivity::class.java))
-                    overridePendingTransition(R.anim.slide_in_right, R.anim.slide_out_left)
+                    NavegacaoInterna.abrir(this, Intent(this, F3CalendarActivity::class.java))
                 }
 
                 "F1 Academy" -> {
-                    startActivity(Intent(this, F1AcademyCalendarActivity::class.java))
-                    overridePendingTransition(R.anim.slide_in_right, R.anim.slide_out_left)
+                    NavegacaoInterna.abrir(this, Intent(this, F1AcademyCalendarActivity::class.java))
                 }
 
                 "Formula E" -> {
-                    startActivity(Intent(this, FormulaECalendarActivity::class.java))
-                    overridePendingTransition(R.anim.slide_in_right, R.anim.slide_out_left)
+                    NavegacaoInterna.abrir(this, Intent(this, FormulaECalendarActivity::class.java))
                 }
 
                 "IndyCar" -> {
-                    startActivity(Intent(this, IndyCarCalendarActivity::class.java))
-                    overridePendingTransition(R.anim.slide_in_right, R.anim.slide_out_left)
+                    NavegacaoInterna.abrir(this, Intent(this, IndyCarCalendarActivity::class.java))
                 }
 
                 "MotoGP", "Moto2", "Moto3", "WEC" -> {
-                    startActivity(
+                    NavegacaoInterna.abrir(this, 
                         Intent(this, MotoCalendarActivity::class.java)
                             .putExtra(ClasseMoto.EXTRA, categoriaAtual)
                     )
-                    overridePendingTransition(R.anim.slide_in_right, R.anim.slide_out_left)
                 }
 
                 "NASCAR Cup Series" -> abrirCalendarioNascar(NascarCupCalendarActivity::class.java)
@@ -1677,8 +1670,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun abrirCalendarioNascar(tela: Class<out android.app.Activity>) {
-        startActivity(Intent(this, tela))
-        overridePendingTransition(R.anim.slide_in_right, R.anim.slide_out_left)
+        NavegacaoInterna.abrir(this, Intent(this, tela))
     }
 
     private fun abrirEventoNascarPelaEtapa(
@@ -1695,8 +1687,7 @@ class MainActivity : AppCompatActivity() {
             abrirCategoria(etapa.categoria)
             return
         }
-        startActivity(Intent(this, tela).putExtra("ETAPA", evento.etapa).comAvisoSessao(nomeSessao, inicioMs))
-        overridePendingTransition(R.anim.slide_in_right, R.anim.slide_out_left)
+        NavegacaoInterna.abrir(this, Intent(this, tela).putExtra("ETAPA", evento.etapa).comAvisoSessao(nomeSessao, inicioMs))
     }
 
     private fun abrirEventoF1PelaEtapa(etapa: Etapa, nomeSessao: String?, inicioMs: Long) {
@@ -1721,8 +1712,7 @@ class MainActivity : AppCompatActivity() {
         intent.putExtra("CIRCUIT_ID_F1", etapa.circuitId)
         intent.putExtra("RACE", corrida.toString())
         intent.comAvisoSessao(nomeSessao, inicioMs)
-        startActivity(intent)
-        overridePendingTransition(R.anim.slide_in_right, R.anim.slide_out_left)
+        NavegacaoInterna.abrir(this, intent)
     }
 
     /** O início do evento (dd/MM/yyyy) é o mesmo da etapa (yyyy-MM-dd)? Desempata circuitos repetidos. */
@@ -1747,8 +1737,7 @@ class MainActivity : AppCompatActivity() {
         val intent = Intent(this, F2Activity::class.java)
         intent.putExtra("ETAPA", evento.etapa)
         intent.comAvisoSessao(nomeSessao, inicioMs)
-        startActivity(intent)
-        overridePendingTransition(R.anim.slide_in_right, R.anim.slide_out_left)
+        NavegacaoInterna.abrir(this, intent)
     }
 
     private fun abrirEventoMotoPelaEtapa(etapa: Etapa, nomeSessao: String?, inicioMs: Long) {
@@ -1763,8 +1752,7 @@ class MainActivity : AppCompatActivity() {
             intent.putExtra(ClasseMoto.EXTRA, classe.rotulo)
             intent.putExtra("ETAPA", encontrado.etapa)
             intent.comAvisoSessao(nomeSessao, inicioMs)
-            startActivity(intent)
-            overridePendingTransition(R.anim.slide_in_right, R.anim.slide_out_left)
+            NavegacaoInterna.abrir(this, intent)
         } else {
             abrirCategoria(classe.rotulo)
         }
@@ -1791,8 +1779,7 @@ class MainActivity : AppCompatActivity() {
             val intent = Intent(this, F1AcademyActivity::class.java)
             intent.putExtra("ETAPA", encontrado.etapa)
             intent.comAvisoSessao(nomeSessao, inicioMs)
-            startActivity(intent)
-            overridePendingTransition(R.anim.slide_in_right, R.anim.slide_out_left)
+            NavegacaoInterna.abrir(this, intent)
         } else {
             abrirCategoria("F1 Academy")
         }
@@ -1802,8 +1789,7 @@ class MainActivity : AppCompatActivity() {
         val intent = Intent(this, F3Activity::class.java)
         intent.putExtra("ETAPA", evento.etapa)
         intent.comAvisoSessao(nomeSessao, inicioMs)
-        startActivity(intent)
-        overridePendingTransition(R.anim.slide_in_right, R.anim.slide_out_left)
+        NavegacaoInterna.abrir(this, intent)
     }
 
     private fun abrirEventoFormulaEPelaEtapa(etapa: Etapa, nomeSessao: String?, inicioMs: Long) {
@@ -1822,8 +1808,7 @@ class MainActivity : AppCompatActivity() {
         val intent = Intent(this, FormulaEActivity::class.java)
         intent.putExtra("ETAPA", evento.etapa)
         intent.comAvisoSessao(nomeSessao, inicioMs)
-        startActivity(intent)
-        overridePendingTransition(R.anim.slide_in_right, R.anim.slide_out_left)
+        NavegacaoInterna.abrir(this, intent)
     }
 
     private fun abrirEventoIndyCarPelaEtapa(etapa: Etapa, nomeSessao: String?, inicioMs: Long) {
@@ -1865,7 +1850,6 @@ class MainActivity : AppCompatActivity() {
         val intent = Intent(this, IndyCarActivity::class.java)
         intent.putExtra("ETAPA", evento.etapa)
         intent.comAvisoSessao(nomeSessao, inicioMs)
-        startActivity(intent)
-        overridePendingTransition(R.anim.slide_in_right, R.anim.slide_out_left)
+        NavegacaoInterna.abrir(this, intent)
     }
 }
