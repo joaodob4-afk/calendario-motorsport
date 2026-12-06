@@ -35,7 +35,6 @@ class IndyCarActivity : AppCompatActivity() {
     private var posicaoSessaoAvisada = RecyclerView.NO_POSITION
     private val executorCarregamento = Executors.newSingleThreadExecutor()
     private val handlerPrincipal = Handler(Looper.getMainLooper())
-    private val renderizadorDeSessoes = RenderizadorDeSessoes(handlerPrincipal, podeContinuar = { !isFinishing && !isDestroyed })
     private val geracaoCarregamento = AtomicInteger(0)
 
     data class Sessao(
@@ -103,6 +102,7 @@ IndyCarCalendarJson.atualizar(this) {
             clipToPadding = false
             overScrollMode = View.OVER_SCROLL_NEVER
             isVerticalScrollBarEnabled = false
+            itemAnimator = null
         }
 
         raiz.addView(
@@ -175,7 +175,6 @@ IndyCarCalendarJson.atualizar(this) {
     override fun onDestroy() {
         geracaoCarregamento.incrementAndGet()
         executorCarregamento.shutdownNow()
-        renderizadorDeSessoes.cancelar()
         super.onDestroy()
     }
 
@@ -404,7 +403,7 @@ IndyCarCalendarJson.atualizar(this) {
     private fun publicarDetalhes() {
         adapterDetalhes.substituir(itensDetalhe)
         if (posicaoSessaoAvisada != RecyclerView.NO_POSITION) {
-            listaDetalhes.post { listaDetalhes.scrollToPosition(posicaoSessaoAvisada) }
+            listaDetalhes.post { listaDetalhes.smoothScrollToPosition(posicaoSessaoAvisada) }
         }
     }
 
