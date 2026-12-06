@@ -77,6 +77,14 @@ class BaixarTest(unittest.TestCase):
         ), patch.object(u.time, "sleep"):
             self.assertEqual(u.baixar_json("http://x"), {"a": 1})
 
+
+    def test_json_usa_cabecalhos_personalizados(self):
+        cabecalhos = {"User-Agent": "CalendarioMotorsport/1.0", "Accept": "application/json"}
+        with patch.object(u.urllib.request, "urlopen", return_value=resposta(b'{"ok": true}')), \\
+                patch.object(u.urllib.request, "Request") as pedido:
+            self.assertEqual(u.baixar_json("http://x", cabecalhos=cabecalhos), {"ok": True})
+        self.assertEqual(pedido.call_args.kwargs["headers"], cabecalhos)
+
     def test_cabecalhos_personalizados_sao_usados(self):
         with patch.object(u.urllib.request, "urlopen", return_value=resposta(b"ok")), \
                 patch.object(u.urllib.request, "Request") as pedido:
