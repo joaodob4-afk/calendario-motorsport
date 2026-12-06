@@ -210,21 +210,32 @@ internal class DetalheEstilo(private val tela: Activity, val categoria: String) 
         val linha = LinearLayout(tela).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(11f), dp(7f), dp(12f), dp(7f))
+            background = GradientDrawable().apply {
+                cornerRadius = dp(10f).toFloat()
+                setColor(ColorUtils.blendARGB(superficie, cor, 0.09f))
+            }
         }
 
         linha.addView(
-            View(tela).apply { setBackgroundColor(corDeDestaque) },
-            LinearLayout.LayoutParams(dp(3f), dp(20f)).apply {
-                marginEnd = dp(9f)
+            View(tela).apply {
+                background = GradientDrawable().apply {
+                    cornerRadius = dp(2f).toFloat()
+                    setColor(corDeDestaque)
+                }
+            },
+            LinearLayout.LayoutParams(dp(3f), dp(18f)).apply {
+                marginEnd = dp(10f)
             }
         )
 
         linha.addView(
             TextView(tela).apply {
                 text = titulo
-                textSize = 12f
+                textSize = 13f
                 setTextColor(textoPrincipal)
                 typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
+                maxLines = 1
             },
             LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         )
@@ -235,8 +246,8 @@ internal class DetalheEstilo(private val tela: Activity, val categoria: String) 
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
             ).apply {
-                topMargin = dp(7f)
-                bottomMargin = dp(9f)
+                topMargin = dp(10f)
+                bottomMargin = dp(8f)
             }
         )
     }
@@ -253,25 +264,39 @@ internal class DetalheEstilo(private val tela: Activity, val categoria: String) 
         provisorio: Boolean = false,
         selecionadaAviso: Boolean = false
     ): View {
+        val preenchimento = when {
+            selecionadaAviso -> ColorUtils.blendARGB(superficie, cor, 0.24f)
+            destaque -> fundoCorrida
+            else -> superficie
+        }
+        val corMarcador = if (selecionadaAviso || destaque) corDeDestaque else borda
+
         val linha = LinearLayout(tela).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(14f), dp(10f), dp(14f), dp(10f))
+            minimumHeight = dp(62f)
+            setPadding(dp(12f), dp(11f), dp(12f), dp(11f))
             background = GradientDrawable().apply {
-                cornerRadius = dp(10f).toFloat()
-                setColor(
-                    when {
-                        selecionadaAviso -> ColorUtils.blendARGB(superficie, cor, 0.28f)
-                        destaque -> fundoCorrida
-                        else -> superficie
-                    }
-                )
+                cornerRadius = dp(14f).toFloat()
+                setColor(preenchimento)
                 setStroke(
-                    dp(if (selecionadaAviso) 2.5f else if (destaque) 1.5f else 1f),
+                    dp(if (selecionadaAviso) 2f else if (destaque) 1.5f else 1f).coerceAtLeast(1),
                     if (selecionadaAviso || destaque) corDeDestaque else borda
                 )
             }
         }
+
+        linha.addView(
+            View(tela).apply {
+                background = GradientDrawable().apply {
+                    cornerRadius = dp(2f).toFloat()
+                    setColor(corMarcador)
+                }
+            },
+            LinearLayout.LayoutParams(dp(3f), dp(34f)).apply {
+                marginEnd = dp(11f)
+            }
+        )
 
         val colunaNome = LinearLayout(tela).apply {
             orientation = LinearLayout.VERTICAL
@@ -279,17 +304,18 @@ internal class DetalheEstilo(private val tela: Activity, val categoria: String) 
         colunaNome.addView(
             TextView(tela).apply {
                 text = nome
-                textSize = 13f
+                textSize = 14f
                 setTextColor(textoPrincipal)
                 typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
                 maxLines = 2
+                ellipsize = android.text.TextUtils.TruncateAt.END
             }
         )
         if (provisorio) {
             colunaNome.addView(
                 TextView(tela).apply {
                     text = tela.getString(R.string.horario_provisorio)
-                    textSize = 10f
+                    textSize = 11f
                     setTextColor(textoSuave)
                     typeface = Typeface.create("sans-serif", Typeface.NORMAL)
                     maxLines = 1
@@ -301,19 +327,28 @@ internal class DetalheEstilo(private val tela: Activity, val categoria: String) 
             LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         )
 
+        val fundoHorario = when {
+            selecionadaAviso || destaque -> ColorUtils.blendARGB(superficie, cor, 0.20f)
+            else -> ColorUtils.blendARGB(superficie, cor, 0.08f)
+        }
         linha.addView(
             TextView(tela).apply {
                 text = horario
                 textSize = 14f
-                setTextColor(if (destaque) corDeDestaque else textoPrincipal)
+                setTextColor(if (destaque || selecionadaAviso) corDeDestaque else textoPrincipal)
                 typeface = Typeface.create("sans-serif", Typeface.BOLD)
-                gravity = Gravity.END or Gravity.CENTER_VERTICAL
-                maxLines = 1
+                gravity = Gravity.CENTER
+                maxLines = 2
+                setPadding(dp(10f), dp(7f), dp(10f), dp(7f))
+                background = GradientDrawable().apply {
+                    cornerRadius = dp(10f).toFloat()
+                    setColor(fundoHorario)
+                }
             },
             LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { marginStart = dp(12f) }
+            ).apply { marginStart = dp(10f) }
         )
 
         destino.addView(
@@ -321,7 +356,7 @@ internal class DetalheEstilo(private val tela: Activity, val categoria: String) 
             LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { bottomMargin = dp(6f) }
+            ).apply { bottomMargin = dp(8f) }
         )
         return linha
     }
