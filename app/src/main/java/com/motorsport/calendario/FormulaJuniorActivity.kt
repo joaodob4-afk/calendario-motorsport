@@ -6,10 +6,11 @@ import android.os.Handler
 import android.os.Looper
 import android.view.View
 import android.widget.LinearLayout
-import android.widget.ScrollView
 import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -43,8 +44,10 @@ abstract class FormulaJuniorActivity : AppCompatActivity() {
     private val formatoDiaSemana by lazy { SimpleDateFormat(getString(R.string.formato_dia_semana), idioma) }
     private val formatoDiaMes by lazy { SimpleDateFormat(getString(R.string.formato_dia_mes), idioma) }
 
-    private lateinit var conteudo: LinearLayout
-    private lateinit var scrollView: ScrollView
+    private lateinit var listaDetalhes: RecyclerView
+    private val itensDetalhe = mutableListOf<DetalheListaAdapter.Item>()
+    private val adapterDetalhes = DetalheListaAdapter()
+    private var posicaoSessaoAvisada = RecyclerView.NO_POSITION
     private val executorCarregamento = Executors.newSingleThreadExecutor()
     private val handlerPrincipal = Handler(Looper.getMainLooper())
     private val renderizadorDeSessoes = RenderizadorDeSessoes(handlerPrincipal, podeContinuar = { !isFinishing && !isDestroyed })
@@ -83,7 +86,7 @@ abstract class FormulaJuniorActivity : AppCompatActivity() {
 
     /** Lê e interpreta o calendário fora da thread principal. */
     private fun carregarEvento() {
-        if (!::conteudo.isInitialized || isFinishing || isDestroyed) return
+        if (!::listaDetalhes.isInitialized || isFinishing || isDestroyed) return
         val geracao = geracaoCarregamento.incrementAndGet()
         executorCarregamento.execute {
             val resultado = runCatching { calendario.carregar(this) }
@@ -99,8 +102,8 @@ abstract class FormulaJuniorActivity : AppCompatActivity() {
     }
 
     private fun mostrarEventoCarregado(eventos: List<FormulaJuniorEvent>) {
-        if (!::conteudo.isInitialized || isFinishing || isDestroyed) return
-        conteudo.removeAllViews()
+        if (!::listaDetalhes.isInitialized || isFinishing || isDestroyed) return
+        limparDetalhes()
         val proximaEtapa = obterProximaEtapa(eventos)
         val etapaEscolhida = intent.getIntExtra("ETAPA", -1)
         val evento = eventos.find { it.etapa == etapaEscolhida } ?: proximaEtapa
@@ -110,6 +113,7 @@ abstract class FormulaJuniorActivity : AppCompatActivity() {
         } else {
             adicionarTexto(getString(R.string.calendario_indisponivel), 17f, verde, true)
             adicionarTexto(getString(R.string.sem_proxima_etapa_calendario), 14f, cinza, false)
+            publicarDetalhes()
         }
     }
 
@@ -161,25 +165,17 @@ abstract class FormulaJuniorActivity : AppCompatActivity() {
             }
         )
 
-        scrollView = ScrollView(this).apply {
-            isFillViewport = true
-            setPadding(dp(18), 0, dp(18), 0)
+        listaDetalhes = RecyclerView(this).apply {
+            layoutManager = LinearLayoutManager(this@FormulaJuniorActivity)
+            adapter = adapterDetalhes
+            setPadding(dp(18), dp(2), dp(18), dp(20))
             clipToPadding = false
             overScrollMode = View.OVER_SCROLL_NEVER
             isVerticalScrollBarEnabled = false
-            isHorizontalScrollBarEnabled = false
-            isVerticalFadingEdgeEnabled = false
         }
-
-        conteudo = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(0, dp(2), 0, dp(20))
-        }
-
-        scrollView.addView(conteudo)
 
         raiz.addView(
-            scrollView,
+            listaDetalhes,
             LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 0,
@@ -208,7 +204,7 @@ abstract class FormulaJuniorActivity : AppCompatActivity() {
     }
 
     private fun mostrarEvento(evento: FormulaJuniorEvent) {
-        conteudo.removeAllViews()
+        limparDetalhes()
 
         val nomeAutodromo = Autodromos.nome(evento.circuito)
 
@@ -223,8 +219,7 @@ abstract class FormulaJuniorActivity : AppCompatActivity() {
             inicio.ifBlank { fim }
         }
 
-        conteudo.addView(
-            estilo.heroi(
+        adicionarView(estilo.heroi(
                 eyebrow = if (etapaEhProxima) getString(R.string.etapa_proxima) else getString(R.string.etapa),
                 nome = evento.nomeEvento.takeIf { it.isNotBlank() }?.let { Idioma.evento(this, it) }
                     ?: NomesDeEventos.nome(categoria, evento.circuito)?.let { Idioma.evento(this, it) }
@@ -240,14 +235,7 @@ abstract class FormulaJuniorActivity : AppCompatActivity() {
                 },
                 periodo = intervalo.uppercase(idioma),
                 contador = estilo.contador(converterData(evento.inicio), converterData(evento.fim))
-            ),
-            LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply {
-                bottomMargin = dp(18)
-            }
-        )
+            ), margemInferiorDp = 18)
 
         adicionarTexto(
             getString(R.string.programacao),
@@ -266,6 +254,7 @@ abstract class FormulaJuniorActivity : AppCompatActivity() {
                 cinza,
                 false
             )
+            publicarDetalhes()
             return
         }
 
@@ -288,12 +277,13 @@ abstract class FormulaJuniorActivity : AppCompatActivity() {
                 adicionarSessao(sessao)
             }
         }
-        renderizadorDeSessoes.renderizar(acoes)
+        acoes.forEach { it() }
+        publicarDetalhes()
     }
 
 
     private fun adicionarGrupoDia(data: String) {
-        estilo.grupoDia(conteudo, data.uppercase(idioma))
+        adicionarItem(margemSuperiorDp = 7, margemInferiorDp = 9) { estilo.criarGrupoDia(data.uppercase(idioma)) }
     }
     private fun adicionarSessao(sessao: FormulaJuniorSession) {
         val nomeOriginal = sessao.nome.trim()
@@ -358,14 +348,12 @@ abstract class FormulaJuniorActivity : AppCompatActivity() {
             intent.getStringExtra(AgendadorDeAvisos.EXTRA_NOME).orEmpty(),
             intent.getLongExtra(AgendadorDeAvisos.EXTRA_INICIO_MS, 0L)
         )
-        val linha = estilo.sessao(
-            conteudo,
-            nomeExibido,
+        val posicao = itensDetalhe.size
+        adicionarItem(margemInferiorDp = 6) { estilo.criarSessao(nomeExibido,
             horario,
             corridaPrincipal,
-            selecionadaAviso = selecionada
-        )
-        if (selecionada) scrollView.post { scrollView.smoothScrollTo(0, linha.top) }
+            selecionadaAviso = selecionada) }
+        if (selecionada) posicaoSessaoAvisada = posicao
     }
     private fun adicionarTexto(
         texto: String,
@@ -386,13 +374,7 @@ abstract class FormulaJuniorActivity : AppCompatActivity() {
             }
         }
 
-        conteudo.addView(
-            view,
-            LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            )
-        )
+        adicionarView(view)
 
         return view
     }
@@ -421,6 +403,35 @@ abstract class FormulaJuniorActivity : AppCompatActivity() {
             }
         }
         return null
+    }
+
+    private fun limparDetalhes() {
+        itensDetalhe.clear()
+        posicaoSessaoAvisada = RecyclerView.NO_POSITION
+        adapterDetalhes.substituir(emptyList())
+    }
+
+    private fun adicionarItem(
+        margemSuperiorDp: Int = 0,
+        margemInferiorDp: Int = 0,
+        criar: (android.content.Context) -> View
+    ) {
+        itensDetalhe += DetalheListaAdapter.Item(criar, margemSuperiorDp, margemInferiorDp)
+    }
+
+    private fun adicionarView(
+        view: View,
+        margemSuperiorDp: Int = 0,
+        margemInferiorDp: Int = 0
+    ) {
+        adicionarItem(margemSuperiorDp, margemInferiorDp) { view }
+    }
+
+    private fun publicarDetalhes() {
+        adapterDetalhes.substituir(itensDetalhe)
+        if (posicaoSessaoAvisada != RecyclerView.NO_POSITION) {
+            listaDetalhes.post { listaDetalhes.scrollToPosition(posicaoSessaoAvisada) }
+        }
     }
 
     private fun dp(valor: Int): Int {
