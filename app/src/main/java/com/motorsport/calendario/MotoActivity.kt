@@ -121,6 +121,7 @@ class MotoActivity : AppCompatActivity() {
                 cinza,
                 false
             )
+            publicarDetalhes()
         }
     }
 
