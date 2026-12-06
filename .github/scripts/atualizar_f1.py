@@ -20,6 +20,10 @@ from utilitarios import (  # noqa: E402
 )
 
 URL = "https://api.jolpi.ca/f1/alpha/schedules/{ano}/"
+CABECALHOS_JOLPICA = {
+    "User-Agent": "CalendarioMotorsport/1.0 (+https://github.com/joaodob4-afk/calendario-motorsport)",
+    "Accept": "application/json",
+}
 SAIDA = Path("app/src/main/assets/f1_calendar.json")
 
 CAMPOS_DE_SESSAO = {
@@ -177,7 +181,7 @@ def main():
     print(f"Consultando a Jolpica para a temporada {ano}...")
     try:
         resposta = obter_leitura_confirmada(
-            lambda: baixar_json(URL.format(ano=ano)),
+            lambda: baixar_json(URL.format(ano=ano), cabecalhos=CABECALHOS_JOLPICA),
             assinatura_resposta,
             "F1",
         )
