@@ -21,10 +21,10 @@ class DetalheListaAdapterTest {
         val adapter = DetalheListaAdapter()
         adapter.substituir(
             listOf(
-                DetalheListaAdapter.Item {
+                DetalheListaAdapter.Item(criar = {
                     criacoes++
                     TextView(it)
-                }
+                })
             )
         )
 
@@ -42,7 +42,7 @@ class DetalheListaAdapterTest {
         val adapter = DetalheListaAdapter()
         adapter.substituir(
             listOf(
-                DetalheListaAdapter.Item { TextView(it) },
+                DetalheListaAdapter.Item(criar = { TextView(it) }),
                 DetalheListaAdapter.Item { TextView(it) }
             )
         )
