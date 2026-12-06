@@ -6,10 +6,11 @@ import android.os.Handler
 import android.os.Looper
 import android.view.View
 import android.widget.LinearLayout
-import android.widget.ScrollView
 import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -34,8 +35,10 @@ class MotoActivity : AppCompatActivity() {
     private val formatoDiaSemana by lazy { SimpleDateFormat(getString(R.string.formato_dia_semana), idioma) }
     private val formatoDiaMes by lazy { SimpleDateFormat(getString(R.string.formato_dia_mes), idioma) }
 
-    private lateinit var conteudo: LinearLayout
-    private lateinit var scrollView: ScrollView
+    private lateinit var listaDetalhes: RecyclerView
+    private val itensDetalhe = mutableListOf<DetalheListaAdapter.Item>()
+    private val adapterDetalhes = DetalheListaAdapter()
+    private var posicaoSessaoAvisada = RecyclerView.NO_POSITION
     private val executorCarregamento = Executors.newSingleThreadExecutor()
     private val handlerPrincipal = Handler(Looper.getMainLooper())
     private val renderizadorDeSessoes = RenderizadorDeSessoes(handlerPrincipal, podeContinuar = { !isFinishing && !isDestroyed })
@@ -79,7 +82,7 @@ class MotoActivity : AppCompatActivity() {
 
     /** Lê e interpreta o calendário fora da thread principal. */
     private fun carregarEvento() {
-        if (!::conteudo.isInitialized || isFinishing || isDestroyed) return
+        if (!::listaDetalhes.isInitialized || isFinishing || isDestroyed) return
         val geracao = geracaoCarregamento.incrementAndGet()
         executorCarregamento.execute {
             val resultado = runCatching {
@@ -97,8 +100,8 @@ class MotoActivity : AppCompatActivity() {
     }
 
     private fun mostrarEventoCarregado(eventos: List<MotoEvent>) {
-        if (!::conteudo.isInitialized || isFinishing || isDestroyed) return
-        conteudo.removeAllViews()
+        if (!::listaDetalhes.isInitialized || isFinishing || isDestroyed) return
+        limparDetalhes()
         val proximaEtapa = obterProximaEtapa(eventos)
         val etapaEscolhida = intent.getIntExtra("ETAPA", -1)
         val evento = eventos.find { it.etapa == etapaEscolhida } ?: proximaEtapa
@@ -170,25 +173,17 @@ class MotoActivity : AppCompatActivity() {
             }
         )
 
-        scrollView = ScrollView(this).apply {
-            isFillViewport = true
-            setPadding(dp(18), 0, dp(18), 0)
+        listaDetalhes = RecyclerView(this).apply {
+            layoutManager = LinearLayoutManager(this@MotoActivity)
+            adapter = adapterDetalhes
+            setPadding(dp(18), dp(2), dp(18), dp(20))
             clipToPadding = false
             overScrollMode = View.OVER_SCROLL_NEVER
             isVerticalScrollBarEnabled = false
-            isHorizontalScrollBarEnabled = false
-            isVerticalFadingEdgeEnabled = false
         }
-
-        conteudo = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(0, dp(2), 0, dp(20))
-        }
-
-        scrollView.addView(conteudo)
 
         raiz.addView(
-            scrollView,
+            listaDetalhes,
             LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 0,
@@ -217,7 +212,7 @@ class MotoActivity : AppCompatActivity() {
     }
 
     private fun mostrarEvento(evento: MotoEvent) {
-        conteudo.removeAllViews()
+        limparDetalhes()
 
         val nomeAutodromo = Autodromos.nome(evento.circuito)
 
@@ -232,8 +227,7 @@ class MotoActivity : AppCompatActivity() {
             inicio.ifBlank { fim }
         }
 
-        conteudo.addView(
-            estilo.heroi(
+        adicionarView(estilo.heroi(
                 eyebrow = if (etapaEhProxima) getString(R.string.etapa_proxima) else getString(R.string.etapa),
                 nome = evento.nome.ifBlank { NomesDeEventos.nome(classe.rotulo, evento.circuito).orEmpty() }
                     .takeIf { it.isNotBlank() }
@@ -244,14 +238,7 @@ class MotoActivity : AppCompatActivity() {
                 local = "${Idioma.lugar(this, evento.circuito)}, ${Idioma.lugar(this, evento.pais)}",
                 periodo = intervalo.uppercase(idioma),
                 contador = estilo.contador(converterData(evento.inicio), converterData(evento.fim))
-            ),
-            LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply {
-                bottomMargin = dp(18)
-            }
-        )
+            ), margemInferiorDp = 18)
 
         adicionarTexto(
             getString(R.string.programacao),
@@ -270,6 +257,7 @@ class MotoActivity : AppCompatActivity() {
                 cinza,
                 false
             )
+            publicarDetalhes()
             return
         }
 
@@ -299,12 +287,13 @@ class MotoActivity : AppCompatActivity() {
                 adicionarSessao(sessao)
             }
         }
-        renderizadorDeSessoes.renderizar(acoes)
+        acoes.forEach { it() }
+        publicarDetalhes()
     }
 
 
     private fun adicionarGrupoDia(data: String) {
-        estilo.grupoDia(conteudo, data.uppercase(idioma))
+        adicionarItem(margemSuperiorDp = 7, margemInferiorDp = 9) { estilo.criarGrupoDia(data.uppercase(idioma)) }
     }
     private fun adicionarSessao(sessao: MotoSession) {
         val nomeOriginal = sessao.nome.trim()
@@ -330,15 +319,13 @@ class MotoActivity : AppCompatActivity() {
             intent.getStringExtra(AgendadorDeAvisos.EXTRA_NOME).orEmpty(),
             intent.getLongExtra(AgendadorDeAvisos.EXTRA_INICIO_MS, 0L)
         )
-        val linha = estilo.sessao(
-            conteudo,
-            nomeExibido,
+        val posicao = itensDetalhe.size
+        adicionarItem(margemInferiorDp = 6) { estilo.criarSessao(nomeExibido,
             horario,
             corridaPrincipal,
             sessao.provisorio,
-            selecionada
-        )
-        if (selecionada) scrollView.post { scrollView.smoothScrollTo(0, linha.top) }
+            selecionada) }
+        if (selecionada) posicaoSessaoAvisada = posicao
     }
     private fun adicionarTexto(
         texto: String,
@@ -359,13 +346,7 @@ class MotoActivity : AppCompatActivity() {
             }
         }
 
-        conteudo.addView(
-            view,
-            LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            )
-        )
+        adicionarView(view)
 
         return view
     }
@@ -394,6 +375,35 @@ class MotoActivity : AppCompatActivity() {
             }
         }
         return null
+    }
+
+    private fun limparDetalhes() {
+        itensDetalhe.clear()
+        posicaoSessaoAvisada = RecyclerView.NO_POSITION
+        adapterDetalhes.substituir(emptyList())
+    }
+
+    private fun adicionarItem(
+        margemSuperiorDp: Int = 0,
+        margemInferiorDp: Int = 0,
+        criar: (android.content.Context) -> View
+    ) {
+        itensDetalhe += DetalheListaAdapter.Item(criar, margemSuperiorDp, margemInferiorDp)
+    }
+
+    private fun adicionarView(
+        view: View,
+        margemSuperiorDp: Int = 0,
+        margemInferiorDp: Int = 0
+    ) {
+        adicionarItem(margemSuperiorDp, margemInferiorDp) { view }
+    }
+
+    private fun publicarDetalhes() {
+        adapterDetalhes.substituir(itensDetalhe)
+        if (posicaoSessaoAvisada != RecyclerView.NO_POSITION) {
+            listaDetalhes.post { listaDetalhes.scrollToPosition(posicaoSessaoAvisada) }
+        }
     }
 
     private fun dp(valor: Int): Int {
