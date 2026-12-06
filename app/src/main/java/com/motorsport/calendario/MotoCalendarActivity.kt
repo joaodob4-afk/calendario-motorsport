@@ -277,7 +277,7 @@ class MotoCalendarActivity : AppCompatActivity() {
             evento.etapa
         )
 
-        startActivity(
+        NavegacaoInterna.abrir(this, 
             intent
         )
 
