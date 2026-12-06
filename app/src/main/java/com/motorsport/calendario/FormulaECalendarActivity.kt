@@ -303,7 +303,7 @@ class FormulaECalendarActivity : AppCompatActivity() {
             evento.etapa
         )
 
-        startActivity(
+        NavegacaoInterna.abrir(this, 
             intent
         )
 
