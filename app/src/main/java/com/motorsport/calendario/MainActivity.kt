@@ -251,9 +251,6 @@ class MainActivity : AppCompatActivity() {
         // As categorias favoritas ficam gravadas no aparelho.
         filtros = filtros.copy(categoriasFavoritas = PreferenciasDeFavoritas.categorias(this))
 
-        // Em rotação/recriação, não baixa tudo de novo (o cache já está atualizado).
-        carregarCalendarios(baixar = savedInstanceState == null)
-
         onBackPressedDispatcher.addCallback(
             this,
             object : OnBackPressedCallback(true) {
@@ -281,6 +278,12 @@ class MainActivity : AppCompatActivity() {
         )
 
         mostrarMenu()
+
+        // Deixa a primeira tela ser montada e desenhada antes de iniciar a leitura dos calendários.
+        // Assim o trabalho de disco/JSON não compete com a inflação inicial da interface.
+        listaEtapas.post {
+            carregarCalendarios(baixar = savedInstanceState == null)
+        }
 
         if (intent.getBooleanExtra(AgendadorDeAvisos.EXTRA_ABRIR_AVISO, false)) {
             avisoPendente = Intent(intent)
