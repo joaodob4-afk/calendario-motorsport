@@ -487,7 +487,7 @@ registrarDescarte("F1CalendarActivity.converterParaBrasilia", e)
             race.toString()
         )
 
-        startActivity(
+        NavegacaoInterna.abrir(this, 
             intent
         )
 
