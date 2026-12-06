@@ -5,7 +5,6 @@ import android.graphics.Color
 import android.graphics.Outline
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
-import android.util.TypedValue
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
@@ -117,25 +116,12 @@ internal class DetalheEstilo(private val tela: Activity, val categoria: String) 
         periodo: String,
         contador: String
     ): View {
-        val card = LayoutInflater.from(tela).inflate(R.layout.item_destaque, null, false)
+        val card = LayoutInflater.from(tela).inflate(R.layout.item_detalhe_cabecalho, null, false)
 
-        // O layout é o mesmo da tela inicial, mas aqui o cartão não é clicável.
         card.isClickable = false
         card.isFocusable = false
-
-        // Na tela inicial o espaço flexível iguala a altura dos cards do carrossel. Aqui ele
-        // esticaria o cartão até o fim da tela, então vira um espaço fixo.
-        card.findViewById<View>(R.id.destaqueEspaco).apply {
-            layoutParams = (layoutParams as LinearLayout.LayoutParams).apply {
-                height = dp(8f)
-                weight = 0f
-            }
-        }
-        (card as? android.view.ViewGroup)?.getChildAt(3)?.let { conteudo ->
-            (conteudo as? LinearLayout)?.setPadding(dp(16f), dp(16f), dp(16f), dp(14f))
-        }
         card.minimumHeight = 0
-        card.findViewById<TextView>(R.id.destaqueMarca).visibility = View.GONE
+        card.setPadding(dp(16f), dp(16f), dp(16f), dp(14f))
 
         val raio = dp(20f).toFloat()
 
@@ -162,21 +148,6 @@ internal class DetalheEstilo(private val tela: Activity, val categoria: String) 
                 setColor(cor)
                 cornerRadius = dp(9f).toFloat()
             }
-        }
-
-        card.findViewById<TextView>(R.id.destaqueMarca).apply {
-            text = rotulo
-            setTextSize(
-                TypedValue.COMPLEX_UNIT_SP,
-                when {
-                    rotulo.length <= 3 -> 110f
-                    rotulo.length <= 6 -> 68f
-                    else -> 44f
-                }
-            )
-            setTextColor(
-                Color.argb(38, Color.red(cor), Color.green(cor), Color.blue(cor))
-            )
         }
 
         card.findViewById<TextView>(R.id.destaqueTitulo).text = eyebrow
@@ -353,6 +324,26 @@ internal class DetalheEstilo(private val tela: Activity, val categoria: String) 
             ).apply { bottomMargin = dp(6f) }
         )
         return linha
+    }
+
+    /** Cria um cabeçalho de dia para uso em uma lista virtualizada. */
+    fun criarGrupoDia(titulo: String): View {
+        val temporario = LinearLayout(tela)
+        grupoDia(temporario, titulo)
+        return temporario.getChildAt(0).also(temporario::removeView)
+    }
+
+    /** Cria um card de sessão sem anexá-lo a uma coluna previamente montada. */
+    fun criarSessao(
+        nome: String,
+        horario: String,
+        destaque: Boolean,
+        provisorio: Boolean = false,
+        selecionadaAviso: Boolean = false
+    ): View {
+        val temporario = LinearLayout(tela)
+        return sessao(temporario, nome, horario, destaque, provisorio, selecionadaAviso)
+            .also(temporario::removeView)
     }
 
     /** Texto do selo do cartão: HOJE, AMANHÃ, "N DIAS", EM ANDAMENTO ou FINALIZADA. */

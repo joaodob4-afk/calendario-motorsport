@@ -6,9 +6,10 @@ import android.os.Handler
 import android.os.Looper
 import android.view.View
 import android.widget.LinearLayout
-import android.widget.ScrollView
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -28,11 +29,12 @@ class FormulaEActivity : AppCompatActivity() {
     private val idioma: Locale by lazy { Idioma.locale(this) }
     private val formatoData = DateTimeFormatter.ofPattern("dd/MM/yyyy")
 
-    private lateinit var conteudo: LinearLayout
-    private lateinit var scrollView: ScrollView
+    private lateinit var listaDetalhes: RecyclerView
+    private val itensDetalhe = mutableListOf<DetalheListaAdapter.Item>()
+    private val adapterDetalhes = DetalheListaAdapter()
+    private var posicaoSessaoAvisada = RecyclerView.NO_POSITION
     private val executorCarregamento = Executors.newSingleThreadExecutor()
     private val handlerPrincipal = Handler(Looper.getMainLooper())
-    private val renderizadorDeSessoes = RenderizadorDeSessoes(handlerPrincipal, podeContinuar = { !isFinishing && !isDestroyed })
     private val geracaoCarregamento = AtomicInteger(0)
 
     data class Sessao(
@@ -90,26 +92,18 @@ class FormulaEActivity : AppCompatActivity() {
             }
         )
 
-        scrollView = ScrollView(this).apply {
-            isFillViewport = true
-            setPadding(dp(18), 0, dp(18), 0)
+        listaDetalhes = RecyclerView(this).apply {
+            layoutManager = LinearLayoutManager(this@FormulaEActivity)
+            adapter = adapterDetalhes
+            setPadding(dp(18), dp(2), dp(18), dp(20))
             clipToPadding = false
-
             overScrollMode = View.OVER_SCROLL_NEVER
             isVerticalScrollBarEnabled = false
-            isHorizontalScrollBarEnabled = false
-            isVerticalFadingEdgeEnabled = false
+            itemAnimator = null
         }
-
-        conteudo = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(0, dp(2), 0, dp(20))
-        }
-
-        scrollView.addView(conteudo)
 
         raiz.addView(
-            scrollView,
+            listaDetalhes,
             LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 0,
@@ -156,7 +150,7 @@ class FormulaEActivity : AppCompatActivity() {
 
     private fun mostrarEventoCarregado(eventos: List<FormulaEEvent>) {
         if (isFinishing || isDestroyed) return
-        conteudo.removeAllViews()
+        limparDetalhes()
         if (eventos.isEmpty()) {
             mostrarErro(getString(R.string.calendario_nao_carregado, getString(R.string.nome_formula_e)))
             return
@@ -178,7 +172,6 @@ class FormulaEActivity : AppCompatActivity() {
     override fun onDestroy() {
         geracaoCarregamento.incrementAndGet()
         executorCarregamento.shutdownNow()
-        renderizadorDeSessoes.cancelar()
         super.onDestroy()
     }
 
@@ -186,10 +179,9 @@ class FormulaEActivity : AppCompatActivity() {
         evento: FormulaEEvent,
         ehProxima: Boolean
     ) {
-        conteudo.removeAllViews()
+        limparDetalhes()
 
-        conteudo.addView(
-            estilo.heroi(
+        adicionarView(estilo.heroi(
                 eyebrow = if (ehProxima) getString(R.string.etapa_proxima) else getString(R.string.etapa),
                 nome = Idioma.evento(
                     this,
@@ -201,14 +193,7 @@ class FormulaEActivity : AppCompatActivity() {
                 local = "${Idioma.lugar(this, evento.circuito)}, ${Idioma.lugar(this, evento.pais)}",
                 periodo = textoDoIntervalo(evento),
                 contador = estilo.contador(lerData(evento.inicio), lerData(evento.fim))
-            ),
-            LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply {
-                bottomMargin = dp(18)
-            }
-        )
+            ), margemInferiorDp = 18)
 
         adicionarTexto(
             getString(R.string.programacao),
@@ -229,6 +214,7 @@ class FormulaEActivity : AppCompatActivity() {
                 cinza,
                 false
             )
+            publicarDetalhes()
             return
         }
 
@@ -241,7 +227,8 @@ class FormulaEActivity : AppCompatActivity() {
                 acoes += { adicionarSessao(sessao) }
             }
         }
-        renderizadorDeSessoes.renderizar(acoes)
+        acoes.forEach { it() }
+        publicarDetalhes()
 
     }
 
@@ -309,7 +296,7 @@ class FormulaEActivity : AppCompatActivity() {
         val titulo = data.format(
             DateTimeFormatter.ofPattern(getString(R.string.formato_dia_semana), idioma)
         ).uppercase(idioma)
-        estilo.grupoDia(conteudo, titulo)
+        adicionarItem(margemSuperiorDp = 7, margemInferiorDp = 9) { estilo.criarGrupoDia(titulo) }
     }
     private fun adicionarSessao(sessao: Sessao) {
         val horario = sessao.horario?.let { Hora.deTexto(this, it) }
@@ -322,8 +309,11 @@ class FormulaEActivity : AppCompatActivity() {
             intent.getStringExtra(AgendadorDeAvisos.EXTRA_NOME).orEmpty(),
             intent.getLongExtra(AgendadorDeAvisos.EXTRA_INICIO_MS, 0L)
         )
-        val linha = estilo.sessao(conteudo, sessao.nome, horario, sessao.corrida, selecionadaAviso = selecionada)
-        if (selecionada) scrollView.post { scrollView.smoothScrollTo(0, linha.top) }
+        val posicao = itensDetalhe.size
+        adicionarItem(margemInferiorDp = 6) {
+            estilo.criarSessao(sessao.nome, horario, sessao.corrida, selecionadaAviso = selecionada)
+        }
+        if (selecionada) posicaoSessaoAvisada = posicao
     }
     private fun adicionarTexto(
         texto: String,
@@ -344,19 +334,13 @@ class FormulaEActivity : AppCompatActivity() {
             }
         }
 
-        conteudo.addView(
-            view,
-            LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            )
-        )
+        adicionarView(view)
 
         return view
     }
 
     private fun mostrarErro(mensagem: String) {
-        conteudo.removeAllViews()
+        limparDetalhes()
 
         adicionarTexto(
             getString(R.string.f1_nao_foi_possivel),
@@ -384,11 +368,41 @@ class FormulaEActivity : AppCompatActivity() {
             }
         }
 
-        conteudo.addView(tentarNovamente)
+        adicionarView(tentarNovamente)
+        publicarDetalhes()
     }
 
     private fun obterRecursoBandeira(pais: String): Int = Bandeiras.recurso(this, pais)
 
+
+    private fun limparDetalhes() {
+        itensDetalhe.clear()
+        posicaoSessaoAvisada = RecyclerView.NO_POSITION
+        adapterDetalhes.substituir(emptyList())
+    }
+
+    private fun adicionarItem(
+        margemSuperiorDp: Int = 0,
+        margemInferiorDp: Int = 0,
+        criar: (android.content.Context) -> View
+    ) {
+        itensDetalhe += DetalheListaAdapter.Item(criar, margemSuperiorDp, margemInferiorDp)
+    }
+
+    private fun adicionarView(
+        view: View,
+        margemSuperiorDp: Int = 0,
+        margemInferiorDp: Int = 0
+    ) {
+        adicionarItem(margemSuperiorDp, margemInferiorDp) { view }
+    }
+
+    private fun publicarDetalhes() {
+        adapterDetalhes.substituir(itensDetalhe)
+        if (posicaoSessaoAvisada != RecyclerView.NO_POSITION) {
+            listaDetalhes.post { listaDetalhes.smoothScrollToPosition(posicaoSessaoAvisada) }
+        }
+    }
 
     private fun dp(valor: Int): Int {
         return (
