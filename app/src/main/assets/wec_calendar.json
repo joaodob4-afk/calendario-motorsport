@@ -145,7 +145,7 @@
         {
           "nome": "Corrida",
           "data": "25/04/2027",
-          "horario": "08:00"
+          "horario": "07:30"
         }
       ]
     },
@@ -312,7 +312,7 @@
         {
           "nome": "Corrida",
           "data": "11/07/2027",
-          "horario": "A confirmar"
+          "horario": "06:30"
         }
       ]
     },
@@ -361,7 +361,7 @@
         {
           "nome": "Corrida",
           "data": "12/09/2027",
-          "horario": "A confirmar"
+          "horario": "08:00"
         }
       ]
     },
@@ -410,7 +410,7 @@
         {
           "nome": "Corrida",
           "data": "26/09/2027",
-          "horario": "A confirmar"
+          "horario": "06:00"
         }
       ]
     },
@@ -459,7 +459,7 @@
         {
           "nome": "Corrida",
           "data": "06/11/2027",
-          "horario": "A confirmar"
+          "horario": "10:00"
         }
       ]
     }
