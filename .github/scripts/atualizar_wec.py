@@ -187,9 +187,9 @@ def horario_publicado(html, nome_sessao, evento_curto, momento):
         hora = datetime.strptime(valor.upper().replace(" ", ""), formato).time()
         return datetime.combine(momento.date(), hora, tzinfo=momento.tzinfo)
 
-    # Um TBC de outra sessão não invalida o horário desta sessão no JSON-LD.
-    # Só tratamos como pendente quando o rótulo específico foi encontrado acima.
-    return momento
+    # O JSON-LD pode antecipar horários ainda não publicados no cronograma.
+    # Sem um horário visível para esta sessão, mantém a data, mas não confirma a hora.
+    return None
 
 
 def sessoes_do_evento(evento, html=""):

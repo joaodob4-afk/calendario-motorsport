@@ -51,6 +51,11 @@ HTML_BARCELONA = pagina(
     "WEC 6 Hours of Barcelona 2026",
     SESSOES_BARCELONA,
     menu="From 1 to 3 January 2020",  # texto de menu/carrossel que deve ser ignorado
+).replace(
+    "</body>",
+    "<p>Free Practice 1 11:30</p><p>Free Practice 3 - LMGT3 08:50</p>"
+    "<p>Qualifying - HYPERCAR 15:40</p><p>Hyperpole - HYPERCAR 16:00</p>"
+    "<p>Race 12:00</p></body>",
 )
 
 
@@ -132,6 +137,20 @@ class AtualizadorWecTest(unittest.TestCase):
         self.assertEqual(sessoes["Corrida"]["horario"], "11:00")
         self.assertEqual(sessoes["Corrida"]["data"], "12/06/2027")
 
+    def test_nao_confia_no_horario_jsonld_sem_horario_visivel(self):
+        html = pagina(
+            "Rolex 6 Hours of Sao Paulo",
+            "From 9 to 11 July 2027",
+            "WEC Rolex 6 Hours of Sao Paulo 2027",
+            [("Race - Rolex 6 Hours of Sao Paulo", "2027-07-11T11:30:00-03:00")],
+        )
+
+        etapa = wec.ler_etapa("rolex-6-hours-of-sao-paulo-2027", html)
+
+        self.assertEqual(etapa["sessoes"][0]["nome"], "Corrida")
+        self.assertEqual(etapa["sessoes"][0]["data"], "11/07/2027")
+        self.assertEqual(etapa["sessoes"][0]["horario"], "A confirmar")
+
     def test_tbc_de_outra_sessao_nao_invalida_horario_jsonld(self):
         html = pagina(
             "24 Hours of Le Mans",
@@ -143,7 +162,7 @@ class AtualizadorWecTest(unittest.TestCase):
             ],
         ).replace(
             "</body>",
-            "<p>June 12th Warm-up TBC</p></body>",
+            "<p>June 6th Free Practice 1 07:00</p><p>June 12th Warm-up TBC</p></body>",
         )
 
         etapa = wec.ler_etapa("24-hours-of-le-mans-2027", html)
