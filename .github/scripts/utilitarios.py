@@ -39,10 +39,11 @@ def baixar_texto(url, tentativas=1, cabecalhos=None):
     )
 
 
-def baixar_json(url, tentativas=3):
-    """JSON de uma API, já convertido (resposta inválida também conta como falha)."""
+def baixar_json(url, tentativas=3, cabecalhos=None):
+    """JSON de uma API, já convertido; permite identificar clientes com cabeçalho próprio."""
     return _baixar(
-        url, CABECALHOS_JSON, tentativas, lambda b: json.loads(b.decode("utf-8"))
+        url, cabecalhos or CABECALHOS_JSON, tentativas,
+        lambda b: json.loads(b.decode("utf-8"))
     )
 
 
