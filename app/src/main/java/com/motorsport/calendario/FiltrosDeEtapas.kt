@@ -329,11 +329,25 @@ internal object RegrasDeFiltro {
         filtros: FiltrosDeEtapas,
         hoje: LocalDate
     ): FiltrosDeEtapas {
-        val base = base(etapas, filtros, hoje)
+        val alvo = Formatacao.normalizar(filtros.categoria)
+        val paisesDisponiveis = HashSet<String>()
+        val mesesDisponiveis = HashSet<String>()
+
+        // A versão anterior criava uma lista intermediária e percorria essa lista mais duas
+        // vezes para obter países e meses. Uma única passagem preserva as mesmas regras.
+        for (etapa in etapas) {
+            if (
+                (alvo.isNotEmpty() && Formatacao.normalizar(etapa.categoria) != alvo) ||
+                (!filtros.mostrarFinalizadas && finalizada(etapa, hoje))
+            ) continue
+
+            if (etapa.pais.isNotBlank()) paisesDisponiveis += etapa.pais
+            mesesDisponiveis.addAll(mesesDaEtapa(etapa))
+        }
 
         return filtros.copy(
-            paises = filtros.paises.intersect(paisesDisponiveis(base).toSet()),
-            meses = filtros.meses.intersect(mesesDisponiveis(base).toSet())
+            paises = filtros.paises.intersect(paisesDisponiveis),
+            meses = filtros.meses.intersect(mesesDisponiveis)
         )
     }
 }
