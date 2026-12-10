@@ -238,7 +238,7 @@ class MainActivity : AppCompatActivity() {
     private var origemDoCache: List<Any?> = emptyList()
 
     /** Categorias presentes na lista, recalculadas apenas quando a lista de etapas muda. */
-    private var origemCategoriasPresentes: List<Etapa>? = null
+    private var origemCategoriasPresentes: List<Any?>? = null
     private var categoriasPresentes: Set<String> = emptySet()
 
     /** Identidades das fontes usadas para invalidar o cache de etapas ajustadas por sessão. */
@@ -261,13 +261,13 @@ class MainActivity : AppCompatActivity() {
             (etapasNascarXfinityDinamicas ?: emptyList()) +
             (etapasNascarTruckDinamicas ?: emptyList())
 
+    private fun mesmaOrigem(a: List<Any?>, b: List<Any?>): Boolean =
+        a.size == b.size && a.indices.all { indice -> a[indice] === b[indice] }
+
     /** Retorna o resultado calculado apenas quando todas as fontes continuam idênticas. */
     private fun etapasCacheadasSeValidas(): List<Etapa>? {
-        val origem = origemDasEtapas()
         val guardado = cacheDeTodasEtapas
-        return guardado?.takeIf {
-            origem.indices.all { indice -> origem[indice] === origemDoCache.getOrNull(indice) }
-        }
+        return guardado?.takeIf { mesmaOrigem(origemDasEtapas(), origemDoCache) }
     }
 
     private fun parseDataSegura(data: String?): java.time.LocalDate? {
@@ -860,13 +860,13 @@ class MainActivity : AppCompatActivity() {
         val faixa = findViewById<View>(R.id.chipsCategorias)
 
         val favoritas = filtros.categoriasFavoritas
-        val etapas = etapasSemFim()
-        if (origemCategoriasPresentes !== etapas) {
-            categoriasPresentes = etapas
+        val origem = origemDasEtapas()
+        if (origemCategoriasPresentes?.let { mesmaOrigem(origem, it) } != true) {
+            categoriasPresentes = etapasSemFim()
                 .asSequence()
                 .map { Formatacao.normalizar(it.categoria) }
                 .toSet()
-            origemCategoriasPresentes = etapas
+            origemCategoriasPresentes = origem
         }
         val disponiveis = Categorias.todas.filter { info ->
             Formatacao.normalizar(info.nome) in categoriasPresentes &&
