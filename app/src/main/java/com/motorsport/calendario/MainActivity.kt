@@ -1368,7 +1368,7 @@ class MainActivity : AppCompatActivity() {
                 cacheDeTodasEtapas = etapas
                 origemDoCache = origem
                 tarefaPreparacaoLista = null
-                renderizarEtapas(resultado, hoje, proximas, preparacaoVisual)
+                renderizarEtapas(resultado, hoje, preparacaoVisual)
             }
         }
     }
@@ -1442,7 +1442,6 @@ class MainActivity : AppCompatActivity() {
     private fun renderizarEtapas(
         resultadoFiltro: RegrasDeFiltro.ResultadoAplicacao,
         hoje: java.time.LocalDate,
-        proximas: Map<String, Etapa>,
         preparacao: PreparacaoVisualDaLista
     ) {
         dataDaUltimaLista = hoje
