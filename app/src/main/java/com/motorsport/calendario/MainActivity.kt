@@ -184,7 +184,7 @@ class MainActivity : AppCompatActivity() {
     private val recarregarSessoesDaLista = Runnable {
         if (isFinishing || isDestroyed) return@Runnable
 
-        Thread {
+        ExecutoresDoApp.io.execute {
             val coletadas = coletarSessoes(applicationContext)
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
@@ -193,7 +193,7 @@ class MainActivity : AppCompatActivity() {
                 atualizarDadosEmMemoria()
                 redesenharListaDepois()
             }
-        }.start()
+        }
     }
 
     private fun atualizarDadosEmMemoria() {
@@ -484,7 +484,7 @@ class MainActivity : AppCompatActivity() {
         carregamentoCalendariosEmAndamento = true
         val app = applicationContext
 
-        Thread {
+        ExecutoresDoApp.io.execute {
             val f1 = lerEtapas("F1") { F1CalendarApi.carregarCache(app) }
             val f2 = lerEtapas("F2") { F2CalendarJson.comoEtapas(F2CalendarJson.carregar(app)) }
             val f3 = lerEtapas("F3") { F3CalendarJson.comoEtapas(F3CalendarJson.carregar(app)) }
@@ -544,7 +544,7 @@ class MainActivity : AppCompatActivity() {
                 // A lista já está visível. A leitura repetida dos JSONs para obter horários
                 // acontece depois, sem atrasar a primeira renderização.
                 coletaSessoesEmAndamento = true
-                Thread {
+                ExecutoresDoApp.io.execute {
                     val coletadas = coletarSessoes(app)
                     runOnUiThread {
                         if (isFinishing || isDestroyed) {
@@ -570,9 +570,9 @@ class MainActivity : AppCompatActivity() {
                         // Mantém a ordem anterior: atualizações online começam depois da coleta local.
                         if (baixar) baixarCalendariosNovos()
                     }
-                }.start()
+                }
             }
-        }.start()
+        }
     }
 
 
@@ -632,7 +632,7 @@ class MainActivity : AppCompatActivity() {
      */
     private fun recarregar(carga: () -> List<Etapa>?, aplicar: (List<Etapa>?) -> Unit) {
         val app = applicationContext
-        Thread {
+        ExecutoresDoApp.io.execute {
             val etapas = lerEtapas("recarregar", carga)
             AgendadorDeAvisos.reagendarEmSegundoPlano(app)
             runOnUiThread {
@@ -644,7 +644,7 @@ class MainActivity : AppCompatActivity() {
                 }
                 atualizarSessoesDaListaDepois()
             }
-        }.start()
+        }
     }
 
 

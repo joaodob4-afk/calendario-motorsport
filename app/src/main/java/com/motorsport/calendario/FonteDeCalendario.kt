@@ -72,7 +72,7 @@ internal class FonteDeCalendario<T>(
     fun atualizar(context: Context, aoTerminar: (() -> Unit)? = null) {
         val app = context.applicationContext
 
-        Thread {
+        ExecutoresDoApp.io.execute {
             var gravou = false
             var conexao: HttpURLConnection? = null
             val preferencias = app.getSharedPreferences(PREFERENCIAS_HTTP, Context.MODE_PRIVATE)
@@ -85,7 +85,7 @@ internal class FonteDeCalendario<T>(
             // Sem cache válido, força uma resposta completa para recuperar o arquivo.
             if (cacheValido && ultimaVerificacao > 0L && agora >= ultimaVerificacao &&
                 agora - ultimaVerificacao < INTERVALO_REVALIDACAO_MS
-            ) return@Thread
+            ) return@execute
             if (!cacheValido) {
                 preferencias.edit()
                     .remove("$chave.etag")
@@ -147,7 +147,7 @@ internal class FonteDeCalendario<T>(
                     }
                 }
             }
-        }.start()
+        }
     }
 
     internal fun cachePodeSerRevalidado(context: Context): Boolean =

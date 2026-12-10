@@ -308,7 +308,7 @@ object F1CalendarApi {
     ) {
         val app = context.applicationContext
 
-        Thread {
+        ExecutoresDoApp.io.execute {
             var gravou = semearDoAsset(app)
             var apiRespondeu = false
 
@@ -384,7 +384,7 @@ object F1CalendarApi {
                     }
                 }
             }
-        }.start()
+        }
     }
 
     private fun lerCacheTexto(context: Context): String? = try {
