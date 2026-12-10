@@ -229,37 +229,41 @@ class MainActivity : AppCompatActivity() {
     private var cacheDeTodasEtapas: List<Etapa>? = null
     private var origemDoCache: List<Any?> = emptyList()
 
+    /** Identidades das fontes usadas para invalidar o cache de etapas ajustadas por sessão. */
+    private fun origemDasEtapas(): List<Any?> = listOf(
+        etapasF1Dinamicas, etapasF2Dinamicas, etapasF3Dinamicas, etapasF1AcademyDinamicas,
+        etapasFormulaEDinamicas, etapasIndyCarDinamicas, etapasMotoDinamicas,
+        etapasNascarCupDinamicas, etapasNascarXfinityDinamicas, etapasNascarTruckDinamicas, sessoes
+    )
+
+    /** Junta as listas já interpretadas; não calcula horários nem percorre as sessões. */
+    private fun etapasSemFim(): List<Etapa> =
+        (etapasF1Dinamicas ?: emptyList()) +
+            (etapasF2Dinamicas ?: emptyList()) +
+            (etapasF3Dinamicas ?: emptyList()) +
+            (etapasF1AcademyDinamicas ?: emptyList()) +
+            (etapasFormulaEDinamicas ?: emptyList()) +
+            (etapasIndyCarDinamicas ?: emptyList()) +
+            (etapasMotoDinamicas ?: emptyList()) +
+            (etapasNascarCupDinamicas ?: emptyList()) +
+            (etapasNascarXfinityDinamicas ?: emptyList()) +
+            (etapasNascarTruckDinamicas ?: emptyList())
+
     /**
-     * Todas as etapas, com o fim de cada uma ajustado pelas sessões. É consultada várias vezes a
-     * cada mudança de filtro; calcular de novo toda vez causava travadas, então fica em cache.
+     * Todas as etapas, com o fim ajustado pelas sessões. O cálculo é antecipado no executor de
+     * cálculos durante a preparação da lista; aqui só calcula sincronamente em caminhos raros que
+     * consultam os dados antes dessa preparação terminar.
      */
     private val todasEtapas: List<Etapa>
         get() {
-            val origem = listOf(
-                etapasF1Dinamicas, etapasF2Dinamicas, etapasF3Dinamicas, etapasF1AcademyDinamicas,
-                etapasFormulaEDinamicas, etapasIndyCarDinamicas, etapasMotoDinamicas,
-                etapasNascarCupDinamicas, etapasNascarXfinityDinamicas, etapasNascarTruckDinamicas, sessoes
-            )
+            val origem = origemDasEtapas()
             val guardado = cacheDeTodasEtapas
 
             if (guardado != null && origem.indices.all { origem[it] === origemDoCache[it] }) {
                 return guardado
             }
 
-            val novas = RegrasDeFiltro.comFimPorHorario(
-                (etapasF1Dinamicas ?: emptyList()) +
-                    (etapasF2Dinamicas ?: emptyList()) +
-                    (etapasF3Dinamicas ?: emptyList()) +
-                    (etapasF1AcademyDinamicas ?: emptyList()) +
-                    (etapasFormulaEDinamicas ?: emptyList()) +
-                    (etapasIndyCarDinamicas ?: emptyList()) +
-                    (etapasMotoDinamicas ?: emptyList()) +
-                    (etapasNascarCupDinamicas ?: emptyList()) +
-                    (etapasNascarXfinityDinamicas ?: emptyList()) +
-                    (etapasNascarTruckDinamicas ?: emptyList()),
-                sessoes
-            )
-
+            val novas = RegrasDeFiltro.comFimPorHorario(etapasSemFim(), sessoes)
             cacheDeTodasEtapas = novas
             origemDoCache = origem
             return novas
@@ -1305,7 +1309,13 @@ class MainActivity : AppCompatActivity() {
      * animações nem o toque nos filtros.
      */
     private fun mostrarEtapas() {
-        val etapas = todasEtapas
+        // Captura referências no UI thread, mas deixa o cálculo de término por sessão no
+        // executor. Essa etapa também era recalculada sincronamente após uma nova coleta.
+        val origem = origemDasEtapas()
+        val etapasCacheadas = cacheDeTodasEtapas?.takeIf {
+            origem.indices.all { indice -> origem[indice] === origemDoCache.getOrNull(indice) }
+        }
+        val etapasBase = if (etapasCacheadas == null) etapasSemFim() else emptyList()
         val filtrosDaLista = filtros
         val sessoesDaLista = sessoes
         val hoje = java.time.LocalDate.now()
@@ -1313,6 +1323,8 @@ class MainActivity : AppCompatActivity() {
 
         tarefaPreparacaoLista?.cancel(true)
         tarefaPreparacaoLista = ExecutoresDoApp.calculo.submit {
+            val etapas = etapasCacheadas
+                ?: RegrasDeFiltro.comFimPorHorario(etapasBase, sessoesDaLista)
             val resultado = RegrasDeFiltro.aplicarComSessoes(
                 etapas, filtrosDaLista, hoje, sessoesDaLista
             )
@@ -1325,6 +1337,15 @@ class MainActivity : AppCompatActivity() {
                     categoriaAtual.isNotEmpty()
                 ) return@runOnUiThread
 
+                // Não publica resultado calculado com uma mistura de fontes antigas e novas.
+                val origemAtual = origemDasEtapas()
+                if (!origem.indices.all { origem[it] === origemAtual[it] }) {
+                    mostrarEtapas()
+                    return@runOnUiThread
+                }
+
+                cacheDeTodasEtapas = etapas
+                origemDoCache = origem
                 tarefaPreparacaoLista = null
                 renderizarEtapas(resultado, hoje, proximas)
             }

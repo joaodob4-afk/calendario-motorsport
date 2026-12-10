@@ -314,4 +314,38 @@ class FiltrosDeEtapasTest {
         )
     }
 
+
+    @Test
+    fun comFimPorHorario_calculaMargemDepoisDaCorridaNoUltimoDia() {
+        val evento = etapa("F1", "Brasil", "Interlagos", "2026-10-20", "2026-10-22")
+        val corrida = SessaoParaAviso(
+            "F1",
+            "Interlagos",
+            "Corrida",
+            ZonedDateTime.parse("2026-10-22T16:00:00-03:00[America/Sao_Paulo]")
+        )
+
+        val ajustada = RegrasDeFiltro.comFimPorHorario(listOf(evento), listOf(corrida)).single()
+
+        assertEquals(
+            corrida.inicio.toInstant().plusSeconds(4 * 60 * 60L).toEpochMilli(),
+            ajustada.terminaEmMs
+        )
+    }
+
+    @Test
+    fun comFimPorHorario_naoDefineFimSeUltimaSessaoConhecidaNaoForNoUltimoDia() {
+        val evento = etapa("F1", "Brasil", "Interlagos", "2026-10-20", "2026-10-22")
+        val treino = SessaoParaAviso(
+            "F1",
+            "Interlagos",
+            "Treino Livre 1",
+            ZonedDateTime.parse("2026-10-21T10:00:00-03:00[America/Sao_Paulo]")
+        )
+
+        val ajustada = RegrasDeFiltro.comFimPorHorario(listOf(evento), listOf(treino)).single()
+
+        assertEquals(0L, ajustada.terminaEmMs)
+    }
+
 }
