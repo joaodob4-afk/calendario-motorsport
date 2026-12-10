@@ -9,7 +9,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
-import java.time.ZonedDateTime
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28])
@@ -121,15 +120,8 @@ class MotoCalendarJsonTest {
     }
 
     @Test
-    fun sessoesDoWecSemHorarioConfirmadoNaoGeramAvisos() {
-        val context = RuntimeEnvironment.getApplication()
-
-        val corrida = ColetorDeSessoes.coletar(context).firstOrNull {
-            it.categoria == "WEC" && it.nome == "Corrida" && it.local == "Interlagos"
-        }
-
-        // O calendário atual ainda não publicou o horário da corrida de Interlagos.
-        assertNull(corrida)
+    fun sessoesWecSemHorarioConfirmadoNaoGeramAvisos() {
+        assertNull(PlanoDeAvisos.inicioDaSessao("11/07/2027", "A confirmar"))
     }
 
     @Test
@@ -148,6 +140,7 @@ class MotoCalendarJsonTest {
             assertTrue(it, !PlanoDeAvisos.ehCorrida(it))
         }
     }
+
     @Test
     fun preservaIndicadorDeHorarioProvisorio() {
         val sessao = """{"nome":"Treino Livre 1","data":"27/02/2026","horario":"00:45","provisorio":true}"""
@@ -170,5 +163,4 @@ class MotoCalendarJsonTest {
         assertEquals(1, eventos.size)
         assertTrue(!eventos.first().sessoes.first().provisorio)
     }
-
 }
