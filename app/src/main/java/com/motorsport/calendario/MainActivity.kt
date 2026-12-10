@@ -1299,9 +1299,10 @@ class MainActivity : AppCompatActivity() {
         dataDaUltimaLista = hoje
         instanteDaUltimaLista = System.currentTimeMillis()
 
-        val etapasOrdenadas = RegrasDeFiltro.aplicar(todasEtapas, filtros, hoje, sessoes)
-        primeirasSessoesDaLista = RegrasDeFiltro.primeirasSessoes(etapasOrdenadas, sessoes)
-        ultimasSessoesDaLista = RegrasDeFiltro.ultimasSessoes(etapasOrdenadas, sessoes)
+        val resultadoFiltro = RegrasDeFiltro.aplicarComSessoes(todasEtapas, filtros, hoje, sessoes)
+        val etapasOrdenadas = resultadoFiltro.etapas
+        primeirasSessoesDaLista = resultadoFiltro.primeirasSessoes
+        ultimasSessoesDaLista = resultadoFiltro.ultimasSessoes
 
         if (etapasOrdenadas.isEmpty()) {
             marcadoresDeMes = emptyList()

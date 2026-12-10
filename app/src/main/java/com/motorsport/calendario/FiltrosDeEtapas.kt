@@ -200,12 +200,23 @@ internal object RegrasDeFiltro {
      * pela primeira sessão de cada etapa, quando os horários são conhecidos ([sessoes]); sem
      * eles, pelo primeiro dia. Etapas sem data vão para o fim.
      */
-    fun aplicar(
+    data class ResultadoAplicacao(
+        val etapas: List<MainActivity.Etapa>,
+        val primeirasSessoes: Map<MainActivity.Etapa, Instant>,
+        val ultimasSessoes: Map<MainActivity.Etapa, Instant>
+    )
+
+    /**
+     * Aplica os filtros e calcula os dois horários por etapa em uma única associação.
+     * Antes, a tela principal percorria as mesmas sessões separadamente para descobrir
+     * a primeira e a última sessão, repetindo trabalho na thread da interface.
+     */
+    fun aplicarComSessoes(
         etapas: List<MainActivity.Etapa>,
         filtros: FiltrosDeEtapas,
         hoje: LocalDate,
         sessoes: List<SessaoParaAviso> = emptyList()
-    ): List<MainActivity.Etapa> {
+    ): ResultadoAplicacao {
         val filtradas = base(etapas, filtros, hoje)
             .filter { etapa ->
                 (filtros.paises.isEmpty() || etapa.pais in filtros.paises) &&
@@ -214,15 +225,30 @@ internal object RegrasDeFiltro {
                         Formatacao.normalizar(etapa.categoria) in filtros.categoriasFavoritas)
             }
 
-        val primeiras = primeirasSessoes(filtradas, sessoes)
+        val associadas = sessoesPorEtapa(filtradas, sessoes)
+        val primeiras = associadas.mapValues { (_, lista) ->
+            lista.minBy { it.inicio.toInstant() }.inicio.toInstant()
+        }
+        val ultimas = associadas.mapValues { (_, lista) ->
+            lista.maxBy { it.inicio.toInstant() }.inicio.toInstant()
+        }
         val fuso = ZoneId.systemDefault()
-
-        return filtradas.sortedBy { etapa ->
+        val ordenadas = filtradas.sortedBy { etapa ->
             primeiras[etapa]
                 ?: inicio(etapa)?.atStartOfDay(fuso)?.toInstant()
                 ?: Instant.MAX
         }
+
+        return ResultadoAplicacao(ordenadas, primeiras, ultimas)
     }
+
+    fun aplicar(
+        etapas: List<MainActivity.Etapa>,
+        filtros: FiltrosDeEtapas,
+        hoje: LocalDate,
+        sessoes: List<SessaoParaAviso> = emptyList()
+    ): List<MainActivity.Etapa> =
+        aplicarComSessoes(etapas, filtros, hoje, sessoes).etapas
 
     /** Países que aparecem nas etapas de [base] (nomes como estão nos dados). */
     fun paisesDisponiveis(base: List<MainActivity.Etapa>): List<String> =
