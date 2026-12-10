@@ -1,7 +1,7 @@
 package com.motorsport.calendario
 
 /**
- * Tradução para inglês dos nomes de eventos ([NomesDeEventos] está em português).
+ * Tradução dos nomes de eventos para inglês e português.
  * Só é usada na hora de mostrar o texto; a lógica do app continua com os nomes originais.
  * Nomes desconhecidos (por exemplo os da IndyCar, que já vêm em inglês) ficam como estão.
  */
@@ -91,12 +91,6 @@ internal object TraducaoDeNomes {
         "Grand Prix of the Valencian Community" to "GP da Comunidade Valenciana"
     )
 
-    private val lugaresEmPortugues = lugares.entries.associate { (portugues, ingles) ->
-        ingles to portugues
-    }
-
-    private val eprixEmIngles = Regex("^(.+) E-Prix$")
-
     /** Países e cidades cujo nome em português é diferente do inglês. */
     private val lugares = mapOf(
         // Países
@@ -135,6 +129,12 @@ internal object TraducaoDeNomes {
         "Tóquio" to "Tokyo",
         "Xangai" to "Shanghai"
     )
+
+    private val lugaresEmPortugues = lugares.entries.associate { (portugues, ingles) ->
+        ingles to portugues
+    }
+
+    private val eprixEmIngles = Regex("^(.+) E-Prix$")
 
     private val eprix = Regex("^E-Prix d[aeo] (.+)$")
 
