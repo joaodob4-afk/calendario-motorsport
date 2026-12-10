@@ -145,10 +145,11 @@ class PlanoDeAvisosTest {
     }
 
     @Test
-    fun avisoMuitoAtrasadoEDescartado() {
+    fun avisoAtrasadoDentroDaJanelaDoDozeAindaVale() {
         assertTrue(PlanoDeAvisos.aindaVale(30 * 60_000L))
-        assertTrue(PlanoDeAvisos.aindaVale(-4 * 60_000L))
-        assertFalse(PlanoDeAvisos.aindaVale(-6 * 60_000L))
+        assertTrue(PlanoDeAvisos.aindaVale(-5 * 60_000L))
+        assertTrue(PlanoDeAvisos.aindaVale(-15 * 60_000L))
+        assertFalse(PlanoDeAvisos.aindaVale(-16 * 60_000L))
     }
 
     @Test
