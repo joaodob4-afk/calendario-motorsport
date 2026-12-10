@@ -44,8 +44,9 @@ internal object Idioma {
      * Nome de evento no original ("Italian Grand Prix", "6 Hours of Monza"), igual em qualquer
      * idioma do app. Os nomes guardados em português só servem de chave para achar o original.
      */
-    fun evento(@Suppress("UNUSED_PARAMETER") context: Context, nome: String): String =
-        TraducaoDeNomes.evento(nome)
+    fun evento(context: Context, nome: String): String =
+        if (ingles(context)) TraducaoDeNomes.evento(nome)
+        else TraducaoDeNomes.eventoParaPortugues(nome)
 
     /** Traduz nomes de sessão conforme o idioma do app, mesmo quando a fonte já vem em inglês. */
     fun sessao(context: Context, nome: String): String =
