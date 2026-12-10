@@ -69,7 +69,7 @@ class F1Activity : AppCompatActivity() {
         )
         publicarDetalhes()
 
-        Thread {
+        ExecutoresDoApp.io.execute {
             try {
                 val corrida = buscarCorridaSelecionada()
 
@@ -99,7 +99,7 @@ class F1Activity : AppCompatActivity() {
                     )
                 }
             }
-        }.start()
+        }
     }
 
     private fun montarTela() {
@@ -726,7 +726,7 @@ class F1Activity : AppCompatActivity() {
                 )
                 publicarDetalhes()
 
-                Thread {
+                ExecutoresDoApp.io.execute {
                     try {
                         val corrida = buscarCorridaSelecionada()
 
@@ -754,7 +754,7 @@ class F1Activity : AppCompatActivity() {
                             )
                         }
                     }
-                }.start()
+                }
             }
         }
 
