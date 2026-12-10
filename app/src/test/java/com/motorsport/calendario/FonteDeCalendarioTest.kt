@@ -6,6 +6,7 @@ import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -139,4 +140,31 @@ class FonteDeCalendarioTest {
 
         assertEquals(4, fonte.carregar(context).size)
     }
+
+    @Test
+    fun carregarInvalidaMemoriaQuandoOArquivoDeCacheMuda() {
+        val fonte = fonte()
+        val arquivo = File(context.filesDir, arquivoCache)
+        assertTrue(fonte.gravarCache(context, json(2026, 3)))
+        assertEquals(3, fonte.carregar(context).size)
+
+        // Simula uma atualização externa ao objeto FonteDeCalendario.
+        arquivo.writeText(json(2026, 5), Charsets.UTF_8)
+        assertTrue(arquivo.setLastModified(arquivo.lastModified() + 2_000L))
+
+        assertEquals(5, fonte.carregar(context).size)
+    }
+
+
+    @Test
+    fun carregarReutilizaEventosEnquantoAAssinaturaPermaneceIgual() {
+        val fonte = fonte()
+        assertTrue(fonte.gravarCache(context, json(2026, 3)))
+
+        val primeiraLeitura = fonte.carregar(context)
+        val segundaLeitura = fonte.carregar(context)
+
+        assertSame(primeiraLeitura, segundaLeitura)
+    }
+
 }
