@@ -30,7 +30,7 @@ internal object TraducaoDeNomes {
         "GP de Singapura" to "Singapore Grand Prix",
         "GP dos Estados Unidos" to "United States Grand Prix",
         "GP da Cidade do México" to "Mexico City Grand Prix",
-        "GP de São Paulo" to "São Paulo Grand Prix",
+        "GP de São Paulo" to "Brazilian Grand Prix",
         "GP de Las Vegas" to "Las Vegas Grand Prix",
         "GP do Catar" to "Qatar Grand Prix",
         "GP de Abu Dhabi" to "Abu Dhabi Grand Prix",
@@ -59,6 +59,43 @@ internal object TraducaoDeNomes {
         "6 Horas de Silverstone" to "6 Hours of Silverstone",
         "8 Horas do Bahrein" to "8 Hours of Bahrain"
     )
+
+    // Tradução reversa para notificações em português. Nomes oficiais desconhecidos
+    // continuam no original, sem tentar traduzir nomes próprios por aproximação.
+    private val eventosEmPortugues = eventos.entries.associate { (portugues, ingles) ->
+        ingles to portugues
+    } + mapOf(
+        "Brazilian Grand Prix" to "GP de São Paulo",
+        "São Paulo Grand Prix" to "GP de São Paulo",
+        "Grand Prix of Thailand" to "GP da Tailândia",
+        "Grand Prix of Brazil" to "GP do Brasil",
+        "Grand Prix of the Americas" to "GP das Américas",
+        "Grand Prix of Spain" to "GP da Espanha",
+        "Grand Prix of France" to "GP da França",
+        "Grand Prix of Catalonia" to "GP da Catalunha",
+        "Grand Prix of Italy" to "GP da Itália",
+        "Grand Prix of Hungary" to "GP da Hungria",
+        "Grand Prix of the Czech Republic" to "GP da República Tcheca",
+        "Grand Prix of the Netherlands" to "GP da Holanda",
+        "Grand Prix of Germany" to "GP da Alemanha",
+        "Grand Prix of Great Britain" to "GP da Grã-Bretanha",
+        "Grand Prix of Aragón" to "GP de Aragão",
+        "Grand Prix of San Marino" to "GP de San Marino",
+        "Grand Prix of Austria" to "GP da Áustria",
+        "Grand Prix of Japan" to "GP do Japão",
+        "Grand Prix of Indonesia" to "GP da Indonésia",
+        "Grand Prix of Australia" to "GP da Austrália",
+        "Grand Prix of Malaysia" to "GP da Malásia",
+        "Grand Prix of Qatar" to "GP do Catar",
+        "Grand Prix of Portugal" to "GP de Portugal",
+        "Grand Prix of the Valencian Community" to "GP da Comunidade Valenciana"
+    )
+
+    private val lugaresEmPortugues = lugares.entries.associate { (portugues, ingles) ->
+        ingles to portugues
+    }
+
+    private val eprixEmIngles = Regex("^(.+) E-Prix$")
 
     /** Países e cidades cujo nome em português é diferente do inglês. */
     private val lugares = mapOf(
@@ -107,6 +144,21 @@ internal object TraducaoDeNomes {
         eprix.matchEntire(nome.trim())?.let {
             val cidade = it.groupValues[1]
             return "${lugar(cidade)} E-Prix"
+        }
+
+        return nome
+    }
+
+    /** Evento em inglês; nomes próprios sem tradução conhecida permanecem intactos. */
+    fun eventoParaPortugues(nome: String): String {
+        val normalizado = nome.trim()
+        eventosEmPortugues[normalizado]?.let { return it }
+
+        eprixEmIngles.matchEntire(normalizado)?.let { correspondencia ->
+            val cidadeIngles = correspondencia.groupValues[1]
+            val cidadePortugues = lugaresEmPortugues[cidadeIngles] ?: cidadeIngles
+            val preposicao = if (cidadePortugues.startsWith("Cidade ", ignoreCase = true)) "da" else "de"
+            return "E-Prix $preposicao $cidadePortugues"
         }
 
         return nome
