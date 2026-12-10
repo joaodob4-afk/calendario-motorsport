@@ -38,9 +38,9 @@ class FormulaECalendarActivity : AppCompatActivity() {
         }
     }
 
-    private fun mostrarCalendario(eventos: List<FormulaEEvent>)
+    private fun mostrarCalendario(eventos: List<FormulaEEvent>) {
 
-        val layout =
+val layout =
             LinearLayout(this).apply {
 
                 orientation =
