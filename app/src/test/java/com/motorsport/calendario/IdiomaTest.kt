@@ -8,6 +8,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
+@RunWith(RobolectricTestRunner::class)
 class IdiomaTest {
 
     @Test
@@ -30,7 +31,6 @@ class IdiomaTest {
     }
 
     @Test
-    @RunWith(RobolectricTestRunner::class)
     @Config(qualifiers = "pt-rBR")
     fun eventoSeguePortuguesNoAparelhoConfiguradoEmPortugues() {
         val context = RuntimeEnvironment.getApplication()
