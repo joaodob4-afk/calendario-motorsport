@@ -14,6 +14,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowSystemClock
+import java.time.Duration
 import java.time.Instant
 
 /**
@@ -32,9 +33,11 @@ class AgendadorDeAvisosIntegracaoTest {
 
     @Before
     fun preparar() {
-        ShadowSystemClock.setCurrentTimeMillis(
-            Instant.parse("2026-01-01T00:00:00Z").toEpochMilli()
-        )
+        val instanteDesejado = Instant.parse("2026-01-01T00:00:00Z").toEpochMilli()
+        val instanteAtual = ShadowSystemClock.currentTimeMillis()
+        if (instanteDesejado > instanteAtual) {
+            ShadowSystemClock.advanceBy(Duration.ofMillis(instanteDesejado - instanteAtual))
+        }
         context.getSharedPreferences("avisos_agendados", Context.MODE_PRIVATE)
             .edit().clear().commit()
         context.getSharedPreferences("preferencias", Context.MODE_PRIVATE)
