@@ -7,8 +7,8 @@ import android.widget.FrameLayout
 import androidx.recyclerview.widget.RecyclerView
 
 /**
- * Lista virtualizada dos detalhes. As linhas são criadas somente quando entram na área
- * visível, em vez de inflar todas as sessões dentro de um ScrollView.
+ * Adaptador genérico de linhas virtualizadas. As Views só são criadas quando entram na área
+ * visível, tanto na lista principal quanto nas telas de detalhes.
  */
 internal class DetalheListaAdapter : RecyclerView.Adapter<DetalheListaAdapter.ItemHolder>() {
 

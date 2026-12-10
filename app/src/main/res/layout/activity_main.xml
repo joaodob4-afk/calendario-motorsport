@@ -180,23 +180,16 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent">
 
-            <ScrollView
-                android:id="@+id/scrollPrincipal"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:fillViewport="true">
-
-                <!-- A lista controla as margens dos cards -->
-                <LinearLayout
-                    android:id="@+id/listaEtapas"
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/scrollPrincipal"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:layout_marginStart="10dp"
-                    android:layout_marginEnd="10dp"
-                    android:layout_marginBottom="16dp"
-                    android:orientation="vertical" />
-            </ScrollView>
+                    android:layout_height="match_parent"
+                    android:clipToPadding="false"
+                    android:overScrollMode="never"
+                    android:paddingTop="4dp"
+                    android:paddingStart="10dp"
+                    android:paddingEnd="10dp"
+                    android:paddingBottom="16dp" />
             </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 
             <!-- Aparece depois de rolar a lista para baixo (Kotlin) -->

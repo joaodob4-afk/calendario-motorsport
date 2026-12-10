@@ -9,8 +9,9 @@ import android.view.View
 import android.view.animation.AccelerateInterpolator
 import android.view.animation.DecelerateInterpolator
 import android.widget.LinearLayout
-import android.widget.ScrollView
 import android.widget.TextView
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.graphics.ColorUtils
@@ -20,7 +21,6 @@ import org.json.JSONObject
 import java.time.format.DateTimeFormatter
 import java.util.concurrent.Executors
 import java.util.concurrent.Future
-import java.util.LinkedHashMap
 
 class MainActivity : AppCompatActivity() {
 
@@ -30,9 +30,6 @@ class MainActivity : AppCompatActivity() {
         const val CHAVE_FILTRO_FINALIZADAS = "filtro_finalizadas"
         const val CHAVE_FILTRO_PAISES = "filtro_paises"
         const val CHAVE_FILTRO_MESES = "filtro_meses"
-
-        /** Cards criados por vez ao desenhar a lista; o resto entra nos quadros seguintes. */
-        const val ETAPAS_POR_LOTE = 8
 
         /**
          * Mantém os calendários já interpretados enquanto o processo do app estiver vivo.
@@ -81,14 +78,9 @@ class MainActivity : AppCompatActivity() {
         val sessoes: List<SessaoParaAviso>
     )
 
-    private data class ChaveCard(
-        val etapa: Etapa,
-        val status: String,
-        val destaque: Boolean,
-        val hoje: java.time.LocalDate
-    )
-
-    private lateinit var listaEtapas: LinearLayout
+    private lateinit var listaEtapas: RecyclerView
+    private lateinit var layoutManagerEtapas: LinearLayoutManager
+    private val adaptadorEtapas = DetalheListaAdapter()
 
     /** Categorias favoritas e finalizadas escolhidas (painel do coração e interruptor da tela inicial). */
     private var filtros = FiltrosDeEtapas()
@@ -96,8 +88,10 @@ class MainActivity : AppCompatActivity() {
     /** Janelinha da seta, com as categorias que aparecem na página inicial; criada em [mostrarMenu]. */
     private var miniPagina: MiniPaginaDeCategorias? = null
 
-    /** Cabeçalhos de mês da lista atual; o primeiro que já passou do topo vira o mês flutuante. */
-    private val cabecalhosDeMes = mutableListOf<View>()
+    /** Índices dos cabeçalhos de mês para atualizar o mês fixo conforme a rolagem. */
+    private var marcadoresDeMes: List<Pair<Int, java.time.LocalDate>> = emptyList()
+    private var posicaoAncoraTopo = 0
+    private var offsetInicialDaAncora = 0
 
     private var botaoTopoVisivel = false
 
@@ -124,7 +118,6 @@ class MainActivity : AppCompatActivity() {
         val atual = modoNoturnoAtual()
         if (atual == modoNoturnoDaTela) return
         modoNoturnoDaTela = atual
-        cacheDeCards.clear()
 
         // Na tela de detalhe da categoria (sempre escura) não há nada a refazer; a tela inicial
         // é montada de novo, já no tema certo, quando o usuário voltar a ela.
@@ -139,19 +132,6 @@ class MainActivity : AppCompatActivity() {
 
     /** Sessões com horário confirmado de todas as categorias; definem quem começa mais cedo. */
     private var sessoes: List<SessaoParaAviso> = emptyList()
-
-    /** Muda a cada desenho da lista; lotes de um desenho antigo se cancelam ao ver que mudou. */
-    private var geracaoDaLista = 0
-
-    /** Reaproveita os cartões já inflados ao alternar filtros, sem reconstruir cada etapa. */
-    private val cacheDeCards = LinkedHashMap<ChaveCard, View>()
-
-    /**
-     * Primeira linha da lista que não é de etapa finalizada: o "topo de verdade". Com as
-     * finalizadas ligadas elas ficam acima dele, e é daqui que a lista começa e para onde o
-     * botão de subir leva.
-     */
-    private var ancoraDoTopo: View? = null
 
     /** Uma linha da lista: card de etapa, cabeçalho de mês ([mes]) ou cabeçalho de dia ([dia]). */
     private class LinhaDaLista(
@@ -189,7 +169,6 @@ class MainActivity : AppCompatActivity() {
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
                 sessoes = coletadas
-                cacheDeCards.clear()
                 atualizarDadosEmMemoria()
                 redesenharListaDepois()
             }
@@ -473,7 +452,7 @@ class MainActivity : AppCompatActivity() {
                 atualizarBotaoFiltro()
                 atualizarBarraDeFinalizadas()
                 montarChipsDeCategoria()
-                mostrarEtapas(animar = false)
+                mostrarEtapas()
             }
             processarAvisoPendente()
             AgendadorDeAvisos.reagendarEmSegundoPlano(applicationContext)
@@ -524,7 +503,6 @@ class MainActivity : AppCompatActivity() {
                 etapasNascarCupDinamicas = nascarCup
                 etapasNascarXfinityDinamicas = nascarXfinity
                 etapasNascarTruckDinamicas = nascarTruck
-                cacheDeCards.clear()
                 carregandoCalendarios = false
                 atualizarDadosEmMemoria()
 
@@ -535,7 +513,7 @@ class MainActivity : AppCompatActivity() {
                     atualizarBotaoFiltro()
                     atualizarBarraDeFinalizadas()
                     montarChipsDeCategoria()
-                    mostrarEtapas(animar = true)
+                    mostrarEtapas()
                 }
 
                 // A navegação de uma notificação depende dos calendários, não da coleta de horários.
@@ -553,15 +531,25 @@ class MainActivity : AppCompatActivity() {
                         }
 
                         sessoes = coletadas
-                        cacheDeCards.clear()
                         atualizarDadosEmMemoria()
                         coletaSessoesEmAndamento = false
 
                         if (categoriaAtual.isEmpty()) {
-                            val rolagem = findViewById<ScrollView>(R.id.scrollPrincipal)
-                            val posicao = rolagem?.scrollY ?: 0
-                            mostrarEtapas(animar = false)
-                            rolagem?.post { rolagem.scrollTo(0, posicao) }
+                            val primeiraVisivel = layoutManagerEtapas.findFirstVisibleItemPosition()
+                            val deslocamento = if (primeiraVisivel != RecyclerView.NO_POSITION) {
+                                layoutManagerEtapas.findViewByPosition(primeiraVisivel)?.top ?: 0
+                            } else {
+                                0
+                            }
+                            mostrarEtapas()
+                            if (primeiraVisivel != RecyclerView.NO_POSITION) {
+                                listaEtapas.post {
+                                    val destino = primeiraVisivel.coerceAtMost(adaptadorEtapas.itemCount - 1)
+                                    if (destino >= 0) {
+                                        layoutManagerEtapas.scrollToPositionWithOffset(destino, deslocamento)
+                                    }
+                                }
+                            }
                         }
 
                         // Só agenda depois da leitura inicial, evitando disputar disco com a lista.
@@ -639,7 +627,6 @@ class MainActivity : AppCompatActivity() {
                 if (isFinishing || isDestroyed) return@runOnUiThread
                 if (etapas != null) {
                     aplicar(etapas)
-                    cacheDeCards.clear()
                     atualizarDadosEmMemoria()
                 }
                 atualizarSessoesDaListaDepois()
@@ -682,7 +669,6 @@ class MainActivity : AppCompatActivity() {
         tarefaAberturaEtapa?.cancel(true)
         executorAberturaEtapa.shutdownNow()
         handlerRedesenho.removeCallbacksAndMessages(null)
-        cacheDeCards.clear()
         super.onDestroy()
     }
 
@@ -708,13 +694,17 @@ class MainActivity : AppCompatActivity() {
 
     private fun mostrarMenu(animar: Boolean = true) {
         // setContentView cria uma nova hierarquia; Views da hierarquia anterior não podem ser reutilizadas.
-        cacheDeCards.clear()
         setContentView(R.layout.activity_main)
         aplicarInsetsDasBarras()
         definirCorDaJanela(getColor(R.color.azul_marinho))
         if (animar) animarEntrada()
 
-        listaEtapas = findViewById(R.id.listaEtapas)
+        listaEtapas = findViewById(R.id.scrollPrincipal)
+        layoutManagerEtapas = LinearLayoutManager(this)
+        listaEtapas.layoutManager = layoutManagerEtapas
+        listaEtapas.adapter = adaptadorEtapas
+        listaEtapas.itemAnimator = null
+        listaEtapas.setHasFixedSize(true)
 
         MenuPrincipal.montar(this, findViewById(R.id.containerMenuLateral))
         findViewById<View>(R.id.btnMenu).setOnClickListener {
@@ -795,11 +785,11 @@ class MainActivity : AppCompatActivity() {
         if (!listaDesatualizada || categoriaAtual.isNotEmpty()) return@Runnable
 
         listaDesatualizada = false
-        mostrarEtapas(animar = true)
+        mostrarEtapas()
 
         if (rolarAoTopoPendente) {
             rolarAoTopoPendente = false
-            findViewById<ScrollView>(R.id.scrollPrincipal)?.scrollTo(0, 0)
+            layoutManagerEtapas.scrollToPositionWithOffset(posicaoAncoraTopo, 0)
         }
     }
 
@@ -984,34 +974,32 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    /** Botão redondo que aparece ao rolar a lista para baixo e leva de volta ao topo. */
+    /** Botão de retorno ao início da lista virtualizada. */
     private fun configurarBotaoTopo() {
-        val rolagem = findViewById<ScrollView>(R.id.scrollPrincipal) ?: return
         val botao = findViewById<View>(R.id.btnTopo) ?: return
 
         botaoTopoVisivel = false
         mesNoTopo = -1
         val limite = emPx(240f)
 
-        rolagem.setOnScrollChangeListener { _, _, scrollY, _, _ ->
-            mostrarBotaoTopo(botao, scrollY > topoDaLista() + limite)
-            atualizarMesDoTopo()
-        }
+        listaEtapas.clearOnScrollListeners()
+        listaEtapas.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+            override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
+                mostrarBotaoTopo(
+                    botao,
+                    recyclerView.computeVerticalScrollOffset() > offsetInicialDaAncora + limite
+                )
+                atualizarMesDoTopo()
+            }
+        })
 
-        // Cards entram aos poucos e as finalizadas aparecem por cima: o mês é refeito a cada layout.
         listaEtapas.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> atualizarMesDoTopo() }
         findViewById<TextView>(R.id.mesTopo)?.typeface =
             android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.BOLD)
-        botao.setOnClickListener { rolagem.smoothScrollTo(0, topoDaLista()) }
+        botao.setOnClickListener {
+            listaEtapas.smoothScrollToPosition(posicaoAncoraTopo)
+        }
         botao.comEfeitoDeToque(escala = 0.88f)
-    }
-
-    /** Posição de rolagem do "topo de verdade" (0 quando não há finalizadas acima dele). */
-    private fun topoDaLista(): Int {
-        val ancora = ancoraDoTopo ?: return 0
-        if (ancora.parent !== listaEtapas) return 0
-
-        return maxOf(0, listaEtapas.top + ancora.top - emPx(4f))
     }
 
     /** Sobe e aparece ao rolar; desce e some ao voltar para perto do topo. */
@@ -1191,26 +1179,18 @@ class MainActivity : AppCompatActivity() {
     }
 
     /**
-     * Mês da faixa azul. Acompanha a rolagem: troca quando a lista chega às etapas de outro mês.
-     * Os cabeçalhos de mês da lista são só marcadores; o mês é lido da etiqueta de cada um.
+     * Mês da faixa azul. Usa a posição do primeiro item visível, sem manter referências
+     * a Views que o RecyclerView pode reciclar ou destruir.
      */
     private fun atualizarMesDoTopo() {
-        val rolagem = findViewById<ScrollView>(R.id.scrollPrincipal) ?: return
+        val primeiraVisivel = layoutManagerEtapas.findFirstVisibleItemPosition()
+        if (primeiraVisivel == RecyclerView.NO_POSITION) return
 
-        val marcadores = cabecalhosDeMes
-            .filter { it.parent === listaEtapas && it.visibility == View.VISIBLE }
-            .sortedBy { it.top }
+        val mes = marcadoresDeMes.lastOrNull { it.first <= primeiraVisivel }?.second
+            ?: marcadoresDeMes.firstOrNull()?.second
+            ?: return
 
-        if (marcadores.isEmpty()) return
-
-        val linhaDeCorte = rolagem.scrollY + emPx(12f)
-        var atual = marcadores.first()
-
-        for (marcador in marcadores) {
-            if (listaEtapas.top + marcador.top <= linhaDeCorte) atual = marcador else break
-        }
-
-        (atual.tag as? java.time.LocalDate)?.let { mostrarMesNoTopo(it) }
+        mostrarMesNoTopo(mes)
     }
 
     /** Cabeçalho de dia de corrida: "Dom, 08/11" à esquerda e, com várias corridas, quantas são. */
@@ -1313,36 +1293,38 @@ class MainActivity : AppCompatActivity() {
         return "${lugarExibido(cidade)}, ${lugarExibido(etapa.pais)}"
     }
 
-    /** Desenha a lista da tela inicial com a categoria e os filtros escolhidos. */
-    private fun mostrarEtapas(animar: Boolean = false) {
+    /** Desenha a lista principal usando RecyclerView para virtualizar as etapas. */
+    private fun mostrarEtapas() {
         val hoje = java.time.LocalDate.now()
         dataDaUltimaLista = hoje
         instanteDaUltimaLista = System.currentTimeMillis()
-
-        // Um novo desenho cancela o anterior, caso ele ainda estivesse entrando aos poucos.
-        geracaoDaLista++
-        val geracao = geracaoDaLista
-        ancoraDoTopo = null
-        cabecalhosDeMes.clear()
 
         val etapasOrdenadas = RegrasDeFiltro.aplicar(todasEtapas, filtros, hoje, sessoes)
         primeirasSessoesDaLista = RegrasDeFiltro.primeirasSessoes(etapasOrdenadas, sessoes)
         ultimasSessoesDaLista = RegrasDeFiltro.ultimasSessoes(etapasOrdenadas, sessoes)
 
-        listaEtapas.removeAllViews()
-
         if (etapasOrdenadas.isEmpty()) {
-            // Ainda lendo os calendários: melhor mostrar nada do que "nenhuma etapa".
-            if (carregandoCalendarios) return
+            marcadoresDeMes = emptyList()
+            posicaoAncoraTopo = 0
+            offsetInicialDaAncora = 0
+            if (carregandoCalendarios) {
+                adaptadorEtapas.substituir(emptyList())
+                return
+            }
 
-            val vazio = TextView(this)
-            vazio.text = getString(R.string.lista_vazia)
-            vazio.setTextColor(getColor(R.color.texto_suave))
-            vazio.textSize = 15f
-            vazio.gravity = android.view.Gravity.CENTER
-            vazio.setPadding(0, emPx(64f), 0, emPx(64f))
-            listaEtapas.addView(vazio)
-            if (animar) animarEntradaDoItem(vazio, 0, 1f)
+            adaptadorEtapas.substituir(
+                listOf(
+                    DetalheListaAdapter.Item(criar = { contexto ->
+                        TextView(contexto).apply {
+                            text = getString(R.string.lista_vazia)
+                            setTextColor(getColor(R.color.texto_suave))
+                            textSize = 15f
+                            gravity = android.view.Gravity.CENTER
+                            setPadding(0, emPx(64f), 0, emPx(64f))
+                        }
+                    })
+                )
+            )
             return
         }
 
@@ -1387,138 +1369,49 @@ class MainActivity : AppCompatActivity() {
             linhas.add(LinhaDaLista(etapa, null))
         }
 
-        // A lista começa no cabeçalho do mês da primeira etapa não finalizada. As finalizadas
-        // (quando ligadas) entram por cima, sem mexer no que o usuário está vendo.
+        // Começa no cabeçalho do mês da primeira etapa não finalizada; as finalizadas continuam
+        // na lista e podem ser acessadas rolando para cima.
         var ancora = if (primeiraAtiva > 0) primeiraAtiva else 0
         while (ancora > 0 && (linhas[ancora].etapa != null || linhas[ancora].dia != null)) ancora--
         if (linhas[ancora].etapa != null) ancora = maxOf(primeiraAtiva, 0)
+        posicaoAncoraTopo = ancora
 
-        val inflater = LayoutInflater.from(this)
+        marcadoresDeMes = linhas.mapIndexedNotNull { indice, linha ->
+            linha.mes?.let { indice to it }
+        }
+
         val proximas = proximasPorCategoria(hoje)
-        var proxima = ancora
-        var anterior = ancora - 1
-        var cardsCriados = 0
-        val acima = ArrayList<View>()
+        val itens = ArrayList<DetalheListaAdapter.Item>(linhas.size)
 
-        fun criarLinha(indice: Int): View {
-            val linha = linhas[indice]
+        linhas.forEachIndexed { indice, linha ->
             val etapa = linha.etapa
-            val mes = linha.mes
-            val dia = linha.dia
-
-            return if (etapa != null) {
-                // Os cartões são reutilizados ao alternar filtros; só mudam quando status,
-                // destaque ou dia mudam, ou quando os calendários/sessões são atualizados.
-                val status = statusEtapa(etapa, hoje, proximas)
-                val destaque = indice == primeiraAtiva
-                val chave = ChaveCard(etapa, status, destaque, hoje)
-                val existente = cacheDeCards[chave]
-                if (existente != null && existente.parent == null) {
-                    existente
-                } else {
-                    criarCard(inflater, etapa, status, hoje, destaque).also {
-                        cacheDeCards[chave] = it
-                        while (cacheDeCards.size > 500) {
-                            val primeiro = cacheDeCards.entries.iterator()
-                            if (primeiro.hasNext()) {
-                                primeiro.next()
-                                primeiro.remove()
-                            } else break
-                        }
-                    }
+            when {
+                etapa != null -> {
+                    val status = statusEtapa(etapa, hoje, proximas)
+                    val destaque = indice == primeiraAtiva
+                    itens += DetalheListaAdapter.Item(criar = { _ ->
+                        criarCard(LayoutInflater.from(this), etapa, status, hoje, destaque)
+                    })
                 }
-            } else if (dia != null) {
-                cabecalhoDia(dia, linha.corridas, hoje)
-            } else {
-                cabecalhoMes(mes!!, indice == 0).also {
-                    it.tag = mes
-                    cabecalhosDeMes.add(it)
+                linha.dia != null -> {
+                    val dia = linha.dia
+                    val corridas = linha.corridas
+                    itens += DetalheListaAdapter.Item(criar = { _ -> cabecalhoDia(dia, corridas, hoje) })
+                }
+                linha.mes != null -> {
+                    val mes = linha.mes
+                    val primeiro = indice == 0
+                    itens += DetalheListaAdapter.Item(criar = { _ -> cabecalhoMes(mes, primeiro) })
                 }
             }
         }
 
-        // Com as finalizadas a lista passa de uma centena de cards. Criar todos de uma vez
-        // trava o app por alguns segundos; em lotes pequenos ele continua respondendo.
-        fun desenharLote() {
-            if (geracao != geracaoDaLista || isFinishing || isDestroyed || categoriaAtual.isNotEmpty()) {
-                return
-            }
-
-            var criadas = 0
-
-            // 1) De cima para baixo, a partir do topo de verdade.
-            while (proxima < linhas.size && criadas < ETAPAS_POR_LOTE) {
-                val view = criarLinha(proxima)
-                listaEtapas.addView(view)
-
-                if (proxima == ancora) ancoraDoTopo = view
-
-                if (linhas[proxima].etapa != null) {
-                    if (animar) animarEntradaDoItem(view, cardsCriados, view.alpha)
-                    cardsCriados++
-                }
-
-                proxima++
-                criadas++
-            }
-
-            // 2) Depois, as anteriores (finalizadas): entram escondidas, no começo da lista.
-            while (proxima >= linhas.size && anterior >= 0 && criadas < ETAPAS_POR_LOTE) {
-                val view = criarLinha(anterior)
-                view.visibility = View.GONE
-                listaEtapas.addView(view, 0)
-                acima.add(view)
-
-                anterior--
-                criadas++
-            }
-
-            if (proxima < linhas.size || anterior >= 0) {
-                handlerRedesenho.post { desenharLote() }
-            } else if (acima.isNotEmpty()) {
-                revelarEtapasDeCima(acima)
-            }
+        adaptadorEtapas.substituir(itens)
+        layoutManagerEtapas.scrollToPositionWithOffset(ancora, 0)
+        listaEtapas.post {
+            offsetInicialDaAncora = listaEtapas.computeVerticalScrollOffset()
+            atualizarMesDoTopo()
         }
-
-        desenharLote()
-    }
-
-    /**
-     * Mostra de uma vez as etapas criadas acima do topo de verdade e empurra a rolagem pelo
-     * tamanho que elas ocupam, para o que o usuário está vendo não sair do lugar. Ele rola
-     * para cima para encontrá-las.
-     */
-    private fun revelarEtapasDeCima(views: List<View>) {
-        val ancora = ancoraDoTopo ?: return
-        val rolagem = findViewById<ScrollView>(R.id.scrollPrincipal) ?: return
-
-        listaEtapas.viewTreeObserver.addOnPreDrawListener(
-            object : android.view.ViewTreeObserver.OnPreDrawListener {
-                override fun onPreDraw(): Boolean {
-                    listaEtapas.viewTreeObserver.removeOnPreDrawListener(this)
-                    if (ancora.parent !== listaEtapas) return true
-
-                    val topoAntes = ancora.top
-                    for (view in views) view.visibility = View.VISIBLE
-
-                    // Quando o novo layout estiver pronto, compensa antes de desenhar.
-                    listaEtapas.viewTreeObserver.addOnPreDrawListener(
-                        object : android.view.ViewTreeObserver.OnPreDrawListener {
-                            override fun onPreDraw(): Boolean {
-                                listaEtapas.viewTreeObserver.removeOnPreDrawListener(this)
-                                if (ancora.parent === listaEtapas) {
-                                    rolagem.scrollBy(0, ancora.top - topoAntes)
-                                }
-                                return true
-                            }
-                        }
-                    )
-
-                    // Cancela este desenho: o próximo já sai com tudo no lugar.
-                    return false
-                }
-            }
-        )
     }
 
     /** "Sex, 23/10 · 15:30": dia da semana, data e, se houver, o horário da sessão. */
@@ -1655,22 +1548,6 @@ class MainActivity : AppCompatActivity() {
 
         return item
     }
-
-    /** Os primeiros cards entram um após o outro, subindo e aparecendo; os demais já nascem prontos. */
-    private fun animarEntradaDoItem(item: View, indice: Int, alvoDeAlpha: Float) {
-        if (indice >= 10) return
-
-        item.alpha = 0f
-        item.translationY = emPx(14f).toFloat()
-        item.animate()
-            .alpha(alvoDeAlpha)
-            .translationY(0f)
-            .setStartDelay(indice * 30L)
-            .setDuration(240)
-            .setInterpolator(DecelerateInterpolator())
-            .start()
-    }
-
 
     private fun statusEtapa(
         etapa: Etapa,
