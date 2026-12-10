@@ -367,6 +367,7 @@ class MainActivity : AppCompatActivity() {
     /** true até a primeira leitura dos calendários terminar (evita o aviso "nenhuma etapa"). */
     private var carregandoCalendarios = true
     private var carregamentoCalendariosEmAndamento = false
+    private var coletaSessoesEmAndamento = false
 
     /** Lê as sessões (cache ou JSON do APK); um problema aqui só desfaz a ordem por horário. */
     private fun coletarSessoes(app: android.content.Context): List<SessaoParaAviso> =
@@ -418,8 +419,6 @@ class MainActivity : AppCompatActivity() {
             val nascarTruck = lerEtapas("NASCAR Truck") {
                 NascarTruckCalendarJson.comoEtapas(NascarTruckCalendarJson.carregar(app))
             }
-            val coletadas = coletarSessoes(app)
-
             runOnUiThread {
                 if (isFinishing || isDestroyed) {
                     carregamentoCalendariosEmAndamento = false
@@ -437,7 +436,6 @@ class MainActivity : AppCompatActivity() {
                 etapasNascarCupDinamicas = nascarCup
                 etapasNascarXfinityDinamicas = nascarXfinity
                 etapasNascarTruckDinamicas = nascarTruck
-                sessoes = coletadas
                 carregandoCalendarios = false
 
                 // Filtros restaurados de uma rotação podem apontar para algo que não existe mais.
@@ -450,9 +448,37 @@ class MainActivity : AppCompatActivity() {
                     mostrarEtapas(animar = true)
                 }
 
+                // A navegação de uma notificação depende dos calendários, não da coleta de horários.
                 processarAvisoPendente()
 
-                if (baixar) baixarCalendariosNovos()
+                // A lista já está visível. A leitura repetida dos JSONs para obter horários
+                // acontece depois, sem atrasar a primeira renderização.
+                coletaSessoesEmAndamento = true
+                Thread {
+                    val coletadas = coletarSessoes(app)
+                    runOnUiThread {
+                        if (isFinishing || isDestroyed) {
+                            coletaSessoesEmAndamento = false
+                            return@runOnUiThread
+                        }
+
+                        sessoes = coletadas
+                        coletaSessoesEmAndamento = false
+
+                        if (categoriaAtual.isEmpty()) {
+                            val rolagem = findViewById<ScrollView>(R.id.scrollPrincipal)
+                            val posicao = rolagem?.scrollY ?: 0
+                            mostrarEtapas(animar = false)
+                            rolagem?.post { rolagem.scrollTo(0, posicao) }
+                        }
+
+                        // Só agenda depois da leitura inicial, evitando disputar disco com a lista.
+                        AgendadorDeAvisos.reagendarEmSegundoPlano(app)
+
+                        // Mantém a ordem anterior: atualizações online começam depois da coleta local.
+                        if (baixar) baixarCalendariosNovos()
+                    }
+                }.start()
             }
         }.start()
     }
@@ -532,9 +558,6 @@ class MainActivity : AppCompatActivity() {
         // O tema pode ter sido trocado nas configurações enquanto esta tela estava parada.
         atualizarParaOTema()
 
-        // Refaz os avisos ao abrir o app e depois do pedido de permissão de notificações.
-        AgendadorDeAvisos.reagendarEmSegundoPlano(this)
-
         // O painel lateral mostra o estado das notificações; atualiza ao voltar das configurações.
         findViewById<LinearLayout>(R.id.containerMenuLateral)?.let {
             MenuPrincipal.montar(this, it)
@@ -544,10 +567,17 @@ class MainActivity : AppCompatActivity() {
         // e recalcula etapas finalizadas sem depender de fechar e abrir o app.
         val ultima = dataDaUltimaLista
         val passouUmTempo = System.currentTimeMillis() - instanteDaUltimaLista > 10 * 60 * 1000L
-        if (categoriaAtual.isEmpty() && ultima != null &&
+        val precisaRecarregar = categoriaAtual.isEmpty() && ultima != null &&
             (ultima != java.time.LocalDate.now() || passouUmTempo)
-        ) {
+
+        if (precisaRecarregar) {
             carregarCalendarios(baixar = true)
+        } else if (!carregandoCalendarios &&
+            !carregamentoCalendariosEmAndamento &&
+            !coletaSessoesEmAndamento
+        ) {
+            // Durante a abertura, o reagendamento aguarda a leitura local das sessões terminar.
+            AgendadorDeAvisos.reagendarEmSegundoPlano(this)
         }
     }
 
