@@ -147,10 +147,9 @@ class F1CalendarActivity : AppCompatActivity() {
                     if (isFinishing || isDestroyed || geracao != geracaoCarregamento) {
                         return@runOnUiThread
                     }
-                    mostrarCarregando(
+                    mostrarErro(
                         getString(R.string.f1_erro_calendario, e.javaClass.simpleName)
                     )
-                    adicionarRodape()
                 }
             }
         }
@@ -176,28 +175,27 @@ class F1CalendarActivity : AppCompatActivity() {
         adapterCalendario.substituir(itens)
     }
 
-    private fun adicionarRodape() {
+    private fun mostrarErro(mensagem: String) {
         adapterCalendario.substituir(
-            adapterCalendario.run {
-                // O estado de erro já contém cabeçalho e mensagem; acrescenta o botão final.
-                val itens = mutableListOf(
-                    DetalheListaAdapter.Item(criar = { criarBotaoVoltar() }, margemInferiorDp = 10),
-                    DetalheListaAdapter.Item(criar = { criarTitulo() }),
-                    DetalheListaAdapter.Item(
-                        criar = {
-                            TextView(this@F1CalendarActivity).apply {
-                                text = getString(R.string.f1_erro_calendario, "indisponível")
-                                textSize = 17f
-                                setTextColor(getColor(R.color.texto_suave))
-                                gravity = Gravity.CENTER
-                                setPadding(0, emPx(20f), 0, emPx(20f))
-                            }
+            listOf(
+                DetalheListaAdapter.Item(
+                    criar = { criarBotaoVoltar() },
+                    margemInferiorDp = 10
+                ),
+                DetalheListaAdapter.Item(criar = { criarTitulo() }),
+                DetalheListaAdapter.Item(
+                    criar = {
+                        TextView(this).apply {
+                            text = mensagem
+                            textSize = 17f
+                            setTextColor(getColor(R.color.texto_suave))
+                            gravity = Gravity.CENTER
+                            setPadding(0, emPx(20f), 0, emPx(20f))
                         }
-                    ),
-                    itemRodape()
-                )
-                itens
-            }
+                    }
+                ),
+                itemRodape()
+            )
         )
     }
 
