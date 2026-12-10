@@ -9,9 +9,9 @@ import android.view.View
 import android.view.animation.AccelerateInterpolator
 import android.view.animation.DecelerateInterpolator
 import android.widget.LinearLayout
+import android.widget.TextView
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.graphics.ColorUtils
@@ -21,7 +21,6 @@ import org.json.JSONObject
 import java.time.format.DateTimeFormatter
 import java.util.concurrent.Executors
 import java.util.concurrent.Future
-import java.util.LinkedHashMap
 
 class MainActivity : AppCompatActivity() {
 
@@ -452,7 +451,7 @@ class MainActivity : AppCompatActivity() {
                 atualizarBotaoFiltro()
                 atualizarBarraDeFinalizadas()
                 montarChipsDeCategoria()
-                mostrarEtapas(animar = false)
+                mostrarEtapas()
             }
             processarAvisoPendente()
             AgendadorDeAvisos.reagendarEmSegundoPlano(applicationContext)
@@ -513,7 +512,7 @@ class MainActivity : AppCompatActivity() {
                     atualizarBotaoFiltro()
                     atualizarBarraDeFinalizadas()
                     montarChipsDeCategoria()
-                    mostrarEtapas(animar = true)
+                    mostrarEtapas()
                 }
 
                 // A navegação de uma notificação depende dos calendários, não da coleta de horários.
@@ -541,7 +540,7 @@ class MainActivity : AppCompatActivity() {
                             } else {
                                 0
                             }
-                            mostrarEtapas(animar = false)
+                            mostrarEtapas()
                             if (primeiraVisivel != RecyclerView.NO_POSITION) {
                                 listaEtapas.post {
                                     val destino = primeiraVisivel.coerceAtMost(adaptadorEtapas.itemCount - 1)
@@ -785,7 +784,7 @@ class MainActivity : AppCompatActivity() {
         if (!listaDesatualizada || categoriaAtual.isNotEmpty()) return@Runnable
 
         listaDesatualizada = false
-        mostrarEtapas(animar = true)
+        mostrarEtapas()
 
         if (rolarAoTopoPendente) {
             rolarAoTopoPendente = false
@@ -994,7 +993,7 @@ class MainActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.mesTopo)?.typeface =
             android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.BOLD)
         botao.setOnClickListener {
-            layoutManagerEtapas.smoothScrollToPosition(listaEtapas, RecyclerView.State(), posicaoAncoraTopo)
+            listaEtapas.smoothScrollToPosition(posicaoAncoraTopo)
         }
         botao.comEfeitoDeToque(escala = 0.88f)
     }
@@ -1291,7 +1290,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     /** Desenha a lista principal usando RecyclerView para virtualizar as etapas. */
-    private fun mostrarEtapas(animar: Boolean = false) {
+    private fun mostrarEtapas() {
         val hoje = java.time.LocalDate.now()
         dataDaUltimaLista = hoje
         instanteDaUltimaLista = System.currentTimeMillis()
@@ -1310,7 +1309,7 @@ class MainActivity : AppCompatActivity() {
 
             adaptadorEtapas.substituir(
                 listOf(
-                    DetalheListaAdapter.Item { contexto ->
+                    DetalheListaAdapter.Item(criar = { contexto ->
                         TextView(contexto).apply {
                             text = getString(R.string.lista_vazia)
                             setTextColor(getColor(R.color.texto_suave))
@@ -1319,7 +1318,7 @@ class MainActivity : AppCompatActivity() {
                             setPadding(0, emPx(64f), 0, emPx(64f))
                         }
                     }
-                )
+                })
             )
             return
         }
@@ -1385,19 +1384,19 @@ class MainActivity : AppCompatActivity() {
                 etapa != null -> {
                     val status = statusEtapa(etapa, hoje, proximas)
                     val destaque = indice == primeiraAtiva
-                    itens += DetalheListaAdapter.Item { _ ->
+                    itens += DetalheListaAdapter.Item(criar = { _ ->
                         criarCard(LayoutInflater.from(this), etapa, status, hoje, destaque)
-                    }
+                    })
                 }
                 linha.dia != null -> {
                     val dia = linha.dia
                     val corridas = linha.corridas
-                    itens += DetalheListaAdapter.Item { _ -> cabecalhoDia(dia, corridas, hoje) }
+                    itens += DetalheListaAdapter.Item(criar = { _ -> cabecalhoDia(dia, corridas, hoje) })
                 }
                 linha.mes != null -> {
                     val mes = linha.mes
                     val primeiro = indice == 0
-                    itens += DetalheListaAdapter.Item { _ -> cabecalhoMes(mes, primeiro) }
+                    itens += DetalheListaAdapter.Item(criar = { _ -> cabecalhoMes(mes, primeiro) })
                 }
             }
         }
