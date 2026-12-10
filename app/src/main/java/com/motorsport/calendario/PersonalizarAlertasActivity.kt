@@ -51,6 +51,16 @@ class PersonalizarAlertasActivity : AppCompatActivity() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+
+        // Se o usuário acabou de conceder a permissão do Android 13+, refaz a fila
+        // imediatamente, sem depender de sair desta tela e voltar à página principal.
+        if (Notificacoes.permitidas(this)) {
+            AgendadorDeAvisos.reagendarEmSegundoPlano(this)
+        }
+    }
+
     /** A troca de tema é tratada aqui (uiMode no manifesto): refaz as views no lugar. */
     override fun onConfigurationChanged(novaConfiguracao: android.content.res.Configuration) {
         super.onConfigurationChanged(novaConfiguracao)
