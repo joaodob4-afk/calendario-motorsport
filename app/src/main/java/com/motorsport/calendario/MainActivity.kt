@@ -1557,7 +1557,7 @@ class MainActivity : AppCompatActivity() {
         // valem as datas da etapa (começo e, se houver, fim).
         val zona = java.time.ZoneId.systemDefault()
         val usa24 = Hora.usa24Horas(this)
-        val primeira = primeirasSessoes[etapa]?.atZone(zona)
+        val primeira = primeirasSessoesDaLista[etapa]?.atZone(zona)
         val ultima = ultimasSessoesDaLista[etapa]?.atZone(zona)
 
         val inicioDaEtapa = primeira?.toLocalDate() ?: parseDataSegura(etapa.dataInicio)
