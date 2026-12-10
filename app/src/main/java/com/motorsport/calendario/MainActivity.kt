@@ -21,6 +21,7 @@ import org.json.JSONObject
 import java.time.format.DateTimeFormatter
 import java.util.concurrent.Executors
 import java.util.concurrent.Future
+import java.util.concurrent.atomic.AtomicInteger
 
 class MainActivity : AppCompatActivity() {
 
@@ -472,105 +473,133 @@ class MainActivity : AppCompatActivity() {
         carregamentoCalendariosEmAndamento = true
         val app = applicationContext
 
-        ExecutoresDoApp.io.execute {
-            val f1 = lerEtapas("F1") { F1CalendarApi.carregarCache(app) }
-            val f2 = lerEtapas("F2") { F2CalendarJson.comoEtapas(F2CalendarJson.carregar(app)) }
-            val f3 = lerEtapas("F3") { F3CalendarJson.comoEtapas(F3CalendarJson.carregar(app)) }
-            val f1a = lerEtapas("F1Academy") {
-                F1AcademyCalendarJson.comoEtapas(F1AcademyCalendarJson.carregar(app))
-            }
-            val indy = lerEtapas("IndyCar") {
-                IndyCarCalendarJson.comoEtapas(IndyCarCalendarJson.carregar(app))
-            }
-            val fe = lerEtapas("FormulaE") {
-                FormulaECalendarJson.comoEtapas(FormulaECalendarJson.carregar(app))
-            }
-            val moto = lerEtapas("Moto") { MotoCalendarJson.etapasDeTodas(app) }
-            val nascarCup = lerEtapas("NASCAR Cup") {
-                NascarCupCalendarJson.comoEtapas(NascarCupCalendarJson.carregar(app))
-            }
-            val nascarXfinity = lerEtapas("NASCAR O'Reilly") {
-                NascarXfinityCalendarJson.comoEtapas(NascarXfinityCalendarJson.carregar(app))
-            }
-            val nascarTruck = lerEtapas("NASCAR Truck") {
-                NascarTruckCalendarJson.comoEtapas(NascarTruckCalendarJson.carregar(app))
-            }
-            runOnUiThread {
-                if (isFinishing || isDestroyed) {
-                    carregamentoCalendariosEmAndamento = false
-                    return@runOnUiThread
+        val carregamentos: List<Pair<String, () -> List<Etapa>?>> = listOf(
+            "F1" to { lerEtapas("F1") { F1CalendarApi.carregarCache(app) } },
+            "F2" to { lerEtapas("F2") { F2CalendarJson.comoEtapas(F2CalendarJson.carregar(app)) } },
+            "F3" to { lerEtapas("F3") { F3CalendarJson.comoEtapas(F3CalendarJson.carregar(app)) } },
+            "F1Academy" to {
+                lerEtapas("F1Academy") {
+                    F1AcademyCalendarJson.comoEtapas(F1AcademyCalendarJson.carregar(app))
                 }
-                carregamentoCalendariosEmAndamento = false
-
-                etapasF1Dinamicas = f1
-                etapasF2Dinamicas = f2
-                etapasF3Dinamicas = f3
-                etapasF1AcademyDinamicas = f1a
-                etapasIndyCarDinamicas = indy
-                etapasFormulaEDinamicas = fe
-                etapasMotoDinamicas = moto
-                etapasNascarCupDinamicas = nascarCup
-                etapasNascarXfinityDinamicas = nascarXfinity
-                etapasNascarTruckDinamicas = nascarTruck
-                carregandoCalendarios = false
-                atualizarDadosEmMemoria()
-
-                // Filtros restaurados de uma rotação podem apontar para algo que não existe mais.
-
-                if (categoriaAtual.isEmpty()) {
-                    atualizarBotaoFiltro()
-                    atualizarBarraDeFinalizadas()
-                    montarChipsDeCategoria()
-                    mostrarEtapas()
+            },
+            "IndyCar" to {
+                lerEtapas("IndyCar") {
+                    IndyCarCalendarJson.comoEtapas(IndyCarCalendarJson.carregar(app))
                 }
+            },
+            "FormulaE" to {
+                lerEtapas("FormulaE") {
+                    FormulaECalendarJson.comoEtapas(FormulaECalendarJson.carregar(app))
+                }
+            },
+            "Moto" to { lerEtapas("Moto") { MotoCalendarJson.etapasDeTodas(app) } },
+            "NASCAR Cup" to {
+                lerEtapas("NASCAR Cup") {
+                    NascarCupCalendarJson.comoEtapas(NascarCupCalendarJson.carregar(app))
+                }
+            },
+            "NASCAR O'Reilly" to {
+                lerEtapas("NASCAR O'Reilly") {
+                    NascarXfinityCalendarJson.comoEtapas(NascarXfinityCalendarJson.carregar(app))
+                }
+            },
+            "NASCAR Truck" to {
+                lerEtapas("NASCAR Truck") {
+                    NascarTruckCalendarJson.comoEtapas(NascarTruckCalendarJson.carregar(app))
+                }
+            }
+        )
 
-                // A navegação de uma notificação depende dos calendários, não da coleta de horários.
-                processarAvisoPendente()
-
-                // A lista já está visível. A leitura repetida dos JSONs para obter horários
-                // acontece depois, sem atrasar a primeira renderização.
-                coletaSessoesEmAndamento = true
-                ExecutoresDoApp.io.execute {
-                    val coletadas = coletarSessoes(app)
+        // As fontes são independentes. O pool limita a três leituras simultâneas, sem bloquear
+        // uma thread à espera das outras e sem criar uma thread por categoria.
+        val resultados = arrayOfNulls<List<Etapa>>(carregamentos.size)
+        val pendentes = AtomicInteger(carregamentos.size)
+        carregamentos.forEachIndexed { indice, (_, carregar) ->
+            ExecutoresDoApp.io.execute {
+                resultados[indice] = carregar()
+                if (pendentes.decrementAndGet() == 0) {
                     runOnUiThread {
-                        if (isFinishing || isDestroyed) {
-                            coletaSessoesEmAndamento = false
-                            return@runOnUiThread
-                        }
-
-                        sessoes = coletadas
-                        atualizarDadosEmMemoria()
-                        coletaSessoesEmAndamento = false
-
-                        if (categoriaAtual.isEmpty()) {
-                            val primeiraVisivel = layoutManagerEtapas.findFirstVisibleItemPosition()
-                            val deslocamento = if (primeiraVisivel != RecyclerView.NO_POSITION) {
-                                layoutManagerEtapas.findViewByPosition(primeiraVisivel)?.top ?: 0
-                            } else {
-                                0
-                            }
-                            mostrarEtapas()
-                            if (primeiraVisivel != RecyclerView.NO_POSITION) {
-                                listaEtapas.post {
-                                    val destino = primeiraVisivel.coerceAtMost(adaptadorEtapas.itemCount - 1)
-                                    if (destino >= 0) {
-                                        layoutManagerEtapas.scrollToPositionWithOffset(destino, deslocamento)
-                                    }
-                                }
-                            }
-                        }
-
-                        // Só agenda depois da leitura inicial, evitando disputar disco com a lista.
-                        AgendadorDeAvisos.reagendarEmSegundoPlano(app)
-
-                        // Mantém a ordem anterior: atualizações online começam depois da coleta local.
-                        if (baixar) baixarCalendariosNovos()
+                        concluirCarregamentoCalendarios(resultados, app, baixar)
                     }
                 }
             }
         }
     }
 
+
+    /** Publica os dez resultados somente depois que todas as leituras locais terminarem. */
+    private fun concluirCarregamentoCalendarios(
+        resultados: Array<List<Etapa>?>,
+        app: android.content.Context,
+        baixar: Boolean
+    ) {
+        if (isFinishing || isDestroyed) {
+            carregamentoCalendariosEmAndamento = false
+            return
+        }
+        carregamentoCalendariosEmAndamento = false
+
+        etapasF1Dinamicas = resultados[0]
+        etapasF2Dinamicas = resultados[1]
+        etapasF3Dinamicas = resultados[2]
+        etapasF1AcademyDinamicas = resultados[3]
+        etapasIndyCarDinamicas = resultados[4]
+        etapasFormulaEDinamicas = resultados[5]
+        etapasMotoDinamicas = resultados[6]
+        etapasNascarCupDinamicas = resultados[7]
+        etapasNascarXfinityDinamicas = resultados[8]
+        etapasNascarTruckDinamicas = resultados[9]
+        carregandoCalendarios = false
+        atualizarDadosEmMemoria()
+
+        if (categoriaAtual.isEmpty()) {
+            atualizarBotaoFiltro()
+            atualizarBarraDeFinalizadas()
+            montarChipsDeCategoria()
+            mostrarEtapas()
+        }
+
+        // A navegação de uma notificação depende dos calendários, não da coleta de horários.
+        processarAvisoPendente()
+
+        // A coleta de horários continua separada para não atrasar a primeira renderização.
+        coletaSessoesEmAndamento = true
+        ExecutoresDoApp.io.execute {
+            val coletadas = coletarSessoes(app)
+            runOnUiThread {
+                if (isFinishing || isDestroyed) {
+                    coletaSessoesEmAndamento = false
+                    return@runOnUiThread
+                }
+
+                sessoes = coletadas
+                atualizarDadosEmMemoria()
+                coletaSessoesEmAndamento = false
+
+                if (categoriaAtual.isEmpty()) {
+                    val primeiraVisivel = layoutManagerEtapas.findFirstVisibleItemPosition()
+                    val deslocamento = if (primeiraVisivel != RecyclerView.NO_POSITION) {
+                        layoutManagerEtapas.findViewByPosition(primeiraVisivel)?.top ?: 0
+                    } else {
+                        0
+                    }
+                    mostrarEtapas()
+                    if (primeiraVisivel != RecyclerView.NO_POSITION) {
+                        listaEtapas.post {
+                            val destino = primeiraVisivel.coerceAtMost(adaptadorEtapas.itemCount - 1)
+                            if (destino >= 0) {
+                                layoutManagerEtapas.scrollToPositionWithOffset(destino, deslocamento)
+                            }
+                        }
+                    }
+                }
+
+                // Só agenda depois da leitura inicial, evitando disputar disco com a lista.
+                AgendadorDeAvisos.reagendarEmSegundoPlano(app)
+                if (baixar) baixarCalendariosNovos()
+            }
+        }
+    }
 
     /** Baixa as versões novas dos calendários; ao terminar cada uma, a lista é atualizada. */
     private fun baixarCalendariosNovos() {
