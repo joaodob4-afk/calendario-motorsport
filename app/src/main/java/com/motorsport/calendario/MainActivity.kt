@@ -91,6 +91,7 @@ class MainActivity : AppCompatActivity() {
     /** Índices dos cabeçalhos de mês para atualizar o mês fixo conforme a rolagem. */
     private var marcadoresDeMes: List<Pair<Int, java.time.LocalDate>> = emptyList()
     private var posicaoAncoraTopo = 0
+    private var offsetInicialDaAncora = 0
 
     private var botaoTopoVisivel = false
 
@@ -703,7 +704,7 @@ class MainActivity : AppCompatActivity() {
         listaEtapas.layoutManager = layoutManagerEtapas
         listaEtapas.adapter = adaptadorEtapas
         listaEtapas.itemAnimator = null
-        listaEtapas.setHasFixedSize(false)
+        listaEtapas.setHasFixedSize(true)
 
         MenuPrincipal.montar(this, findViewById(R.id.containerMenuLateral))
         findViewById<View>(R.id.btnMenu).setOnClickListener {
@@ -984,7 +985,10 @@ class MainActivity : AppCompatActivity() {
         listaEtapas.clearOnScrollListeners()
         listaEtapas.addOnScrollListener(object : RecyclerView.OnScrollListener() {
             override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
-                mostrarBotaoTopo(botao, recyclerView.computeVerticalScrollOffset() > limite)
+                mostrarBotaoTopo(
+                    botao,
+                    recyclerView.computeVerticalScrollOffset() > offsetInicialDaAncora + limite
+                )
                 atualizarMesDoTopo()
             }
         })
@@ -1302,6 +1306,7 @@ class MainActivity : AppCompatActivity() {
         if (etapasOrdenadas.isEmpty()) {
             marcadoresDeMes = emptyList()
             posicaoAncoraTopo = 0
+            offsetInicialDaAncora = 0
             if (carregandoCalendarios) {
                 adaptadorEtapas.substituir(emptyList())
                 return
@@ -1317,9 +1322,8 @@ class MainActivity : AppCompatActivity() {
                             gravity = android.view.Gravity.CENTER
                             setPadding(0, emPx(64f), 0, emPx(64f))
                         }
-                    }
-                })
-            )
+                    })
+                )
             return
         }
 
@@ -1403,7 +1407,10 @@ class MainActivity : AppCompatActivity() {
 
         adaptadorEtapas.substituir(itens)
         layoutManagerEtapas.scrollToPositionWithOffset(ancora, 0)
-        listaEtapas.post { atualizarMesDoTopo() }
+        listaEtapas.post {
+            offsetInicialDaAncora = listaEtapas.computeVerticalScrollOffset()
+            atualizarMesDoTopo()
+        }
     }
 
     /** "Sex, 23/10 · 15:30": dia da semana, data e, se houver, o horário da sessão. */
