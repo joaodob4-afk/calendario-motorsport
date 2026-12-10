@@ -93,8 +93,12 @@ internal object PlanoDeAvisos {
      */
     const val MARGEM_MINIMA_DO_ALARME_MS = 2_000L
 
-    /** Um aviso que chega com mais atraso que isto (aparelho desligado, por exemplo) é descartado. */
-    const val TOLERANCIA_ATRASO_MINUTOS = 5L
+    /**
+     * O Android pode atrasar alarmes durante o modo Doze (a documentação cita intervalos
+     * de cerca de 15 minutos para alarmes allow-while-idle). Aceita esse atraso para não
+     * descartar avisos de início que o sistema entregou corretamente, mas tardiamente.
+     */
+    const val TOLERANCIA_ATRASO_MINUTOS = 15L
 
     private val formatoData = DateTimeFormatter
         .ofPattern("dd/MM/uuuu")
