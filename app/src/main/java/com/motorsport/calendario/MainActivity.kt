@@ -169,7 +169,7 @@ class MainActivity : AppCompatActivity() {
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
                 sessoes = coletadas
-                        atualizarDadosEmMemoria()
+                atualizarDadosEmMemoria()
                 redesenharListaDepois()
             }
         }
@@ -503,7 +503,7 @@ class MainActivity : AppCompatActivity() {
                 etapasNascarCupDinamicas = nascarCup
                 etapasNascarXfinityDinamicas = nascarXfinity
                 etapasNascarTruckDinamicas = nascarTruck
-                        carregandoCalendarios = false
+                carregandoCalendarios = false
                 atualizarDadosEmMemoria()
 
                 // Filtros restaurados de uma rotação podem apontar para algo que não existe mais.
@@ -531,7 +531,7 @@ class MainActivity : AppCompatActivity() {
                         }
 
                         sessoes = coletadas
-                                        atualizarDadosEmMemoria()
+                        atualizarDadosEmMemoria()
                         coletaSessoesEmAndamento = false
 
                         if (categoriaAtual.isEmpty()) {
@@ -627,7 +627,7 @@ class MainActivity : AppCompatActivity() {
                 if (isFinishing || isDestroyed) return@runOnUiThread
                 if (etapas != null) {
                     aplicar(etapas)
-                                atualizarDadosEmMemoria()
+                    atualizarDadosEmMemoria()
                 }
                 atualizarSessoesDaListaDepois()
             }
