@@ -253,6 +253,9 @@ object IndyCarCalendarJson {
     fun carregar(context: Context): List<IndyCarEvent> =
         fonte.carregar(context).map { it.noFusoDoAparelho() }.sortedBy { it.etapa }
 
+    internal fun fonteDisponivel(context: Context): Boolean =
+        fonte.carregarComResultado(context).fonteValida
+
     /** Atualiza em segundo plano; um JSON inválido nunca substitui o cache atual. */
     fun atualizar(context: Context, aoTerminar: (() -> Unit)? = null) =
         fonte.atualizar(context, aoTerminar)
