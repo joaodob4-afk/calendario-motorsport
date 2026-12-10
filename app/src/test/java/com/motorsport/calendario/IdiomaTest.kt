@@ -3,6 +3,10 @@ package com.motorsport.calendario
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
 
 class IdiomaTest {
 
@@ -23,6 +27,19 @@ class IdiomaTest {
     @Test
     fun reconheceVariacoesDeEspacosEMaiusculas() {
         assertEquals(R.string.formula_e, Idioma.recursoCategoria("  FORMULA E "))
+    }
+
+    @Test
+    @RunWith(RobolectricTestRunner::class)
+    @Config(qualifiers = "pt-rBR")
+    fun eventoSeguePortuguesNoAparelhoConfiguradoEmPortugues() {
+        val context = RuntimeEnvironment.getApplication()
+        assertEquals("GP de São Paulo", Idioma.evento(context, "Brazilian Grand Prix"))
+        assertEquals("GP da Austrália", Idioma.evento(context, "Australian Grand Prix"))
+        assertEquals(
+            "Firestone Grand Prix of St. Petersburg",
+            Idioma.evento(context, "Firestone Grand Prix of St. Petersburg")
+        )
     }
 
     @Test
