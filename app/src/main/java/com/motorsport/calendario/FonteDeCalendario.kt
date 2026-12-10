@@ -38,6 +38,33 @@ internal class FonteDeCalendario<T>(
             size > 6
     }
 
+    private data class AssinaturaCarregamento(
+        val cacheExiste: Boolean,
+        val tamanhoCache: Long,
+        val modificadoEm: Long,
+        val ultimaAtualizacaoApk: Long
+    )
+
+    private data class CarregamentoEmMemoria<T>(
+        val assinatura: AssinaturaCarregamento,
+        val eventos: List<T>
+    )
+
+    @Volatile
+    private var carregamentoEmMemoria: CarregamentoEmMemoria<T>? = null
+
+    private fun assinaturaCarregamento(context: Context): AssinaturaCarregamento {
+        val arquivo = File(context.filesDir, arquivoCache)
+        return AssinaturaCarregamento(
+            cacheExiste = arquivo.isFile,
+            tamanhoCache = if (arquivo.isFile) arquivo.length() else 0L,
+            modificadoEm = if (arquivo.isFile) arquivo.lastModified() else 0L,
+            ultimaAtualizacaoApk = runCatching {
+                InstalacaoDoApp.ultimaAtualizacao(context)
+            }.getOrDefault(0L)
+        )
+    }
+
     /** Eventos do texto, ou null se o texto for inválido ou não tiver etapas. */
     private fun eventosValidos(texto: String): List<T>? {
         synchronized(memoria) {
@@ -55,14 +82,39 @@ internal class FonteDeCalendario<T>(
         return resultado
     }
 
-    /** Cache baixado ou JSON do APK, o que for mais recente. Lista vazia se nenhum for válido. */
+    /**
+     * Cache baixado ou JSON do APK, o que for mais recente. A leitura do arquivo e do asset
+     * acontece uma vez por versão local; chamadas seguintes reutilizam os eventos interpretados.
+     * O tamanho/data do cache e a atualização do APK invalidam a cópia em memória.
+     */
     fun carregar(context: Context): List<T> {
-        val json = CalendarioJsonTemporada.selecionar(
-            lerCache(context),
-            lerAsset(context),
-            cacheAnteriorAoApk(context)
-        ) ?: return emptyList()
-        return eventosValidos(json).orEmpty()
+        val app = context.applicationContext
+        val assinatura = assinaturaCarregamento(app)
+        carregamentoEmMemoria?.takeIf { it.assinatura == assinatura }?.let { return it.eventos }
+
+        return synchronized(trava) {
+            val assinaturaAtual = assinaturaCarregamento(app)
+            carregamentoEmMemoria?.takeIf { it.assinatura == assinaturaAtual }?.let {
+                return@synchronized it.eventos
+            }
+
+            val json = CalendarioJsonTemporada.selecionar(
+                lerCache(app),
+                lerAsset(app),
+                cacheAnteriorAoApk(app)
+            )
+            val eventos = json?.let(::eventosValidos).orEmpty()
+            val assinaturaFinal = assinaturaCarregamento(app)
+
+            // Se uma gravação ocorreu durante a leitura, não memoriza um resultado possivelmente
+            // misturado. A próxima chamada lê novamente o arquivo já estabilizado.
+            if (assinaturaAtual == assinaturaFinal) {
+                carregamentoEmMemoria = CarregamentoEmMemoria(assinaturaFinal, eventos)
+            } else {
+                carregamentoEmMemoria = null
+            }
+            eventos
+        }
     }
 
     /**
@@ -240,6 +292,7 @@ internal class FonteDeCalendario<T>(
                 temporario.fd.sync()
 
                 atomic.finishWrite(temporario)
+                carregamentoEmMemoria = null
                 saida = null
             } catch (e: Exception) {
                 val pendente = saida
