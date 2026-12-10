@@ -6,8 +6,6 @@ import android.graphics.Color
 import android.graphics.Typeface
 import android.os.Bundle
 import android.view.Gravity
-import android.widget.LinearLayout
-import android.widget.ScrollView
 import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
@@ -22,10 +20,9 @@ import java.time.format.DateTimeFormatter
 class F1CalendarActivity : AppCompatActivity() {
 
     private var geracaoCarregamento = 0
+    private val adapterCalendario = DetalheListaAdapter()
 
-    override fun onCreate(
-        savedInstanceState: Bundle?
-    ) {
+    override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         overridePendingTransition(
@@ -36,124 +33,60 @@ class F1CalendarActivity : AppCompatActivity() {
         onBackPressedDispatcher.addCallback(
             this,
             object : OnBackPressedCallback(true) {
-
                 override fun handleOnBackPressed() {
                     voltarParaTelaAnterior()
                 }
             }
         )
 
-        val layout =
-            LinearLayout(this).apply {
-
-                orientation =
-                    LinearLayout.VERTICAL
-
-                setPadding(emPx(20f), emPx(20f), emPx(20f), emPx(20f))
-
-                setBackgroundColor(
-                    getColor(R.color.fundo_tela)
-                )
-            }
-
-        // ==========================
-        // VOLTAR - TOPO ESQUERDO
-        // ==========================
-
-        val voltarTopo =
-            criarBotaoVoltar()
-
-        val parametrosTopo =
-            LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            )
-
-        parametrosTopo.gravity =
-            Gravity.LEFT
-
-        parametrosTopo.setMargins(0, 0, 0, emPx(10f))
-
-        layout.addView(
-            voltarTopo,
-            parametrosTopo
-        )
-
-        val titulo =
-            TextView(this).apply {
-
-                text =
-                    getString(R.string.f1_calendario_titulo, java.time.LocalDate.now().year)
-
-                textSize = 27f
-
-                setTextColor(
-                    getColor(R.color.texto_principal)
-                )
-
-                setTypeface(
-                    null,
-                    Typeface.BOLD
-                )
-
-                gravity =
-                    Gravity.CENTER
-
-                letterSpacing = 0.04f
-
-                setPadding(0, emPx(10f), 0, emPx(28f))
-            }
-
-        layout.addView(
-            titulo
-        )
-
-        val carregando =
-            TextView(this).apply {
-
-                text =
-                    getString(R.string.f1_carregando_calendario)
-
-                textSize = 17f
-
-                setTextColor(
-                    getColor(R.color.texto_suave)
-                )
-
-                gravity =
-                    Gravity.CENTER
-
-                setPadding(0, emPx(20f), 0, emPx(20f))
-            }
-
-        layout.addView(
-            carregando
-        )
-
-        val scroll =
-            ScrollView(this).apply {
-                addView(layout)
-            }
-
-        setContentView(
-            scroll
-        )
+        setContentView(ListaDeCalendario.criar(this, adapterCalendario))
         aplicarInsetsDasBarras()
         pintarBarrasDoSistema(getColor(R.color.fundo_tela))
 
+        mostrarCarregando()
+        carregarCalendario()
+
         // Primeiro mostra o cache disponível. Quando a atualização terminar, recarrega
         // a lista para refletir os horários detalhados recém-gravados.
-        carregarCalendario(layout, carregando)
         F1CalendarApi.atualizar(this) {
             if (isFinishing || isDestroyed) return@atualizar
-
-            if (layout.childCount > 2) {
-                layout.removeViews(2, layout.childCount - 2)
-            }
-            carregando.text = getString(R.string.f1_carregando_calendario)
-            layout.addView(carregando)
-            carregarCalendario(layout, carregando)
+            mostrarCarregando()
+            carregarCalendario()
         }
+    }
+
+    private fun criarTitulo(): TextView =
+        TextView(this).apply {
+            text = getString(R.string.f1_calendario_titulo, java.time.LocalDate.now().year)
+            textSize = 27f
+            setTextColor(getColor(R.color.texto_principal))
+            setTypeface(null, Typeface.BOLD)
+            gravity = Gravity.CENTER
+            letterSpacing = 0.04f
+            setPadding(0, emPx(10f), 0, emPx(28f))
+        }
+
+    private fun mostrarCarregando(mensagem: String = getString(R.string.f1_carregando_calendario)) {
+        adapterCalendario.substituir(
+            listOf(
+                DetalheListaAdapter.Item(
+                    criar = { criarBotaoVoltar() },
+                    margemInferiorDp = 10
+                ),
+                DetalheListaAdapter.Item(criar = { criarTitulo() }),
+                DetalheListaAdapter.Item(
+                    criar = {
+                        TextView(this).apply {
+                            text = mensagem
+                            textSize = 17f
+                            setTextColor(getColor(R.color.texto_suave))
+                            gravity = Gravity.CENTER
+                            setPadding(0, emPx(20f), 0, emPx(20f))
+                        }
+                    }
+                )
+            )
+        )
     }
 
     private fun criarBotaoVoltar(): TextView {
@@ -198,219 +131,114 @@ class F1CalendarActivity : AppCompatActivity() {
         )
     }
 
-    private fun carregarCalendario(
-        layout: LinearLayout,
-        carregando: TextView
-    ) {
+    private fun carregarCalendario() {
         val geracao = ++geracaoCarregamento
-
         ExecutoresDoApp.io.execute {
-
             try {
-
-                val corridas =
-                    buscarCorridasF1()
-
+                val corridas = buscarCorridasF1()
                 runOnUiThread {
                     if (isFinishing || isDestroyed || geracao != geracaoCarregamento) {
                         return@runOnUiThread
                     }
-
-                    layout.removeView(
-                        carregando
-                    )
-
-                    for (
-                        i in 0 until corridas.length()
-                    ) {
-
-                        val race =
-                            corridas.getJSONObject(
-                                i
-                            )
-
-                        adicionarEtapa(
-                            layout,
-                            race
-                        )
-                    }
-
-                    // ==========================
-                    // VOLTAR - FUNDO ESQUERDO
-                    // ==========================
-
-                    val voltarFundo =
-                        criarBotaoVoltar()
-
-                    val parametrosFundo =
-                        LinearLayout.LayoutParams(
-                            LinearLayout.LayoutParams.MATCH_PARENT,
-                            LinearLayout.LayoutParams.WRAP_CONTENT
-                        )
-
-                    parametrosFundo.gravity =
-                        Gravity.LEFT
-
-                    parametrosFundo.setMargins(0, emPx(24f), 0, emPx(20f))
-
-                    layout.addView(
-                        voltarFundo,
-                        parametrosFundo
-                    )
+                    mostrarCorridas(corridas)
                 }
-
             } catch (e: Exception) {
-
                 runOnUiThread {
                     if (isFinishing || isDestroyed || geracao != geracaoCarregamento) {
                         return@runOnUiThread
                     }
-
-                    carregando.text =
+                    mostrarCarregando(
                         getString(R.string.f1_erro_calendario, e.javaClass.simpleName)
-
-                    // Mesmo em caso de erro,
-                    // mantém o botão no fundo.
-
-                    val voltarFundo =
-                        criarBotaoVoltar()
-
-                    val parametrosFundo =
-                        LinearLayout.LayoutParams(
-                            LinearLayout.LayoutParams.MATCH_PARENT,
-                            LinearLayout.LayoutParams.WRAP_CONTENT
-                        )
-
-                    parametrosFundo.gravity =
-                        Gravity.LEFT
-
-                    parametrosFundo.setMargins(0, emPx(24f), 0, emPx(20f))
-
-                    layout.addView(
-                        voltarFundo,
-                        parametrosFundo
                     )
+                    adicionarRodape()
                 }
             }
-
         }
     }
 
-    private fun adicionarEtapa(
-        layout: LinearLayout,
-        race: JSONObject
-    ) {
-
-        val nome =
-            race.optString(
-                "raceName",
-                getString(R.string.grande_premio_nome)
-            )
-
-        val circuito =
-            race
-                .optJSONObject("Circuit")
-                ?.optString(
-                    "circuitName",
-                    getString(R.string.circuito_nao_informado)
-                )
-                ?: getString(R.string.circuito_nao_informado)
-
-        val localizacao =
-            race
-                .optJSONObject("Circuit")
-                ?.optJSONObject("Location")
-
-        val cidade =
-            localizacao
-                ?.optString(
-                    "locality",
-                    ""
-                )
-                ?: ""
-
-        val pais =
-            localizacao
-                ?.optString(
-                    "country",
-                    ""
-                )
-                ?: ""
-
-        val bandeira =
-            obterBandeira(pais)
-
-        val data =
-            race.optString(
-                "date",
-                ""
-            )
-
-        val hora =
-            race.optString(
-                "time",
-                ""
-            )
-
-        val dataHoraBrasil =
-            converterParaBrasilia(
-                data,
-                hora
-            )
-
-        val card =
-            TextView(this).apply {
-
-                text =
-                    "🏁 $nome\n\n" +
-                    "📍 $circuito\n" +
-                    "$bandeira $cidade • $pais\n\n" +
-                    "📅 $dataHoraBrasil"
-
-                textSize = 17f
-
-                setTextColor(
-                    getColor(R.color.texto_principal)
-                )
-
-                setTypeface(
-                    null,
-                    Typeface.BOLD
-                )
-
-                gravity =
-                    Gravity.CENTER
-
-                setPadding(emPx(20f), emPx(20f), emPx(20f), emPx(20f))
-
-                background =
-                    getDrawable(
-                        R.drawable.card_arredondado
-                    )
-
-                isClickable = true
-                isFocusable = true
-
-                setOnClickListener {
-
-                    abrirEtapa(
-                        race
-                    )
-                }
-            }
-
-        val parametros =
-            LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            )
-
-        parametros.setMargins(0, emPx(6f), 0, emPx(6f))
-
-        layout.addView(
-            card,
-            parametros
+    private fun mostrarCorridas(corridas: JSONArray) {
+        val itens = mutableListOf<DetalheListaAdapter.Item>()
+        itens += DetalheListaAdapter.Item(
+            criar = { criarBotaoVoltar() },
+            margemInferiorDp = 10
         )
+        itens += DetalheListaAdapter.Item(criar = { criarTitulo() })
+
+        for (indice in 0 until corridas.length()) {
+            val corrida = corridas.getJSONObject(indice)
+            itens += DetalheListaAdapter.Item(
+                criar = { criarEtapa(corrida) },
+                margemSuperiorDp = 6,
+                margemInferiorDp = 6
+            )
+        }
+        itens += itemRodape()
+        adapterCalendario.substituir(itens)
+    }
+
+    private fun adicionarRodape() {
+        adapterCalendario.substituir(
+            adapterCalendario.run {
+                // O estado de erro já contém cabeçalho e mensagem; acrescenta o botão final.
+                val itens = mutableListOf(
+                    DetalheListaAdapter.Item(criar = { criarBotaoVoltar() }, margemInferiorDp = 10),
+                    DetalheListaAdapter.Item(criar = { criarTitulo() }),
+                    DetalheListaAdapter.Item(
+                        criar = {
+                            TextView(this@F1CalendarActivity).apply {
+                                text = getString(R.string.f1_erro_calendario, "indisponível")
+                                textSize = 17f
+                                setTextColor(getColor(R.color.texto_suave))
+                                gravity = Gravity.CENTER
+                                setPadding(0, emPx(20f), 0, emPx(20f))
+                            }
+                        }
+                    ),
+                    itemRodape()
+                )
+                itens
+            }
+        )
+    }
+
+    private fun itemRodape() = DetalheListaAdapter.Item(
+        criar = { criarBotaoVoltar() },
+        margemSuperiorDp = 24,
+        margemInferiorDp = 20
+    )
+
+    private fun criarEtapa(race: JSONObject): TextView {
+        val nome = race.optString(
+            "raceName",
+            getString(R.string.grande_premio_nome)
+        )
+        val circuito = race.optJSONObject("Circuit")
+            ?.optString("circuitName", getString(R.string.circuito_nao_informado))
+            ?: getString(R.string.circuito_nao_informado)
+        val localizacao = race.optJSONObject("Circuit")?.optJSONObject("Location")
+        val cidade = localizacao?.optString("locality", "").orEmpty()
+        val pais = localizacao?.optString("country", "").orEmpty()
+        val bandeira = obterBandeira(pais)
+        val data = race.optString("date", "")
+        val hora = race.optString("time", "")
+        val dataHoraBrasil = converterParaBrasilia(data, hora)
+
+        return TextView(this).apply {
+            text =
+                "🏁 $nome\n\n" +
+                "📍 $circuito\n" +
+                "$bandeira $cidade • $pais\n\n" +
+                "📅 $dataHoraBrasil"
+            textSize = 17f
+            setTextColor(getColor(R.color.texto_principal))
+            setTypeface(null, Typeface.BOLD)
+            gravity = Gravity.CENTER
+            setPadding(emPx(20f), emPx(20f), emPx(20f), emPx(20f))
+            background = getDrawable(R.drawable.card_arredondado)
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { abrirEtapa(race) }
+        }
     }
 
     private fun converterParaBrasilia(
