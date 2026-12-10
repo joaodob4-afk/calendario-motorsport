@@ -814,6 +814,12 @@ class MainActivity : AppCompatActivity() {
     private fun aplicarFiltros(novos: FiltrosDeEtapas) {
         val anteriores = filtros
 
+        if (novos != anteriores) {
+            // Invalida imediatamente qualquer preparação feita com filtros antigos, mesmo durante
+            // o pequeno debounce da animação/painel antes da próxima renderização.
+            geracaoPreparacaoLista++
+            tarefaPreparacaoLista?.cancel(true)
+        }
         filtros = novos
         // A poda das opções disponíveis acontece no executor quando a lista é preparada.
 
