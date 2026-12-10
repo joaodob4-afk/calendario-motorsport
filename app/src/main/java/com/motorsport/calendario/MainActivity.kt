@@ -229,6 +229,10 @@ class MainActivity : AppCompatActivity() {
     private var cacheDeTodasEtapas: List<Etapa>? = null
     private var origemDoCache: List<Any?> = emptyList()
 
+    /** Categorias presentes na lista, recalculadas apenas quando a lista de etapas muda. */
+    private var origemCategoriasPresentes: List<Etapa>? = null
+    private var categoriasPresentes: Set<String> = emptySet()
+
     /** Identidades das fontes usadas para invalidar o cache de etapas ajustadas por sessão. */
     private fun origemDasEtapas(): List<Any?> = listOf(
         etapasF1Dinamicas, etapasF2Dinamicas, etapasF3Dinamicas, etapasF1AcademyDinamicas,
@@ -858,8 +862,16 @@ class MainActivity : AppCompatActivity() {
         val faixa = findViewById<View>(R.id.chipsCategorias)
 
         val favoritas = filtros.categoriasFavoritas
+        val etapas = todasEtapas
+        if (origemCategoriasPresentes !== etapas) {
+            categoriasPresentes = etapas
+                .asSequence()
+                .map { Formatacao.normalizar(it.categoria) }
+                .toSet()
+            origemCategoriasPresentes = etapas
+        }
         val disponiveis = Categorias.todas.filter { info ->
-            todasEtapas.any { Formatacao.normalizar(it.categoria) == Formatacao.normalizar(info.nome) } &&
+            Formatacao.normalizar(info.nome) in categoriasPresentes &&
                 (favoritas.isEmpty() || Formatacao.normalizar(info.nome) in favoritas)
         }
 
