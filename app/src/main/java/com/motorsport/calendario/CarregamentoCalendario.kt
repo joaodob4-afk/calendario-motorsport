@@ -7,7 +7,7 @@ import android.widget.FrameLayout
 import android.widget.ProgressBar
 import androidx.appcompat.app.AppCompatActivity
 
-/** Executa leituras de calendário fora da thread principal. */
+/** Executa leituras de calendário no pool limitado de I/O, sem criar uma thread por tela. */
 internal object CarregamentoCalendario {
     fun <T> executar(
         activity: AppCompatActivity,
@@ -27,7 +27,7 @@ internal object CarregamentoCalendario {
         }
         activity.setContentView(tela)
 
-        Thread({
+        ExecutoresDoApp.io.execute {
             val resultado = runCatching(carregar)
             resultado.exceptionOrNull()?.let {
                 Log.e("CarregamentoCalendario", "Falha ao ler calendário local", it)
@@ -37,6 +37,6 @@ internal object CarregamentoCalendario {
                     aoConcluir(resultado)
                 }
             }
-        }, "leitura-calendario").start()
+        }
     }
 }
