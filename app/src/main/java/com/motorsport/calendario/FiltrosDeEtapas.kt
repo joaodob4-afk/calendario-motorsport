@@ -131,13 +131,40 @@ internal object RegrasDeFiltro {
      * fonte informa o nome do evento, ele também desambigua etapas próximas (doubleheaders).
      * Etapa sem nenhuma sessão com horário confirmado não aparece no resultado.
      */
+    private data class SessaoIndexada(
+        val sessao: SessaoParaAviso,
+        val dia: LocalDate
+    )
+
+    /** Primeiro índice cujo dia é igual ou posterior à data informada. */
+    private fun limiteInferior(sessoes: List<SessaoIndexada>, data: LocalDate): Int {
+        var inicio = 0
+        var fim = sessoes.size
+        while (inicio < fim) {
+            val meio = (inicio + fim) ushr 1
+            if (sessoes[meio].dia < data) {
+                inicio = meio + 1
+            } else {
+                fim = meio
+            }
+        }
+        return inicio
+    }
+
     private fun sessoesPorEtapa(
         etapas: List<MainActivity.Etapa>,
         sessoes: List<SessaoParaAviso>
     ): Map<MainActivity.Etapa, List<SessaoParaAviso>> {
         if (sessoes.isEmpty()) return emptyMap()
 
-        val porCategoria = sessoes.groupBy { Formatacao.normalizar(it.categoria) }
+        // Indexa por categoria e dia. Antes, cada etapa percorria todas as sessões da categoria,
+        // mesmo quando a maioria pertencia a outras datas da temporada.
+        val porCategoria = sessoes
+            .groupBy { Formatacao.normalizar(it.categoria) }
+            .mapValues { (_, lista) ->
+                lista.map { SessaoIndexada(it, it.inicio.toLocalDate()) }
+                    .sortedBy { it.dia }
+            }
         val resultado = HashMap<MainActivity.Etapa, List<SessaoParaAviso>>()
 
         for (etapa in etapas) {
@@ -146,14 +173,17 @@ internal object RegrasDeFiltro {
             val daCategoria = porCategoria[Formatacao.normalizar(etapa.categoria)] ?: continue
             val eventoDaEtapa = Formatacao.normalizar(etapa.nomeEvento)
 
-            val correspondentes = daCategoria.filter {
-                val dia = it.inicio.toLocalDate()
-                val dentroDoPeriodo =
-                    !dia.isBefore(inicio.minusDays(2)) && !dia.isAfter(fim.plusDays(2))
-                val eventoDaSessao = Formatacao.normalizar(it.evento)
+            // Mantém a janela original de dois dias antes/depois, mas busca só esse intervalo.
+            val primeiro = limiteInferior(daCategoria, inicio.minusDays(2))
+            val depoisDoUltimo = limiteInferior(daCategoria, fim.plusDays(3))
+            val correspondentes = ArrayList<SessaoParaAviso>()
+
+            for (indice in primeiro until depoisDoUltimo) {
+                val sessao = daCategoria[indice].sessao
+                val eventoDaSessao = Formatacao.normalizar(sessao.evento)
                 val mesmoEvento = eventoDaEtapa.isBlank() ||
                     eventoDaSessao.isBlank() || eventoDaSessao == eventoDaEtapa
-                dentroDoPeriodo && mesmoEvento
+                if (mesmoEvento) correspondentes += sessao
             }
 
             if (correspondentes.isNotEmpty()) resultado[etapa] = correspondentes

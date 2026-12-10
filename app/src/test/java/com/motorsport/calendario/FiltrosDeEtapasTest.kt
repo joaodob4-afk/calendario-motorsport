@@ -238,6 +238,42 @@ class FiltrosDeEtapasTest {
     }
 
     @Test
+    fun associacaoDeSessoes_indexaPorDataSemAlterarJanelaNemEvento() {
+        val evento = MainActivity.Etapa(
+            categoria = "F1",
+            pais = "Brasil",
+            circuito = "Interlagos",
+            data = "",
+            dataInicio = "2026-10-20",
+            dataFim = "2026-10-22",
+            nomeEvento = "GP Brasil"
+        )
+        fun sessao(dia: String, eventoSessao: String = "GP Brasil") = SessaoParaAviso(
+            "f1",
+            "Interlagos",
+            "Treino Livre",
+            ZonedDateTime.parse("${dia}T10:00:00-03:00[America/Sao_Paulo]"),
+            eventoSessao
+        )
+        val sessoes = listOf(
+            sessao("2026-10-17"), // fora: três dias antes
+            sessao("2026-10-18", "Outro GP"), // mesmo na janela, evento diferente
+            sessao("2026-10-20"),
+            sessao("2026-10-21", ""),
+            sessao("2026-10-22"),
+            sessao("2026-10-24"), // limite superior: dois dias depois
+            sessao("2026-10-25") // fora: três dias depois
+        )
+
+        val resultado = RegrasDeFiltro.aplicarComSessoes(
+            listOf(evento), FiltrosDeEtapas(), hoje, sessoes
+        )
+
+        assertEquals(sessao("2026-10-20").inicio.toInstant(), resultado.primeirasSessoes[evento])
+        assertEquals(sessao("2026-10-24").inicio.toInstant(), resultado.ultimasSessoes[evento])
+    }
+
+    @Test
     fun aplicarComSessoes_semHorariosMantemOrdenacaoPorData() {
         val futuras = listOf(novembro, dezembro, andando)
         val resultado = RegrasDeFiltro.aplicarComSessoes(futuras, FiltrosDeEtapas(), hoje)
