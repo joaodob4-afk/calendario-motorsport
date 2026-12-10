@@ -21,4 +21,14 @@ internal object ExecutoresDoApp {
             }
         }
     )
+
+    /**
+     * Cálculos puros da interface (filtros, associação de sessões e ordenação).
+     * Separado do pool de I/O para downloads simultâneos não atrasarem a resposta dos filtros.
+     */
+    val calculo = Executors.newSingleThreadExecutor { tarefa ->
+        Thread(tarefa, "motorsport-calculo").apply {
+            priority = Thread.NORM_PRIORITY
+        }
+    }
 }
