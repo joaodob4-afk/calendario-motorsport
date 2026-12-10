@@ -68,7 +68,7 @@ internal object ColetorDeSessoes {
         resultado
     }
 
-    private fun assinaturaDosCaches(context: Context): String =
+    internal fun assinaturaDosCaches(context: Context): String =
         context.filesDir.listFiles()
             .orEmpty()
             .filter { it.isFile && it.name.endsWith("_cache.json") }
