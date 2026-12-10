@@ -18,6 +18,8 @@ import androidx.core.view.GravityCompat
 import androidx.drawerlayout.widget.DrawerLayout
 import org.json.JSONObject
 import java.time.format.DateTimeFormatter
+import java.util.concurrent.Executors
+import java.util.concurrent.Future
 
 class MainActivity : AppCompatActivity() {
 
@@ -133,6 +135,11 @@ class MainActivity : AppCompatActivity() {
     private var instanteDaUltimaLista = 0L
 
     private val handlerRedesenho = Handler(Looper.getMainLooper())
+
+    /** Resolve os dados de uma etapa sem fazer leitura de JSON na thread da interface. */
+    private val executorAberturaEtapa = Executors.newSingleThreadExecutor()
+    private var tarefaAberturaEtapa: Future<*>? = null
+    private var geracaoAberturaEtapa = 0
 
     private val redesenhoDaLista = Runnable {
         if (categoriaAtual.isEmpty()) {
@@ -582,6 +589,9 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        geracaoAberturaEtapa++
+        tarefaAberturaEtapa?.cancel(true)
+        executorAberturaEtapa.shutdownNow()
         handlerRedesenho.removeCallbacksAndMessages(null)
         super.onDestroy()
     }
@@ -964,6 +974,31 @@ class MainActivity : AppCompatActivity() {
             "NASCAR Cup Series" -> abrirEventoNascarPelaEtapa(etapa, NascarCupCalendarJson, NascarCupActivity::class.java, nomeSessao, inicioMs)
             "NASCAR O'Reilly Auto Parts Series" -> abrirEventoNascarPelaEtapa(etapa, NascarXfinityCalendarJson, NascarXfinityActivity::class.java, nomeSessao, inicioMs)
             "NASCAR Craftsman Truck Series" -> abrirEventoNascarPelaEtapa(etapa, NascarTruckCalendarJson, NascarTruckActivity::class.java, nomeSessao, inicioMs)
+        }
+    }
+
+    /**
+     * Procura a etapa nos dados locais fora da thread principal. Uma abertura mais recente
+     * cancela a anterior; só o resultado da última solicitação pode navegar.
+     */
+    private fun <T : Any> carregarEtapaEmSegundoPlano(
+        origem: String,
+        carregar: () -> T?,
+        aoConcluir: (T?) -> Unit
+    ) {
+        tarefaAberturaEtapa?.cancel(true)
+        val geracao = ++geracaoAberturaEtapa
+
+        tarefaAberturaEtapa = executorAberturaEtapa.submit {
+            val resultado = runCatching(carregar)
+            runOnUiThread {
+                if (geracao != geracaoAberturaEtapa || isFinishing || isDestroyed) return@runOnUiThread
+                tarefaAberturaEtapa = null
+                resultado.exceptionOrNull()?.let {
+                    registrarFalha("MainActivity.abrirEtapa.$origem", it)
+                }
+                aoConcluir(resultado.getOrNull())
+            }
         }
     }
 
@@ -1713,14 +1748,22 @@ class MainActivity : AppCompatActivity() {
         nomeSessao: String? = null,
         inicioMs: Long = 0L
     ) {
-        val eventos = calendario.carregar(this)
-            .filter { it.circuito.equals(etapa.circuito, ignoreCase = true) }
-        val evento = eventos.firstOrNull { mesmaData(it.inicio, etapa) } ?: eventos.firstOrNull()
-        if (evento == null) {
-            abrirCategoria(etapa.categoria)
-            return
+        carregarEtapaEmSegundoPlano(etapa.categoria, {
+            val eventos = calendario.carregar(applicationContext)
+                .filter { it.circuito.equals(etapa.circuito, ignoreCase = true) }
+            eventos.firstOrNull { mesmaData(it.inicio, etapa) } ?: eventos.firstOrNull()
+        }) { evento ->
+            if (evento == null) {
+                abrirCategoria(etapa.categoria)
+            } else {
+                NavegacaoInterna.abrir(
+                    this,
+                    Intent(this, tela)
+                        .putExtra("ETAPA", evento.etapa)
+                        .comAvisoSessao(nomeSessao, inicioMs)
+                )
+            }
         }
-        NavegacaoInterna.abrir(this, Intent(this, tela).putExtra("ETAPA", evento.etapa).comAvisoSessao(nomeSessao, inicioMs))
     }
 
     private fun abrirEventoF1PelaEtapa(etapa: Etapa, nomeSessao: String?, inicioMs: Long) {
@@ -1755,14 +1798,16 @@ class MainActivity : AppCompatActivity() {
         }.getOrDefault(false)
 
     private fun abrirEventoF2PelaEtapa(etapa: Etapa, nomeSessao: String?, inicioMs: Long) {
-        val doCircuito = F2CalendarJson.carregar(this)
-            .filter { it.circuito.equals(etapa.circuito, ignoreCase = true) }
-        val encontrado = doCircuito.firstOrNull { mesmaData(it.inicio, etapa) } ?: doCircuito.firstOrNull()
-
-        if (encontrado != null) {
-            abrirEventoF2Item(encontrado, nomeSessao, inicioMs)
-        } else {
-            abrirCategoria("F2")
+        carregarEtapaEmSegundoPlano("F2", {
+            val doCircuito = F2CalendarJson.carregar(applicationContext)
+                .filter { it.circuito.equals(etapa.circuito, ignoreCase = true) }
+            doCircuito.firstOrNull { mesmaData(it.inicio, etapa) } ?: doCircuito.firstOrNull()
+        }) { encontrado ->
+            if (encontrado != null) {
+                abrirEventoF2Item(encontrado, nomeSessao, inicioMs)
+            } else {
+                abrirCategoria("F2")
+            }
         }
     }
 
@@ -1776,45 +1821,51 @@ class MainActivity : AppCompatActivity() {
     private fun abrirEventoMotoPelaEtapa(etapa: Etapa, nomeSessao: String?, inicioMs: Long) {
         val classe = ClasseMoto.porRotulo(etapa.categoria) ?: return
 
-        val doCircuito = MotoCalendarJson.carregar(this, classe)
-            .filter { it.circuito.equals(etapa.circuito, ignoreCase = true) }
-        val encontrado = doCircuito.firstOrNull { mesmaData(it.inicio, etapa) } ?: doCircuito.firstOrNull()
-
-        if (encontrado != null) {
-            val intent = Intent(this, MotoActivity::class.java)
-            intent.putExtra(ClasseMoto.EXTRA, classe.rotulo)
-            intent.putExtra("ETAPA", encontrado.etapa)
-            intent.comAvisoSessao(nomeSessao, inicioMs)
-            NavegacaoInterna.abrir(this, intent)
-        } else {
-            abrirCategoria(classe.rotulo)
+        carregarEtapaEmSegundoPlano(classe.rotulo, {
+            val doCircuito = MotoCalendarJson.carregar(applicationContext, classe)
+                .filter { it.circuito.equals(etapa.circuito, ignoreCase = true) }
+            doCircuito.firstOrNull { mesmaData(it.inicio, etapa) } ?: doCircuito.firstOrNull()
+        }) { encontrado ->
+            if (encontrado != null) {
+                val intent = Intent(this, MotoActivity::class.java)
+                intent.putExtra(ClasseMoto.EXTRA, classe.rotulo)
+                intent.putExtra("ETAPA", encontrado.etapa)
+                intent.comAvisoSessao(nomeSessao, inicioMs)
+                NavegacaoInterna.abrir(this, intent)
+            } else {
+                abrirCategoria(classe.rotulo)
+            }
         }
     }
 
     private fun abrirEventoF3PelaEtapa(etapa: Etapa, nomeSessao: String?, inicioMs: Long) {
-        val doCircuito = F3CalendarJson.carregar(this)
-            .filter { it.circuito.equals(etapa.circuito, ignoreCase = true) }
-        val encontrado = doCircuito.firstOrNull { mesmaData(it.inicio, etapa) } ?: doCircuito.firstOrNull()
-
-        if (encontrado != null) {
-            abrirEventoF3Item(encontrado, nomeSessao, inicioMs)
-        } else {
-            abrirCategoria("F3")
+        carregarEtapaEmSegundoPlano("F3", {
+            val doCircuito = F3CalendarJson.carregar(applicationContext)
+                .filter { it.circuito.equals(etapa.circuito, ignoreCase = true) }
+            doCircuito.firstOrNull { mesmaData(it.inicio, etapa) } ?: doCircuito.firstOrNull()
+        }) { encontrado ->
+            if (encontrado != null) {
+                abrirEventoF3Item(encontrado, nomeSessao, inicioMs)
+            } else {
+                abrirCategoria("F3")
+            }
         }
     }
 
     private fun abrirEventoF1AcademyPelaEtapa(etapa: Etapa, nomeSessao: String?, inicioMs: Long) {
-        val doCircuito = F1AcademyCalendarJson.carregar(this)
-            .filter { it.circuito.equals(etapa.circuito, ignoreCase = true) }
-        val encontrado = doCircuito.firstOrNull { mesmaData(it.inicio, etapa) } ?: doCircuito.firstOrNull()
-
-        if (encontrado != null) {
-            val intent = Intent(this, F1AcademyActivity::class.java)
-            intent.putExtra("ETAPA", encontrado.etapa)
-            intent.comAvisoSessao(nomeSessao, inicioMs)
-            NavegacaoInterna.abrir(this, intent)
-        } else {
-            abrirCategoria("F1 Academy")
+        carregarEtapaEmSegundoPlano("F1 Academy", {
+            val doCircuito = F1AcademyCalendarJson.carregar(applicationContext)
+                .filter { it.circuito.equals(etapa.circuito, ignoreCase = true) }
+            doCircuito.firstOrNull { mesmaData(it.inicio, etapa) } ?: doCircuito.firstOrNull()
+        }) { encontrado ->
+            if (encontrado != null) {
+                val intent = Intent(this, F1AcademyActivity::class.java)
+                intent.putExtra("ETAPA", encontrado.etapa)
+                intent.comAvisoSessao(nomeSessao, inicioMs)
+                NavegacaoInterna.abrir(this, intent)
+            } else {
+                abrirCategoria("F1 Academy")
+            }
         }
     }
 
@@ -1826,14 +1877,16 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun abrirEventoFormulaEPelaEtapa(etapa: Etapa, nomeSessao: String?, inicioMs: Long) {
-        val doCircuito = FormulaECalendarJson.carregar(this)
-            .filter { it.circuito.equals(etapa.circuito, ignoreCase = true) }
-        val encontrado = doCircuito.firstOrNull { mesmaData(it.inicio, etapa) } ?: doCircuito.firstOrNull()
-
-        if (encontrado != null) {
-            abrirEventoFormulaEItem(encontrado, nomeSessao, inicioMs)
-        } else {
-            abrirCategoria("Formula E")
+        carregarEtapaEmSegundoPlano("Formula E", {
+            val doCircuito = FormulaECalendarJson.carregar(applicationContext)
+                .filter { it.circuito.equals(etapa.circuito, ignoreCase = true) }
+            doCircuito.firstOrNull { mesmaData(it.inicio, etapa) } ?: doCircuito.firstOrNull()
+        }) { encontrado ->
+            if (encontrado != null) {
+                abrirEventoFormulaEItem(encontrado, nomeSessao, inicioMs)
+            } else {
+                abrirCategoria("Formula E")
+            }
         }
     }
 
@@ -1845,37 +1898,35 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun abrirEventoIndyCarPelaEtapa(etapa: Etapa, nomeSessao: String?, inicioMs: Long) {
-        val eventos = IndyCarCalendarJson.carregar(this)
-        var encontrado: IndyCarEvent? = null
-        val formato = DateTimeFormatter.ofPattern("dd/MM/yyyy")
+        carregarEtapaEmSegundoPlano("IndyCar", {
+            val eventos = IndyCarCalendarJson.carregar(applicationContext)
+            val formato = DateTimeFormatter.ofPattern("dd/MM/yyyy")
+            var encontrado: IndyCarEvent? = null
 
-        for (item in eventos) {
-            try {
-                val inicioIso = java.time.LocalDate.parse(item.inicio, formato).toString()
-                if (
-                    item.circuito.equals(etapa.circuito, ignoreCase = true) &&
-                    inicioIso == etapa.dataInicio
-                ) {
-                    encontrado = item
-                    break
+            for (item in eventos) {
+                try {
+                    val inicioIso = java.time.LocalDate.parse(item.inicio, formato).toString()
+                    if (
+                        item.circuito.equals(etapa.circuito, ignoreCase = true) &&
+                        inicioIso == etapa.dataInicio
+                    ) {
+                        encontrado = item
+                        break
+                    }
+                } catch (e: Exception) {
+                    registrarDescarte("MainActivity.abrirEventoIndyCarPelaEtapa", e)
                 }
-            } catch (e: Exception) {
-                registrarDescarte("MainActivity.abrirEventoIndyCarPelaEtapa", e)
-                // Ignora etapa com data inválida.
             }
-        }
 
-        if (encontrado == null) {
-            // Mesmo critério das outras categorias: sem data igual, usa o circuito.
-            encontrado = eventos.firstOrNull {
+            encontrado ?: eventos.firstOrNull {
                 it.circuito.equals(etapa.circuito, ignoreCase = true)
             }
-        }
-
-        if (encontrado != null) {
-            abrirEventoIndyCarItem(encontrado, nomeSessao, inicioMs)
-        } else {
-            abrirCategoria("IndyCar")
+        }) { encontrado ->
+            if (encontrado != null) {
+                abrirEventoIndyCarItem(encontrado, nomeSessao, inicioMs)
+            } else {
+                abrirCategoria("IndyCar")
+            }
         }
     }
 
