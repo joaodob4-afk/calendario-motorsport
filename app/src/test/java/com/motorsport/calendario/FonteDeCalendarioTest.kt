@@ -54,8 +54,11 @@ class FonteDeCalendarioTest {
     }
 
     @Test
-    fun semCacheEsemAssetDevolveListaVazia() {
-        assertTrue(fonte().carregar(context).isEmpty())
+    fun semCacheEsemAssetDevolveListaVaziaMasMarcaFalhaDaFonte() {
+        val resultado = fonte().carregarComResultado(context)
+
+        assertTrue(resultado.eventos.isEmpty())
+        assertFalse(resultado.fonteValida)
     }
 
     @Test
@@ -64,6 +67,7 @@ class FonteDeCalendarioTest {
         // por isso usamos o interpretador real do F2 para provar que o asset é lido.
         val eventos = F2CalendarJson.carregar(context)
         assertTrue(eventos.isNotEmpty())
+        assertTrue(F2CalendarJson.fonteDisponivel(context))
     }
 
     @Test
@@ -71,7 +75,9 @@ class FonteDeCalendarioTest {
         val fonte = fonte()
 
         assertTrue(fonte.gravarCache(context, json(2026, 3)))
-        assertEquals(3, fonte.carregar(context).size)
+        val resultado = fonte.carregarComResultado(context)
+        assertEquals(3, resultado.eventos.size)
+        assertTrue(resultado.fonteValida)
     }
 
     @Test
