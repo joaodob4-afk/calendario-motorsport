@@ -1312,7 +1312,10 @@ class MainActivity : AppCompatActivity() {
         // Captura referências no UI thread, mas deixa o cálculo de término por sessão no
         // executor. Essa etapa também era recalculada sincronamente após uma nova coleta.
         val origem = origemDasEtapas()
-        val etapasBase = etapasSemFim()
+        val etapasCacheadas = cacheDeTodasEtapas?.takeIf {
+            origem.indices.all { indice -> origem[indice] === origemDoCache.getOrNull(indice) }
+        }
+        val etapasBase = if (etapasCacheadas == null) etapasSemFim() else emptyList()
         val filtrosDaLista = filtros
         val sessoesDaLista = sessoes
         val hoje = java.time.LocalDate.now()
@@ -1320,7 +1323,8 @@ class MainActivity : AppCompatActivity() {
 
         tarefaPreparacaoLista?.cancel(true)
         tarefaPreparacaoLista = ExecutoresDoApp.calculo.submit {
-            val etapas = RegrasDeFiltro.comFimPorHorario(etapasBase, sessoesDaLista)
+            val etapas = etapasCacheadas
+                ?: RegrasDeFiltro.comFimPorHorario(etapasBase, sessoesDaLista)
             val resultado = RegrasDeFiltro.aplicarComSessoes(
                 etapas, filtrosDaLista, hoje, sessoesDaLista
             )
