@@ -33,7 +33,12 @@ class IndyCarCalendarActivity : AppCompatActivity() {
             }
         )
 
-        val eventos = IndyCarCalendarJson.carregar(this)
+        CarregamentoCalendario.executar(this, { IndyCarCalendarJson.carregar(this) }) { resultado ->
+            mostrarCalendario(resultado.getOrElse { emptyList() })
+        }
+    }
+
+    private fun mostrarCalendario(eventos: List<IndyCarEvent>)
 
         val layout =
             LinearLayout(this).apply {
