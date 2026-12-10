@@ -143,6 +143,7 @@ class MainActivity : AppCompatActivity() {
 
     private class PreparacaoVisualDaLista(
         val linhas: List<LinhaDaLista>,
+        val primeiraAtiva: Int,
         val ancora: Int,
         val marcadoresDeMes: List<Pair<Int, java.time.LocalDate>>,
         val statusPorEtapa: Map<Etapa, String>
@@ -1383,7 +1384,7 @@ class MainActivity : AppCompatActivity() {
     ): PreparacaoVisualDaLista {
         val etapasOrdenadas = resultado.etapas
         if (etapasOrdenadas.isEmpty()) {
-            return PreparacaoVisualDaLista(emptyList(), 0, emptyList(), emptyMap())
+            return PreparacaoVisualDaLista(emptyList(), -1, 0, emptyList(), emptyMap())
         }
 
         val zonaDaLista = java.time.ZoneId.systemDefault()
@@ -1434,7 +1435,7 @@ class MainActivity : AppCompatActivity() {
         val status = etapasOrdenadas.associateWith { etapa ->
             statusEtapa(etapa, hoje, proximas, resultado.primeirasSessoes)
         }
-        return PreparacaoVisualDaLista(linhas, ancora, marcadores, status)
+        return PreparacaoVisualDaLista(linhas, primeiraAtiva, ancora, marcadores, status)
     }
 
     /** Cria as Views dos itens e atualiza o RecyclerView na UI thread. */
@@ -1487,9 +1488,7 @@ class MainActivity : AppCompatActivity() {
             when {
                 etapa != null -> {
                     val status = preparacao.statusPorEtapa[etapa] ?: "AGENDADA"
-                    val destaque = indice == preparacao.linhas.indexOfFirst {
-                        it.etapa != null && !RegrasDeFiltro.finalizada(it.etapa, hoje)
-                    }
+                    val destaque = indice == preparacao.primeiraAtiva
                     itens += DetalheListaAdapter.Item(criar = { _ ->
                         criarCard(LayoutInflater.from(this), etapa, status, hoje, destaque)
                     })
