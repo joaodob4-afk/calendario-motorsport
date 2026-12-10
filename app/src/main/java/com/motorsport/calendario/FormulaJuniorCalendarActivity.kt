@@ -42,7 +42,12 @@ abstract class FormulaJuniorCalendarActivity : AppCompatActivity() {
             }
         )
 
-        val eventos = calendario.carregar(this)
+        CarregamentoCalendario.executar(this, { calendario.carregar(this) }) { resultado ->
+            mostrarCalendario(resultado.getOrElse { emptyList() })
+        }
+    }
+
+    private fun mostrarCalendario(eventos: List<FormulaJuniorEvent>)
 
         val layout =
             LinearLayout(this).apply {
