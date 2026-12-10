@@ -261,25 +261,14 @@ class MainActivity : AppCompatActivity() {
             (etapasNascarXfinityDinamicas ?: emptyList()) +
             (etapasNascarTruckDinamicas ?: emptyList())
 
-    /**
-     * Todas as etapas, com o fim ajustado pelas sessões. O cálculo é antecipado no executor de
-     * cálculos durante a preparação da lista; aqui só calcula sincronamente em caminhos raros que
-     * consultam os dados antes dessa preparação terminar.
-     */
-    private val todasEtapas: List<Etapa>
-        get() {
-            val origem = origemDasEtapas()
-            val guardado = cacheDeTodasEtapas
-
-            if (guardado != null && origem.indices.all { origem[it] === origemDoCache[it] }) {
-                return guardado
-            }
-
-            val novas = RegrasDeFiltro.comFimPorHorario(etapasSemFim(), sessoes)
-            cacheDeTodasEtapas = novas
-            origemDoCache = origem
-            return novas
+    /** Retorna o resultado calculado apenas quando todas as fontes continuam idênticas. */
+    private fun etapasCacheadasSeValidas(): List<Etapa>? {
+        val origem = origemDasEtapas()
+        val guardado = cacheDeTodasEtapas
+        return guardado?.takeIf {
+            origem.indices.all { indice -> origem[indice] === origemDoCache.getOrNull(indice) }
         }
+    }
 
     private fun parseDataSegura(data: String?): java.time.LocalDate? {
         if (data.isNullOrBlank()) return null
@@ -365,6 +354,7 @@ class MainActivity : AppCompatActivity() {
     private fun processarAvisoPendente() {
         if (carregandoCalendarios) return
         val aviso = avisoPendente ?: return
+        val etapasDisponiveis = etapasCacheadasSeValidas() ?: return
         avisoPendente = null
 
         val categoria = aviso.getStringExtra(AgendadorDeAvisos.EXTRA_CATEGORIA).orEmpty()
@@ -379,7 +369,7 @@ class MainActivity : AppCompatActivity() {
             .atZone(PlanoDeAvisos.BRASILIA)
             .toLocalDate()
 
-        val candidatas = todasEtapas.filter { etapa ->
+        val candidatas = etapasDisponiveis.filter { etapa ->
             if (etapa.categoria != categoria) return@filter false
             val inicio = parseDataSegura(etapa.dataInicio) ?: return@filter false
             val fim = parseDataSegura(etapa.dataFim) ?: inicio
@@ -467,7 +457,6 @@ class MainActivity : AppCompatActivity() {
             sessoes = dados.sessoes
             carregandoCalendarios = false
 
-            filtros = RegrasDeFiltro.podar(todasEtapas, filtros, java.time.LocalDate.now())
             if (categoriaAtual.isEmpty()) {
                 atualizarBotaoFiltro()
                 atualizarBarraDeFinalizadas()
@@ -527,7 +516,6 @@ class MainActivity : AppCompatActivity() {
                 atualizarDadosEmMemoria()
 
                 // Filtros restaurados de uma rotação podem apontar para algo que não existe mais.
-                filtros = RegrasDeFiltro.podar(todasEtapas, filtros, java.time.LocalDate.now())
 
                 if (categoriaAtual.isEmpty()) {
                     atualizarBotaoFiltro()
@@ -826,7 +814,9 @@ class MainActivity : AppCompatActivity() {
     private fun aplicarFiltros(novos: FiltrosDeEtapas) {
         val anteriores = filtros
 
-        filtros = RegrasDeFiltro.podar(todasEtapas, novos, java.time.LocalDate.now())
+        filtros = etapasCacheadasSeValidas()?.let {
+            RegrasDeFiltro.podar(it, novos, java.time.LocalDate.now())
+        } ?: novos
 
         // A categoria escolhida nos chips some das opções se deixar de ser favorita.
         if (filtros.categoria.isNotEmpty() && filtros.categoriasFavoritas.isNotEmpty() &&
@@ -870,7 +860,7 @@ class MainActivity : AppCompatActivity() {
         val faixa = findViewById<View>(R.id.chipsCategorias)
 
         val favoritas = filtros.categoriasFavoritas
-        val etapas = todasEtapas
+        val etapas = etapasSemFim()
         if (origemCategoriasPresentes !== etapas) {
             categoriasPresentes = etapas
                 .asSequence()
@@ -1332,9 +1322,7 @@ class MainActivity : AppCompatActivity() {
         // Captura referências no UI thread, mas deixa o cálculo de término por sessão no
         // executor. Essa etapa também era recalculada sincronamente após uma nova coleta.
         val origem = origemDasEtapas()
-        val etapasCacheadas = cacheDeTodasEtapas?.takeIf {
-            origem.indices.all { indice -> origem[indice] === origemDoCache.getOrNull(indice) }
-        }
+        val etapasCacheadas = etapasCacheadasSeValidas()
         val etapasBase = if (etapasCacheadas == null) etapasSemFim() else emptyList()
         val filtrosDaLista = filtros
         val sessoesDaLista = sessoes
@@ -1345,8 +1333,9 @@ class MainActivity : AppCompatActivity() {
         tarefaPreparacaoLista = ExecutoresDoApp.calculo.submit {
             val etapas = etapasCacheadas
                 ?: RegrasDeFiltro.comFimPorHorario(etapasBase, sessoesDaLista)
+            val filtrosPreparados = RegrasDeFiltro.podar(etapas, filtrosDaLista, hoje)
             val resultado = RegrasDeFiltro.aplicarComSessoes(
-                etapas, filtrosDaLista, hoje, sessoesDaLista
+                etapas, filtrosPreparados, hoje, sessoesDaLista
             )
             val proximas = proximasPorCategoria(etapas, hoje)
             val preparacaoVisual = prepararLinhasDaLista(resultado, hoje, proximas)
@@ -1368,7 +1357,13 @@ class MainActivity : AppCompatActivity() {
                 cacheDeTodasEtapas = etapas
                 origemDoCache = origem
                 tarefaPreparacaoLista = null
+                if (filtros != filtrosPreparados) {
+                    filtros = filtrosPreparados
+                    atualizarBotaoFiltro()
+                    atualizarBarraDeFinalizadas()
+                }
                 renderizarEtapas(resultado, hoje, preparacaoVisual)
+                processarAvisoPendente()
             }
         }
     }
@@ -1724,7 +1719,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         val rotuloTemporada = findViewById<TextView>(R.id.categorySeasonLabel)
-        val anosTemporada = todasEtapas
+        val anosTemporada = etapasSemFim()
             .filter { it.categoria == categoria }
             .mapNotNull { parseDataSegura(it.dataInicio)?.year }
             .distinct()
