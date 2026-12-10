@@ -43,9 +43,9 @@ class MotoCalendarActivity : AppCompatActivity() {
         }
     }
 
-    private fun mostrarCalendario(eventos: List<MotoEvent>)
+    private fun mostrarCalendario(eventos: List<MotoEvent>) {
 
-        val layout =
+val layout =
             LinearLayout(this).apply {
 
                 orientation =
