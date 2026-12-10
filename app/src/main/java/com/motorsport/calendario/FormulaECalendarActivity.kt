@@ -33,9 +33,14 @@ class FormulaECalendarActivity : AppCompatActivity() {
             }
         )
 
-        val eventos = FormulaECalendarJson.carregar(this)
+        CarregamentoCalendario.executar(this, { FormulaECalendarJson.carregar(this) }) { resultado ->
+            mostrarCalendario(resultado.getOrElse { emptyList() })
+        }
+    }
 
-        val layout =
+    private fun mostrarCalendario(eventos: List<FormulaEEvent>) {
+
+val layout =
             LinearLayout(this).apply {
 
                 orientation =
