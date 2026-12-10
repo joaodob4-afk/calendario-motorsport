@@ -1329,20 +1329,22 @@ class MainActivity : AppCompatActivity() {
             return
         }
 
-        // Dia da corrida (última sessão, no fuso do aparelho). Sem horários, vale o último dia da etapa.
+        // Calcula o dia da corrida uma única vez por etapa, evitando repetir conversões
+        // de fuso e leitura das datas durante ordenação, agrupamento e montagem das linhas.
         val zonaDaLista = java.time.ZoneId.systemDefault()
-        fun diaDaCorrida(etapa: Etapa): java.time.LocalDate? =
+        val diasDasCorridas = etapasOrdenadas.associateWith { etapa ->
             ultimasSessoesDaLista[etapa]?.atZone(zonaDaLista)?.toLocalDate()
                 ?: parseDataSegura(etapa.dataFim)
                 ?: parseDataSegura(etapa.dataInicio)
+        }
 
         // A lista segue a ordem das corridas: quem corre primeiro vem primeiro.
         val etapasPorCorrida = etapasOrdenadas.sortedBy { etapa ->
             ultimasSessoesDaLista[etapa]
-                ?: diaDaCorrida(etapa)?.atStartOfDay(zonaDaLista)?.toInstant()
+                ?: diasDasCorridas[etapa]?.atStartOfDay(zonaDaLista)?.toInstant()
                 ?: java.time.Instant.MAX
         }
-        val corridasPorDia = etapasPorCorrida.groupingBy { diaDaCorrida(it) }.eachCount()
+        val corridasPorDia = etapasPorCorrida.groupingBy { diasDasCorridas[it] }.eachCount()
 
         // As linhas da lista: um cabeçalho a cada mês novo, um por dia de corrida e um card por etapa.
         val linhas = ArrayList<LinhaDaLista>()
@@ -1351,7 +1353,7 @@ class MainActivity : AppCompatActivity() {
         var primeiraAtiva = -1
 
         for (etapa in etapasPorCorrida) {
-            val diaItem = diaDaCorrida(etapa)
+            val diaItem = diasDasCorridas[etapa]
             if (diaItem != null) {
                 val chaveMes = diaItem.year * 12 + diaItem.monthValue
                 if (chaveMes != mesAnterior) {
