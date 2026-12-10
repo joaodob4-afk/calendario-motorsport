@@ -37,6 +37,9 @@ internal object MotoCalendarJson {
             }
             .sortedBy { it.etapa }
 
+    internal fun fonteDisponivel(context: Context, classe: ClasseMoto): Boolean =
+        fontes.getValue(classe).carregarComResultado(context).fonteValida
+
     /** Atualiza em segundo plano; um JSON inválido nunca substitui o cache atual. */
     fun atualizar(context: Context, classe: ClasseMoto, aoTerminar: (() -> Unit)? = null) =
         fontes.getValue(classe).atualizar(context, aoTerminar)
