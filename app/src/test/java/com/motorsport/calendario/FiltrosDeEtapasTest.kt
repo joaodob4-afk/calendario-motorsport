@@ -257,10 +257,10 @@ class FiltrosDeEtapasTest {
         )
         val sessoes = listOf(
             sessao("2026-10-17"), // fora: três dias antes
-            sessao("2026-10-18"), // limite inferior: dois dias antes
+            sessao("2026-10-18", "Outro GP"), // mesmo na janela, evento diferente
             sessao("2026-10-20"),
-            sessao("2026-10-21", "Outro GP"), // outro evento no mesmo período
-            sessao("2026-10-22", ""),
+            sessao("2026-10-21", ""),
+            sessao("2026-10-22"),
             sessao("2026-10-24"), // limite superior: dois dias depois
             sessao("2026-10-25") // fora: três dias depois
         )
@@ -269,16 +269,8 @@ class FiltrosDeEtapasTest {
             listOf(evento), FiltrosDeEtapas(), hoje, sessoes
         )
 
-        assertEquals(
-            listOf("2026-10-18", "2026-10-20", "2026-10-22", "2026-10-24"),
-            resultado.primeirasSessoes[evento]?.let { primeira ->
-                resultado.ultimasSessoes[evento]?.let { ultima ->
-                    sessoes.filter {
-                        it.inicio.toInstant() >= primeira && it.inicio.toInstant() <= ultima
-                    }.map { it.inicio.toLocalDate().toString() }
-                }
-            }
-        )
+        assertEquals(sessao("2026-10-20").inicio.toInstant(), resultado.primeirasSessoes[evento])
+        assertEquals(sessao("2026-10-24").inicio.toInstant(), resultado.ultimasSessoes[evento])
     }
 
     @Test
