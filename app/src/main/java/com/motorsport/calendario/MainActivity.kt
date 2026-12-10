@@ -141,6 +141,13 @@ class MainActivity : AppCompatActivity() {
         val corridas: Int = 0
     )
 
+    private class PreparacaoVisualDaLista(
+        val linhas: List<LinhaDaLista>,
+        val ancora: Int,
+        val marcadoresDeMes: List<Pair<Int, java.time.LocalDate>>,
+        val statusPorEtapa: Map<Etapa, String>
+    )
+
     /** Dia em que a lista foi desenhada pela última vez; se o dia mudar, ela é refeita. */
     private var dataDaUltimaLista: java.time.LocalDate? = null
 
@@ -1341,6 +1348,7 @@ class MainActivity : AppCompatActivity() {
                 etapas, filtrosDaLista, hoje, sessoesDaLista
             )
             val proximas = proximasPorCategoria(etapas, hoje)
+            val preparacaoVisual = prepararLinhasDaLista(resultado, hoje, proximas)
 
             runOnUiThread {
                 if (
@@ -1359,16 +1367,82 @@ class MainActivity : AppCompatActivity() {
                 cacheDeTodasEtapas = etapas
                 origemDoCache = origem
                 tarefaPreparacaoLista = null
-                renderizarEtapas(resultado, hoje, proximas)
+                renderizarEtapas(resultado, hoje, proximas, preparacaoVisual)
             }
         }
     }
 
-    /** Constrói as linhas e atualiza o RecyclerView com o resultado já calculado. */
+    /**
+     * Prepara a estrutura visual em segundo plano. Só manipula dados; criação de Views,
+     * recursos e atualização do RecyclerView permanecem na UI thread.
+     */
+    private fun prepararLinhasDaLista(
+        resultado: RegrasDeFiltro.ResultadoAplicacao,
+        hoje: java.time.LocalDate,
+        proximas: Map<String, Etapa>
+    ): PreparacaoVisualDaLista {
+        val etapasOrdenadas = resultado.etapas
+        if (etapasOrdenadas.isEmpty()) {
+            return PreparacaoVisualDaLista(emptyList(), 0, emptyList(), emptyMap())
+        }
+
+        val zonaDaLista = java.time.ZoneId.systemDefault()
+        val diasDasCorridas = etapasOrdenadas.associateWith { etapa ->
+            resultado.ultimasSessoes[etapa]?.atZone(zonaDaLista)?.toLocalDate()
+                ?: parseDataSegura(etapa.dataFim)
+                ?: parseDataSegura(etapa.dataInicio)
+        }
+        val etapasPorCorrida = etapasOrdenadas.sortedBy { etapa ->
+            resultado.ultimasSessoes[etapa]
+                ?: diasDasCorridas[etapa]?.atStartOfDay(zonaDaLista)?.toInstant()
+                ?: java.time.Instant.MAX
+        }
+        val corridasPorDia = etapasPorCorrida.groupingBy { diasDasCorridas[it] }.eachCount()
+
+        val linhas = ArrayList<LinhaDaLista>()
+        var mesAnterior = -1
+        var diaAnterior: java.time.LocalDate? = null
+        var primeiraAtiva = -1
+
+        for (etapa in etapasPorCorrida) {
+            val diaItem = diasDasCorridas[etapa]
+            if (diaItem != null) {
+                val chaveMes = diaItem.year * 12 + diaItem.monthValue
+                if (chaveMes != mesAnterior) {
+                    linhas.add(LinhaDaLista(null, diaItem))
+                    mesAnterior = chaveMes
+                }
+                if (diaItem != diaAnterior) {
+                    linhas.add(LinhaDaLista(null, null, diaItem, corridasPorDia[diaItem] ?: 1))
+                    diaAnterior = diaItem
+                }
+            }
+
+            if (primeiraAtiva < 0 && !RegrasDeFiltro.finalizada(etapa, hoje)) {
+                primeiraAtiva = linhas.size
+            }
+            linhas.add(LinhaDaLista(etapa, null))
+        }
+
+        var ancora = if (primeiraAtiva > 0) primeiraAtiva else 0
+        while (ancora > 0 && (linhas[ancora].etapa != null || linhas[ancora].dia != null)) ancora--
+        if (linhas[ancora].etapa != null) ancora = maxOf(primeiraAtiva, 0)
+
+        val marcadores = linhas.mapIndexedNotNull { indice, linha ->
+            linha.mes?.let { indice to it }
+        }
+        val status = etapasOrdenadas.associateWith { etapa ->
+            statusEtapa(etapa, hoje, proximas, resultado.primeirasSessoes)
+        }
+        return PreparacaoVisualDaLista(linhas, ancora, marcadores, status)
+    }
+
+    /** Cria as Views dos itens e atualiza o RecyclerView na UI thread. */
     private fun renderizarEtapas(
         resultadoFiltro: RegrasDeFiltro.ResultadoAplicacao,
         hoje: java.time.LocalDate,
-        proximas: Map<String, Etapa>
+        proximas: Map<String, Etapa>,
+        preparacao: PreparacaoVisualDaLista
     ) {
         dataDaUltimaLista = hoje
         instanteDaUltimaLista = System.currentTimeMillis()
@@ -1402,68 +1476,20 @@ class MainActivity : AppCompatActivity() {
             return
         }
 
-        // Calcula o dia da corrida uma única vez por etapa, evitando repetir conversões
-        // de fuso e leitura das datas durante ordenação, agrupamento e montagem das linhas.
-        val zonaDaLista = java.time.ZoneId.systemDefault()
-        val diasDasCorridas = etapasOrdenadas.associateWith { etapa ->
-            ultimasSessoesDaLista[etapa]?.atZone(zonaDaLista)?.toLocalDate()
-                ?: parseDataSegura(etapa.dataFim)
-                ?: parseDataSegura(etapa.dataInicio)
-        }
-
-        // A lista segue a ordem das corridas: quem corre primeiro vem primeiro.
-        val etapasPorCorrida = etapasOrdenadas.sortedBy { etapa ->
-            ultimasSessoesDaLista[etapa]
-                ?: diasDasCorridas[etapa]?.atStartOfDay(zonaDaLista)?.toInstant()
-                ?: java.time.Instant.MAX
-        }
-        val corridasPorDia = etapasPorCorrida.groupingBy { diasDasCorridas[it] }.eachCount()
-
-        // As linhas da lista: um cabeçalho a cada mês novo, um por dia de corrida e um card por etapa.
-        val linhas = ArrayList<LinhaDaLista>()
-        var mesAnterior = -1
-        var diaAnterior: java.time.LocalDate? = null
-        var primeiraAtiva = -1
-
-        for (etapa in etapasPorCorrida) {
-            val diaItem = diasDasCorridas[etapa]
-            if (diaItem != null) {
-                val chaveMes = diaItem.year * 12 + diaItem.monthValue
-                if (chaveMes != mesAnterior) {
-                    linhas.add(LinhaDaLista(null, diaItem))
-                    mesAnterior = chaveMes
-                }
-                if (diaItem != diaAnterior) {
-                    linhas.add(LinhaDaLista(null, null, diaItem, corridasPorDia[diaItem] ?: 1))
-                    diaAnterior = diaItem
-                }
-            }
-
-            if (primeiraAtiva < 0 && !RegrasDeFiltro.finalizada(etapa, hoje)) {
-                primeiraAtiva = linhas.size
-            }
-            linhas.add(LinhaDaLista(etapa, null))
-        }
-
-        // Começa no cabeçalho do mês da primeira etapa não finalizada; as finalizadas continuam
-        // na lista e podem ser acessadas rolando para cima.
-        var ancora = if (primeiraAtiva > 0) primeiraAtiva else 0
-        while (ancora > 0 && (linhas[ancora].etapa != null || linhas[ancora].dia != null)) ancora--
-        if (linhas[ancora].etapa != null) ancora = maxOf(primeiraAtiva, 0)
+        val linhas = preparacao.linhas
+        val ancora = preparacao.ancora
         posicaoAncoraTopo = ancora
-
-        marcadoresDeMes = linhas.mapIndexedNotNull { indice, linha ->
-            linha.mes?.let { indice to it }
-        }
-
+        marcadoresDeMes = preparacao.marcadoresDeMes
         val itens = ArrayList<DetalheListaAdapter.Item>(linhas.size)
 
         linhas.forEachIndexed { indice, linha ->
             val etapa = linha.etapa
             when {
                 etapa != null -> {
-                    val status = statusEtapa(etapa, hoje, proximas)
-                    val destaque = indice == primeiraAtiva
+                    val status = preparacao.statusPorEtapa[etapa] ?: "AGENDADA"
+                    val destaque = indice == preparacao.linhas.indexOfFirst {
+                        it.etapa != null && !RegrasDeFiltro.finalizada(it.etapa, hoje)
+                    }
                     itens += DetalheListaAdapter.Item(criar = { _ ->
                         criarCard(LayoutInflater.from(this), etapa, status, hoje, destaque)
                     })
@@ -1533,7 +1559,7 @@ class MainActivity : AppCompatActivity() {
         // valem as datas da etapa (começo e, se houver, fim).
         val zona = java.time.ZoneId.systemDefault()
         val usa24 = Hora.usa24Horas(this)
-        val primeira = primeirasSessoesDaLista[etapa]?.atZone(zona)
+        val primeira = primeirasSessoes[etapa]?.atZone(zona)
         val ultima = ultimasSessoesDaLista[etapa]?.atZone(zona)
 
         val inicioDaEtapa = primeira?.toLocalDate() ?: parseDataSegura(etapa.dataInicio)
@@ -1627,7 +1653,8 @@ class MainActivity : AppCompatActivity() {
     private fun statusEtapa(
         etapa: Etapa,
         hoje: java.time.LocalDate,
-        proximas: Map<String, Etapa>
+        proximas: Map<String, Etapa>,
+        primeirasSessoes: Map<Etapa, java.time.Instant> = primeirasSessoesDaLista
     ): String {
         val inicioEtapa = parseDataSegura(etapa.dataInicio) ?: return "AGENDADA"
 
