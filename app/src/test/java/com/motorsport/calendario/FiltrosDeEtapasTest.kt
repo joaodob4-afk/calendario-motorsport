@@ -1,6 +1,7 @@
 package com.motorsport.calendario
 
 import java.time.LocalDate
+import java.time.ZonedDateTime
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -211,4 +212,39 @@ class FiltrosDeEtapasTest {
 
         assertEquals(listOf("passada", "novembro"), circuitos(lista))
     }
+    @Test
+    fun aplicarComSessoes_reutilizaAssociacaoParaPrimeiraEUltimaSessao() {
+        val evento = etapa("F1", "Brasil", "gp", "2026-10-20", "2026-10-22")
+        val treino = SessaoParaAviso(
+            "F1", "gp", "Treino Livre 1",
+            ZonedDateTime.parse("2026-10-20T10:00:00-03:00[America/Sao_Paulo]")
+        )
+        val corrida = SessaoParaAviso(
+            "F1", "gp", "Corrida",
+            ZonedDateTime.parse("2026-10-22T16:00:00-03:00[America/Sao_Paulo]")
+        )
+
+        val resultado = RegrasDeFiltro.aplicarComSessoes(
+            listOf(evento), FiltrosDeEtapas(), hoje, listOf(treino, corrida)
+        )
+
+        assertEquals(listOf(evento), resultado.etapas)
+        assertEquals(treino.inicio.toInstant(), resultado.primeirasSessoes[evento])
+        assertEquals(corrida.inicio.toInstant(), resultado.ultimasSessoes[evento])
+        assertEquals(
+            resultado.etapas,
+            RegrasDeFiltro.aplicar(listOf(evento), FiltrosDeEtapas(), hoje, listOf(treino, corrida))
+        )
+    }
+
+    @Test
+    fun aplicarComSessoes_semHorariosMantemOrdenacaoPorData() {
+        val futuras = listOf(novembro, dezembro, andando)
+        val resultado = RegrasDeFiltro.aplicarComSessoes(futuras, FiltrosDeEtapas(), hoje)
+
+        assertEquals(listOf("andando", "novembro", "dezembro"), circuitos(resultado.etapas))
+        assertTrue(resultado.primeirasSessoes.isEmpty())
+        assertTrue(resultado.ultimasSessoes.isEmpty())
+    }
+
 }
