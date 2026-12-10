@@ -682,6 +682,7 @@ class MainActivity : AppCompatActivity() {
         tarefaAberturaEtapa?.cancel(true)
         executorAberturaEtapa.shutdownNow()
         handlerRedesenho.removeCallbacksAndMessages(null)
+        cacheDeCards.clear()
         super.onDestroy()
     }
 
@@ -706,6 +707,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun mostrarMenu(animar: Boolean = true) {
+        // setContentView cria uma nova hierarquia; Views da hierarquia anterior não podem ser reutilizadas.
+        cacheDeCards.clear()
         setContentView(R.layout.activity_main)
         aplicarInsetsDasBarras()
         definirCorDaJanela(getColor(R.color.azul_marinho))
