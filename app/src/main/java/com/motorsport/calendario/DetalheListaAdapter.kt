@@ -22,8 +22,17 @@ internal class DetalheListaAdapter : RecyclerView.Adapter<DetalheListaAdapter.It
 
     private var itens: List<Item> = emptyList()
 
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ItemHolder =
-        ItemHolder(FrameLayout(parent.context))
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ItemHolder {
+        val container = FrameLayout(parent.context).apply {
+            // Não depender dos parâmetros padrão do LayoutManager: cada linha deve ocupar
+            // toda a largura útil do RecyclerView, inclusive os cards da página principal.
+            layoutParams = RecyclerView.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            )
+        }
+        return ItemHolder(container)
+    }
 
     override fun onBindViewHolder(holder: ItemHolder, position: Int) {
         val item = itens[position]
