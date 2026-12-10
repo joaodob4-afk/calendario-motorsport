@@ -154,6 +154,10 @@ class MainActivity : AppCompatActivity() {
     private var tarefaAberturaEtapa: Future<*>? = null
     private var geracaoAberturaEtapa = 0
 
+    /** Descarta resultados de filtros antigos quando o usuário muda opções rapidamente. */
+    private var tarefaPreparacaoLista: Future<*>? = null
+    private var geracaoPreparacaoLista = 0
+
     private val redesenhoDaLista = Runnable {
         if (categoriaAtual.isEmpty()) {
             mostrarEtapas()
@@ -667,6 +671,8 @@ class MainActivity : AppCompatActivity() {
     override fun onDestroy() {
         geracaoAberturaEtapa++
         tarefaAberturaEtapa?.cancel(true)
+        geracaoPreparacaoLista++
+        tarefaPreparacaoLista?.cancel(true)
         executorAberturaEtapa.shutdownNow()
         handlerRedesenho.removeCallbacksAndMessages(null)
         super.onDestroy()
@@ -1293,13 +1299,47 @@ class MainActivity : AppCompatActivity() {
         return "${lugarExibido(cidade)}, ${lugarExibido(etapa.pais)}"
     }
 
-    /** Desenha a lista principal usando RecyclerView para virtualizar as etapas. */
+    /**
+     * Prepara filtros, associação de sessões e próxima etapa fora da thread da interface.
+     * A montagem das Views continua no UI thread, mas a parte de maior varredura não bloqueia
+     * animações nem o toque nos filtros.
+     */
     private fun mostrarEtapas() {
+        val etapas = todasEtapas
+        val filtrosDaLista = filtros
+        val sessoesDaLista = sessoes
         val hoje = java.time.LocalDate.now()
+        val geracao = ++geracaoPreparacaoLista
+
+        tarefaPreparacaoLista?.cancel(true)
+        tarefaPreparacaoLista = ExecutoresDoApp.calculo.submit {
+            val resultado = RegrasDeFiltro.aplicarComSessoes(
+                etapas, filtrosDaLista, hoje, sessoesDaLista
+            )
+            val proximas = proximasPorCategoria(etapas, hoje)
+
+            runOnUiThread {
+                if (
+                    geracao != geracaoPreparacaoLista ||
+                    isFinishing || isDestroyed ||
+                    categoriaAtual.isNotEmpty()
+                ) return@runOnUiThread
+
+                tarefaPreparacaoLista = null
+                renderizarEtapas(resultado, hoje, proximas)
+            }
+        }
+    }
+
+    /** Constrói as linhas e atualiza o RecyclerView com o resultado já calculado. */
+    private fun renderizarEtapas(
+        resultadoFiltro: RegrasDeFiltro.ResultadoAplicacao,
+        hoje: java.time.LocalDate,
+        proximas: Map<String, Etapa>
+    ) {
         dataDaUltimaLista = hoje
         instanteDaUltimaLista = System.currentTimeMillis()
 
-        val resultadoFiltro = RegrasDeFiltro.aplicarComSessoes(todasEtapas, filtros, hoje, sessoes)
         val etapasOrdenadas = resultadoFiltro.etapas
         primeirasSessoesDaLista = resultadoFiltro.primeirasSessoes
         ultimasSessoesDaLista = resultadoFiltro.ultimasSessoes
@@ -1383,7 +1423,6 @@ class MainActivity : AppCompatActivity() {
             linha.mes?.let { indice to it }
         }
 
-        val proximas = proximasPorCategoria(hoje)
         val itens = ArrayList<DetalheListaAdapter.Item>(linhas.size)
 
         linhas.forEachIndexed { indice, linha ->
@@ -1579,11 +1618,14 @@ class MainActivity : AppCompatActivity() {
         return if (proximas[etapa.categoria] == etapa) "PRÓXIMA" else "AGENDADA"
     }
 
-    /** A primeira etapa ainda não finalizada de cada categoria, calculada uma vez por desenho. */
-    private fun proximasPorCategoria(hoje: java.time.LocalDate): Map<String, Etapa> {
+    /** A primeira etapa ainda não finalizada de cada categoria, calculada fora da UI thread. */
+    private fun proximasPorCategoria(
+        etapas: List<Etapa>,
+        hoje: java.time.LocalDate
+    ): Map<String, Etapa> {
         val proximas = HashMap<String, Etapa>()
 
-        for (etapa in todasEtapas) {
+        for (etapa in etapas) {
             if (etapa.categoria !in proximas && !RegrasDeFiltro.finalizada(etapa, hoje)) {
                 proximas[etapa.categoria] = etapa
             }
