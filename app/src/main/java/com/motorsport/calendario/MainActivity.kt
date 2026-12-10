@@ -1662,7 +1662,7 @@ class MainActivity : AppCompatActivity() {
 
         // Em andamento só quando a primeira sessão começa; no primeiro dia, antes disso, ainda
         // é "por vir". Sem horários conhecidos, vale o primeiro dia da etapa.
-        val primeira = primeirasSessoesDaLista[etapa]
+        val primeira = primeirasSessoes[etapa]
         val comecou = if (primeira != null) {
             !java.time.Instant.now().isBefore(primeira)
         } else {
