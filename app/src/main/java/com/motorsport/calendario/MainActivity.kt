@@ -814,9 +814,8 @@ class MainActivity : AppCompatActivity() {
     private fun aplicarFiltros(novos: FiltrosDeEtapas) {
         val anteriores = filtros
 
-        filtros = etapasCacheadasSeValidas()?.let {
-            RegrasDeFiltro.podar(it, novos, java.time.LocalDate.now())
-        } ?: novos
+        filtros = novos
+        // A poda das opções disponíveis acontece no executor quando a lista é preparada.
 
         // A categoria escolhida nos chips some das opções se deixar de ser favorita.
         if (filtros.categoria.isNotEmpty() && filtros.categoriasFavoritas.isNotEmpty() &&
