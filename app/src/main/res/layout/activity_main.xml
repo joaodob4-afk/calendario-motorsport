@@ -180,16 +180,16 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent">
 
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/scrollPrincipal"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:clipToPadding="false"
-                android:overScrollMode="never"
-                android:paddingTop="4dp"
-                android:paddingStart="10dp"
-                android:paddingEnd="10dp"
-                android:paddingBottom="16dp" />
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/scrollPrincipal"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:clipToPadding="false"
+                    android:overScrollMode="never"
+                    android:paddingTop="4dp"
+                    android:paddingStart="10dp"
+                    android:paddingEnd="10dp"
+                    android:paddingBottom="16dp" />
             </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 
             <!-- Aparece depois de rolar a lista para baixo (Kotlin) -->
