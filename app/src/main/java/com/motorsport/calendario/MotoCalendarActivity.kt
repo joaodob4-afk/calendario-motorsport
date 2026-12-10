@@ -38,7 +38,12 @@ class MotoCalendarActivity : AppCompatActivity() {
             }
         )
 
-        val eventos = MotoCalendarJson.carregar(this, classe)
+        CarregamentoCalendario.executar(this, { MotoCalendarJson.carregar(this, classe) }) { resultado ->
+            mostrarCalendario(resultado.getOrElse { emptyList() })
+        }
+    }
+
+    private fun mostrarCalendario(eventos: List<MotoEvent>)
 
         val layout =
             LinearLayout(this).apply {
