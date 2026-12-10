@@ -139,4 +139,19 @@ class FonteDeCalendarioTest {
 
         assertEquals(4, fonte.carregar(context).size)
     }
+
+    @Test
+    fun carregarInvalidaMemoriaQuandoOArquivoDeCacheMuda() {
+        val fonte = fonte()
+        val arquivo = File(context.filesDir, arquivoCache)
+        assertTrue(fonte.gravarCache(context, json(2026, 3)))
+        assertEquals(3, fonte.carregar(context).size)
+
+        // Simula uma atualização externa ao objeto FonteDeCalendario.
+        arquivo.writeText(json(2026, 5), Charsets.UTF_8)
+        assertTrue(arquivo.setLastModified(arquivo.lastModified() + 2_000L))
+
+        assertEquals(5, fonte.carregar(context).size)
+    }
+
 }
