@@ -45,9 +45,15 @@ internal class FonteDeCalendario<T>(
         val ultimaAtualizacaoApk: Long
     )
 
+    internal data class ResultadoCarregamento<T>(
+        val eventos: List<T>,
+        val fonteValida: Boolean
+    )
+
     private data class CarregamentoEmMemoria<T>(
         val assinatura: AssinaturaCarregamento,
-        val eventos: List<T>
+        val eventos: List<T>,
+        val fonteValida: Boolean
     )
 
     @Volatile
@@ -87,15 +93,23 @@ internal class FonteDeCalendario<T>(
      * acontece uma vez por versão local; chamadas seguintes reutilizam os eventos interpretados.
      * O tamanho/data do cache e a atualização do APK invalidam a cópia em memória.
      */
-    fun carregar(context: Context): List<T> {
+    fun carregar(context: Context): List<T> = carregarComResultado(context).eventos
+
+    /**
+     * Retorna também se havia uma fonte válida. Isso distingue um calendário válido sem
+     * sessões com horário confirmado de uma falha em que cache e asset não puderam ser lidos.
+     */
+    internal fun carregarComResultado(context: Context): ResultadoCarregamento<T> {
         val app = context.applicationContext
         val assinatura = assinaturaCarregamento(app)
-        carregamentoEmMemoria?.takeIf { it.assinatura == assinatura }?.let { return it.eventos }
+        carregamentoEmMemoria?.takeIf { it.assinatura == assinatura }?.let {
+            return ResultadoCarregamento(it.eventos, it.fonteValida)
+        }
 
         return synchronized(trava) {
             val assinaturaAtual = assinaturaCarregamento(app)
             carregamentoEmMemoria?.takeIf { it.assinatura == assinaturaAtual }?.let {
-                return@synchronized it.eventos
+                return@synchronized ResultadoCarregamento(it.eventos, it.fonteValida)
             }
 
             val json = CalendarioJsonTemporada.selecionar(
@@ -103,17 +117,19 @@ internal class FonteDeCalendario<T>(
                 lerAsset(app),
                 cacheAnteriorAoApk(app)
             )
-            val eventos = json?.let(::eventosValidos).orEmpty()
+            val eventosValidos = json?.let(::eventosValidos)
+            val eventos = eventosValidos.orEmpty()
+            val fonteValida = eventosValidos != null
             val assinaturaFinal = assinaturaCarregamento(app)
 
             // Se uma gravação ocorreu durante a leitura, não memoriza um resultado possivelmente
             // misturado. A próxima chamada lê novamente o arquivo já estabilizado.
             if (assinaturaAtual == assinaturaFinal) {
-                carregamentoEmMemoria = CarregamentoEmMemoria(assinaturaFinal, eventos)
+                carregamentoEmMemoria = CarregamentoEmMemoria(assinaturaFinal, eventos, fonteValida)
             } else {
                 carregamentoEmMemoria = null
             }
-            eventos
+            ResultadoCarregamento(eventos, fonteValida)
         }
     }
 
