@@ -40,7 +40,7 @@ class TraducaoDeNomesTest {
         assertEquals("GP da Austrália", TraducaoDeNomes.eventoParaPortugues("Australian Grand Prix"))
         assertEquals("GP de São Paulo", TraducaoDeNomes.eventoParaPortugues("Brazilian Grand Prix"))
         assertEquals("GP de São Paulo", TraducaoDeNomes.eventoParaPortugues("São Paulo Grand Prix"))
-        assertEquals("6 Horas de Le Mans", TraducaoDeNomes.eventoParaPortugues("24 Hours of Le Mans"))
+        assertEquals("24 Horas de Le Mans", TraducaoDeNomes.eventoParaPortugues("24 Hours of Le Mans"))
         assertEquals("E-Prix de Berlim", TraducaoDeNomes.eventoParaPortugues("Berlin E-Prix"))
         assertEquals("E-Prix da Cidade do México", TraducaoDeNomes.eventoParaPortugues("Mexico City E-Prix"))
         assertEquals(
