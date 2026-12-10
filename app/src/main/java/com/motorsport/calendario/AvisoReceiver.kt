@@ -45,8 +45,14 @@ class AvisoReceiver : BroadcastReceiver() {
 
         val naHora = intent.getBooleanExtra(AgendadorDeAvisos.EXTRA_NA_HORA, false)
 
-        val restanteMs = inicioMs - System.currentTimeMillis()
+        val agoraMs = System.currentTimeMillis()
+        val restanteMs = inicioMs - agoraMs
         if (!PlanoDeAvisos.aindaVale(restanteMs)) return
+
+        // Se a hora do aparelho avançar, alarmes de várias antecedências da mesma sessão
+        // podem chegar juntos. Exibe só o primeiro dentro de uma janela curta.
+        val chaveSessao = "$categoria|$local|$nome|$inicioMs"
+        if (!DeduplicadorDeAvisos.registrar(context, chaveSessao, agoraMs)) return
 
         // No aviso da hora de começar o texto é sempre "Começando agora", mesmo que o
         // Android tenha atrasado o alarme em alguns segundos.

@@ -168,10 +168,18 @@ class PlanoDeAvisosTest {
     }
 
     @Test
-    fun treinosEClassificacoesNaoSaoCorridas() {
+    fun reconheceCorridasComNomesEmInglesDeTodasAsCategorias() {
+        listOf(
+            "Race", "Race 1", "Sprint Race", "Feature Race", "Qualifying Race 1",
+            "Qualifying Race 2"
+        ).forEach { assertTrue(it, PlanoDeAvisos.ehCorrida(it)) }
+    }
+
+    @Test
+    fun treinosEClassificacoesENomesComRaceNoMeioNaoSaoCorridas() {
         listOf(
             "Treino Livre 1", "Classificação", "Classificação Sprint", "Warm-up",
-            "Pre-Race Show", "Competição de Pit Stop", "Fast Friday"
+            "Pre-Race Show", "Competição de Pit Stop", "Fast Friday", "Race Control"
         ).forEach { assertFalse(it, PlanoDeAvisos.ehCorrida(it)) }
     }
 

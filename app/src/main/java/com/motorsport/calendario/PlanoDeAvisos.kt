@@ -237,10 +237,16 @@ internal object PlanoDeAvisos {
      * feature e as rodadas da Fórmula E. Treino, classificação, warm-up e shows não entram.
      */
     fun ehCorrida(nome: String): Boolean {
-        val normalizado = Formatacao.normalizar(nome)
+        val original = Formatacao.normalizar(nome)
+        if (original.startsWith("race control")) return false
+
+        // Algumas fontes (principalmente NASCAR) entregam os nomes em inglês:
+        // "Race", "Sprint Race" e "Qualifying Race". Reaproveita o tradutor
+        // de sessões para reconhecer esses formatos sem alterar o nome salvo.
+        val normalizado = Formatacao.normalizar(TraducaoDeSessoes.paraPortugues(nome))
         return normalizado.startsWith("corrida") ||
-            normalizado.contains("e-prix unleashed") ||
-            normalizado.contains("e prix unleashed")
+            original.contains("e-prix unleashed") ||
+            original.contains("e prix unleashed")
     }
 
     /** Falso quando a sessão já começou há tempo demais para o aviso ainda fazer sentido. */
