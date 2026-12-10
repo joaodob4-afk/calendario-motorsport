@@ -233,7 +233,7 @@ class MainActivity : AppCompatActivity() {
     private var etapasNascarXfinityDinamicas: List<Etapa>? = null
     private var etapasNascarTruckDinamicas: List<Etapa>? = null
 
-    /** Resultado de [todasEtapas] e as listas de onde ele saiu: só é refeito quando alguma muda. */
+    /** Etapas com términos ajustados e identidades das fontes que formaram o resultado. */
     private var cacheDeTodasEtapas: List<Etapa>? = null
     private var origemDoCache: List<Any?> = emptyList()
 
