@@ -47,9 +47,9 @@ abstract class FormulaJuniorCalendarActivity : AppCompatActivity() {
         }
     }
 
-    private fun mostrarCalendario(eventos: List<FormulaJuniorEvent>)
+    private fun mostrarCalendario(eventos: List<FormulaJuniorEvent>) {
 
-        val layout =
+val layout =
             LinearLayout(this).apply {
 
                 orientation =
