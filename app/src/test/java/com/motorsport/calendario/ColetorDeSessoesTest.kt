@@ -1,12 +1,15 @@
 package com.motorsport.calendario
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.time.ZonedDateTime
+import java.io.File
+import org.robolectric.RuntimeEnvironment
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28])
@@ -29,6 +32,21 @@ class ColetorDeSessoesTest {
           }
         ]}}}
     """.trimIndent()
+
+    @Test
+    fun assinaturaDosCachesMudaQuandoUmaFonteEhAtualizada() {
+        val context = RuntimeEnvironment.getApplication()
+        val arquivo = File(context.filesDir, "teste_performance_cache.json")
+        try {
+            val antes = ColetorDeSessoes.assinaturaDosCaches(context)
+            arquivo.writeText("""{"temporada":2026}""")
+            val depois = ColetorDeSessoes.assinaturaDosCaches(context)
+
+            assertNotEquals(antes, depois)
+        } finally {
+            arquivo.delete()
+        }
+    }
 
     @Test
     fun converteHorariosDaF1ParaBrasilia() {

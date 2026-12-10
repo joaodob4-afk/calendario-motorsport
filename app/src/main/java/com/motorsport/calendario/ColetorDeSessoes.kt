@@ -30,6 +30,16 @@ internal object ColetorDeSessoes {
         val categoriasComFalha: Set<String> = emptySet()
     )
 
+    // O coletor também é chamado pelo agendador. Evita reler todos os JSONs quando
+    // nenhuma fonte mudou desde a última coleta concluída.
+    private val travaCache = Any()
+
+    @Volatile
+    private var assinaturaCache: String? = null
+
+    @Volatile
+    private var resultadoCacheado: ResultadoColeta? = null
+
     fun coletar(context: Context): List<SessaoParaAviso> =
         coletarComResultado(context).sessoes
 
@@ -37,7 +47,35 @@ internal object ColetorDeSessoes {
      * Informa falhas de leitura além das sessões coletadas. O agendador usa esse estado para
      * não apagar uma fila válida quando um calendário temporariamente não puder ser lido.
      */
-    fun coletarComResultado(context: Context): ResultadoColeta {
+    fun coletarComResultado(context: Context): ResultadoColeta = synchronized(travaCache) {
+        val app = context.applicationContext
+        val assinaturaAntes = assinaturaDosCaches(app)
+        val anterior = resultadoCacheado
+        if (anterior != null && assinaturaAntes == assinaturaCache) return@synchronized anterior
+
+        val resultado = coletarSemCache(app)
+        val assinaturaDepois = assinaturaDosCaches(app)
+
+        // Uma gravação durante a leitura invalida a tentativa de cache. Falhas também não
+        // são memorizadas: a próxima chamada tenta novamente e preserva as categorias válidas.
+        if (!resultado.houveFalha && assinaturaAntes == assinaturaDepois) {
+            resultadoCacheado = resultado
+            assinaturaCache = assinaturaDepois
+        } else {
+            resultadoCacheado = null
+            assinaturaCache = null
+        }
+        resultado
+    }
+
+    internal fun assinaturaDosCaches(context: Context): String =
+        context.filesDir.listFiles()
+            .orEmpty()
+            .filter { it.isFile && it.name.endsWith("_cache.json") }
+            .sortedBy { it.name }
+            .joinToString("|") { it.name + ":" + it.length() + ":" + it.lastModified() }
+
+    private fun coletarSemCache(context: Context): ResultadoColeta {
         val categoriasComFalha = mutableSetOf<String>()
         fun seguro(
             origem: String,
