@@ -38,9 +38,9 @@ class IndyCarCalendarActivity : AppCompatActivity() {
         }
     }
 
-    private fun mostrarCalendario(eventos: List<IndyCarEvent>)
+    private fun mostrarCalendario(eventos: List<IndyCarEvent>) {
 
-        val layout =
+val layout =
             LinearLayout(this).apply {
 
                 orientation =
