@@ -80,61 +80,67 @@ internal object ColetorDeSessoes {
         fun seguro(
             origem: String,
             categorias: Set<String>,
+            fonteDisponivel: () -> Boolean = { true },
             bloco: () -> List<SessaoParaAviso>
-        ) = protegido(origem, bloco) { categoriasComFalha.addAll(categorias) }
+        ) = protegido(origem, {
+            if (!fonteDisponivel()) {
+                throw java.io.IOException("Nenhum calendário válido disponível para $origem")
+            }
+            bloco()
+        }) { categoriasComFalha.addAll(categorias) }
 
         val sessoes =
             seguro("F1", setOf("F1")) { sessoesDaF1(context) } +
-            seguro("F2", setOf("F2")) {
+            seguro("F2", setOf("F2"), fonteDisponivel = { F2CalendarJson.fonteDisponivel(context) }) {
                 F2CalendarJson.carregar(context).flatMap { evento ->
                     evento.sessoes.mapNotNull {
                         sessao("F2", evento.circuito, it.nome, it.data, it.horario, NomesDeEventos.nome("F2", evento.circuito))
                     }
                 }
             } +
-            seguro("F3", setOf("F3")) {
+            seguro("F3", setOf("F3"), fonteDisponivel = { F3CalendarJson.fonteDisponivel(context) }) {
                 F3CalendarJson.carregar(context).flatMap { evento ->
                     evento.sessoes.mapNotNull {
                         sessao("F3", evento.circuito, it.nome, it.data, it.horario, NomesDeEventos.nome("F3", evento.circuito))
                     }
                 }
             } +
-            seguro("F1 Academy", setOf("F1 Academy")) {
+            seguro("F1 Academy", setOf("F1 Academy"), fonteDisponivel = { F1AcademyCalendarJson.fonteDisponivel(context) }) {
                 F1AcademyCalendarJson.carregar(context).flatMap { evento ->
                     evento.sessoes.mapNotNull {
                         sessao("F1 Academy", evento.circuito, it.nome, it.data, it.horario, NomesDeEventos.nome("F1 Academy", evento.circuito))
                     }
                 }
             } +
-            seguro("IndyCar", setOf("IndyCar")) {
+            seguro("IndyCar", setOf("IndyCar"), fonteDisponivel = { IndyCarCalendarJson.fonteDisponivel(context) }) {
                 IndyCarCalendarJson.carregar(context).flatMap { evento ->
                     evento.sessoes.mapNotNull {
                         sessao("IndyCar", evento.circuito, it.nome, it.data, it.horario, evento.nome)
                     }
                 }
             } +
-            seguro("FormulaE", setOf("Formula E")) {
+            seguro("FormulaE", setOf("Formula E"), fonteDisponivel = { FormulaECalendarJson.fonteDisponivel(context) }) {
                 FormulaECalendarJson.carregar(context).flatMap { evento ->
                     evento.sessoes.mapNotNull {
                         sessao("Formula E", evento.circuito, it.nome, it.data, it.horario, NomesDeEventos.nome("Formula E", evento.circuito))
                     }
                 }
             } +
-            seguro("NASCAR Cup", setOf("NASCAR Cup Series")) {
+            seguro("NASCAR Cup", setOf("NASCAR Cup Series"), fonteDisponivel = { NascarCupCalendarJson.fonteDisponivel(context) }) {
                 NascarCupCalendarJson.carregar(context).flatMap { evento ->
                     evento.sessoes.mapNotNull {
                         sessao("NASCAR Cup Series", evento.circuito, it.nome, it.data, it.horario, evento.nomeEvento.ifBlank { evento.circuito })
                     }
                 }
             } +
-            seguro("NASCAR O'Reilly", setOf("NASCAR O'Reilly Auto Parts Series")) {
+            seguro("NASCAR O'Reilly", setOf("NASCAR O'Reilly Auto Parts Series"), fonteDisponivel = { NascarXfinityCalendarJson.fonteDisponivel(context) }) {
                 NascarXfinityCalendarJson.carregar(context).flatMap { evento ->
                     evento.sessoes.mapNotNull {
                         sessao("NASCAR O'Reilly Auto Parts Series", evento.circuito, it.nome, it.data, it.horario, evento.nomeEvento.ifBlank { evento.circuito })
                     }
                 }
             } +
-            seguro("NASCAR Truck", setOf("NASCAR Craftsman Truck Series")) {
+            seguro("NASCAR Truck", setOf("NASCAR Craftsman Truck Series"), fonteDisponivel = { NascarTruckCalendarJson.fonteDisponivel(context) }) {
                 NascarTruckCalendarJson.carregar(context).flatMap { evento ->
                     evento.sessoes.mapNotNull {
                         sessao("NASCAR Craftsman Truck Series", evento.circuito, it.nome, it.data, it.horario, evento.nomeEvento.ifBlank { evento.circuito })
@@ -142,7 +148,7 @@ internal object ColetorDeSessoes {
                 }
             } +
             ClasseMoto.values().flatMap { classe ->
-                seguro("Moto ${classe.rotulo}", setOf(classe.rotulo)) {
+                seguro("Moto ${classe.rotulo}", setOf(classe.rotulo), fonteDisponivel = { MotoCalendarJson.fonteDisponivel(context, classe) }) {
                     MotoCalendarJson.carregar(context, classe).flatMap { evento ->
                         evento.sessoes.mapNotNull {
                             sessao(
@@ -194,9 +200,13 @@ internal object ColetorDeSessoes {
         }
 
     private fun sessoesDaF1(context: Context): List<SessaoParaAviso> {
-        F1CalendarApi.semearDoAsset(context)
+        // A ausência de cache não significa calendário vazio: primeiro tenta recuperar a
+        // cópia embutida e valida a fonte. Sem uma fonte válida, preservamos os alarmes antigos.
+        if (F1CalendarApi.carregarCache(context) == null) {
+            throw java.io.IOException("Calendário F1 indisponível")
+        }
         val arquivo = File(context.applicationContext.filesDir, ARQUIVO_CACHE_F1)
-        if (!arquivo.isFile) return emptyList()
+        if (!arquivo.isFile) throw java.io.IOException("Cache F1 ausente após a validação")
         return sessoesDaF1(arquivo.readText(Charsets.UTF_8))
     }
 
