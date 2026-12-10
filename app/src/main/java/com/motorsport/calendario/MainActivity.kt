@@ -473,48 +473,49 @@ class MainActivity : AppCompatActivity() {
         carregamentoCalendariosEmAndamento = true
         val app = applicationContext
 
-        val carregamentos: List<Pair<String, () -> List<Etapa>?>> = listOf(
-            "F1" to { lerEtapas("F1") { F1CalendarApi.carregarCache(app) } },
-            "F2" to { lerEtapas("F2") { F2CalendarJson.comoEtapas(F2CalendarJson.carregar(app)) } },
-            "F3" to { lerEtapas("F3") { F3CalendarJson.comoEtapas(F3CalendarJson.carregar(app)) } },
-            "F1Academy" to {
+        val carregamentos: List<() -> List<Etapa>?> = listOf(
+            { lerEtapas("F1") { F1CalendarApi.carregarCache(app) } },
+            { lerEtapas("F2") { F2CalendarJson.comoEtapas(F2CalendarJson.carregar(app)) } },
+            { lerEtapas("F3") { F3CalendarJson.comoEtapas(F3CalendarJson.carregar(app)) } },
+            {
                 lerEtapas("F1Academy") {
                     F1AcademyCalendarJson.comoEtapas(F1AcademyCalendarJson.carregar(app))
                 }
             },
-            "IndyCar" to {
+            {
                 lerEtapas("IndyCar") {
                     IndyCarCalendarJson.comoEtapas(IndyCarCalendarJson.carregar(app))
                 }
             },
-            "FormulaE" to {
+            {
                 lerEtapas("FormulaE") {
                     FormulaECalendarJson.comoEtapas(FormulaECalendarJson.carregar(app))
                 }
             },
-            "Moto" to { lerEtapas("Moto") { MotoCalendarJson.etapasDeTodas(app) } },
-            "NASCAR Cup" to {
+            { lerEtapas("Moto") { MotoCalendarJson.etapasDeTodas(app) } },
+            {
                 lerEtapas("NASCAR Cup") {
                     NascarCupCalendarJson.comoEtapas(NascarCupCalendarJson.carregar(app))
                 }
             },
-            "NASCAR O'Reilly" to {
+            {
                 lerEtapas("NASCAR O'Reilly") {
                     NascarXfinityCalendarJson.comoEtapas(NascarXfinityCalendarJson.carregar(app))
                 }
             },
-            "NASCAR Truck" to {
+            {
                 lerEtapas("NASCAR Truck") {
                     NascarTruckCalendarJson.comoEtapas(NascarTruckCalendarJson.carregar(app))
                 }
             }
         )
 
+
         // As fontes são independentes. O pool limita a três leituras simultâneas, sem bloquear
         // uma thread à espera das outras e sem criar uma thread por categoria.
         val resultados = arrayOfNulls<List<Etapa>>(carregamentos.size)
         val pendentes = AtomicInteger(carregamentos.size)
-        carregamentos.forEachIndexed { indice, (_, carregar) ->
+        carregamentos.forEachIndexed { indice, carregar ->
             ExecutoresDoApp.io.execute {
                 resultados[indice] = carregar()
                 if (pendentes.decrementAndGet() == 0) {
