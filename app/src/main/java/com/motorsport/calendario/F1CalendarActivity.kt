@@ -204,7 +204,7 @@ class F1CalendarActivity : AppCompatActivity() {
     ) {
         val geracao = ++geracaoCarregamento
 
-        Thread {
+        ExecutoresDoApp.io.execute {
 
             try {
 
@@ -293,7 +293,7 @@ class F1CalendarActivity : AppCompatActivity() {
                 }
             }
 
-        }.start()
+        }
     }
 
     private fun adicionarEtapa(
