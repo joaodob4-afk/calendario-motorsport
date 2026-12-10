@@ -136,6 +136,42 @@ internal object RegrasDeFiltro {
         val dia: LocalDate
     )
 
+    /**
+     * Índice ordenado das sessões da última lista coletada.
+     *
+     * Os filtros da tela principal podem ser alterados várias vezes sem que os horários mudem.
+     * Reagrupar e ordenar todas as sessões a cada toque repetia trabalho desnecessário. A lista
+     * de sessões é substituída quando uma nova coleta termina; comparar por identidade evita
+     * reutilizar o índice depois dessa atualização.
+     */
+    private data class IndiceSessoes(
+        val origem: List<SessaoParaAviso>,
+        val porCategoria: Map<String, List<SessaoIndexada>>
+    )
+
+    private val travaIndiceSessoes = Any()
+
+    @Volatile
+    private var indiceSessoesCacheado: IndiceSessoes? = null
+
+    private fun indiceSessoes(sessoes: List<SessaoParaAviso>): IndiceSessoes {
+        indiceSessoesCacheado?.takeIf { it.origem === sessoes }?.let { return it }
+
+        return synchronized(travaIndiceSessoes) {
+            indiceSessoesCacheado?.takeIf { it.origem === sessoes } ?: run {
+                val porCategoria = sessoes
+                    .groupBy { Formatacao.normalizar(it.categoria) }
+                    .mapValues { (_, lista) ->
+                        lista.map { SessaoIndexada(it, it.inicio.toLocalDate()) }
+                            .sortedBy { it.dia }
+                    }
+                IndiceSessoes(sessoes, porCategoria).also {
+                    indiceSessoesCacheado = it
+                }
+            }
+        }
+    }
+
     /** Primeiro índice cujo dia é igual ou posterior à data informada. */
     private fun limiteInferior(sessoes: List<SessaoIndexada>, data: LocalDate): Int {
         var inicio = 0
@@ -157,14 +193,9 @@ internal object RegrasDeFiltro {
     ): Map<MainActivity.Etapa, List<SessaoParaAviso>> {
         if (sessoes.isEmpty()) return emptyMap()
 
-        // Indexa por categoria e dia. Antes, cada etapa percorria todas as sessões da categoria,
-        // mesmo quando a maioria pertencia a outras datas da temporada.
-        val porCategoria = sessoes
-            .groupBy { Formatacao.normalizar(it.categoria) }
-            .mapValues { (_, lista) ->
-                lista.map { SessaoIndexada(it, it.inicio.toLocalDate()) }
-                    .sortedBy { it.dia }
-            }
+        // Reutiliza o índice enquanto a mesma coleta estiver em uso. Cada etapa consulta
+        // somente o intervalo de datas relevante por busca binária.
+        val porCategoria = indiceSessoes(sessoes).porCategoria
         val resultado = HashMap<MainActivity.Etapa, List<SessaoParaAviso>>()
 
         for (etapa in etapas) {

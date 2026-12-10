@@ -283,4 +283,35 @@ class FiltrosDeEtapasTest {
         assertTrue(resultado.ultimasSessoes.isEmpty())
     }
 
+
+    @Test
+    fun indiceDeSessoes_invalidaQuandoUmaNovaColetaSubstituiALista() {
+        val evento = etapa("F1", "Brasil", "gp", "2026-10-20", "2026-10-22")
+        fun sessao(data: String) = SessaoParaAviso(
+            "F1",
+            "gp",
+            "Corrida",
+            ZonedDateTime.parse("${data}T16:00:00-03:00[America/Sao_Paulo]")
+        )
+
+        val primeiraColeta = listOf(sessao("2026-10-20"))
+        val primeiroResultado = RegrasDeFiltro.aplicarComSessoes(
+            listOf(evento), FiltrosDeEtapas(), hoje, primeiraColeta
+        )
+        assertEquals(
+            ZonedDateTime.parse("2026-10-20T16:00:00-03:00[America/Sao_Paulo]").toInstant(),
+            primeiroResultado.ultimasSessoes[evento]
+        )
+
+        // Uma nova coleta pode trazer horário/data corrigidos; o índice anterior não pode vazar.
+        val novaColeta = listOf(sessao("2026-10-22"))
+        val novoResultado = RegrasDeFiltro.aplicarComSessoes(
+            listOf(evento), FiltrosDeEtapas(), hoje, novaColeta
+        )
+        assertEquals(
+            ZonedDateTime.parse("2026-10-22T16:00:00-03:00[America/Sao_Paulo]").toInstant(),
+            novoResultado.ultimasSessoes[evento]
+        )
+    }
+
 }
