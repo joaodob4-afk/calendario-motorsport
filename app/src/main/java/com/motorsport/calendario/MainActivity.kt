@@ -20,6 +20,7 @@ import org.json.JSONObject
 import java.time.format.DateTimeFormatter
 import java.util.concurrent.Executors
 import java.util.concurrent.Future
+import java.util.LinkedHashMap
 
 class MainActivity : AppCompatActivity() {
 
@@ -32,6 +33,13 @@ class MainActivity : AppCompatActivity() {
 
         /** Cards criados por vez ao desenhar a lista; o resto entra nos quadros seguintes. */
         const val ETAPAS_POR_LOTE = 8
+
+        /**
+         * Mantém os calendários já interpretados enquanto o processo do app estiver vivo.
+         * Ao voltar de uma tela ou recriar a Activity, não é necessário reler todos os JSONs.
+         */
+        @Volatile
+        private var dadosEmMemoria: DadosEmMemoria? = null
     }
 
     /** Diferente de vazio enquanto a tela de detalhe de uma categoria está aberta. */
@@ -57,6 +65,27 @@ class MainActivity : AppCompatActivity() {
          * sessão (ver [RegrasDeFiltro.comFimPorHorario]). 0 = desconhecido: vale só o último dia.
          */
         val terminaEmMs: Long = 0L
+    )
+
+    private data class DadosEmMemoria(
+        val f1: List<Etapa>?,
+        val f2: List<Etapa>?,
+        val f3: List<Etapa>?,
+        val f1Academy: List<Etapa>?,
+        val indyCar: List<Etapa>?,
+        val formulaE: List<Etapa>?,
+        val moto: List<Etapa>?,
+        val nascarCup: List<Etapa>?,
+        val nascarXfinity: List<Etapa>?,
+        val nascarTruck: List<Etapa>?,
+        val sessoes: List<SessaoParaAviso>
+    )
+
+    private data class ChaveCard(
+        val etapa: Etapa,
+        val status: String,
+        val destaque: Boolean,
+        val hoje: java.time.LocalDate
     )
 
     private lateinit var listaEtapas: LinearLayout
@@ -95,6 +124,7 @@ class MainActivity : AppCompatActivity() {
         val atual = modoNoturnoAtual()
         if (atual == modoNoturnoDaTela) return
         modoNoturnoDaTela = atual
+        cacheDeCards.clear()
 
         // Na tela de detalhe da categoria (sempre escura) não há nada a refazer; a tela inicial
         // é montada de novo, já no tema certo, quando o usuário voltar a ela.
@@ -112,6 +142,9 @@ class MainActivity : AppCompatActivity() {
 
     /** Muda a cada desenho da lista; lotes de um desenho antigo se cancelam ao ver que mudou. */
     private var geracaoDaLista = 0
+
+    /** Reaproveita os cartões já inflados ao alternar filtros, sem reconstruir cada etapa. */
+    private val cacheDeCards = LinkedHashMap<ChaveCard, View>()
 
     /**
      * Primeira linha da lista que não é de etapa finalizada: o "topo de verdade". Com as
@@ -156,9 +189,27 @@ class MainActivity : AppCompatActivity() {
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
                 sessoes = coletadas
+                cacheDeCards.clear()
+                atualizarDadosEmMemoria()
                 redesenharListaDepois()
             }
         }.start()
+    }
+
+    private fun atualizarDadosEmMemoria() {
+        dadosEmMemoria = DadosEmMemoria(
+            f1 = etapasF1Dinamicas,
+            f2 = etapasF2Dinamicas,
+            f3 = etapasF3Dinamicas,
+            f1Academy = etapasF1AcademyDinamicas,
+            indyCar = etapasIndyCarDinamicas,
+            formulaE = etapasFormulaEDinamicas,
+            moto = etapasMotoDinamicas,
+            nascarCup = etapasNascarCupDinamicas,
+            nascarXfinity = etapasNascarXfinityDinamicas,
+            nascarTruck = etapasNascarTruckDinamicas,
+            sessoes = sessoes
+        )
     }
 
     private fun atualizarSessoesDaListaDepois() {
@@ -400,6 +451,36 @@ class MainActivity : AppCompatActivity() {
      */
     private fun carregarCalendarios(baixar: Boolean = true) {
         if (carregamentoCalendariosEmAndamento) return
+
+        // Em retornos à tela principal e recriações da Activity, reaproveita o resultado já
+        // interpretado. A atualização online continua funcionando em segundo plano quando pedida.
+        dadosEmMemoria?.let { dados ->
+            etapasF1Dinamicas = dados.f1
+            etapasF2Dinamicas = dados.f2
+            etapasF3Dinamicas = dados.f3
+            etapasF1AcademyDinamicas = dados.f1Academy
+            etapasIndyCarDinamicas = dados.indyCar
+            etapasFormulaEDinamicas = dados.formulaE
+            etapasMotoDinamicas = dados.moto
+            etapasNascarCupDinamicas = dados.nascarCup
+            etapasNascarXfinityDinamicas = dados.nascarXfinity
+            etapasNascarTruckDinamicas = dados.nascarTruck
+            sessoes = dados.sessoes
+            carregandoCalendarios = false
+
+            filtros = RegrasDeFiltro.podar(todasEtapas, filtros, java.time.LocalDate.now())
+            if (categoriaAtual.isEmpty()) {
+                atualizarBotaoFiltro()
+                atualizarBarraDeFinalizadas()
+                montarChipsDeCategoria()
+                mostrarEtapas(animar = false)
+            }
+            processarAvisoPendente()
+            AgendadorDeAvisos.reagendarEmSegundoPlano(applicationContext)
+            if (baixar) baixarCalendariosNovos()
+            return
+        }
+
         carregamentoCalendariosEmAndamento = true
         val app = applicationContext
 
@@ -443,7 +524,9 @@ class MainActivity : AppCompatActivity() {
                 etapasNascarCupDinamicas = nascarCup
                 etapasNascarXfinityDinamicas = nascarXfinity
                 etapasNascarTruckDinamicas = nascarTruck
+                cacheDeCards.clear()
                 carregandoCalendarios = false
+                atualizarDadosEmMemoria()
 
                 // Filtros restaurados de uma rotação podem apontar para algo que não existe mais.
                 filtros = RegrasDeFiltro.podar(todasEtapas, filtros, java.time.LocalDate.now())
@@ -470,6 +553,8 @@ class MainActivity : AppCompatActivity() {
                         }
 
                         sessoes = coletadas
+                        cacheDeCards.clear()
+                        atualizarDadosEmMemoria()
                         coletaSessoesEmAndamento = false
 
                         if (categoriaAtual.isEmpty()) {
@@ -552,7 +637,11 @@ class MainActivity : AppCompatActivity() {
             AgendadorDeAvisos.reagendarEmSegundoPlano(app)
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
-                if (etapas != null) aplicar(etapas)
+                if (etapas != null) {
+                    aplicar(etapas)
+                    cacheDeCards.clear()
+                    atualizarDadosEmMemoria()
+                }
                 atualizarSessoesDaListaDepois()
             }
         }.start()
@@ -593,6 +682,7 @@ class MainActivity : AppCompatActivity() {
         tarefaAberturaEtapa?.cancel(true)
         executorAberturaEtapa.shutdownNow()
         handlerRedesenho.removeCallbacksAndMessages(null)
+        cacheDeCards.clear()
         super.onDestroy()
     }
 
@@ -617,6 +707,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun mostrarMenu(animar: Boolean = true) {
+        // setContentView cria uma nova hierarquia; Views da hierarquia anterior não podem ser reutilizadas.
+        cacheDeCards.clear()
         setContentView(R.layout.activity_main)
         aplicarInsetsDasBarras()
         definirCorDaJanela(getColor(R.color.azul_marinho))
@@ -1315,11 +1407,26 @@ class MainActivity : AppCompatActivity() {
             val dia = linha.dia
 
             return if (etapa != null) {
-                // O primeiro card ainda não finalizado é a próxima corrida: ganha destaque.
-                criarCard(
-                    inflater, etapa, statusEtapa(etapa, hoje, proximas), hoje,
-                    destaque = indice == primeiraAtiva
-                )
+                // Os cartões são reutilizados ao alternar filtros; só mudam quando status,
+                // destaque ou dia mudam, ou quando os calendários/sessões são atualizados.
+                val status = statusEtapa(etapa, hoje, proximas)
+                val destaque = indice == primeiraAtiva
+                val chave = ChaveCard(etapa, status, destaque, hoje)
+                val existente = cacheDeCards[chave]
+                if (existente != null && existente.parent == null) {
+                    existente
+                } else {
+                    criarCard(inflater, etapa, status, hoje, destaque).also {
+                        cacheDeCards[chave] = it
+                        while (cacheDeCards.size > 500) {
+                            val primeiro = cacheDeCards.entries.iterator()
+                            if (primeiro.hasNext()) {
+                                primeiro.next()
+                                primeiro.remove()
+                            } else break
+                        }
+                    }
+                }
             } else if (dia != null) {
                 cabecalhoDia(dia, linha.corridas, hoje)
             } else {
