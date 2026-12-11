@@ -443,16 +443,17 @@ object F1CalendarApi {
     }
 
     internal fun temporadaConcluida(texto: String, hoje: LocalDate): Boolean = try {
-        val corridas = JSONObject(texto)
-            .getJSONObject("MRData")
-            .getJSONObject("RaceTable")
-            .getJSONArray("Races")
-        if (corridas.length() == 0) return false
-        val datas = (0 until corridas.length()).mapNotNull { indice ->
-            corridas.optJSONObject(indice)?.optString("date", "")
-                ?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+        val corridas = JSONObject(texto).getJSONObject("MRData")
+            .getJSONObject("RaceTable").getJSONArray("Races")
+        if (corridas.length() == 0) {
+            false
+        } else {
+            val datas = (0 until corridas.length()).mapNotNull { indice ->
+                corridas.optJSONObject(indice)?.optString("date", "")
+                    ?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+            }
+            datas.isNotEmpty() && datas.maxOrNull()!!.isBefore(hoje)
         }
-        datas.isNotEmpty() && datas.maxOrNull()!!.isBefore(hoje)
     } catch (e: Exception) {
         registrarDescarte("F1CalendarApi.temporadaConcluida", e)
         false
