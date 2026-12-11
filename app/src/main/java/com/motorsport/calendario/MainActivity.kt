@@ -125,7 +125,7 @@ class MainActivity : AppCompatActivity() {
         modoNoturnoDaTela = atual
 
         // Na tela de detalhe da categoria (sempre escura) não há nada a refazer; a tela inicial
-        // é montada de novo, já no tema certo, quando o usuário voltar a ela.
+        // será inflada novamente, já no tema certo, quando o usuário voltar.
         // Desvincula o adaptador da árvore antiga antes de descartá-la.
         menuView?.findViewById<RecyclerView>(R.id.scrollPrincipal)?.adapter = null
         menuView = null
