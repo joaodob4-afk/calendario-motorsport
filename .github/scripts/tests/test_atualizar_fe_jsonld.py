@@ -138,6 +138,22 @@ class SessoesOficiaisEventoTest(unittest.TestCase):
             ],
         )
 
+    def test_reconhece_e_prix_sem_hifen_e_mantem_data_correta_no_mexico(self):
+        html = self.HTML_MEXICO.replace("<td>Race</td>", "<td>E Prix</td>")
+        sessoes = fe.extrair_sessoes_evento(
+            html, 2027, "America/Mexico_City", 1
+        )
+        corrida = next(s for s in sessoes if s["nome"].startswith("Corrida"))
+
+        self.assertEqual(
+            corrida,
+            {"nome": "Corrida (Rodada 1)", "data": "16/01/2027", "horario": "18:05"},
+        )
+        self.assertEqual(
+            [s["nome"] for s in sessoes],
+            ["Treino Livre 1", "Treino Livre 2", "Classificação", "Corrida (Rodada 1)"],
+        )
+
     def test_preencher_sessoes_etapa_amplia_inicio_quando_fuso_cai_no_dia_anterior(self):
         html = """
         <table>
