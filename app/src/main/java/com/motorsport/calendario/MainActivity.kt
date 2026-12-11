@@ -1393,12 +1393,17 @@ class MainActivity : AppCompatActivity() {
         tarefaPreparacaoLista = ExecutoresDoApp.calculo.submit {
             val etapas = etapasCacheadas
                 ?: RegrasDeFiltro.comFimPorHorario(etapasBase, sessoesDaLista)
+            RegrasDeFiltro.verificarInterrupcao()
             val filtrosPreparados = RegrasDeFiltro.podar(etapas, filtrosDaLista, hoje)
+            RegrasDeFiltro.verificarInterrupcao()
             val resultado = RegrasDeFiltro.aplicarComSessoes(
                 etapas, filtrosPreparados, hoje, sessoesDaLista
             )
+            RegrasDeFiltro.verificarInterrupcao()
             val proximas = proximasPorCategoria(etapas, hoje)
+            RegrasDeFiltro.verificarInterrupcao()
             val preparacaoVisual = prepararLinhasDaLista(resultado, hoje, proximas)
+            RegrasDeFiltro.verificarInterrupcao()
 
             runOnUiThread {
                 if (
@@ -1443,16 +1448,19 @@ class MainActivity : AppCompatActivity() {
         }
 
         val zonaDaLista = java.time.ZoneId.systemDefault()
+        RegrasDeFiltro.verificarInterrupcao()
         val diasDasCorridas = etapasOrdenadas.associateWith { etapa ->
             resultado.ultimasSessoes[etapa]?.atZone(zonaDaLista)?.toLocalDate()
                 ?: parseDataSegura(etapa.dataFim)
                 ?: parseDataSegura(etapa.dataInicio)
         }
+        RegrasDeFiltro.verificarInterrupcao()
         val etapasPorCorrida = etapasOrdenadas.sortedBy { etapa ->
             resultado.ultimasSessoes[etapa]
                 ?: diasDasCorridas[etapa]?.atStartOfDay(zonaDaLista)?.toInstant()
                 ?: java.time.Instant.MAX
         }
+        RegrasDeFiltro.verificarInterrupcao()
         val corridasPorDia = etapasPorCorrida.groupingBy { diasDasCorridas[it] }.eachCount()
 
         val linhas = ArrayList<LinhaDaLista>()
@@ -1461,6 +1469,7 @@ class MainActivity : AppCompatActivity() {
         var primeiraAtiva = -1
 
         for (etapa in etapasPorCorrida) {
+            RegrasDeFiltro.verificarInterrupcao()
             val diaItem = diasDasCorridas[etapa]
             if (diaItem != null) {
                 val chaveMes = diaItem.year * 12 + diaItem.monthValue
@@ -1481,14 +1490,19 @@ class MainActivity : AppCompatActivity() {
         }
 
         var ancora = if (primeiraAtiva > 0) primeiraAtiva else 0
-        while (ancora > 0 && (linhas[ancora].etapa != null || linhas[ancora].dia != null)) ancora--
+        while (ancora > 0 && (linhas[ancora].etapa != null || linhas[ancora].dia != null)) {
+            RegrasDeFiltro.verificarInterrupcao()
+            ancora--
+        }
         if (linhas[ancora].etapa != null) ancora = maxOf(primeiraAtiva, 0)
 
         val marcadores = linhas.mapIndexedNotNull { indice, linha ->
             linha.mes?.let { indice to it }
         }
-        val status = etapasOrdenadas.associateWith { etapa ->
-            statusEtapa(etapa, hoje, proximas, resultado.primeirasSessoes)
+        val status = HashMap<Etapa, String>(etapasOrdenadas.size)
+        for (etapa in etapasOrdenadas) {
+            RegrasDeFiltro.verificarInterrupcao()
+            status[etapa] = statusEtapa(etapa, hoje, proximas, resultado.primeirasSessoes)
         }
         return PreparacaoVisualDaLista(linhas, primeiraAtiva, ancora, marcadores, status)
     }
@@ -1761,6 +1775,7 @@ class MainActivity : AppCompatActivity() {
         val proximas = HashMap<String, Etapa>()
 
         for (etapa in etapas) {
+            RegrasDeFiltro.verificarInterrupcao()
             if (etapa.categoria !in proximas && !RegrasDeFiltro.finalizada(etapa, hoje)) {
                 proximas[etapa.categoria] = etapa
             }
