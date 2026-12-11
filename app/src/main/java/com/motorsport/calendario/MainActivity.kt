@@ -794,8 +794,6 @@ class MainActivity : AppCompatActivity() {
         selo.visibility = if (quantos > 0) View.VISIBLE else View.GONE
 
         if (quantos > 0 && (!estavaVisivel || antes != quantos.toString())) selo.animarPop()
-        if (quantos > 0 && antes != quantos.toString()) {
-        }
     }
 
     /** O painel de alertas (menu lateral) entra em cascata: cada linha sobe e aparece, uma após a outra. */
