@@ -9,6 +9,8 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import org.json.JSONObject
+import org.json.JSONArray
+import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
 import java.time.Instant
@@ -258,14 +260,6 @@ class F1Activity : AppCompatActivity() {
         circuitId: String,
         corridaTexto: String?
     ): JSONObject? {
-        val resposta = requisitarJson(
-            "https://api.jolpi.ca/ergast/f1/current/races/?limit=100"
-        )
-
-        val races = JSONObject(resposta)
-            .getJSONObject("MRData")
-            .getJSONObject("RaceTable")
-            .getJSONArray("Races")
         val resumo = corridaTexto?.let {
             try {
                 JSONObject(it)
@@ -274,72 +268,91 @@ class F1Activity : AppCompatActivity() {
                 null
             }
         }
-
+        val temporada = resumo?.optString("season", "")?.toIntOrNull()
+            ?: LocalDate.now(brasilia).year
+        val races = carregarCorridasDaTemporada(temporada)
         return F1CalendarApi.encontrarCorridaCorrespondente(races, circuitId, resumo)
     }
 
-    private fun buscarProximaCorrida(): JSONObject? {
+    /** Prefere o cache detalhado da temporada pedida; usa a API básica só como reserva. */
+    private fun carregarCorridasDaTemporada(temporada: Int): JSONArray {
+        val arquivoCache = File(filesDir, "f1_races_cache.json")
+        if (arquivoCache.isFile) {
+            try {
+                val tabela = JSONObject(arquivoCache.readText(Charsets.UTF_8))
+                    .getJSONObject("MRData").getJSONObject("RaceTable")
+                if (tabela.optString("season", "").toIntOrNull() == temporada) {
+                    val corridas = tabela.getJSONArray("Races")
+                    if (corridas.length() > 0) return corridas
+                }
+            } catch (e: Exception) {
+                registrarDescarte("F1Activity.carregarCorridasDaTemporada.cache", e)
+            }
+        }
+
         val resposta = requisitarJson(
-            "https://api.jolpi.ca/ergast/f1/current/races/?limit=100"
+            "https://api.jolpi.ca/ergast/f1/$temporada/races/?limit=100"
         )
+        val tabela = JSONObject(resposta).getJSONObject("MRData").getJSONObject("RaceTable")
+        val temporadaResposta = tabela.optString("season", "").toIntOrNull()
+        if (temporadaResposta != null && temporadaResposta != temporada) {
+            throw java.io.IOException("A API retornou a temporada $temporadaResposta em vez de $temporada")
+        }
+        val corridas = tabela.getJSONArray("Races")
+        if (corridas.length() == 0) {
+            throw java.io.IOException("Calendário F1 $temporada vazio")
+        }
+        return corridas
+    }
 
-        val races = JSONObject(resposta)
-            .getJSONObject("MRData")
-            .getJSONObject("RaceTable")
-            .getJSONArray("Races")
+    private fun buscarProximaCorrida(): JSONObject? {
+        val ano = LocalDate.now(brasilia).year
+        val corridasAtuais = try { carregarCorridasDaTemporada(ano) } catch (e: Exception) {
+            registrarFalha("F1Activity.buscarProximaCorrida.$ano", e)
+            null
+        }
+        corridasAtuais?.let { encontrarProximaCorrida(it) }?.let { return it }
 
+        // Depois da última corrida do ano, procura a etapa seguinte na temporada publicada.
+        return try {
+            encontrarProximaCorrida(carregarCorridasDaTemporada(ano + 1))
+        } catch (e: Exception) {
+            registrarFalha("F1Activity.buscarProximaCorrida.${ano + 1}", e)
+            null
+        }
+    }
+
+    private fun encontrarProximaCorrida(races: JSONArray): JSONObject? {
         val agora = Instant.now()
         val hoje = LocalDate.now(brasilia)
-
         var corridaSemHorarioHoje: JSONObject? = null
 
         for (i in 0 until races.length()) {
             val race = races.getJSONObject(i)
-
             val dataTexto = race.optString("date", "")
-
             val dataCorrida = try {
                 LocalDate.parse(dataTexto)
             } catch (e: Exception) {
-                registrarDescarte("F1Activity.buscarProximaCorrida", e)
+                registrarDescarte("F1Activity.encontrarProximaCorrida", e)
                 continue
             }
-
             if (dataCorrida.isBefore(hoje)) continue
-
             val hora = race.optString("time", "")
-
             if (hora.isBlank()) {
-                if (dataCorrida.isAfter(hoje)) {
-                    return race
-                }
-
-                if (
-                    dataCorrida == hoje &&
-                    corridaSemHorarioHoje == null
-                ) {
-                    corridaSemHorarioHoje = race
-                }
-
+                if (dataCorrida.isAfter(hoje)) return race
+                if (dataCorrida == hoje && corridaSemHorarioHoje == null) corridaSemHorarioHoje = race
                 continue
             }
-
             val instante = try {
-                OffsetDateTime.parse("${dataTexto}T${hora}")
-                    .toInstant()
+                OffsetDateTime.parse("${dataTexto}T$hora").toInstant()
             } catch (e: Exception) {
-                registrarDescarte("F1Activity.buscarProximaCorrida", e)
+                registrarDescarte("F1Activity.encontrarProximaCorrida", e)
                 continue
             }
-
-            if (instante.isAfter(agora)) {
-                return race
-            }
+            if (instante.isAfter(agora)) return race
         }
-
         return corridaSemHorarioHoje
     }
-
     private fun requisitarJson(endereco: String): String {
         val conexao = URL(endereco).openConnection()
             as HttpURLConnection

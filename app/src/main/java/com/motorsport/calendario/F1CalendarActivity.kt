@@ -19,6 +19,7 @@ import java.time.format.DateTimeFormatter
 class F1CalendarActivity : AppCompatActivity() {
 
     private var geracaoCarregamento = 0
+    private var temporadaExibida = java.time.LocalDate.now().year
     private val adapterCalendario = DetalheListaAdapter()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -56,7 +57,7 @@ class F1CalendarActivity : AppCompatActivity() {
 
     private fun criarTitulo(): TextView =
         TextView(this).apply {
-            text = getString(R.string.f1_calendario_titulo, java.time.LocalDate.now().year)
+            text = getString(R.string.f1_calendario_titulo, temporadaExibida)
             textSize = 27f
             setTextColor(getColor(R.color.texto_principal))
             setTypeface(null, Typeface.BOLD)
@@ -316,18 +317,18 @@ registrarDescarte("F1CalendarActivity.converterParaBrasilia", e)
     }
 
     private fun buscarCorridasF1(): JSONArray {
-        // Primeiro tenta o JSON bruto salvo pela F1CalendarApi.
-        // Isso mantém os detalhes das corridas disponíveis sem internet.
+        // Garante que o asset esteja semeado e aproveita o cache completo, inclusive offline.
+        F1CalendarApi.carregarCache(this)
         val arquivoCache = File(filesDir, "f1_races_cache.json")
         if (arquivoCache.isFile) {
             try {
                 val jsonCache = JSONObject(
                     arquivoCache.readText(Charsets.UTF_8)
                 )
-                val corridasCache = jsonCache
-                    .getJSONObject("MRData")
-                    .getJSONObject("RaceTable")
-                    .getJSONArray("Races")
+                val tabela = jsonCache.getJSONObject("MRData").getJSONObject("RaceTable")
+                temporadaExibida = tabela.optString("season", "").toIntOrNull()
+                    ?: java.time.LocalDate.now().year
+                val corridasCache = tabela.getJSONArray("Races")
 
                 if (corridasCache.length() > 0) {
                     return corridasCache
@@ -341,7 +342,7 @@ registrarDescarte("F1CalendarActivity.converterParaBrasilia", e)
         var connection: HttpURLConnection? = null
         try {
             val url = URL(
-                "https://api.jolpi.ca/ergast/f1/current/races/?limit=100"
+                "https://api.jolpi.ca/ergast/f1/$temporadaExibida/races/?limit=100"
             )
             connection = url.openConnection() as HttpURLConnection
             connection.requestMethod = "GET"
@@ -363,10 +364,12 @@ registrarDescarte("F1CalendarActivity.converterParaBrasilia", e)
                 .bufferedReader(Charsets.UTF_8)
                 .use { it.readText() }
 
-            val corridas = JSONObject(resposta)
-                .getJSONObject("MRData")
-                .getJSONObject("RaceTable")
-                .getJSONArray("Races")
+            val tabela = JSONObject(resposta).getJSONObject("MRData").getJSONObject("RaceTable")
+            val temporadaResposta = tabela.optString("season", "").toIntOrNull()
+            if (temporadaResposta != null && temporadaResposta != temporadaExibida) {
+                throw java.io.IOException("A API retornou outra temporada")
+            }
+            val corridas = tabela.getJSONArray("Races")
 
             if (corridas.length() == 0) {
                 throw java.io.IOException("Calendário recebido não contém etapas")
