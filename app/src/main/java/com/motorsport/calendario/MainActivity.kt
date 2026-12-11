@@ -126,7 +126,8 @@ class MainActivity : AppCompatActivity() {
 
         // Na tela de detalhe da categoria (sempre escura) não há nada a refazer; a tela inicial
         // é montada de novo, já no tema certo, quando o usuário voltar a ela.
-        // A hierarquia antiga contém cores e recursos do tema anterior; descarte-a.
+        // Desvincula o adaptador da árvore antiga antes de descartá-la.
+        menuView?.findViewById<RecyclerView>(R.id.scrollPrincipal)?.adapter = null
         menuView = null
         listaPrincipalPrecisaAtualizar = true
         if (categoriaAtual.isEmpty()) {
@@ -717,6 +718,8 @@ class MainActivity : AppCompatActivity() {
         tarefaPreparacaoLista?.cancel(true)
         executorAberturaEtapa.shutdownNow()
         handlerRedesenho.removeCallbacksAndMessages(null)
+        menuView?.findViewById<RecyclerView>(R.id.scrollPrincipal)?.adapter = null
+        menuView = null
         super.onDestroy()
     }
 
@@ -792,6 +795,15 @@ class MainActivity : AppCompatActivity() {
 
         atualizarBotaoFiltro()
         atualizarBarraDeFinalizadas()
+
+        // Mantém a atualização periódica de status mesmo se a categoria ficou aberta por vários minutos.
+        val ultimaLista = dataDaUltimaLista
+        if (ultimaLista != null &&
+            (ultimaLista != java.time.LocalDate.now() ||
+                System.currentTimeMillis() - instanteDaUltimaLista > 10 * 60 * 1000L)
+        ) {
+            listaPrincipalPrecisaAtualizar = true
+        }
 
         // Ao retornar sem alterações, não refaz filtros, cards nem posição de rolagem.
         if (menuFoiCriado || listaPrincipalPrecisaAtualizar) mostrarEtapas()
@@ -1539,7 +1551,7 @@ class MainActivity : AppCompatActivity() {
                             LayoutInflater.from(contexto).inflate(R.layout.item_etapa, listaEtapas, false)
                         },
                         atualizar = { view -> atualizarCard(view, etapa, status, hoje, destaque) },
-                        chave = "etapa:${etapa.categoria}:${etapa.dataInicio}:${etapa.circuito}:${etapa.nomeEvento}",
+                        chave = "etapa:${etapa.categoria}:${etapa.dataInicio}:${etapa.dataFim}:${etapa.circuito}:${etapa.nomeEvento}",
                         conteudo = listOf(etapa, status, hoje, destaque, primeiraSessao, ultimaSessao)
                     )
                 }
@@ -1711,8 +1723,6 @@ class MainActivity : AppCompatActivity() {
 
         item.setOnClickListener { abrirEtapa(etapa) }
         item.comEfeitoDeToque(escala = 0.97f)
-
-        return item
     }
 
     private fun statusEtapa(
