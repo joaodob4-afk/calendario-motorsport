@@ -49,4 +49,41 @@ class DetalheListaAdapterTest {
 
         assertEquals(2, adapter.itemCount)
     }
+
+    @Test
+    fun reutilizaViewEAtualizaConteudoAoVincularOutroItem() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        var criacoes = 0
+        val adapter = DetalheListaAdapter()
+        adapter.substituir(
+            listOf(
+                DetalheListaAdapter.Item(
+                    criar = {
+                        criacoes++
+                        TextView(it)
+                    },
+                    chave = "primeiro",
+                    conteudo = "A",
+                    atualizar = { (it as TextView).text = "A" }
+                ),
+                DetalheListaAdapter.Item(
+                    criar = {
+                        criacoes++
+                        TextView(it)
+                    },
+                    chave = "segundo",
+                    conteudo = "B",
+                    atualizar = { (it as TextView).text = "B" }
+                )
+            )
+        )
+
+        val holder = adapter.onCreateViewHolder(FrameLayout(context), 1)
+        adapter.onBindViewHolder(holder, 0)
+        assertEquals("A", (holder.container.getChildAt(0) as TextView).text.toString())
+
+        adapter.onBindViewHolder(holder, 1)
+        assertEquals("B", (holder.container.getChildAt(0) as TextView).text.toString())
+        assertEquals(1, criacoes)
+    }
 }
