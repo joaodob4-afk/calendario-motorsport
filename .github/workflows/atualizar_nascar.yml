@@ -2,7 +2,8 @@ name: Atualizar calendários NASCAR
 
 on:
   schedule:
-    - cron: '45 10 * * *'
+    - cron: '56 6 * * *'
+      timezone: "America/Sao_Paulo"
   workflow_dispatch:
 
 permissions:
