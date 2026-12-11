@@ -2,7 +2,8 @@ name: Atualizar calendario F3
 
 on:
   schedule:
-    - cron: '30 9 * * *'
+    - cron: '21 6 * * *'
+      timezone: "America/Sao_Paulo"
   workflow_dispatch:
 
 permissions:
