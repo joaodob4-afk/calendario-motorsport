@@ -70,7 +70,8 @@ internal class DetalheListaAdapter : RecyclerView.Adapter<DetalheListaAdapter.It
 
         if (holder.reutilizavel) {
             val view = checkNotNull(container.getChildAt(0))
-            checkNotNull(item.atualizar)(view)
+            val atualizar = checkNotNull(item.atualizar)
+            atualizar(view)
             (view.layoutParams as? FrameLayout.LayoutParams)?.let { params ->
                 params.topMargin = (item.margemSuperiorDp * densidade).toInt()
                 params.bottomMargin = (item.margemInferiorDp * densidade).toInt()
