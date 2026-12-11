@@ -21,7 +21,7 @@ import java.time.OffsetDateTime
 object F1CalendarApi {
 
     private const val URL_API =
-        "https://api.jolpi.ca/ergast/f1/current/races/?limit=100"
+        "https://api.jolpi.ca/ergast/f1/%d/races/?limit=100"
 
     // Cópia do calendário guardada no repositório (atualizada pelo workflow atualizar_f1).
     // Serve de semente na primeira abertura e de reserva quando a Jolpica está fora do ar.
@@ -313,63 +313,108 @@ object F1CalendarApi {
             var apiRespondeu = false
 
             try {
-                // Prioriza o endpoint detalhado, que inclui as sessões e seus horários.
-                val ano = java.time.LocalDate.now().year
-                val respostaDetalhada = try {
+                val hoje = LocalDate.now()
+                val anoAtual = hoje.year
+                val cacheInicial = lerCacheTexto(app)
+                val temporadaCache = temporadaDoCalendario(cacheInicial)
+                // Um cache/asset já validado da próxima temporada não deve ser
+                // substituído por uma consulta tardia à temporada que acabou.
+                var ano = if (temporadaCache == anoAtual + 1) temporadaCache else anoAtual
+
+                var respostaDetalhada = try {
                     baixarCalendarioComValidacao(
-                        app, "https://api.jolpi.ca/f1/alpha/schedules/$ano/", "detalhado"
+                        app,
+                        "https://api.jolpi.ca/f1/alpha/schedules/$ano/",
+                        "detalhado",
+                        ano
                     )
                 } catch (e: Exception) {
                     registrarFalha("F1CalendarApi.atualizar.detalhado", e)
                     null
                 }
+                var normalizado = respostaDetalhada?.texto?.let(::normalizarProgramacaoDetalhada)
+                val calendarioParaAvaliar = normalizado ?: cacheInicial?.takeIf {
+                    temporadaDoCalendario(it) == ano
+                }
+
+                // Depois da última corrida, tenta a próxima temporada. A troca só ocorre
+                // quando a fonte futura devolve um calendário válido ou confirma um 304
+                // para um cache que realmente pertence àquela temporada.
+                if (ano == anoAtual && calendarioParaAvaliar != null &&
+                    temporadaConcluida(calendarioParaAvaliar, hoje)
+                ) {
+                    val proximoAno = anoAtual + 1
+                    try {
+                        val respostaProxima = baixarCalendarioComValidacao(
+                            app,
+                            "https://api.jolpi.ca/f1/alpha/schedules/$proximoAno/",
+                            "detalhado",
+                            proximoAno
+                        )
+                        val normalizadoProximo = respostaProxima?.texto?.let(::normalizarProgramacaoDetalhada)
+                        when {
+                            respostaProxima?.inalterado == true -> {
+                                ano = proximoAno
+                                respostaDetalhada = respostaProxima
+                                normalizado = null
+                                apiRespondeu = true
+                            }
+                            normalizadoProximo != null &&
+                                temporadaDoCalendario(normalizadoProximo) == proximoAno &&
+                                interpretar(normalizadoProximo).size >= MINIMO_CORRIDAS_VALIDAS -> {
+                                ano = proximoAno
+                                respostaDetalhada = respostaProxima
+                                normalizado = normalizadoProximo
+                            }
+                        }
+                    } catch (e: Exception) {
+                        registrarFalha("F1CalendarApi.atualizar.proximaTemporada", e)
+                    }
+                }
+
                 if (respostaDetalhada?.inalterado == true) {
                     apiRespondeu = true
-                } else {
-                    val normalizado = respostaDetalhada?.texto?.let {
-                        normalizarProgramacaoDetalhada(it)
+                } else if (normalizado != null &&
+                    temporadaDoCalendario(normalizado) == ano &&
+                    interpretar(normalizado).size >= MINIMO_CORRIDAS_VALIDAS
+                ) {
+                    val comHorariosAnteriores = preservarHorariosDaTemporadaAnterior(
+                        normalizado, lerCacheTexto(app)
+                    )
+                    gravou = gravarCacheSeguro(app.filesDir, comHorariosAnteriores)
+                    if (gravou) {
+                        respostaDetalhada?.let { salvarValidadoresF1(app, it) }
+                        apiRespondeu = true
                     }
-                    if (normalizado != null &&
-                        interpretar(normalizado).size >= MINIMO_CORRIDAS_VALIDAS
-                    ) {
-                        val comHorariosAnteriores = preservarHorariosDaTemporadaAnterior(
-                            normalizado, lerCacheTexto(app)
-                        )
-                        gravou = gravarCacheSeguro(app.filesDir, comHorariosAnteriores)
-                        if (gravou) {
-                            salvarValidadoresF1(app, respostaDetalhada)
-                            apiRespondeu = true
-                        }
+                } else {
+                    // Compatibilidade: se a fonte detalhada falhar, consulta o endpoint
+                    // básico da mesma temporada, nunca o endpoint genérico /current/.
+                    val respostaBasica = baixarCalendarioComValidacao(
+                        app, URL_API.format(ano), "basico-$ano", ano
+                    )
+                    if (respostaBasica?.inalterado == true) {
+                        apiRespondeu = true
                     } else {
-                        // Compatibilidade: se o endpoint detalhado falhar, mantém o calendário básico.
-                        val respostaBasica = baixarCalendarioComValidacao(app, URL_API, "basico")
-                        if (respostaBasica?.inalterado == true) {
+                        val basico = respostaBasica?.texto
+                        if (basico != null && temporadaDoCalendario(basico) == ano &&
+                            interpretar(basico).size >= MINIMO_CORRIDAS_VALIDAS
+                        ) {
                             apiRespondeu = true
-                        } else {
-                            val basico = respostaBasica?.texto
-                            if (basico != null &&
-                                interpretar(basico).size >= MINIMO_CORRIDAS_VALIDAS
-                            ) {
-                                apiRespondeu = true
-                                if (!cacheDaTemporadaTemSessoes(app, ano)) {
-                                    // Não substitui um cache detalhado da mesma temporada por
-                                    // um calendário básico, que apagaria treinos e classificação offline.
-                                    val comHorariosAnteriores = preservarHorariosDaTemporadaAnterior(
-                                        basico, lerCacheTexto(app)
-                                    )
-                                    gravou = gravarCacheSeguro(app.filesDir, comHorariosAnteriores)
-                                }
-                                salvarValidadoresF1(app, respostaBasica)
+                            if (!cacheDaTemporadaTemSessoes(app, ano)) {
+                                val comHorariosAnteriores = preservarHorariosDaTemporadaAnterior(
+                                    basico, lerCacheTexto(app)
+                                )
+                                gravou = gravarCacheSeguro(app.filesDir, comHorariosAnteriores)
                             }
+                            salvarValidadoresF1(app, respostaBasica)
                         }
                     }
                 }
             } catch (e: Exception) {
                 registrarFalha("F1CalendarApi.atualizar", e)
-                // Sem internet ou resposta inválida: preserva o cache anterior.
+                // Sem internet ou resposta válida: preserva o cache anterior.
             }
 
-            // Jolpica fora do ar e cache ausente ou parado há mais de 7 dias: tenta a cópia do repositório.
             if (!apiRespondeu && !cacheRecente(app)) {
                 if (atualizarPelaCopiaDoRepositorio(app)) gravou = true
             }
@@ -380,11 +425,37 @@ object F1CalendarApi {
                         aoTerminar()
                     } catch (e: Exception) {
                         registrarFalha("F1CalendarApi.atualizar", e)
-                        // A atualização do cache já foi concluída.
                     }
                 }
             }
         }
+    }
+
+    internal fun temporadaDoCalendario(texto: String?): Int? = try {
+        if (texto.isNullOrBlank()) null else JSONObject(texto)
+            .getJSONObject("MRData")
+            .getJSONObject("RaceTable")
+            .optString("season", "")
+            .toIntOrNull()
+    } catch (e: Exception) {
+        registrarDescarte("F1CalendarApi.temporadaDoCalendario", e)
+        null
+    }
+
+    internal fun temporadaConcluida(texto: String, hoje: LocalDate): Boolean = try {
+        val corridas = JSONObject(texto)
+            .getJSONObject("MRData")
+            .getJSONObject("RaceTable")
+            .getJSONArray("Races")
+        if (corridas.length() == 0) return false
+        val datas = (0 until corridas.length()).mapNotNull { indice ->
+            corridas.optJSONObject(indice)?.optString("date", "")
+                ?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+        }
+        datas.isNotEmpty() && datas.maxOrNull()!!.isBefore(hoje)
+    } catch (e: Exception) {
+        registrarDescarte("F1CalendarApi.temporadaConcluida", e)
+        false
     }
 
     private fun lerCacheTexto(context: Context): String? = try {
@@ -556,12 +627,15 @@ object F1CalendarApi {
     private fun baixarCalendarioComValidacao(
         context: Context,
         endereco: String,
-        identificador: String
+        identificador: String,
+        temporadaEsperada: Int? = null
     ): RespostaCalendarioF1? {
         val preferencias = context.getSharedPreferences("f1_revalidacao_http", Context.MODE_PRIVATE)
         val chave = "$identificador-${endereco.hashCode()}"
         val agora = System.currentTimeMillis()
-        val cacheValido = cachePodeSerRevalidado(lerCacheTexto(context))
+        val textoCache = lerCacheTexto(context)
+        val cacheValido = cachePodeSerRevalidado(textoCache) &&
+            (temporadaEsperada == null || temporadaDoCalendario(textoCache) == temporadaEsperada)
         val ultimaVerificacao = preferencias.getLong("$chave.verificado_em", 0L)
         if (cacheValido && ultimaVerificacao > 0L && agora >= ultimaVerificacao &&
             agora - ultimaVerificacao < INTERVALO_REVALIDACAO_MS
