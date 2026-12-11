@@ -887,6 +887,9 @@ class MainActivity : AppCompatActivity() {
 
         val favoritasMudaram = filtros.categoriasFavoritas != anteriores.categoriasFavoritas
         val categoriaMudou = filtros.categoria != anteriores.categoria
+        val filtrosDeLocalOuDataMudaram =
+            filtros.paises != anteriores.paises || filtros.meses != anteriores.meses
+        val finalizadasMudaram = filtros.mostrarFinalizadas != anteriores.mostrarFinalizadas
 
         if (favoritasMudaram) {
             PreferenciasDeFavoritas.definirCategorias(this, filtros.categoriasFavoritas)
@@ -896,11 +899,11 @@ class MainActivity : AppCompatActivity() {
         atualizarBarraDeFinalizadas()
         if (favoritasMudaram || categoriaMudou) montarChipsDeCategoria()
 
-        if (favoritasMudaram || categoriaMudou ||
-            filtros.mostrarFinalizadas != anteriores.mostrarFinalizadas
-        ) {
+        // País e mês também alteram o conjunto exibido. Antes, esses dois filtros atualizavam
+        // o estado visual do painel, mas não disparavam uma nova aplicação à lista.
+        if (favoritasMudaram || categoriaMudou || filtrosDeLocalOuDataMudaram || finalizadasMudaram) {
             listaDesatualizada = true
-            if (favoritasMudaram || categoriaMudou) rolarAoTopoPendente = true
+            rolarAoTopoPendente = true
 
             handlerRedesenho.removeCallbacks(redesenhoDosFiltros)
 
