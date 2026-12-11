@@ -2,7 +2,8 @@ name: Atualizar calendario Formula E
 
 on:
   schedule:
-    - cron: '0 10 * * *'
+    - cron: '35 6 * * *'
+      timezone: "America/Sao_Paulo"
   workflow_dispatch:
 
 permissions:

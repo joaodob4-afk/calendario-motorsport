@@ -2,7 +2,8 @@ name: Atualizar calendario F2
 
 on:
   schedule:
-    - cron: '0 9 * * *'
+    - cron: '7 6 * * *'
+      timezone: "America/Sao_Paulo"
   workflow_dispatch:
 
 permissions:

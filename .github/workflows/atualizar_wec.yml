@@ -2,7 +2,8 @@ name: Atualizar calendario WEC
 
 on:
   schedule:
-    - cron: '50 10 * * *'
+    - cron: '3 7 * * *'
+      timezone: "America/Sao_Paulo"
   workflow_dispatch:
 
 permissions:

@@ -2,7 +2,8 @@ name: Atualizar calendario F1 Academy
 
 on:
   schedule:
-    - cron: '45 9 * * *'
+    - cron: '28 6 * * *'
+      timezone: "America/Sao_Paulo"
   workflow_dispatch:
 
 permissions:
