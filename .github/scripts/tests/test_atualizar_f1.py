@@ -2,6 +2,7 @@
 import copy
 import importlib.util
 import unittest
+from datetime import date
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[3]
@@ -12,11 +13,11 @@ f1 = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(f1)
 
 
-def evento(numero, circuito, dia, extras=()):
+def evento(numero, circuito, dia, extras=(), ano=2026, mes=3):
     agenda = [
-        {"code": "FP1", "timestamp": f"2026-03-{dia - 2:02d}T01:30:00+00:00"},
-        {"code": "Q", "timestamp": f"2026-03-{dia - 1:02d}T05:00:00Z"},
-        {"code": "R", "timestamp": f"2026-03-{dia:02d}T04:00:00Z"},
+        {"code": "FP1", "timestamp": f"{ano}-{mes:02d}-{dia - 2:02d}T01:30:00+00:00"},
+        {"code": "Q", "timestamp": f"{ano}-{mes:02d}-{dia - 1:02d}T05:00:00Z"},
+        {"code": "R", "timestamp": f"{ano}-{mes:02d}-{dia:02d}T04:00:00Z"},
         *extras,
     ]
     return {
@@ -131,6 +132,61 @@ class ValidarTest(unittest.TestCase):
     def test_outra_temporada_pode_ter_menos_corridas(self):
         novo = f1.normalizar(resposta(*[evento(i + 1, f"c{i}", 3 + i) for i in range(5)], ano=2027))
         f1.validar(novo)
+
+
+class EscolherTemporadaTest(unittest.TestCase):
+    def test_mantem_temporada_atual_ate_a_ultima_corrida(self):
+        atual = resposta(evento(24, "yas_marina", 20, ano=2026, mes=12), ano=2026)
+        chamadas = []
+
+        def obter(ano):
+            chamadas.append(ano)
+            return atual
+
+        ano, dados = f1.escolher_calendario(2026, date(2026, 12, 11), obter)
+
+        self.assertEqual(2026, ano)
+        self.assertEqual([2026], chamadas)
+        self.assertEqual("2026", dados["MRData"]["RaceTable"]["season"])
+
+    def test_avanca_quando_ultima_corrida_passou_e_proxima_temporada_e_valida(self):
+        atual = resposta(evento(24, "yas_marina", 6, ano=2026, mes=12), ano=2026)
+        proxima = resposta(evento(1, "albert_park", 7, ano=2027, mes=3), ano=2027)
+        chamadas = []
+
+        def obter(ano):
+            chamadas.append(ano)
+            return {2026: atual, 2027: proxima}[ano]
+
+        ano, dados = f1.escolher_calendario(2026, date(2026, 12, 11), obter)
+
+        self.assertEqual(2027, ano)
+        self.assertEqual([2026, 2027], chamadas)
+        self.assertEqual("2027", dados["MRData"]["RaceTable"]["season"])
+
+    def test_falha_na_proxima_temporada_preserva_calendario_atual(self):
+        atual = resposta(evento(24, "yas_marina", 6, ano=2026, mes=12), ano=2026)
+
+        def obter(ano):
+            if ano == 2027:
+                raise OSError("fonte futura indisponível")
+            return atual
+
+        ano, dados = f1.escolher_calendario(2026, date(2026, 12, 11), obter)
+
+        self.assertEqual(2026, ano)
+        self.assertEqual("2026", dados["MRData"]["RaceTable"]["season"])
+
+    def test_temporada_futura_invalida_nao_substitui_a_atual(self):
+        atual = resposta(evento(24, "yas_marina", 6, ano=2026, mes=12), ano=2026)
+        futura_vazia = resposta(ano=2027)
+
+        ano, dados = f1.escolher_calendario(
+            2026, date(2026, 12, 11), lambda temporada: {2026: atual, 2027: futura_vazia}[temporada]
+        )
+
+        self.assertEqual(2026, ano)
+        self.assertEqual("2026", dados["MRData"]["RaceTable"]["season"])
 
 
 if __name__ == "__main__":
