@@ -1394,90 +1394,44 @@ class MainActivity : AppCompatActivity() {
 
         tarefaPreparacaoLista?.cancel(true)
         tarefaPreparacaoLista = ExecutoresDoApp.calculo.submit {
-            try {
-                val etapas = etapasCacheadas
-                    ?: RegrasDeFiltro.comFimPorHorario(etapasBase, sessoesDaLista)
-                RegrasDeFiltro.verificarInterrupcao()
-                val filtrosPreparados = RegrasDeFiltro.podar(etapas, filtrosDaLista, hoje)
-                RegrasDeFiltro.verificarInterrupcao()
-                val resultado = RegrasDeFiltro.aplicarComSessoes(
-                    etapas, filtrosPreparados, hoje, sessoesDaLista
-                )
-                RegrasDeFiltro.verificarInterrupcao()
-                val proximas = proximasPorCategoria(etapas, hoje)
-                RegrasDeFiltro.verificarInterrupcao()
-                val preparacaoVisual = prepararLinhasDaLista(resultado, hoje, proximas)
-                RegrasDeFiltro.verificarInterrupcao()
+            val etapas = etapasCacheadas
+                ?: RegrasDeFiltro.comFimPorHorario(etapasBase, sessoesDaLista)
+            RegrasDeFiltro.verificarInterrupcao()
+            val filtrosPreparados = RegrasDeFiltro.podar(etapas, filtrosDaLista, hoje)
+            RegrasDeFiltro.verificarInterrupcao()
+            val resultado = RegrasDeFiltro.aplicarComSessoes(
+                etapas, filtrosPreparados, hoje, sessoesDaLista
+            )
+            RegrasDeFiltro.verificarInterrupcao()
+            val proximas = proximasPorCategoria(etapas, hoje)
+            RegrasDeFiltro.verificarInterrupcao()
+            val preparacaoVisual = prepararLinhasDaLista(resultado, hoje, proximas)
+            RegrasDeFiltro.verificarInterrupcao()
 
-                runOnUiThread {
-                    if (
-                        geracao != geracaoPreparacaoLista ||
-                        isFinishing || isDestroyed ||
-                        categoriaAtual.isNotEmpty()
-                    ) return@runOnUiThread
+            runOnUiThread {
+                if (
+                    geracao != geracaoPreparacaoLista ||
+                    isFinishing || isDestroyed ||
+                    categoriaAtual.isNotEmpty()
+                ) return@runOnUiThread
 
-                    // Não publica resultado calculado com uma mistura de fontes antigas e novas.
-                    val origemAtual = origemDasEtapas()
-                    if (!origem.indices.all { origem[it] === origemAtual[it] }) {
-                        mostrarEtapas()
-                        return@runOnUiThread
-                    }
-
-                    cacheDeTodasEtapas = etapas
-                    origemDoCache = origem
-                    tarefaPreparacaoLista = null
-                    if (filtros != filtrosPreparados) {
-                        filtros = filtrosPreparados
-                        atualizarBotaoFiltro()
-                        atualizarBarraDeFinalizadas()
-                    }
-                    renderizarEtapas(resultado, hoje, preparacaoVisual)
-                    processarAvisoPendente()
+                // Não publica resultado calculado com uma mistura de fontes antigas e novas.
+                val origemAtual = origemDasEtapas()
+                if (!origem.indices.all { origem[it] === origemAtual[it] }) {
+                    mostrarEtapas()
+                    return@runOnUiThread
                 }
-            } catch (e: java.util.concurrent.CancellationException) {
-                // Uma preparação substituída por outra não é uma falha.
-                Thread.currentThread().interrupt()
-            } catch (e: InterruptedException) {
-                Thread.currentThread().interrupt()
-            } catch (e: Exception) {
-                // Future.submit guarda exceções e não as envia ao Logcat. Sem este limite,
-                // uma falha em filtros/ordenação/preparação pode deixar a lista vazia sem pista.
-                registrarFalha("MainActivity.mostrarEtapas", e)
 
-                // Mantém as etapas visíveis mesmo se uma etapa auxiliar do cálculo falhar.
-                // O resultado não entra no cache e a próxima atualização tenta o fluxo completo.
-                val etapasDeSeguranca = etapasCacheadas ?: etapasBase
-                val resultadoDeSeguranca = RegrasDeFiltro.ResultadoAplicacao(
-                    etapasDeSeguranca, emptyMap(), emptyMap()
-                )
-                val primeiraAtiva = etapasDeSeguranca.indexOfFirst {
-                    !runCatching { RegrasDeFiltro.finalizada(it, hoje) }.getOrDefault(false)
-                }.let { if (it < 0) 0 else it }
-                val visualDeSeguranca = PreparacaoVisualDaLista(
-                    linhas = etapasDeSeguranca.map { LinhaDaLista(it, null) },
-                    primeiraAtiva = primeiraAtiva,
-                    ancora = 0,
-                    marcadoresDeMes = emptyList(),
-                    statusPorEtapa = etapasDeSeguranca.associateWith { "AGENDADA" }
-                )
-
-                runOnUiThread {
-                    if (
-                        geracao != geracaoPreparacaoLista ||
-                        isFinishing || isDestroyed ||
-                        categoriaAtual.isNotEmpty()
-                    ) return@runOnUiThread
-
-                    val origemAtual = origemDasEtapas()
-                    if (!origem.indices.all { origem[it] === origemAtual[it] }) {
-                        mostrarEtapas()
-                        return@runOnUiThread
-                    }
-
-                    tarefaPreparacaoLista = null
-                    renderizarEtapas(resultadoDeSeguranca, hoje, visualDeSeguranca)
-                    listaPrincipalPrecisaAtualizar = true
+                cacheDeTodasEtapas = etapas
+                origemDoCache = origem
+                tarefaPreparacaoLista = null
+                if (filtros != filtrosPreparados) {
+                    filtros = filtrosPreparados
+                    atualizarBotaoFiltro()
+                    atualizarBarraDeFinalizadas()
                 }
+                renderizarEtapas(resultado, hoje, preparacaoVisual)
+                processarAvisoPendente()
             }
         }
     }
