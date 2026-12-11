@@ -83,6 +83,10 @@ class MainActivity : AppCompatActivity() {
     private lateinit var layoutManagerEtapas: LinearLayoutManager
     private val adaptadorEtapas = DetalheListaAdapter()
 
+    /** Mantém a hierarquia da página inicial enquanto a tela de categoria é exibida. */
+    private var menuView: View? = null
+    private var listaPrincipalPrecisaAtualizar = true
+
     /** Categorias favoritas e finalizadas escolhidas (painel do coração e interruptor da tela inicial). */
     private var filtros = FiltrosDeEtapas()
 
@@ -122,6 +126,9 @@ class MainActivity : AppCompatActivity() {
 
         // Na tela de detalhe da categoria (sempre escura) não há nada a refazer; a tela inicial
         // é montada de novo, já no tema certo, quando o usuário voltar a ela.
+        // A hierarquia antiga contém cores e recursos do tema anterior; descarte-a.
+        menuView = null
+        listaPrincipalPrecisaAtualizar = true
         if (categoriaAtual.isEmpty()) {
             mostrarMenu(animar = false)
         }
@@ -216,6 +223,7 @@ class MainActivity : AppCompatActivity() {
      */
     private fun redesenharListaDepois() {
         if (isFinishing || isDestroyed) return
+        listaPrincipalPrecisaAtualizar = true
         handlerRedesenho.removeCallbacks(redesenhoDaLista)
         handlerRedesenho.postDelayed(redesenhoDaLista, 400)
     }
@@ -733,54 +741,60 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun mostrarMenu(animar: Boolean = true) {
-        // setContentView cria uma nova hierarquia; Views da hierarquia anterior não podem ser reutilizadas.
-        setContentView(R.layout.activity_main)
+        // A página principal fica destacada da janela, mas continua viva quando abrimos uma
+        // categoria. Ao voltar, restauramos a mesma árvore e o estado do RecyclerView.
+        val menuExistente = menuView
+        val menuFoiCriado = menuExistente == null
+        val raizMenu = menuExistente ?: layoutInflater.inflate(R.layout.activity_main, null, false)
+            .also { menuView = it }
+        setContentView(raizMenu)
         aplicarInsetsDasBarras()
         definirCorDaJanela(getColor(R.color.azul_marinho))
         if (animar) animarEntrada()
 
         listaEtapas = findViewById(R.id.scrollPrincipal)
-        layoutManagerEtapas = LinearLayoutManager(this)
-        listaEtapas.layoutManager = layoutManagerEtapas
+        layoutManagerEtapas = listaEtapas.layoutManager as? LinearLayoutManager
+            ?: LinearLayoutManager(this).also { listaEtapas.layoutManager = it }
         listaEtapas.adapter = adaptadorEtapas
         listaEtapas.itemAnimator = null
         listaEtapas.setHasFixedSize(true)
 
         MenuPrincipal.montar(this, findViewById(R.id.containerMenuLateral))
-        findViewById<View>(R.id.btnMenu).setOnClickListener {
-            findViewById<DrawerLayout>(R.id.drawerLayout).openDrawer(GravityCompat.START)
+
+        if (menuFoiCriado) {
+            findViewById<View>(R.id.btnMenu).setOnClickListener {
+                findViewById<DrawerLayout>(R.id.drawerLayout).openDrawer(GravityCompat.START)
+            }
+
+            configurarAnimacaoDoMenu()
+
+            val seta = findViewById<View>(R.id.btnFiltro)
+            miniPagina = MiniPaginaDeCategorias(
+                activity = this,
+                selecionadas = { filtros.categoriasFavoritas },
+                aoMudar = { novas -> aplicarFiltros(filtros.copy(categoriasFavoritas = novas)) },
+                aoAbrirOuFechar = { aberta ->
+                    seta.animate().rotation(if (aberta) 180f else 0f).setDuration(220).start()
+                    if (!aberta && listaDesatualizada) {
+                        handlerRedesenho.removeCallbacks(redesenhoDosFiltros)
+                        handlerRedesenho.postDelayed(redesenhoDosFiltros, 60)
+                    }
+                }
+            )
+            seta.setOnClickListener { miniPagina?.alternar(seta) }
+            findViewById<View>(R.id.btnMenu).comEfeitoDeToque(escala = 0.9f)
+            findViewById<View>(R.id.btnFiltro).comEfeitoDeToque(escala = 0.9f)
+            BarraInferior.montar(this, findViewById(R.id.barraInferior))
+            configurarBotaoTopo()
+            configurarAtualizacao()
+            montarChipsDeCategoria()
         }
 
-        configurarAnimacaoDoMenu()
-
-        val seta = findViewById<View>(R.id.btnFiltro)
-        miniPagina = MiniPaginaDeCategorias(
-            activity = this,
-            selecionadas = { filtros.categoriasFavoritas },
-            aoMudar = { novas -> aplicarFiltros(filtros.copy(categoriasFavoritas = novas)) },
-            aoAbrirOuFechar = { aberta ->
-                // A seta gira para cima enquanto a janelinha está aberta.
-                seta.animate().rotation(if (aberta) 180f else 0f).setDuration(220).start()
-
-                // Fechou: a lista da página inicial é atualizada, já à vista.
-                if (!aberta && listaDesatualizada) {
-                    handlerRedesenho.removeCallbacks(redesenhoDosFiltros)
-                    handlerRedesenho.postDelayed(redesenhoDosFiltros, 60)
-                }
-            }
-        )
-        seta.setOnClickListener { miniPagina?.alternar(seta) }
-        findViewById<View>(R.id.btnMenu).comEfeitoDeToque(escala = 0.9f)
-        findViewById<View>(R.id.btnFiltro).comEfeitoDeToque(escala = 0.9f)
-        BarraInferior.montar(this, findViewById(R.id.barraInferior))
-
-        configurarBotaoTopo()
-        configurarAtualizacao()
         atualizarBotaoFiltro()
         atualizarBarraDeFinalizadas()
-        montarChipsDeCategoria()
 
-        mostrarEtapas()
+        // Ao retornar sem alterações, não refaz filtros, cards nem posição de rolagem.
+        if (menuFoiCriado || listaPrincipalPrecisaAtualizar) mostrarEtapas()
     }
 
     /** Selo na seta: quantas categorias aparecem quando são só algumas (some quando aparecem todas). */
@@ -843,6 +857,7 @@ class MainActivity : AppCompatActivity() {
         val anteriores = filtros
 
         if (novos != anteriores) {
+            listaPrincipalPrecisaAtualizar = true
             // Invalida imediatamente qualquer preparação feita com filtros antigos, mesmo durante
             // o pequeno debounce da animação/painel antes da próxima renderização.
             geracaoPreparacaoLista++
@@ -1472,6 +1487,7 @@ class MainActivity : AppCompatActivity() {
         hoje: java.time.LocalDate,
         preparacao: PreparacaoVisualDaLista
     ) {
+        listaPrincipalPrecisaAtualizar = false
         dataDaUltimaLista = hoje
         instanteDaUltimaLista = System.currentTimeMillis()
 
@@ -1516,19 +1532,34 @@ class MainActivity : AppCompatActivity() {
                 etapa != null -> {
                     val status = preparacao.statusPorEtapa[etapa] ?: "AGENDADA"
                     val destaque = indice == preparacao.primeiraAtiva
-                    itens += DetalheListaAdapter.Item(criar = { _ ->
-                        criarCard(LayoutInflater.from(this), etapa, status, hoje, destaque)
-                    })
+                    val primeiraSessao = resultadoFiltro.primeirasSessoes[etapa]
+                    val ultimaSessao = resultadoFiltro.ultimasSessoes[etapa]
+                    itens += DetalheListaAdapter.Item(
+                        criar = { contexto ->
+                            LayoutInflater.from(contexto).inflate(R.layout.item_etapa, listaEtapas, false)
+                        },
+                        atualizar = { view -> atualizarCard(view, etapa, status, hoje, destaque) },
+                        chave = "etapa:${etapa.categoria}:${etapa.dataInicio}:${etapa.circuito}:${etapa.nomeEvento}",
+                        conteudo = listOf(etapa, status, hoje, destaque, primeiraSessao, ultimaSessao)
+                    )
                 }
                 linha.dia != null -> {
                     val dia = linha.dia
                     val corridas = linha.corridas
-                    itens += DetalheListaAdapter.Item(criar = { _ -> cabecalhoDia(dia, corridas, hoje) })
+                    itens += DetalheListaAdapter.Item(
+                        criar = { _ -> cabecalhoDia(dia, corridas, hoje) },
+                        chave = "dia:$dia",
+                        conteudo = corridas
+                    )
                 }
                 linha.mes != null -> {
                     val mes = linha.mes
                     val primeiro = indice == 0
-                    itens += DetalheListaAdapter.Item(criar = { _ -> cabecalhoMes(mes, primeiro) })
+                    itens += DetalheListaAdapter.Item(
+                        criar = { _ -> cabecalhoMes(mes, primeiro) },
+                        chave = "mes:$mes",
+                        conteudo = primeiro
+                    )
                 }
             }
         }
@@ -1559,15 +1590,21 @@ class MainActivity : AppCompatActivity() {
     private fun textoDaContagem(inicio: java.time.LocalDate, hoje: java.time.LocalDate): String =
         TextoDeContagem.de(this, inicio, hoje)
 
-    /** Cria o card de uma etapa (sem colocá-lo na lista). */
-    private fun criarCard(
-        inflater: LayoutInflater,
+    /** Atualiza um card já inflado; o RecyclerView pode reaproveitar a mesma View. */
+    private fun atualizarCard(
+        item: View,
         etapa: Etapa,
         status: String,
         hoje: java.time.LocalDate,
         destaque: Boolean = false
-    ): View {
-        val item = inflater.inflate(R.layout.item_etapa, listaEtapas, false)
+    ) {
+        val nomeBase = item.findViewById<TextView>(R.id.itemPais)
+        val circuitoBase = item.findViewById<TextView>(R.id.itemCircuito)
+        val dataBase = item.findViewById<TextView>(R.id.itemData)
+        nomeBase.textSize = 15f
+        circuitoBase.textSize = 12f
+        dataBase.textSize = 12f
+        (dataBase.layoutParams as? LinearLayout.LayoutParams)?.topMargin = emPx(3f)
 
         // Categoria: selo preenchido na cor dela, acima do nome
         val corItem = corDaCategoria(etapa.categoria)
@@ -1632,6 +1669,7 @@ class MainActivity : AppCompatActivity() {
         val itemDataFim = item.findViewById<TextView>(R.id.itemDataFim)
         if (textoDoFim != null) {
             itemDataFim.text = textoDoFim
+            itemDataFim.visibility = View.VISIBLE
         } else {
             itemDataFim.visibility = View.GONE
         }
@@ -1648,6 +1686,7 @@ class MainActivity : AppCompatActivity() {
             itemStatus.visibility = View.GONE
         } else {
             itemStatus.text = textoStatus
+            itemStatus.visibility = View.VISIBLE
         }
 
         // Próxima e em andamento: selo preenchido na cor da categoria
