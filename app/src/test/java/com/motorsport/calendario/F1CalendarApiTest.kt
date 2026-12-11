@@ -40,6 +40,25 @@ class F1CalendarApiTest {
     }
 
     @Test
+    fun identificaTemporadaDoCalendarioNormalizado() {
+        val calendario = F1CalendarApi.normalizarProgramacaoDetalhada(resposta("R"))!!
+        assertEquals(2026, F1CalendarApi.temporadaDoCalendario(calendario))
+    }
+
+    @Test
+    fun consideraTemporadaConcluidaSomenteDepoisDaUltimaCorrida() {
+        val calendario = F1CalendarApi.normalizarProgramacaoDetalhada(resposta("R"))!!
+        assertEquals(false, F1CalendarApi.temporadaConcluida(calendario, java.time.LocalDate.parse("2026-03-08")))
+        assertEquals(true, F1CalendarApi.temporadaConcluida(calendario, java.time.LocalDate.parse("2026-03-09")))
+    }
+
+    @Test
+    fun calendarioSemCorridasNaoEhConsideradoConcluido() {
+        val vazio = """{"MRData":{"RaceTable":{"season":"2026","Races":[]}}}"""
+        assertEquals(false, F1CalendarApi.temporadaConcluida(vazio, java.time.LocalDate.parse("2026-12-11")))
+    }
+
+    @Test
     fun usaDataDaSessaoDeCorridaQuandoElaEstaPublicada() {
         val normalizado = F1CalendarApi.normalizarProgramacaoDetalhada(resposta("R"))
         val corrida = JSONObject(normalizado!!)
