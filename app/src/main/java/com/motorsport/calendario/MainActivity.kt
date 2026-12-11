@@ -1561,7 +1561,7 @@ class MainActivity : AppCompatActivity() {
                     itens += DetalheListaAdapter.Item(
                         criar = { _ -> cabecalhoDia(dia, corridas, hoje) },
                         chave = "dia:$dia",
-                        conteudo = corridas
+                        conteudo = listOf(corridas, hoje)
                     )
                 }
                 linha.mes != null -> {
