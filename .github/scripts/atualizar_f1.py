@@ -6,7 +6,7 @@ cópia. Este script guarda uma cópia no repositório, no MESMO formato do cache
 primeira abertura sem internet. Se qualquer validação falhar, nenhum arquivo é alterado.
 """
 import sys
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -176,22 +176,46 @@ def validar(novo):
 
 
 
-def main():
-    ano = datetime.now().year
-    print(f"Consultando a Jolpica para a temporada {ano}...")
+def escolher_calendario(ano_atual, hoje, obter):
+    """Seleciona a próxima temporada somente após o encerramento da atual."""
+    atual = normalizar(obter(ano_atual), ano_atual)
+    validar(atual)
+    if int(atual["MRData"]["RaceTable"]["season"]) != ano_atual:
+        raise ValueError("F1: a fonte atual retornou outra temporada")
+    ultima_corrida = max(date.fromisoformat(item["date"]) for item in _corridas(atual))
+    if ultima_corrida >= hoje:
+        return ano_atual, atual
+    proximo_ano = ano_atual + 1
     try:
-        resposta = obter_leitura_confirmada(
-            lambda: baixar_json(URL.format(ano=ano), cabecalhos=CABECALHOS_JOLPICA),
-            assinatura_resposta,
-            "F1",
+        proxima = normalizar(obter(proximo_ano), proximo_ano)
+        validar(proxima)
+        if int(proxima["MRData"]["RaceTable"]["season"]) != proximo_ano:
+            raise ValueError("F1: a fonte futura retornou outra temporada")
+        return proximo_ano, proxima
+    except Exception as erro:
+        print(f"Temporada {proximo_ano} indisponível ou inválida: {erro}. Mantendo {ano_atual}.")
+        return ano_atual, atual
+
+
+def main():
+    ano_atual = datetime.now(timezone.utc).year
+    print(f"Consultando a Jolpica para a temporada {ano_atual}...")
+    try:
+        ano, novo = escolher_calendario(
+            ano_atual,
+            datetime.now(timezone.utc).date(),
+            lambda temporada: obter_leitura_confirmada(
+                lambda: baixar_json(URL.format(ano=temporada), cabecalhos=CABECALHOS_JOLPICA),
+                assinatura_resposta,
+                f"F1 {temporada}",
+            ),
         )
-        novo = normalizar(resposta, ano)
-        validar(novo)
     except Exception as erro:  # noqa: BLE001
         print("ERRO:", erro)
         print("Nada foi alterado.")
         return 1
 
+    print(f"Temporada selecionada: {ano}")
     print("Corridas:", len(_corridas(novo)), "| sessões:", _total_de_sessoes(novo))
     existente = ler_existente(SAIDA) or {}
     preservados_mesma = preservar_horarios_f1_mesma_temporada(novo, existente)
@@ -203,7 +227,6 @@ def main():
         return 0
     print("Calendário atualizado:", SAIDA)
     return 0
-
 
 if __name__ == "__main__":
     sys.exit(main())
