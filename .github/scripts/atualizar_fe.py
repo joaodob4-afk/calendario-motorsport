@@ -173,14 +173,15 @@ def extrair_sessoes_evento(html, ano, fuso_local, rodadas):
             data_local, hora_local, tzinfo=ZoneInfo(fuso_local)
         ).astimezone(ZoneInfo("America/Sao_Paulo"))
 
-        nome_normalizado = nome.casefold()
-        if (
-            nome_normalizado in ("race", "e-prix", "e-prix unleashed", "e-prixunleashed")
-        ):
+        # A fonte oficial já publicou a corrida como "E Prix" (sem hífen).
+        # Remove espaços e pontuação para aceitar as variações equivalentes:
+        # Race, E Prix, E-Prix e E-Prix Unleashed.
+        nome_normalizado = re.sub(r"[^a-z0-9]+", "", nome.casefold())
+        if nome_normalizado in ("race", "eprix", "eprixunleashed"):
             if corridas_encontradas >= len(rodadas):
                 raise ValueError("Programação contém mais corridas que rodadas no calendário")
             rodada = rodadas[corridas_encontradas]
-            if "unleashed" in nome_normalizado:
+            if nome_normalizado == "eprixunleashed":
                 nome_exibicao = f"E-Prix Unleashed (Rodada {rodada})"
             else:
                 nome_exibicao = f"Corrida (Rodada {rodada})"
