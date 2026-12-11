@@ -2,7 +2,8 @@ name: Atualizar calendario MotoGP, Moto2 e Moto3
 
 on:
   schedule:
-    - cron: '45 10 * * *'
+    - cron: '49 6 * * *'
+      timezone: "America/Sao_Paulo"
   workflow_dispatch:
 
 permissions:
