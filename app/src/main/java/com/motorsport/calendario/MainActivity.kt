@@ -84,6 +84,8 @@ class MainActivity : AppCompatActivity() {
     private val adaptadorEtapas = DetalheListaAdapter()
 
     /** Mantém a hierarquia da página inicial enquanto a tela de categoria é exibida. */
+    private var menuView: View? = null
+    private var listaPrincipalPrecisaAtualizar = true
 
     /** Categorias favoritas e finalizadas escolhidas (painel do coração e interruptor da tela inicial). */
     private var filtros = FiltrosDeEtapas()
@@ -125,6 +127,9 @@ class MainActivity : AppCompatActivity() {
         // Na tela de detalhe da categoria (sempre escura) não há nada a refazer; a tela inicial
         // será inflada novamente, já no tema certo, quando o usuário voltar.
         // Desvincula o adaptador da árvore antiga antes de descartá-la.
+        menuView?.findViewById<RecyclerView>(R.id.scrollPrincipal)?.adapter = null
+        menuView = null
+        listaPrincipalPrecisaAtualizar = true
         if (categoriaAtual.isEmpty()) {
             mostrarMenu(animar = false)
         }
@@ -219,6 +224,7 @@ class MainActivity : AppCompatActivity() {
      */
     private fun redesenharListaDepois() {
         if (isFinishing || isDestroyed) return
+        listaPrincipalPrecisaAtualizar = true
         handlerRedesenho.removeCallbacks(redesenhoDaLista)
         handlerRedesenho.postDelayed(redesenhoDaLista, 400)
     }
@@ -712,6 +718,8 @@ class MainActivity : AppCompatActivity() {
         tarefaPreparacaoLista?.cancel(true)
         executorAberturaEtapa.shutdownNow()
         handlerRedesenho.removeCallbacksAndMessages(null)
+        menuView?.findViewById<RecyclerView>(R.id.scrollPrincipal)?.adapter = null
+        menuView = null
         super.onDestroy()
     }
 
@@ -736,16 +744,13 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun mostrarMenu(animar: Boolean = true) {
-        // O adaptador é propriedade da Activity. Antes de descartar a hierarquia anterior,
-        // desvincula-o do RecyclerView antigo para remover seu AdapterDataObserver.
-        // Sem isso, cada retorno à página principal pode manter RecyclerViews antigos inscritos
-        // e receber atualizações junto com a lista visível.
-        if (::listaEtapas.isInitialized) {
-            listaEtapas.adapter = null
-        }
-
-        // Recria a hierarquia ao voltar de uma categoria, sem reter Views antigas.
-        setContentView(R.layout.activity_main)
+        // A página principal fica destacada da janela, mas continua viva quando abrimos uma
+        // categoria. Ao voltar, restauramos a mesma árvore e o estado do RecyclerView.
+        val menuExistente = menuView
+        val menuFoiCriado = menuExistente == null
+        val raizMenu = menuExistente ?: layoutInflater.inflate(R.layout.activity_main, null, false)
+            .also { menuView = it }
+        setContentView(raizMenu)
         aplicarInsetsDasBarras()
         definirCorDaJanela(getColor(R.color.azul_marinho))
         if (animar) animarEntrada()
@@ -759,7 +764,8 @@ class MainActivity : AppCompatActivity() {
 
         MenuPrincipal.montar(this, findViewById(R.id.containerMenuLateral))
 
-        findViewById<View>(R.id.btnMenu).setOnClickListener {
+        if (menuFoiCriado) {
+            findViewById<View>(R.id.btnMenu).setOnClickListener {
                 findViewById<DrawerLayout>(R.id.drawerLayout).openDrawer(GravityCompat.START)
             }
 
@@ -779,17 +785,28 @@ class MainActivity : AppCompatActivity() {
                 }
             )
             seta.setOnClickListener { miniPagina?.alternar(seta) }
-        findViewById<View>(R.id.btnMenu).comEfeitoDeToque(escala = 0.9f)
-        findViewById<View>(R.id.btnFiltro).comEfeitoDeToque(escala = 0.9f)
-        BarraInferior.montar(this, findViewById(R.id.barraInferior))
-        configurarBotaoTopo()
-        configurarAtualizacao()
-        montarChipsDeCategoria()
+            findViewById<View>(R.id.btnMenu).comEfeitoDeToque(escala = 0.9f)
+            findViewById<View>(R.id.btnFiltro).comEfeitoDeToque(escala = 0.9f)
+            BarraInferior.montar(this, findViewById(R.id.barraInferior))
+            configurarBotaoTopo()
+            configurarAtualizacao()
+            montarChipsDeCategoria()
+        }
 
         atualizarBotaoFiltro()
         atualizarBarraDeFinalizadas()
 
-        mostrarEtapas()
+        // Mantém a atualização periódica de status mesmo se a categoria ficou aberta por vários minutos.
+        val ultimaLista = dataDaUltimaLista
+        if (ultimaLista != null &&
+            (ultimaLista != java.time.LocalDate.now() ||
+                System.currentTimeMillis() - instanteDaUltimaLista > 10 * 60 * 1000L)
+        ) {
+            listaPrincipalPrecisaAtualizar = true
+        }
+
+        // Ao retornar sem alterações, não refaz filtros, cards nem posição de rolagem.
+        if (menuFoiCriado || listaPrincipalPrecisaAtualizar) mostrarEtapas()
     }
 
     /** Selo na seta: quantas categorias aparecem quando são só algumas (some quando aparecem todas). */
@@ -852,6 +869,7 @@ class MainActivity : AppCompatActivity() {
         val anteriores = filtros
 
         if (novos != anteriores) {
+            listaPrincipalPrecisaAtualizar = true
             // Invalida imediatamente qualquer preparação feita com filtros antigos, mesmo durante
             // o pequeno debounce da animação/painel antes da próxima renderização.
             geracaoPreparacaoLista++
@@ -1376,21 +1394,15 @@ class MainActivity : AppCompatActivity() {
 
         tarefaPreparacaoLista?.cancel(true)
         tarefaPreparacaoLista = ExecutoresDoApp.calculo.submit {
-            // Se a preparação visual falhar, o resultado funcional (filtros + horários) já
-            // calculado continua disponível para renderizar os cards em modo simplificado.
-            var resultadoCalculado: RegrasDeFiltro.ResultadoAplicacao? = null
-            var filtrosCalculados = filtrosDaLista
             try {
                 val etapas = etapasCacheadas
                     ?: RegrasDeFiltro.comFimPorHorario(etapasBase, sessoesDaLista)
                 RegrasDeFiltro.verificarInterrupcao()
                 val filtrosPreparados = RegrasDeFiltro.podar(etapas, filtrosDaLista, hoje)
-                filtrosCalculados = filtrosPreparados
                 RegrasDeFiltro.verificarInterrupcao()
                 val resultado = RegrasDeFiltro.aplicarComSessoes(
                     etapas, filtrosPreparados, hoje, sessoesDaLista
                 )
-                resultadoCalculado = resultado
                 RegrasDeFiltro.verificarInterrupcao()
                 val proximas = proximasPorCategoria(etapas, hoje)
                 RegrasDeFiltro.verificarInterrupcao()
@@ -1432,37 +1444,21 @@ class MainActivity : AppCompatActivity() {
                 // uma falha em filtros/ordenação/preparação pode deixar a lista vazia sem pista.
                 registrarFalha("MainActivity.mostrarEtapas", e)
 
-                val etapasDeSeguranca = etapasCacheadas ?: runCatching {
-                    RegrasDeFiltro.comFimPorHorario(etapasBase, sessoesDaLista)
-                }.getOrElse { erroDosHorarios ->
-                    registrarFalha("MainActivity.fallbackPrepararEtapas", erroDosHorarios)
-                    etapasBase
-                }
-
-                // Primeiro reaproveita o resultado real, inclusive a associação das sessões.
-                // Isso impede que uma falha apenas visual remova os filtros e os horários da corrida.
-                val resultadoDeSeguranca = resultadoCalculado ?: runCatching {
-                    RegrasDeFiltro.aplicarComSessoes(
-                        etapasDeSeguranca, filtrosCalculados, hoje, sessoesDaLista
-                    )
-                }.getOrElse { erroDoFiltro ->
-                    registrarFalha("MainActivity.fallbackFiltros", erroDoFiltro)
-                    // Última proteção: aplica os mesmos critérios básicos da tela, sem o índice de sessões.
-                    val filtradas = RegrasDeFiltro.aplicarFiltrosSemSessoes(
-                        etapasDeSeguranca, filtrosCalculados, hoje
-                    )
-                    RegrasDeFiltro.ResultadoAplicacao(filtradas, emptyMap(), emptyMap())
-                }
-
-                val primeiraAtiva = resultadoDeSeguranca.etapas.indexOfFirst {
+                // Mantém as etapas visíveis mesmo se uma etapa auxiliar do cálculo falhar.
+                // O resultado não entra no cache e a próxima atualização tenta o fluxo completo.
+                val etapasDeSeguranca = etapasCacheadas ?: etapasBase
+                val resultadoDeSeguranca = RegrasDeFiltro.ResultadoAplicacao(
+                    etapasDeSeguranca, emptyMap(), emptyMap()
+                )
+                val primeiraAtiva = etapasDeSeguranca.indexOfFirst {
                     !runCatching { RegrasDeFiltro.finalizada(it, hoje) }.getOrDefault(false)
                 }.let { if (it < 0) 0 else it }
                 val visualDeSeguranca = PreparacaoVisualDaLista(
-                    linhas = resultadoDeSeguranca.etapas.map { LinhaDaLista(it, null) },
+                    linhas = etapasDeSeguranca.map { LinhaDaLista(it, null) },
                     primeiraAtiva = primeiraAtiva,
                     ancora = 0,
                     marcadoresDeMes = emptyList(),
-                    statusPorEtapa = resultadoDeSeguranca.etapas.associateWith { "AGENDADA" }
+                    statusPorEtapa = etapasDeSeguranca.associateWith { "AGENDADA" }
                 )
 
                 runOnUiThread {
@@ -1479,14 +1475,8 @@ class MainActivity : AppCompatActivity() {
                     }
 
                     tarefaPreparacaoLista = null
-                    if (filtros != filtrosCalculados) {
-                        filtros = filtrosCalculados
-                        atualizarBotaoFiltro()
-                        atualizarBarraDeFinalizadas()
-                    }
                     renderizarEtapas(resultadoDeSeguranca, hoje, visualDeSeguranca)
-                    // Não marca a preparação como concluída: o próximo redesenho tenta reconstruir
-                    // cabeçalhos/status completos, sem esconder as etapas já filtradas.
+                    listaPrincipalPrecisaAtualizar = true
                 }
             }
         }
@@ -1572,6 +1562,7 @@ class MainActivity : AppCompatActivity() {
         hoje: java.time.LocalDate,
         preparacao: PreparacaoVisualDaLista
     ) {
+        listaPrincipalPrecisaAtualizar = false
         dataDaUltimaLista = hoje
         instanteDaUltimaLista = System.currentTimeMillis()
 
