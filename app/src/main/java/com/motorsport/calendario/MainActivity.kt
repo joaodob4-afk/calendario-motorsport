@@ -1446,16 +1446,7 @@ class MainActivity : AppCompatActivity() {
 
                 // Mantém as etapas visíveis mesmo se uma etapa auxiliar do cálculo falhar.
                 // O resultado não entra no cache e a próxima atualização tenta o fluxo completo.
-                // A lista de emergência também respeita os filtros escolhidos na tela.
-                val alvo = Formatacao.normalizar(filtrosDaLista.categoria)
-                val favoritas = filtrosDaLista.categoriasFavoritas
-                val etapasDeSeguranca = (etapasCacheadas ?: etapasBase).filter { etapa ->
-                    val categoria = Formatacao.normalizar(etapa.categoria)
-                    (alvo.isEmpty() || categoria == alvo) &&
-                        (favoritas.isEmpty() || categoria in favoritas) &&
-                        (filtrosDaLista.mostrarFinalizadas ||
-                            !runCatching { RegrasDeFiltro.finalizada(etapa, hoje) }.getOrDefault(false))
-                }
+                val etapasDeSeguranca = etapasCacheadas ?: etapasBase
                 val resultadoDeSeguranca = RegrasDeFiltro.ResultadoAplicacao(
                     etapasDeSeguranca, emptyMap(), emptyMap()
                 )
@@ -1485,12 +1476,6 @@ class MainActivity : AppCompatActivity() {
 
                     tarefaPreparacaoLista = null
                     renderizarEtapas(resultadoDeSeguranca, hoje, visualDeSeguranca)
-                    // Mostra o erro na tela, para diagnosticar sem precisar do Logcat.
-                    android.widget.Toast.makeText(
-                        this@MainActivity,
-                        "Erro na lista: ${e.javaClass.simpleName}: ${e.message}",
-                        android.widget.Toast.LENGTH_LONG
-                    ).show()
                     listaPrincipalPrecisaAtualizar = true
                 }
             }
