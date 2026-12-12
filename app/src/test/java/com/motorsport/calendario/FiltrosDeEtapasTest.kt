@@ -203,6 +203,31 @@ class FiltrosDeEtapasTest {
     }
 
     @Test
+    fun fallbackSemSessoes_preservaCategoriaPaisMesEFavoritas() {
+        val filtros = FiltrosDeEtapas(
+            categoria = "F1",
+            paises = setOf("Brasil"),
+            meses = setOf("2026-11"),
+            categoriasFavoritas = setOf("f1", "f2")
+        )
+
+        val lista = RegrasDeFiltro.aplicarFiltrosSemSessoes(todas, filtros, hoje)
+
+        assertEquals(listOf("novembro"), circuitos(lista))
+    }
+
+    @Test
+    fun fallbackSemSessoes_respeitaFinalizadas() {
+        val lista = RegrasDeFiltro.aplicarFiltrosSemSessoes(
+            todas,
+            FiltrosDeEtapas(mostrarFinalizadas = false, categoriasFavoritas = setOf("f1")),
+            hoje
+        )
+
+        assertEquals(listOf("novembro"), circuitos(lista))
+    }
+
+    @Test
     fun categoriasFavoritas_combinamComFinalizadas() {
         val lista = RegrasDeFiltro.aplicar(
             todas,
