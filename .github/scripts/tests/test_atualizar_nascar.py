@@ -506,6 +506,82 @@ class AtualizarNascarTest(unittest.TestCase):
                 self.assertTrue((Path(pasta) / arquivo).is_file())
 
 
+    def test_falha_na_agenda_preserva_somente_horarios_ausentes_ou_duplicados(self):
+        import atualizar_nascar
+
+        dados = {
+            "etapas": [{
+                "nomeEvento": "Etapa teste",
+                "circuito": "Pista teste",
+                "inicio": "30/05/2026",
+                "fim": "31/05/2026",
+                "sessoes": [
+                    {"nome": "Practice", "data": "30/05/2026", "horario": "17:30"},
+                    {"nome": "Qualifying", "data": "30/05/2026", "horario": "17:30"},
+                    {"nome": "Corrida", "data": "31/05/2026", "horario": "20:00"},
+                ],
+            }]
+        }
+        existente = {
+            "etapas": [{
+                "nomeEvento": "Etapa teste",
+                "circuito": "Pista teste",
+                "sessoes": [
+                    {"nome": "Practice", "data": "30/05/2026", "horario": "16:30"},
+                    {"nome": "Qualifying", "data": "30/05/2026", "horario": "18:30"},
+                    {"nome": "Corrida", "data": "31/05/2026", "horario": "19:00"},
+                ],
+            }]
+        }
+
+        preservadas = atualizar_nascar.preservar_sessoes_publicadas_sem_agenda(
+            dados, existente, {"Etapa teste"}
+        )
+
+        sessoes = dados["etapas"][0]["sessoes"]
+        self.assertEqual(preservadas, 2)
+        self.assertEqual(
+            [(s["nome"], s["horario"]) for s in sessoes],
+            [("Practice", "16:30"), ("Qualifying", "18:30"), ("Corrida", "20:00")],
+        )
+
+    def test_horario_atual_confirmado_nao_e_substituido_por_cache_antigo(self):
+        import atualizar_nascar
+
+        dados = {
+            "etapas": [{
+                "nomeEvento": "Etapa teste",
+                "circuito": "Pista teste",
+                "inicio": "30/05/2026",
+                "fim": "31/05/2026",
+                "sessoes": [
+                    {"nome": "Practice", "data": "30/05/2026", "horario": "17:30"},
+                    {"nome": "Qualifying", "data": "30/05/2026", "horario": "18:40"},
+                    {"nome": "Corrida", "data": "31/05/2026", "horario": "20:00"},
+                ],
+            }]
+        }
+        existente = {
+            "etapas": [{
+                "nomeEvento": "Etapa teste",
+                "circuito": "Pista teste",
+                "sessoes": [
+                    {"nome": "Practice", "data": "30/05/2026", "horario": "16:30"},
+                    {"nome": "Qualifying", "data": "30/05/2026", "horario": "18:00"},
+                    {"nome": "Corrida", "data": "31/05/2026", "horario": "19:00"},
+                ],
+            }]
+        }
+
+        atualizar_nascar.preservar_sessoes_publicadas_sem_agenda(
+            dados, existente, {"Etapa teste"}
+        )
+
+        self.assertEqual(
+            [s["horario"] for s in dados["etapas"][0]["sessoes"]],
+            ["17:30", "18:40", "20:00"],
+        )
+
     def test_falha_na_agenda_detalhada_preserva_horarios_e_sessoes_publicados(self):
         dados = {
             "etapas": [{
@@ -538,7 +614,7 @@ class AtualizarNascarTest(unittest.TestCase):
         )
 
         sessoes = dados["etapas"][0]["sessoes"]
-        self.assertEqual(preservadas, 3)
+        self.assertEqual(preservadas, 2)
         self.assertEqual(
             [(s["nome"], s["horario"]) for s in sessoes if s["nome"] == "Practice"],
             [("Practice", "17:30")],

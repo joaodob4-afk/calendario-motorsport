@@ -324,6 +324,25 @@ def preservar_sessoes_publicadas_sem_agenda(dados, existente, nomes_eventos):
             sessao for sessao in anterior.get("sessoes", [])
             if isinstance(sessao, dict) and eh_sessao_de_pista(sessao.get("nome"))
         ]
+        # A fonte básica pode trazer alguns horários novos e outros ausentes
+        # ou repetidos. Só reaproveita o cache nos casos realmente inconclusivos;
+        # não deixa um horário antigo sobrescrever um horário atual válido.
+        contagem_horarios = {}
+        for atual in etapa.get("sessoes", []):
+            try:
+                datetime.strptime(
+                    f"{atual.get('data', '')} {atual.get('horario', '')}",
+                    "%d/%m/%Y %H:%M",
+                )
+            except (TypeError, ValueError):
+                continue
+            chave = _chave_sessao(atual)
+            contagem_horarios[chave] = contagem_horarios.get(chave, 0) + 1
+        horarios_duplicados = {
+            chave for chave, quantidade in contagem_horarios.items()
+            if quantidade > 1
+        }
+
         sessoes = []
         for sessao in etapa.get("sessoes", []):
             indice = next(
@@ -336,8 +355,32 @@ def preservar_sessoes_publicadas_sem_agenda(dados, existente, nomes_eventos):
             )
             if indice is not None:
                 antiga = restantes.pop(indice)
-                if antiga.get("horario"):
-                    sessao["horario"] = antiga["horario"]
+                horario_atual = str(sessao.get("horario") or "").strip()
+                try:
+                    datetime.strptime(
+                        f"{sessao.get('data', '')} {horario_atual}",
+                        "%d/%m/%Y %H:%M",
+                    )
+                    horario_atual_valido = True
+                except (TypeError, ValueError):
+                    horario_atual_valido = False
+
+                horario_antigo = str(antiga.get("horario") or "").strip()
+                try:
+                    datetime.strptime(
+                        f"{antiga.get('data', '')} {horario_antigo}",
+                        "%d/%m/%Y %H:%M",
+                    )
+                    horario_antigo_valido = True
+                except (TypeError, ValueError):
+                    horario_antigo_valido = False
+
+                precisa_reaproveitar = (
+                    not horario_atual_valido
+                    or _chave_sessao(sessao) in horarios_duplicados
+                )
+                if precisa_reaproveitar and horario_antigo_valido:
+                    sessao["horario"] = horario_antigo
                     preservadas += 1
             sessoes.append(sessao)
 
