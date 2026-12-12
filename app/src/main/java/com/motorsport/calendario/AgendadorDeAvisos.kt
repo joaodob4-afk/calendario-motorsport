@@ -5,8 +5,6 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.os.Build
-import android.os.Handler
-import android.os.Looper
 import java.time.Instant
 import java.util.concurrent.atomic.AtomicBoolean
 
@@ -35,7 +33,6 @@ internal object AgendadorDeAvisos {
 
     /** Verdadeiro enquanto há um reagendamento esperando para rodar. */
     private val agendamentoPendente = AtomicBoolean(false)
-    private val handlerDebounce = Handler(Looper.getMainLooper())
 
     /** Espera que junta chamadas seguidas (vários calendários terminam de baixar juntos). */
     private const val ESPERA_PARA_JUNTAR_CHAMADAS_MS = 1500L
@@ -49,23 +46,17 @@ internal object AgendadorDeAvisos {
 
         val app = context.applicationContext
 
-        // O Handler faz o debounce sem manter uma thread parada durante a espera.
-        handlerDebounce.postDelayed({
-            // Libera antes de enfileirar: um pedido que chegar durante o trabalho agenda outra rodada.
-            agendamentoPendente.set(false)
+        Thread {
             try {
-                ExecutoresDoApp.io.execute {
-                    try {
-                        reagendar(app)
-                    } catch (e: Exception) {
-                        registrarFalha("AgendadorDeAvisos.reagendar", e)
-                    }
-                }
+                Thread.sleep(ESPERA_PARA_JUNTAR_CHAMADAS_MS)
+                // Libera antes de rodar: um pedido que chegar durante o trabalho agenda outra rodada.
+                agendamentoPendente.set(false)
+                reagendar(app)
             } catch (e: Exception) {
                 agendamentoPendente.set(false)
-                registrarFalha("AgendadorDeAvisos.enfileirar", e)
+                registrarFalha("AgendadorDeAvisos.reagendar", e)
             }
-        }, ESPERA_PARA_JUNTAR_CHAMADAS_MS)
+        }.start()
     }
 
     fun reagendar(context: Context) {
