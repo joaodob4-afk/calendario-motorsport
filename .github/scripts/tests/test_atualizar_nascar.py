@@ -614,7 +614,7 @@ class AtualizarNascarTest(unittest.TestCase):
         )
 
         sessoes = dados["etapas"][0]["sessoes"]
-        self.assertEqual(preservadas, 3)
+        self.assertEqual(preservadas, 2)
         self.assertEqual(
             [(s["nome"], s["horario"]) for s in sessoes if s["nome"] == "Practice"],
             [("Practice", "17:30")],
