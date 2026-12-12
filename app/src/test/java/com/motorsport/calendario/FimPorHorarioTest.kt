@@ -81,6 +81,32 @@ class FimPorHorarioTest {
     }
 
     @Test
+    fun qualifyingRaceNaoFinalizaEtapaComCorridaPrincipalPendente() {
+        val lista = RegrasDeFiltro.comFimPorHorario(
+            listOf(etapa("F2")),
+            listOf(sessao("F2", "Qualifying Race", 25, 15))
+        )
+
+        assertEquals(0L, lista.single().terminaEmMs)
+    }
+
+    @Test
+    fun featureRaceContinuaDefinindoOFimDepoisDaQualifyingRace() {
+        val feature = sessao("F2", "Feature Race", 25, 18)
+        val lista = RegrasDeFiltro.comFimPorHorario(
+            listOf(etapa("F2")),
+            listOf(
+                sessao("F2", "Qualifying Race", 25, 15),
+                feature
+            )
+        )
+
+        val fimEsperado = feature.inicio.toInstant()
+            .plusSeconds(RegrasDeFiltro.HORAS_APOS_ULTIMA_SESSAO * 3600)
+        assertEquals(fimEsperado.toEpochMilli(), lista.single().terminaEmMs)
+    }
+
+    @Test
     fun resistenciaFicaSoComODia() {
         val lista = RegrasDeFiltro.comFimPorHorario(
             listOf(etapa("WEC")),
