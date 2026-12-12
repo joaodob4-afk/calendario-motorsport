@@ -5,10 +5,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from atualizar_nascar import (
-    extrair_temporada, converter_instante, selecionar_corridas, atualizar,
-    preservar_sessoes_publicadas_sem_agenda
-)
+from atualizar_nascar import extrair_temporada, converter_instante, selecionar_corridas, atualizar
 
 
 def corrida(nome, pista, sessoes, race_id=1):
@@ -169,29 +166,6 @@ class AtualizarNascarTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Etapa sem agenda"):
             extrair_temporada(2026, 1, sem_agenda)
 
-    def test_agenda_detalhada_recupera_corrida_quando_feed_basico_vem_vazio(self):
-        cup = [corrida("Etapa recuperada", "Pista teste", [], race_id=987)]
-        agenda = [sessao("Race", 3, "2026-08-01T18:00:00Z")]
-        respostas = {
-            "https://cf.nascar.com/cacher/2026/1/race_list_basic.json": cup,
-            "https://cf.nascar.com/cacher/2026/race_list_basic.json": self.feed_compartilhado,
-            "https://feed.nascar.com/api/weekendschedule/987?v=1": agenda,
-        }
-        chamadas = []
-
-        def baixar(url):
-            chamadas.append(url)
-            return respostas[url]
-
-        with tempfile.TemporaryDirectory() as pasta:
-            atualizar(2026, Path(pasta), baixar)
-            salvo = __import__("json").loads(
-                (Path(pasta) / "nascar_cup_calendar.json").read_text(encoding="utf-8")
-            )
-
-        self.assertIn("https://feed.nascar.com/api/weekendschedule/987?v=1", chamadas)
-        self.assertEqual(salvo["etapas"][0]["nomeEvento"], "Etapa recuperada")
-        self.assertEqual([s["nome"] for s in salvo["etapas"][0]["sessoes"]], ["Corrida"])
 
     def test_preserva_sessoes_omitidas_na_mesma_temporada(self):
         cup = [corrida("Daytona 500", "Daytona International Speedway", [
@@ -234,101 +208,8 @@ class AtualizarNascarTest(unittest.TestCase):
         )
         self.assertTrue(all(s.get("provisorio") for s in sessoes[:2]))
 
-    def test_falha_de_agenda_vazia_nao_publica_calendarios_parciais(self):
-        cup = self.cup
-        truck = [
-            self.truck[0],
-            corrida("Etapa Truck sem agenda", "Charlotte Motor Speedway", [], race_id=987),
-        ]
-        feed = {"series_2": self.xfinity, "series_3": truck}
-        respostas = {
-            "https://cf.nascar.com/cacher/2026/1/race_list_basic.json": cup,
-            "https://cf.nascar.com/cacher/2026/race_list_basic.json": feed,
-        }
 
-        def baixar(url):
-            if url.endswith("/987?v=1"):
-                raise ValueError("agenda detalhada indisponível")
-            return respostas[url]
 
-        with tempfile.TemporaryDirectory() as pasta:
-            diretorio = Path(pasta)
-            originais = {}
-            for arquivo in (
-                "nascar_cup_calendar.json",
-                "nascar_xfinity_calendar.json",
-                "nascar_truck_calendar.json",
-            ):
-                caminho = diretorio / arquivo
-                original = '{"marcador": "nao alterar"}'
-                caminho.write_text(original, encoding="utf-8")
-                originais[arquivo] = original
-
-            with self.assertRaisesRegex(ValueError, "Etapa Truck sem agenda"):
-                atualizar(2026, diretorio, baixar)
-
-            for arquivo, original in originais.items():
-                self.assertEqual(
-                    (diretorio / arquivo).read_text(encoding="utf-8"),
-                    original,
-                )
-
-    def test_detecta_sessoes_sem_horario_para_consultar_agenda_detalhada(self):
-        import atualizar_nascar
-        agenda = [
-            sessao("Practice", 1, "2026-05-30T21:40:00Z"),
-            {"event_name": "Qualifying", "run_type": 2},
-        ]
-        self.assertTrue(atualizar_nascar.agenda_tem_sessoes_sem_horario(agenda))
-        self.assertFalse(
-            atualizar_nascar.agenda_tem_sessoes_sem_horario(
-                [sessao("Practice", 1, "2026-05-30T21:40:00Z")]
-            )
-        )
-
-    def test_falha_na_agenda_com_sessao_sem_horario_preserva_calendario_existente(self):
-        cup = [corrida("Etapa sem horário", "Pista de teste", [
-            sessao("Practice", 1, "2026-05-30T21:40:00Z"),
-            {"event_name": "Qualifying", "run_type": 2},
-        ], race_id=987)]
-        respostas = {
-            "https://cf.nascar.com/cacher/2026/1/race_list_basic.json": cup,
-            "https://cf.nascar.com/cacher/2026/race_list_basic.json": self.feed_compartilhado,
-        }
-        existente = {
-            "temporada": 2026,
-            "etapas": [{
-                "nomeEvento": "Etapa sem horário",
-                "circuito": "Pista de teste",
-                "inicio": "30/05/2026",
-                "fim": "30/05/2026",
-                "sessoes": [
-                    {"nome": "Practice", "data": "30/05/2026", "horario": "18:40"},
-                    {"nome": "Qualifying", "data": "30/05/2026", "horario": "19:40"},
-                    {"nome": "Corrida", "data": "31/05/2026", "horario": "20:00"},
-                ],
-            }],
-        }
-        chamadas = []
-
-        def baixar(url):
-            chamadas.append(url)
-            if url.endswith("/987?v=1"):
-                raise ValueError("agenda detalhada indisponível")
-            return respostas[url]
-
-        with tempfile.TemporaryDirectory() as pasta:
-            caminho = Path(pasta) / "nascar_cup_calendar.json"
-            caminho.write_text(__import__("json").dumps(existente), encoding="utf-8")
-            atualizar(2026, Path(pasta), baixar)
-            salvo = __import__("json").loads(caminho.read_text(encoding="utf-8"))
-
-        self.assertIn("https://feed.nascar.com/api/weekendschedule/987?v=1", chamadas)
-        sessoes = salvo["etapas"][0]["sessoes"]
-        self.assertEqual(
-            [(s["nome"], s["horario"]) for s in sessoes],
-            [("Practice", "18:40"), ("Qualifying", "19:40"), ("Corrida", "20:00")],
-        )
 
     def test_atualizacao_recusa_etapa_nova_sem_corrida_sem_gravar_assets(self):
         cup = [corrida("Etapa incompleta", "Pista de teste", [
@@ -392,22 +273,6 @@ class AtualizarNascarTest(unittest.TestCase):
                 }],
             })
 
-    def test_agenda_detalhada_corrige_horarios_repetidos_do_feed_resumido(self):
-        cup = [corrida("Cracker Barrel 400", "Nashville Superspeedway", [
-            sessao("Practice", 1, "2026-05-30T21:40:00Z"),
-            sessao("Qualifying (Impound)", 2, "2026-05-30T21:40:00Z"),
-            sessao("Race", 3, "2026-05-31T23:00:00Z"),
-        ], race_id=987)]
-        agenda_oficial = [
-            sessao("Practice", 1, "2026-05-30T20:30:00Z"),
-            sessao("Qualifying (Impound)", 2, "2026-05-30T21:40:00Z"),
-            sessao("Race", 3, "2026-05-31T23:00:00Z"),
-        ]
-        self.assertTrue(__import__("atualizar_nascar").agenda_tem_horarios_duplicados(cup[0]["schedule"]))
-        self.assertFalse(__import__("atualizar_nascar").agenda_tem_horarios_duplicados(agenda_oficial))
-        dados = extrair_temporada(2026, 1, cup, {987: agenda_oficial})
-        sessoes = dados["etapas"][0]["sessoes"]
-        self.assertEqual([s["horario"] for s in sessoes], ["17:30", "18:40", "20:00"])
 
     def test_preserva_sessoes_com_mesmo_horario_sem_fonte_secundaria(self):
         cup = [corrida("Etapa", "Pista", [
@@ -419,51 +284,14 @@ class AtualizarNascarTest(unittest.TestCase):
         self.assertEqual([s["nome"] for s in sessoes], ["Practice", "Qualifying"])
         self.assertEqual([s["horario"] for s in sessoes], ["18:40", "18:40"])
 
-    def test_mescla_agendas_sem_perder_sessao_ausente_na_fonte_detalhada(self):
-        import atualizar_nascar
-        basica = [
-            sessao("Practice", 1, "2026-07-04T17:30:00Z"),
-            {**sessao("Qualifying", 2, "2026-07-04T18:00:00Z"), "notes": "Canceled"},
-        ]
-        detalhada = [
-            sessao("Practice", 1, "2026-07-04T17:00:00Z"),
-        ]
-        mesclada = atualizar_nascar.mesclar_agendas(basica, detalhada)
-        self.assertEqual([s["event_name"] for s in mesclada], ["Practice", "Qualifying"])
-        self.assertEqual(mesclada[0]["start_time_utc"], "2026-07-04T17:00:00Z")
-        self.assertEqual(mesclada[1]["notes"], "Canceled")
 
-    def test_agenda_secundaria_preserva_sessoes_canceladas_e_postergadas(self):
-        import atualizar_nascar
-        corrida_teste = {"race_id": 99, "race_name": "Teste"}
-        respostas = [
-            sessao("Practice", 1, "2026-07-04T17:30:00Z"),
-            {**sessao("Qualifying", 2, "2026-07-04T17:30:00Z"), "notes": "Canceled"},
-            {**sessao("Practice", 1, "2026-07-03T20:30:00Z"), "notes": "Postponed"},
-        ]
-        agenda = atualizar_nascar.obter_agenda_corrida(
-            corrida_teste, lambda url: respostas
-        )
-        self.assertEqual(
-            [s["event_name"] for s in agenda],
-            ["Practice", "Qualifying", "Practice"],
-        )
 
-    def test_atualizador_consulta_agenda_oficial_quando_feed_repete_horario(self):
-        cup = [corrida("Cracker Barrel 400", "Nashville Superspeedway", [
-            sessao("Practice", 1, "2026-05-30T21:40:00Z"),
-            sessao("Qualifying (Impound)", 2, "2026-05-30T21:40:00Z"),
-            sessao("Race", 3, "2026-05-31T23:00:00Z"),
-        ], race_id=987)]
-        agenda = [
-            sessao("Practice", 1, "2026-05-30T20:30:00Z"),
-            sessao("Qualifying (Impound)", 2, "2026-05-30T21:40:00Z"),
-            sessao("Race", 3, "2026-05-31T23:00:00Z"),
-        ]
+
+
+    def test_atualizador_usa_apenas_os_dois_feeds_publicos(self):
         respostas = {
-            "https://cf.nascar.com/cacher/2026/1/race_list_basic.json": cup,
+            "https://cf.nascar.com/cacher/2026/1/race_list_basic.json": self.cup,
             "https://cf.nascar.com/cacher/2026/race_list_basic.json": self.feed_compartilhado,
-            "https://feed.nascar.com/api/weekendschedule/987?v=1": agenda,
         }
         chamadas = []
 
@@ -472,16 +300,11 @@ class AtualizarNascarTest(unittest.TestCase):
             return respostas[url]
 
         with tempfile.TemporaryDirectory() as pasta:
-            atualizar(2026, Path(pasta), baixar)
-            salvo = __import__("json").loads(
-                (Path(pasta) / "nascar_cup_calendar.json").read_text(encoding="utf-8")
-            )
+            resultado = atualizar(2026, Path(pasta), baixar)
 
-        self.assertIn("https://feed.nascar.com/api/weekendschedule/987?v=1", chamadas)
-        self.assertEqual(
-            [s["horario"] for s in salvo["etapas"][0]["sessoes"]],
-            ["17:30", "18:40", "20:00"],
-        )
+        self.assertEqual(chamadas, list(respostas))
+        self.assertEqual(len(resultado), 3)
+        self.assertFalse(any("feed.nascar.com/api/" in url for url in chamadas))
 
     def test_atualizador_baixa_feed_cup_e_feed_compartilhado(self):
         respostas = {
@@ -506,160 +329,9 @@ class AtualizarNascarTest(unittest.TestCase):
                 self.assertTrue((Path(pasta) / arquivo).is_file())
 
 
-    def test_falha_na_agenda_preserva_somente_horarios_ausentes_ou_duplicados(self):
-        import atualizar_nascar
 
-        dados = {
-            "etapas": [{
-                "nomeEvento": "Etapa teste",
-                "circuito": "Pista teste",
-                "inicio": "30/05/2026",
-                "fim": "31/05/2026",
-                "sessoes": [
-                    {"nome": "Practice", "data": "30/05/2026", "horario": "17:30"},
-                    {"nome": "Qualifying", "data": "30/05/2026", "horario": "17:30"},
-                    {"nome": "Corrida", "data": "31/05/2026", "horario": "20:00"},
-                ],
-            }]
-        }
-        existente = {
-            "etapas": [{
-                "nomeEvento": "Etapa teste",
-                "circuito": "Pista teste",
-                "sessoes": [
-                    {"nome": "Practice", "data": "30/05/2026", "horario": "16:30"},
-                    {"nome": "Qualifying", "data": "30/05/2026", "horario": "18:30"},
-                    {"nome": "Corrida", "data": "31/05/2026", "horario": "19:00"},
-                ],
-            }]
-        }
 
-        preservadas = atualizar_nascar.preservar_sessoes_publicadas_sem_agenda(
-            dados, existente, {"Etapa teste"}
-        )
 
-        sessoes = dados["etapas"][0]["sessoes"]
-        self.assertEqual(preservadas, 2)
-        self.assertEqual(
-            [(s["nome"], s["horario"]) for s in sessoes],
-            [("Practice", "16:30"), ("Qualifying", "18:30"), ("Corrida", "20:00")],
-        )
-
-    def test_horario_atual_confirmado_nao_e_substituido_por_cache_antigo(self):
-        import atualizar_nascar
-
-        dados = {
-            "etapas": [{
-                "nomeEvento": "Etapa teste",
-                "circuito": "Pista teste",
-                "inicio": "30/05/2026",
-                "fim": "31/05/2026",
-                "sessoes": [
-                    {"nome": "Practice", "data": "30/05/2026", "horario": "17:30"},
-                    {"nome": "Qualifying", "data": "30/05/2026", "horario": "18:40"},
-                    {"nome": "Corrida", "data": "31/05/2026", "horario": "20:00"},
-                ],
-            }]
-        }
-        existente = {
-            "etapas": [{
-                "nomeEvento": "Etapa teste",
-                "circuito": "Pista teste",
-                "sessoes": [
-                    {"nome": "Practice", "data": "30/05/2026", "horario": "16:30"},
-                    {"nome": "Qualifying", "data": "30/05/2026", "horario": "18:00"},
-                    {"nome": "Corrida", "data": "31/05/2026", "horario": "19:00"},
-                ],
-            }]
-        }
-
-        atualizar_nascar.preservar_sessoes_publicadas_sem_agenda(
-            dados, existente, {"Etapa teste"}
-        )
-
-        self.assertEqual(
-            [s["horario"] for s in dados["etapas"][0]["sessoes"]],
-            ["17:30", "18:40", "20:00"],
-        )
-
-    def test_falha_na_agenda_detalhada_preserva_horarios_e_sessoes_publicados(self):
-        dados = {
-            "etapas": [{
-                "nomeEvento": "Cracker Barrel 400",
-                "circuito": "Nashville Superspeedway",
-                "inicio": "30/05/2026",
-                "fim": "31/05/2026",
-                "sessoes": [
-                    {"nome": "Practice", "data": "30/05/2026", "horario": "18:40"},
-                    {"nome": "Qualifying (Impound)", "data": "30/05/2026", "horario": "18:40"},
-                    {"nome": "Corrida", "data": "31/05/2026", "horario": "20:00"},
-                ],
-            }]
-        }
-        existente = {
-            "etapas": [{
-                "nomeEvento": "Cracker Barrel 400",
-                "circuito": "Nashville Superspeedway",
-                "sessoes": [
-                    {"nome": "Practice", "data": "30/05/2026", "horario": "17:30"},
-                    {"nome": "Qualifying (Impound)", "data": "30/05/2026", "horario": "18:40"},
-                    {"nome": "Corrida", "data": "31/05/2026", "horario": "20:00"},
-                    {"nome": "Garage Hours", "data": "31/05/2026", "horario": "17:00"},
-                ],
-            }]
-        }
-
-        preservadas = preservar_sessoes_publicadas_sem_agenda(
-            dados, existente, {"Cracker Barrel 400"}
-        )
-
-        sessoes = dados["etapas"][0]["sessoes"]
-        self.assertEqual(preservadas, 2)
-        self.assertEqual(
-            [(s["nome"], s["horario"]) for s in sessoes if s["nome"] == "Practice"],
-            [("Practice", "17:30")],
-        )
-        self.assertNotIn(
-            "Garage Hours",
-            [s["nome"] for s in sessoes],
-        )
-        self.assertEqual(len(sessoes), 3)
-
-    def test_falha_na_agenda_preserva_sessoes_sem_horario_e_nao_quebra_ordenacao(self):
-        dados = {
-            "etapas": [{
-                "nomeEvento": "Etapa teste",
-                "circuito": "Pista teste",
-                "inicio": "30/05/2026",
-                "fim": "31/05/2026",
-                "sessoes": [
-                    {"nome": "Corrida", "data": "31/05/2026", "horario": "20:00"},
-                ],
-            }]
-        }
-        existente = {
-            "etapas": [{
-                "nomeEvento": "Etapa teste",
-                "circuito": "Pista teste",
-                "sessoes": [
-                    {"nome": "Garage Hours", "data": "31/05/2026", "horario": "A confirmar"},
-                    {"nome": "Driver Meeting", "data": "31/05/2026", "horario": ""},
-                    {"nome": "Practice", "data": "30/05/2026", "horario": "17:30"},
-                ],
-            }]
-        }
-
-        preservar_sessoes_publicadas_sem_agenda(
-            dados, existente, {"Etapa teste"}
-        )
-
-        sessoes = dados["etapas"][0]["sessoes"]
-        self.assertEqual(
-            [item["nome"] for item in sessoes],
-            ["Practice", "Corrida"],
-        )
-        self.assertNotIn("Garage Hours", [item["nome"] for item in sessoes])
-        self.assertNotIn("Driver Meeting", [item["nome"] for item in sessoes])
 
 
 if __name__ == "__main__":
