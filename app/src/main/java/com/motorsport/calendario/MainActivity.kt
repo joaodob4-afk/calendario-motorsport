@@ -736,6 +736,14 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun mostrarMenu(animar: Boolean = true) {
+        // O adaptador é propriedade da Activity. Antes de descartar a hierarquia anterior,
+        // desvincula-o do RecyclerView antigo para remover seu AdapterDataObserver.
+        // Sem isso, cada retorno à página principal pode manter RecyclerViews antigos inscritos
+        // e receber atualizações junto com a lista visível.
+        if (::listaEtapas.isInitialized) {
+            listaEtapas.adapter = null
+        }
+
         // Recria a hierarquia ao voltar de uma categoria, sem reter Views antigas.
         setContentView(R.layout.activity_main)
         aplicarInsetsDasBarras()
