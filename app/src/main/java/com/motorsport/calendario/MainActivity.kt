@@ -1461,22 +1461,10 @@ class MainActivity : AppCompatActivity() {
                     )
                 }.getOrElse { erroDoFiltro ->
                     registrarFalha("MainActivity.fallbackFiltros", erroDoFiltro)
-                    // Última proteção: aplica os critérios básicos sem depender do pipeline que falhou.
-                    val filtradas = etapasDeSeguranca.filter { etapa ->
-                        val categoriaCorresponde = filtrosCalculados.categoria.isBlank() ||
-                            Formatacao.normalizar(etapa.categoria) ==
-                                Formatacao.normalizar(filtrosCalculados.categoria)
-                        val favoritaCorresponde = filtrosCalculados.categoriasFavoritas.isEmpty() ||
-                            Formatacao.normalizar(etapa.categoria) in filtrosCalculados.categoriasFavoritas
-                        val paisCorresponde = filtrosCalculados.paises.isEmpty() ||
-                            etapa.pais in filtrosCalculados.paises
-                        val mesCorresponde = filtrosCalculados.meses.isEmpty() ||
-                            RegrasDeFiltro.mesesDaEtapa(etapa).any { it in filtrosCalculados.meses }
-                        val naoFinalizada = filtrosCalculados.mostrarFinalizadas ||
-                            !runCatching { RegrasDeFiltro.finalizada(etapa, hoje) }.getOrDefault(false)
-                        categoriaCorresponde && favoritaCorresponde &&
-                            paisCorresponde && mesCorresponde && naoFinalizada
-                    }
+                    // Última proteção: aplica os mesmos critérios básicos da tela, sem o índice de sessões.
+                    val filtradas = RegrasDeFiltro.aplicarFiltrosSemSessoes(
+                        etapasDeSeguranca, filtrosCalculados, hoje
+                    )
                     RegrasDeFiltro.ResultadoAplicacao(filtradas, emptyMap(), emptyMap())
                 }
 
