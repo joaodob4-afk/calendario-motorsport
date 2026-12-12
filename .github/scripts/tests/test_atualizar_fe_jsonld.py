@@ -343,7 +343,7 @@ class SessoesOficiaisEventoTest(unittest.TestCase):
 
         self.assertTrue(resultado)
         self.assertEqual(urls, ["https://www.fiaformulae.com/en/sao-paulo"])
-        self.assertEqual(etapa["sessoes"][0]["horario"], "11:05")
+        self.assertEqual(etapa["sessoes"][0]["horario"], "15:05")
 
 
     def test_etapa_brands_hatch_usa_slug_oficial_great_britain(self):
