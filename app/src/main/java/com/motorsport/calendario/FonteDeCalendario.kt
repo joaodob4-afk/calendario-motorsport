@@ -192,7 +192,28 @@ internal class FonteDeCalendario<T>(
                             .use { it.readText() }
 
                         gravou = gravarCacheBaixado(app, texto)
-                        if (gravou) salvarValidadores(preferencias, chave, conexao, agora)
+                        if (gravou) {
+                            salvarValidadores(preferencias, chave, conexao, agora)
+                        } else {
+                            throw java.io.IOException(
+                                "HTTP 200 recebido, mas o calendário remoto foi rejeitado na validação; cache anterior preservado"
+                            )
+                        }
+                    }
+                    else -> {
+                        val codigo = conexao.responseCode
+                        val mensagem = conexao.responseMessage.orEmpty()
+                        val detalhe = runCatching {
+                            conexao.errorStream
+                                ?.bufferedReader(Charsets.UTF_8)
+                                ?.use { it.readText() }
+                                ?.trim()
+                                ?.take(300)
+                        }.getOrNull().orEmpty()
+                        val complemento = if (detalhe.isBlank()) "" else ": $detalhe"
+                        throw java.io.IOException(
+                            "HTTP $codigo $mensagem ao atualizar $nome$complemento"
+                        )
                     }
                 }
             } catch (e: Exception) {
