@@ -20,7 +20,7 @@ class UltimaSessaoTest {
     )
 
     private fun sessao(dia: Int, hora: Int, categoria: String = "F1") =
-        SessaoParaAviso(categoria, "local", "Sessão", ZonedDateTime.of(2026, 10, dia, hora, 0, 0, 0, saoPaulo))
+        SessaoParaAviso(categoria, "Austin", "Sessão", ZonedDateTime.of(2026, 10, dia, hora, 0, 0, 0, saoPaulo))
 
     @Test
     fun primeiraEUltimaSessaoSaoOsExtremosDaEtapa() {
