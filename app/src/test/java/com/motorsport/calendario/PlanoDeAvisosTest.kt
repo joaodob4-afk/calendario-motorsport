@@ -177,6 +177,11 @@ class PlanoDeAvisosTest {
     }
 
     @Test
+    fun qualifyingRaceContinuaSendoCorridaParaPreferenciasDeAviso() {
+        assertTrue(PlanoDeAvisos.ehCorrida("Qualifying Race"))
+    }
+
+    @Test
     fun treinosEClassificacoesENomesComRaceNoMeioNaoSaoCorridas() {
         listOf(
             "Treino Livre 1", "Classificação", "Classificação Sprint", "Warm-up",
