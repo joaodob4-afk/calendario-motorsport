@@ -233,6 +233,10 @@ internal object RegrasDeFiltro {
             val fim = lerData(etapa.dataFim)?.takeIf { !it.isBefore(inicio) } ?: inicio
             val daCategoria = porCategoria[Formatacao.normalizar(etapa.categoria)] ?: continue
             val eventoDaEtapa = Formatacao.normalizar(etapa.nomeEvento)
+            val locaisDaEtapa = setOf(etapa.circuito, etapa.local)
+                .map(Formatacao::normalizar)
+                .filter { it.isNotBlank() }
+                .toSet()
 
             // Mantém a janela original de dois dias antes/depois, mas busca só esse intervalo.
             val primeiro = limiteInferior(daCategoria, inicio.minusDays(2))
@@ -243,8 +247,16 @@ internal object RegrasDeFiltro {
                 if ((indice and 0x0F) == 0) verificarInterrupcao()
                 val sessao = daCategoria[indice].sessao
                 val eventoDaSessao = Formatacao.normalizar(sessao.evento)
-                val mesmoEvento = eventoDaEtapa.isBlank() ||
-                    eventoDaSessao.isBlank() || eventoDaSessao == eventoDaEtapa
+                val localDaSessao = Formatacao.normalizar(sessao.local)
+
+                // Quando as duas fontes identificam o evento, exige igualdade: isso evita
+                // misturar rodadas duplas no mesmo circuito. Se uma fonte não traz o nome,
+                // exige ao menos o mesmo circuito/local; data e categoria sozinhas não bastam.
+                val mesmoEvento = if (eventoDaEtapa.isNotBlank() && eventoDaSessao.isNotBlank()) {
+                    eventoDaSessao == eventoDaEtapa
+                } else {
+                    localDaSessao.isNotBlank() && localDaSessao in locaisDaEtapa
+                }
                 if (mesmoEvento) correspondentes += sessao
             }
 
