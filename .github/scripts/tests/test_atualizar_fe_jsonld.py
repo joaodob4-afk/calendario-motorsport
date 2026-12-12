@@ -318,6 +318,34 @@ class SessoesOficiaisEventoTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Programação incompleta"):
             fe.extrair_sessoes_evento(html, 2027, "America/Mexico_City", 1)
 
+    def test_etapa_sao_paulo_usa_slug_oficial_com_hifen(self):
+        etapa = {
+            "etapa": 4,
+            "circuito": "São Paulo",
+            "pais": "Brasil",
+            "inicio": "13/03/2027",
+            "fim": "13/03/2027",
+            "sessoes": [
+                {"nome": "Corrida (Rodada 4)", "data": "13/03/2027", "horario": "A confirmar"}
+            ],
+        }
+        html = """
+        <table>
+          <tr><th>Session</th><th>Date</th><th>Track time</th></tr>
+          <tr><td>E Prix</td><td>Sat 13 Mar</td><td>15:05 – 16:00</td></tr>
+        </table>
+        """
+        urls = []
+
+        resultado = fe.preencher_sessoes_etapa(
+            etapa, baixar_html=lambda url: (urls.append(url) or html)
+        )
+
+        self.assertTrue(resultado)
+        self.assertEqual(urls, ["https://www.fiaformulae.com/en/sao-paulo"])
+        self.assertEqual(etapa["sessoes"][0]["horario"], "11:05")
+
+
     def test_etapa_brands_hatch_usa_slug_oficial_great_britain(self):
         etapa = {
             "etapa": 9,
