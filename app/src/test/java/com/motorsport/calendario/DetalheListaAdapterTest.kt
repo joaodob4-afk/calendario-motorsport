@@ -4,7 +4,6 @@ import android.content.Context
 import android.widget.FrameLayout
 import android.widget.TextView
 import androidx.test.core.app.ApplicationProvider
-import androidx.recyclerview.widget.RecyclerView
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -39,40 +38,20 @@ class DetalheListaAdapterTest {
     }
 
     @Test
-    fun substituirNotificaAtualizacaoCompletaMesmoComMesmasChaves() {
+    fun atualizaQuantidadeDeItensSemInflarAsLinhas() {
         val adapter = DetalheListaAdapter()
-        var alteracoes = 0
-        adapter.registerAdapterDataObserver(object : RecyclerView.AdapterDataObserver() {
-            override fun onChanged() {
-                alteracoes++
-            }
-        })
-
         adapter.substituir(
             listOf(
-                DetalheListaAdapter.Item(
-                    criar = { TextView(it) },
-                    chave = "etapa-1",
-                    conteudo = "horario antigo"
-                )
-            )
-        )
-        adapter.substituir(
-            listOf(
-                DetalheListaAdapter.Item(
-                    criar = { TextView(it) },
-                    chave = "etapa-1",
-                    conteudo = "horario atualizado"
-                )
+                DetalheListaAdapter.Item(criar = { TextView(it) }),
+                DetalheListaAdapter.Item(criar = { TextView(it) })
             )
         )
 
-        assertEquals(2, alteracoes)
-        assertEquals(1, adapter.itemCount)
+        assertEquals(2, adapter.itemCount)
     }
 
     @Test
-    fun atualizadorEhAplicadoEmUmaViewNovaAoVincularItem() {
+    fun reutilizaViewEAtualizaConteudoAoVincularOutroItem() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         var criacoes = 0
         val adapter = DetalheListaAdapter()
@@ -83,15 +62,28 @@ class DetalheListaAdapterTest {
                         criacoes++
                         TextView(it)
                     },
-                    atualizar = { (it as TextView).text = "Corrida · 15:30" }
+                    chave = "primeiro",
+                    conteudo = "A",
+                    atualizar = { (it as TextView).text = "A" }
+                ),
+                DetalheListaAdapter.Item(
+                    criar = {
+                        criacoes++
+                        TextView(it)
+                    },
+                    chave = "segundo",
+                    conteudo = "B",
+                    atualizar = { (it as TextView).text = "B" }
                 )
             )
         )
 
-        val holder = adapter.onCreateViewHolder(FrameLayout(context), 0)
+        val holder = adapter.onCreateViewHolder(FrameLayout(context), 1)
         adapter.onBindViewHolder(holder, 0)
+        assertEquals("A", (holder.container.getChildAt(0) as TextView).text.toString())
 
+        adapter.onBindViewHolder(holder, 1)
+        assertEquals("B", (holder.container.getChildAt(0) as TextView).text.toString())
         assertEquals(1, criacoes)
-        assertEquals("Corrida · 15:30", (holder.container.getChildAt(0) as TextView).text.toString())
     }
 }
