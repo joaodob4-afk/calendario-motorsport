@@ -234,7 +234,7 @@ internal object RegrasDeFiltro {
             val daCategoria = porCategoria[Formatacao.normalizar(etapa.categoria)] ?: continue
             val eventoDaEtapa = Formatacao.normalizar(etapa.nomeEvento)
             val locaisDaEtapa = setOf(etapa.circuito, etapa.local)
-                .map(Formatacao::normalizar)
+                .map { Formatacao.normalizar(it) }
                 .filter { it.isNotBlank() }
                 .toSet()
 
