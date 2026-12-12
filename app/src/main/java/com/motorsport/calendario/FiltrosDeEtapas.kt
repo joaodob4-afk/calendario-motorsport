@@ -5,6 +5,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.ZoneId
+import java.util.concurrent.CancellationException
 
 /**
  * O que está filtrando a lista da tela inicial.
@@ -32,6 +33,13 @@ internal data class FiltrosDeEtapas(
  * automaticamente.
  */
 internal object RegrasDeFiltro {
+
+    /** Interrompe cooperativamente cálculos substituídos por filtros ou dados mais recentes. */
+    internal fun verificarInterrupcao() {
+        if (Thread.currentThread().isInterrupted) {
+            throw CancellationException("Cálculo de filtros substituído por uma versão mais recente.")
+        }
+    }
 
     private fun lerData(texto: String): LocalDate? =
         if (texto.isBlank()) null else runCatching { LocalDate.parse(texto) }.getOrNull()
@@ -74,14 +82,17 @@ internal object RegrasDeFiltro {
         etapas: List<MainActivity.Etapa>,
         sessoes: List<SessaoParaAviso>
     ): List<MainActivity.Etapa> {
+        verificarInterrupcao()
         if (sessoes.isEmpty()) return etapas
 
         val ultimas = ultimaSessaoPorEtapa(etapas, sessoes)
         val fuso = ZoneId.systemDefault()
+        val resultado = ArrayList<MainActivity.Etapa>(etapas.size)
 
-        return etapas.map { etapa ->
+        for (etapa in etapas) {
+            verificarInterrupcao()
             val ultima = ultimas[etapa]
-            if (
+            val ajustada = if (
                 ultima == null ||
                 Formatacao.normalizar(etapa.categoria) == "wec" ||
                 !sessaoDefineFimDaEtapa(ultima.nome)
@@ -98,7 +109,9 @@ internal object RegrasDeFiltro {
                     )
                 }
             }
+            resultado += ajustada
         }
+        return resultado
     }
 
     /** Meses ("2026-11") em que a etapa acontece: o do início e o do fim (podem ser diferentes). */
@@ -117,12 +130,20 @@ internal object RegrasDeFiltro {
         filtros: FiltrosDeEtapas,
         hoje: LocalDate
     ): List<MainActivity.Etapa> {
+        verificarInterrupcao()
         val alvo = Formatacao.normalizar(filtros.categoria)
+        val resultado = ArrayList<MainActivity.Etapa>()
 
-        return etapas.filter { etapa ->
-            (alvo.isEmpty() || Formatacao.normalizar(etapa.categoria) == alvo) &&
+        for (etapa in etapas) {
+            verificarInterrupcao()
+            if (
+                (alvo.isEmpty() || Formatacao.normalizar(etapa.categoria) == alvo) &&
                 (filtros.mostrarFinalizadas || !finalizada(etapa, hoje))
+            ) {
+                resultado += etapa
+            }
         }
+        return resultado
     }
 
     /**
@@ -155,16 +176,23 @@ internal object RegrasDeFiltro {
     private var indiceSessoesCacheado: IndiceSessoes? = null
 
     private fun indiceSessoes(sessoes: List<SessaoParaAviso>): IndiceSessoes {
+        verificarInterrupcao()
         indiceSessoesCacheado?.takeIf { it.origem === sessoes }?.let { return it }
 
         return synchronized(travaIndiceSessoes) {
+            verificarInterrupcao()
             indiceSessoesCacheado?.takeIf { it.origem === sessoes } ?: run {
-                val porCategoria = sessoes
-                    .groupBy { Formatacao.normalizar(it.categoria) }
-                    .mapValues { (_, lista) ->
-                        lista.map { SessaoIndexada(it, it.inicio.toLocalDate()) }
-                            .sortedBy { it.dia }
-                    }
+                val agrupadas = HashMap<String, MutableList<SessaoIndexada>>()
+                for (sessao in sessoes) {
+                    verificarInterrupcao()
+                    agrupadas.getOrPut(Formatacao.normalizar(sessao.categoria)) { mutableListOf() }
+                        .add(SessaoIndexada(sessao, sessao.inicio.toLocalDate()))
+                }
+
+                val porCategoria = agrupadas.mapValues { (_, lista) ->
+                    verificarInterrupcao()
+                    lista.sortedBy { it.dia }
+                }
                 IndiceSessoes(sessoes, porCategoria).also {
                     indiceSessoesCacheado = it
                 }
@@ -191,6 +219,7 @@ internal object RegrasDeFiltro {
         etapas: List<MainActivity.Etapa>,
         sessoes: List<SessaoParaAviso>
     ): Map<MainActivity.Etapa, List<SessaoParaAviso>> {
+        verificarInterrupcao()
         if (sessoes.isEmpty()) return emptyMap()
 
         // Reutiliza o índice enquanto a mesma coleta estiver em uso. Cada etapa consulta
@@ -199,6 +228,7 @@ internal object RegrasDeFiltro {
         val resultado = HashMap<MainActivity.Etapa, List<SessaoParaAviso>>()
 
         for (etapa in etapas) {
+            verificarInterrupcao()
             val inicio = inicio(etapa) ?: continue
             val fim = lerData(etapa.dataFim)?.takeIf { !it.isBefore(inicio) } ?: inicio
             val daCategoria = porCategoria[Formatacao.normalizar(etapa.categoria)] ?: continue
@@ -210,6 +240,7 @@ internal object RegrasDeFiltro {
             val correspondentes = ArrayList<SessaoParaAviso>()
 
             for (indice in primeiro until depoisDoUltimo) {
+                if ((indice and 0x0F) == 0) verificarInterrupcao()
                 val sessao = daCategoria[indice].sessao
                 val eventoDaSessao = Formatacao.normalizar(sessao.evento)
                 val mesmoEvento = eventoDaEtapa.isBlank() ||
@@ -226,10 +257,15 @@ internal object RegrasDeFiltro {
     private fun ultimaSessaoPorEtapa(
         etapas: List<MainActivity.Etapa>,
         sessoes: List<SessaoParaAviso>
-    ): Map<MainActivity.Etapa, SessaoParaAviso> =
-        sessoesPorEtapa(etapas, sessoes).mapValues { (_, lista) ->
-            lista.maxBy { it.inicio.toInstant() }
+    ): Map<MainActivity.Etapa, SessaoParaAviso> {
+        val associadas = sessoesPorEtapa(etapas, sessoes)
+        val resultado = HashMap<MainActivity.Etapa, SessaoParaAviso>(associadas.size)
+        for ((etapa, lista) in associadas) {
+            verificarInterrupcao()
+            resultado[etapa] = lista.maxBy { it.inicio.toInstant() }
         }
+        return resultado
+    }
 
     /** Só a corrida principal (não sprint/abertura/grid invertido) define o fim do evento. */
     private fun sessaoDefineFimDaEtapa(nome: String): Boolean {
@@ -242,19 +278,29 @@ internal object RegrasDeFiltro {
     fun primeirasSessoes(
         etapas: List<MainActivity.Etapa>,
         sessoes: List<SessaoParaAviso>
-    ): Map<MainActivity.Etapa, Instant> =
-        sessoesPorEtapa(etapas, sessoes).mapValues { (_, lista) ->
-            lista.minBy { it.inicio.toInstant() }.inicio.toInstant()
+    ): Map<MainActivity.Etapa, Instant> {
+        val associadas = sessoesPorEtapa(etapas, sessoes)
+        val resultado = HashMap<MainActivity.Etapa, Instant>(associadas.size)
+        for ((etapa, lista) in associadas) {
+            verificarInterrupcao()
+            resultado[etapa] = lista.minBy { it.inicio.toInstant() }.inicio.toInstant()
         }
+        return resultado
+    }
 
     /** Quando começa a última sessão de cada etapa (em geral, a corrida). */
     fun ultimasSessoes(
         etapas: List<MainActivity.Etapa>,
         sessoes: List<SessaoParaAviso>
-    ): Map<MainActivity.Etapa, Instant> =
-        ultimaSessaoPorEtapa(etapas, sessoes).mapValues { (_, sessao) ->
-            sessao.inicio.toInstant()
+    ): Map<MainActivity.Etapa, Instant> {
+        val ultimas = ultimaSessaoPorEtapa(etapas, sessoes)
+        val resultado = HashMap<MainActivity.Etapa, Instant>(ultimas.size)
+        for ((etapa, sessao) in ultimas) {
+            verificarInterrupcao()
+            resultado[etapa] = sessao.inicio.toInstant()
         }
+        return resultado
+    }
 
     /**
      * A lista da tela inicial: todos os filtros aplicados. A ordem é a de quem começa mais cedo:
@@ -278,28 +324,42 @@ internal object RegrasDeFiltro {
         hoje: LocalDate,
         sessoes: List<SessaoParaAviso> = emptyList()
     ): ResultadoAplicacao {
-        val filtradas = base(etapas, filtros, hoje)
-            .filter { etapa ->
+        verificarInterrupcao()
+        val filtradas = ArrayList<MainActivity.Etapa>()
+        for (etapa in base(etapas, filtros, hoje)) {
+            verificarInterrupcao()
+            if (
                 (filtros.paises.isEmpty() || etapa.pais in filtros.paises) &&
-                    (filtros.meses.isEmpty() || mesesDaEtapa(etapa).any { it in filtros.meses }) &&
-                    (filtros.categoriasFavoritas.isEmpty() ||
-                        Formatacao.normalizar(etapa.categoria) in filtros.categoriasFavoritas)
+                (filtros.meses.isEmpty() || mesesDaEtapa(etapa).any { it in filtros.meses }) &&
+                (filtros.categoriasFavoritas.isEmpty() ||
+                    Formatacao.normalizar(etapa.categoria) in filtros.categoriasFavoritas)
+            ) {
+                filtradas += etapa
             }
+        }
 
         val associadas = sessoesPorEtapa(filtradas, sessoes)
-        val primeiras = associadas.mapValues { (_, lista) ->
-            lista.minBy { it.inicio.toInstant() }.inicio.toInstant()
-        }
-        val ultimas = associadas.mapValues { (_, lista) ->
-            lista.maxBy { it.inicio.toInstant() }.inicio.toInstant()
-        }
-        val fuso = ZoneId.systemDefault()
-        val ordenadas = filtradas.sortedBy { etapa ->
-            primeiras[etapa]
-                ?: inicio(etapa)?.atStartOfDay(fuso)?.toInstant()
-                ?: Instant.MAX
+        val primeiras = HashMap<MainActivity.Etapa, Instant>(associadas.size)
+        val ultimas = HashMap<MainActivity.Etapa, Instant>(associadas.size)
+        for ((etapa, lista) in associadas) {
+            verificarInterrupcao()
+            primeiras[etapa] = lista.minBy { it.inicio.toInstant() }.inicio.toInstant()
+            ultimas[etapa] = lista.maxBy { it.inicio.toInstant() }.inicio.toInstant()
         }
 
+        val fuso = ZoneId.systemDefault()
+        val ordenadas = filtradas.sortedWith(Comparator { a, b ->
+            verificarInterrupcao()
+            val inicioA = primeiras[a]
+                ?: inicio(a)?.atStartOfDay(fuso)?.toInstant()
+                ?: Instant.MAX
+            val inicioB = primeiras[b]
+                ?: inicio(b)?.atStartOfDay(fuso)?.toInstant()
+                ?: Instant.MAX
+            inicioA.compareTo(inicioB)
+        })
+
+        verificarInterrupcao()
         return ResultadoAplicacao(ordenadas, primeiras, ultimas)
     }
 
@@ -336,6 +396,7 @@ internal object RegrasDeFiltro {
         // A versão anterior criava uma lista intermediária e percorria essa lista mais duas
         // vezes para obter países e meses. Uma única passagem preserva as mesmas regras.
         for (etapa in etapas) {
+            verificarInterrupcao()
             if (
                 (alvo.isNotEmpty() && Formatacao.normalizar(etapa.categoria) != alvo) ||
                 (!filtros.mostrarFinalizadas && finalizada(etapa, hoje))
