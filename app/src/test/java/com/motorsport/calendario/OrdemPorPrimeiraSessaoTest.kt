@@ -22,10 +22,16 @@ class OrdemPorPrimeiraSessaoTest {
             dataFim = fim
         )
 
-    private fun sessao(categoria: String, dia: Int, hora: Int, minuto: Int = 0, mes: Int = 10) =
-        SessaoParaAviso(
+    private fun sessao(
+        categoria: String,
+        dia: Int,
+        hora: Int,
+        minuto: Int = 0,
+        mes: Int = 10,
+        local: String = "Austin"
+    ) = SessaoParaAviso(
             categoria,
-            "local",
+            local,
             "Treino Livre 1",
             ZonedDateTime.of(2026, mes, dia, hora, minuto, 0, 0, saoPaulo)
         )
@@ -38,7 +44,7 @@ class OrdemPorPrimeiraSessaoTest {
     fun noMesmoDia_quemTemASessaoMaisCedoVemPrimeiro() {
         val sessoes = listOf(
             sessao("F1", 23, 14, 30),
-            sessao("MotoGP", 23, 1, 0)
+            sessao("MotoGP", 23, 1, 0, local = "Phillip Island")
         )
 
         val lista = RegrasDeFiltro.aplicar(listOf(f1, moto), FiltrosDeEtapas(), hoje, sessoes)
@@ -69,7 +75,7 @@ class OrdemPorPrimeiraSessaoTest {
             sessao("F1", 24, 9),
             sessao("F1", 23, 7, 30),
             sessao("F1", 25, 11),
-            sessao("MotoGP", 23, 1)
+            sessao("MotoGP", 23, 1, local = "Phillip Island")
         )
 
         val primeiras = RegrasDeFiltro.primeirasSessoes(listOf(f1), sessoes)
@@ -80,7 +86,7 @@ class OrdemPorPrimeiraSessaoTest {
     @Test
     fun sessaoDeOutraEtapaDaMesmaCategoriaNaoEntra() {
         val outraF1 = etapa("F1", "Cidade do Mexico", "2026-11-06", "2026-11-08")
-        val sessoes = listOf(sessao("F1", 7, 15, mes = 11))
+        val sessoes = listOf(sessao("F1", 7, 15, mes = 11, local = "Cidade do Mexico"))
 
         val primeiras = RegrasDeFiltro.primeirasSessoes(listOf(f1, outraF1), sessoes)
 
@@ -131,7 +137,7 @@ class OrdemPorPrimeiraSessaoTest {
     @Test
     fun categoriaComAcentoEMaiusculaCasaComASessao() {
         val formulaE = etapa("Fórmula E", "Londres", "2026-10-24", "2026-10-25")
-        val sessoes = listOf(sessao("formula e", 24, 6))
+        val sessoes = listOf(sessao("formula e", 24, 6, local = "Londres"))
 
         assertEquals(
             sessoes[0].inicio.toInstant(),
