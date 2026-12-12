@@ -1450,8 +1450,12 @@ class MainActivity : AppCompatActivity() {
                 // uma falha em filtros/ordenação/preparação pode deixar a lista vazia sem pista.
                 registrarFalha("MainActivity.mostrarEtapas", e)
 
-                val etapasDeSeguranca = etapasCacheadas
-                    ?: RegrasDeFiltro.comFimPorHorario(etapasBase, sessoesDaLista)
+                val etapasDeSeguranca = etapasCacheadas ?: runCatching {
+                    RegrasDeFiltro.comFimPorHorario(etapasBase, sessoesDaLista)
+                }.getOrElse { erroDosHorarios ->
+                    registrarFalha("MainActivity.fallbackPrepararEtapas", erroDosHorarios)
+                    etapasBase
+                }
 
                 // Primeiro reaproveita o resultado real, inclusive a associação das sessões.
                 // Isso impede que uma falha apenas visual remova os filtros e os horários da corrida.
