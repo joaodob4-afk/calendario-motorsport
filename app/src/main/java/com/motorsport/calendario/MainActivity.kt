@@ -736,9 +736,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun mostrarMenu(animar: Boolean = true) {
-        // A página principal fica destacada da janela, mas continua viva quando abrimos uma
-        // categoria. Ao voltar, restauramos a mesma árvore e o estado do RecyclerView.
-        val menuFoiCriado = true
+        // Recria a hierarquia ao voltar de uma categoria, sem reter Views antigas.
         setContentView(R.layout.activity_main)
         aplicarInsetsDasBarras()
         definirCorDaJanela(getColor(R.color.azul_marinho))
@@ -753,8 +751,7 @@ class MainActivity : AppCompatActivity() {
 
         MenuPrincipal.montar(this, findViewById(R.id.containerMenuLateral))
 
-        if (menuFoiCriado) {
-            findViewById<View>(R.id.btnMenu).setOnClickListener {
+        findViewById<View>(R.id.btnMenu).setOnClickListener {
                 findViewById<DrawerLayout>(R.id.drawerLayout).openDrawer(GravityCompat.START)
             }
 
@@ -774,26 +771,16 @@ class MainActivity : AppCompatActivity() {
                 }
             )
             seta.setOnClickListener { miniPagina?.alternar(seta) }
-            findViewById<View>(R.id.btnMenu).comEfeitoDeToque(escala = 0.9f)
-            findViewById<View>(R.id.btnFiltro).comEfeitoDeToque(escala = 0.9f)
-            BarraInferior.montar(this, findViewById(R.id.barraInferior))
-            configurarBotaoTopo()
-            configurarAtualizacao()
-            montarChipsDeCategoria()
-        }
+        findViewById<View>(R.id.btnMenu).comEfeitoDeToque(escala = 0.9f)
+        findViewById<View>(R.id.btnFiltro).comEfeitoDeToque(escala = 0.9f)
+        BarraInferior.montar(this, findViewById(R.id.barraInferior))
+        configurarBotaoTopo()
+        configurarAtualizacao()
+        montarChipsDeCategoria()
 
         atualizarBotaoFiltro()
         atualizarBarraDeFinalizadas()
 
-        // Mantém a atualização periódica de status mesmo se a categoria ficou aberta por vários minutos.
-        val ultimaLista = dataDaUltimaLista
-        if (ultimaLista != null &&
-            (ultimaLista != java.time.LocalDate.now() ||
-                System.currentTimeMillis() - instanteDaUltimaLista > 10 * 60 * 1000L)
-        ) {
-        }
-
-        // Ao retornar sem alterações, não refaz filtros, cards nem posição de rolagem.
         mostrarEtapas()
     }
 
