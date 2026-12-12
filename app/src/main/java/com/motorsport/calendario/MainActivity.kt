@@ -84,8 +84,6 @@ class MainActivity : AppCompatActivity() {
     private val adaptadorEtapas = DetalheListaAdapter()
 
     /** Mantém a hierarquia da página inicial enquanto a tela de categoria é exibida. */
-    private var menuView: View? = null
-    private var listaPrincipalPrecisaAtualizar = true
 
     /** Categorias favoritas e finalizadas escolhidas (painel do coração e interruptor da tela inicial). */
     private var filtros = FiltrosDeEtapas()
@@ -127,9 +125,6 @@ class MainActivity : AppCompatActivity() {
         // Na tela de detalhe da categoria (sempre escura) não há nada a refazer; a tela inicial
         // será inflada novamente, já no tema certo, quando o usuário voltar.
         // Desvincula o adaptador da árvore antiga antes de descartá-la.
-        menuView?.findViewById<RecyclerView>(R.id.scrollPrincipal)?.adapter = null
-        menuView = null
-        listaPrincipalPrecisaAtualizar = true
         if (categoriaAtual.isEmpty()) {
             mostrarMenu(animar = false)
         }
@@ -224,7 +219,6 @@ class MainActivity : AppCompatActivity() {
      */
     private fun redesenharListaDepois() {
         if (isFinishing || isDestroyed) return
-        listaPrincipalPrecisaAtualizar = true
         handlerRedesenho.removeCallbacks(redesenhoDaLista)
         handlerRedesenho.postDelayed(redesenhoDaLista, 400)
     }
@@ -718,8 +712,6 @@ class MainActivity : AppCompatActivity() {
         tarefaPreparacaoLista?.cancel(true)
         executorAberturaEtapa.shutdownNow()
         handlerRedesenho.removeCallbacksAndMessages(null)
-        menuView?.findViewById<RecyclerView>(R.id.scrollPrincipal)?.adapter = null
-        menuView = null
         super.onDestroy()
     }
 
@@ -744,13 +736,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun mostrarMenu(animar: Boolean = true) {
-        // A página principal fica destacada da janela, mas continua viva quando abrimos uma
-        // categoria. Ao voltar, restauramos a mesma árvore e o estado do RecyclerView.
-        val menuExistente = menuView
-        val menuFoiCriado = menuExistente == null
-        val raizMenu = menuExistente ?: layoutInflater.inflate(R.layout.activity_main, null, false)
-            .also { menuView = it }
-        setContentView(raizMenu)
+        // Recria a hierarquia ao voltar de uma categoria, sem reter Views antigas.
+        setContentView(R.layout.activity_main)
         aplicarInsetsDasBarras()
         definirCorDaJanela(getColor(R.color.azul_marinho))
         if (animar) animarEntrada()
@@ -764,8 +751,7 @@ class MainActivity : AppCompatActivity() {
 
         MenuPrincipal.montar(this, findViewById(R.id.containerMenuLateral))
 
-        if (menuFoiCriado) {
-            findViewById<View>(R.id.btnMenu).setOnClickListener {
+        findViewById<View>(R.id.btnMenu).setOnClickListener {
                 findViewById<DrawerLayout>(R.id.drawerLayout).openDrawer(GravityCompat.START)
             }
 
@@ -785,28 +771,17 @@ class MainActivity : AppCompatActivity() {
                 }
             )
             seta.setOnClickListener { miniPagina?.alternar(seta) }
-            findViewById<View>(R.id.btnMenu).comEfeitoDeToque(escala = 0.9f)
-            findViewById<View>(R.id.btnFiltro).comEfeitoDeToque(escala = 0.9f)
-            BarraInferior.montar(this, findViewById(R.id.barraInferior))
-            configurarBotaoTopo()
-            configurarAtualizacao()
-            montarChipsDeCategoria()
-        }
+        findViewById<View>(R.id.btnMenu).comEfeitoDeToque(escala = 0.9f)
+        findViewById<View>(R.id.btnFiltro).comEfeitoDeToque(escala = 0.9f)
+        BarraInferior.montar(this, findViewById(R.id.barraInferior))
+        configurarBotaoTopo()
+        configurarAtualizacao()
+        montarChipsDeCategoria()
 
         atualizarBotaoFiltro()
         atualizarBarraDeFinalizadas()
 
-        // Mantém a atualização periódica de status mesmo se a categoria ficou aberta por vários minutos.
-        val ultimaLista = dataDaUltimaLista
-        if (ultimaLista != null &&
-            (ultimaLista != java.time.LocalDate.now() ||
-                System.currentTimeMillis() - instanteDaUltimaLista > 10 * 60 * 1000L)
-        ) {
-            listaPrincipalPrecisaAtualizar = true
-        }
-
-        // Ao retornar sem alterações, não refaz filtros, cards nem posição de rolagem.
-        if (menuFoiCriado || listaPrincipalPrecisaAtualizar) mostrarEtapas()
+        mostrarEtapas()
     }
 
     /** Selo na seta: quantas categorias aparecem quando são só algumas (some quando aparecem todas). */
@@ -869,7 +844,6 @@ class MainActivity : AppCompatActivity() {
         val anteriores = filtros
 
         if (novos != anteriores) {
-            listaPrincipalPrecisaAtualizar = true
             // Invalida imediatamente qualquer preparação feita com filtros antigos, mesmo durante
             // o pequeno debounce da animação/painel antes da próxima renderização.
             geracaoPreparacaoLista++
@@ -1505,7 +1479,6 @@ class MainActivity : AppCompatActivity() {
                     renderizarEtapas(resultadoDeSeguranca, hoje, visualDeSeguranca)
                     // Não marca a preparação como concluída: o próximo redesenho tenta reconstruir
                     // cabeçalhos/status completos, sem esconder as etapas já filtradas.
-                    listaPrincipalPrecisaAtualizar = true
                 }
             }
         }
@@ -1591,7 +1564,6 @@ class MainActivity : AppCompatActivity() {
         hoje: java.time.LocalDate,
         preparacao: PreparacaoVisualDaLista
     ) {
-        listaPrincipalPrecisaAtualizar = false
         dataDaUltimaLista = hoje
         instanteDaUltimaLista = System.currentTimeMillis()
 
