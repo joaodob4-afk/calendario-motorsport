@@ -270,7 +270,7 @@ internal object RegrasDeFiltro {
     /** Só a corrida principal (não sprint/abertura/grid invertido) define o fim do evento. */
     private fun sessaoDefineFimDaEtapa(nome: String): Boolean {
         val normalizado = Formatacao.normalizar(nome)
-        if (!PlanoDeAvisos.ehCorrida(nome)) return false
+        if (!ClassificadorDeSessoes.ehCorrida(nome)) return false
         return listOf("sprint", "grid invertido", "abertura").none { it in normalizado }
     }
 
