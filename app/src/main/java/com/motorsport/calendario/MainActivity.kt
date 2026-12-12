@@ -1492,7 +1492,6 @@ class MainActivity : AppCompatActivity() {
                     renderizarEtapas(resultadoDeSeguranca, hoje, visualDeSeguranca)
                     // Não marca a preparação como concluída: o próximo redesenho tenta reconstruir
                     // cabeçalhos/status completos, sem esconder as etapas já filtradas.
-                    listaPrincipalPrecisaAtualizar = true
                 }
             }
         }
