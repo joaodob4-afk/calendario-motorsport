@@ -61,7 +61,7 @@ SLUGS_POR_CIDADE = {
     "Cidade do México": "mexicocity",
     "Austin": "austin",
     "Miami": "miami",
-    "São Paulo": "saopaulo",
+    "São Paulo": "sao-paulo",
     "Sanya": "sanya",
     "Jeddah": "jeddah",
     "Monte Carlo": "monaco",
