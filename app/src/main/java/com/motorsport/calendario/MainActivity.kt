@@ -1391,6 +1391,8 @@ class MainActivity : AppCompatActivity() {
         val sessoesDaLista = sessoes
         val hoje = java.time.LocalDate.now()
         val geracao = ++geracaoPreparacaoLista
+        var resultadoCalculado: RegrasDeFiltro.ResultadoAplicacao? = null
+        var filtrosCalculados = filtrosDaLista
 
         tarefaPreparacaoLista?.cancel(true)
         tarefaPreparacaoLista = ExecutoresDoApp.calculo.submit {
@@ -1399,10 +1401,12 @@ class MainActivity : AppCompatActivity() {
                     ?: RegrasDeFiltro.comFimPorHorario(etapasBase, sessoesDaLista)
                 RegrasDeFiltro.verificarInterrupcao()
                 val filtrosPreparados = RegrasDeFiltro.podar(etapas, filtrosDaLista, hoje)
+                filtrosCalculados = filtrosPreparados
                 RegrasDeFiltro.verificarInterrupcao()
                 val resultado = RegrasDeFiltro.aplicarComSessoes(
                     etapas, filtrosPreparados, hoje, sessoesDaLista
                 )
+                resultadoCalculado = resultado
                 RegrasDeFiltro.verificarInterrupcao()
                 val proximas = proximasPorCategoria(etapas, hoje)
                 RegrasDeFiltro.verificarInterrupcao()
@@ -1444,21 +1448,32 @@ class MainActivity : AppCompatActivity() {
                 // uma falha em filtros/ordenação/preparação pode deixar a lista vazia sem pista.
                 registrarFalha("MainActivity.mostrarEtapas", e)
 
-                // Mantém as etapas visíveis mesmo se uma etapa auxiliar do cálculo falhar.
-                // O resultado não entra no cache e a próxima atualização tenta o fluxo completo.
+                // Preserva o resultado filtrado se a falha ocorreu na preparação visual.
+                // Se a associação de sessões falhou, reaplica os filtros sem depender dela.
+                // Nunca publica todas as etapas ignorando silenciosamente as escolhas do usuário.
                 val etapasDeSeguranca = etapasCacheadas ?: etapasBase
-                val resultadoDeSeguranca = RegrasDeFiltro.ResultadoAplicacao(
-                    etapasDeSeguranca, emptyMap(), emptyMap()
-                )
-                val primeiraAtiva = etapasDeSeguranca.indexOfFirst {
+                val resultadoDeSeguranca = resultadoCalculado ?: runCatching {
+                    RegrasDeFiltro.ResultadoAplicacao(
+                        RegrasDeFiltro.aplicarFiltrosSemSessoes(
+                            etapasDeSeguranca, filtrosCalculados, hoje
+                        ),
+                        emptyMap(),
+                        emptyMap()
+                    )
+                }.getOrElse { erroDoFallback ->
+                    registrarFalha("MainActivity.fallbackFiltros", erroDoFallback)
+                    RegrasDeFiltro.ResultadoAplicacao(emptyList(), emptyMap(), emptyMap())
+                }
+                val etapasVisiveisDeSeguranca = resultadoDeSeguranca.etapas
+                val primeiraAtiva = etapasVisiveisDeSeguranca.indexOfFirst {
                     !runCatching { RegrasDeFiltro.finalizada(it, hoje) }.getOrDefault(false)
                 }.let { if (it < 0) 0 else it }
                 val visualDeSeguranca = PreparacaoVisualDaLista(
-                    linhas = etapasDeSeguranca.map { LinhaDaLista(it, null) },
+                    linhas = etapasVisiveisDeSeguranca.map { LinhaDaLista(it, null) },
                     primeiraAtiva = primeiraAtiva,
                     ancora = 0,
                     marcadoresDeMes = emptyList(),
-                    statusPorEtapa = etapasDeSeguranca.associateWith { "AGENDADA" }
+                    statusPorEtapa = etapasVisiveisDeSeguranca.associateWith { "AGENDADA" }
                 )
 
                 runOnUiThread {
