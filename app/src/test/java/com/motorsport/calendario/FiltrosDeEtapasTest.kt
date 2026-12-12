@@ -274,6 +274,57 @@ class FiltrosDeEtapasTest {
     }
 
     @Test
+    fun associacaoDeSessoes_semNomeDeEventoExigeMesmoLocal() {
+        val evento = MainActivity.Etapa(
+            categoria = "F1",
+            pais = "Brasil",
+            circuito = "Interlagos",
+            data = "",
+            dataInicio = "2026-10-20",
+            dataFim = "2026-10-22"
+        )
+        val sessaoDeOutroLocal = SessaoParaAviso(
+            "F1",
+            "Silverstone",
+            "Corrida",
+            ZonedDateTime.parse("2026-10-22T16:00:00-03:00[America/Sao_Paulo]"),
+            "British Grand Prix"
+        )
+
+        val resultado = RegrasDeFiltro.aplicarComSessoes(
+            listOf(evento), FiltrosDeEtapas(), hoje, listOf(sessaoDeOutroLocal)
+        )
+
+        assertTrue(resultado.primeirasSessoes.isEmpty())
+        assertTrue(resultado.ultimasSessoes.isEmpty())
+    }
+
+    @Test
+    fun associacaoDeSessoes_semNomeDoEventoMasMesmoLocalContinuaValida() {
+        val evento = MainActivity.Etapa(
+            categoria = "F1",
+            pais = "Brasil",
+            circuito = "Interlagos",
+            data = "",
+            dataInicio = "2026-10-20",
+            dataFim = "2026-10-22"
+        )
+        val sessao = SessaoParaAviso(
+            "F1",
+            "Interlagos",
+            "Corrida",
+            ZonedDateTime.parse("2026-10-22T16:00:00-03:00[America/Sao_Paulo]"),
+            "São Paulo Grand Prix"
+        )
+
+        val resultado = RegrasDeFiltro.aplicarComSessoes(
+            listOf(evento), FiltrosDeEtapas(), hoje, listOf(sessao)
+        )
+
+        assertEquals(sessao.inicio.toInstant(), resultado.ultimasSessoes[evento])
+    }
+
+    @Test
     fun aplicarComSessoes_semHorariosMantemOrdenacaoPorData() {
         val futuras = listOf(novembro, dezembro, andando)
         val resultado = RegrasDeFiltro.aplicarComSessoes(futuras, FiltrosDeEtapas(), hoje)
