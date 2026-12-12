@@ -114,7 +114,7 @@ def selecionar_corridas(resposta, series_id):
     raise ValueError(f"Feed NASCAR sem lista válida para series_{series_id}")
 
 
-def extrair_temporada(temporada, series_id, resposta, agendas_por_corrida=None):
+def extrair_temporada(temporada, series_id, resposta):
     """Converte a lista de corridas de uma única série em etapas do app."""
     categoria, _ = SERIES[series_id]
     corridas = selecionar_corridas(resposta, series_id)
@@ -129,10 +129,7 @@ def extrair_temporada(temporada, series_id, resposta, agendas_por_corrida=None):
             continue
 
         sessoes = []
-        agenda = (agendas_por_corrida or {}).get(corrida.get("race_id"))
-        if agenda is None:
-            agenda = corrida.get("schedule") or []
-        for item in agenda:
+        for item in corrida.get("schedule") or []:
             if not isinstance(item, dict):
                 continue
             nome_original = str(item.get("event_name") or "").strip()
