@@ -237,8 +237,11 @@ internal object PlanoDeAvisos {
         }
 
     /**
-     * Corridas são as sessões cujo nome começa com "Corrida": corrida principal, sprint,
-     * feature e as rodadas da Fórmula E. Treino, classificação, warm-up e shows não entram.
+     * Identifica sessões que devem receber aviso no modo "Corridas".
+     *
+     * Esta regra inclui corridas sprint e qualifying race, pois ambas são sessões de corrida
+     * que podem interessar nas preferências de notificação. Não deve ser usada para decidir
+     * quando uma etapa terminou: essa decisão tem critérios próprios em RegrasDeFiltro.
      */
     fun ehCorrida(nome: String): Boolean {
         val original = Formatacao.normalizar(nome)
