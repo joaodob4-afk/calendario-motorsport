@@ -371,6 +371,23 @@ internal object RegrasDeFiltro {
     ): List<MainActivity.Etapa> =
         aplicarComSessoes(etapas, filtros, hoje, sessoes).etapas
 
+    /**
+     * Fallback funcional da página principal quando a associação de sessões falha.
+     * Mantém todos os critérios visíveis (categoria, finalizadas, país, mês e favoritas),
+     * sem depender do índice de sessões nem dos horários.
+     */
+    fun aplicarFiltrosSemSessoes(
+        etapas: List<MainActivity.Etapa>,
+        filtros: FiltrosDeEtapas,
+        hoje: LocalDate
+    ): List<MainActivity.Etapa> =
+        base(etapas, filtros, hoje).filter { etapa ->
+            (filtros.paises.isEmpty() || etapa.pais in filtros.paises) &&
+                (filtros.meses.isEmpty() || mesesDaEtapa(etapa).any { it in filtros.meses }) &&
+                (filtros.categoriasFavoritas.isEmpty() ||
+                    Formatacao.normalizar(etapa.categoria) in filtros.categoriasFavoritas)
+        }.sortedBy { inicio(it) ?: LocalDate.MAX }
+
     /** Países que aparecem nas etapas de [base] (nomes como estão nos dados). */
     fun paisesDisponiveis(base: List<MainActivity.Etapa>): List<String> =
         base.map { it.pais }.filter { it.isNotBlank() }.distinct()
