@@ -236,22 +236,8 @@ internal object PlanoDeAvisos {
             momentoDoAlarme(it).isAfter(agora.plusMillis(MARGEM_MINIMA_DO_ALARME_MS))
         }
 
-    /**
-     * Corridas são as sessões cujo nome começa com "Corrida": corrida principal, sprint,
-     * feature e as rodadas da Fórmula E. Treino, classificação, warm-up e shows não entram.
-     */
-    fun ehCorrida(nome: String): Boolean {
-        val original = Formatacao.normalizar(nome)
-        if (original.startsWith("race control")) return false
-
-        // Algumas fontes (principalmente NASCAR) entregam os nomes em inglês:
-        // "Race", "Sprint Race" e "Qualifying Race". Reaproveita o tradutor
-        // de sessões para reconhecer esses formatos sem alterar o nome salvo.
-        val normalizado = Formatacao.normalizar(TraducaoDeSessoes.paraPortugues(nome))
-        return normalizado.startsWith("corrida") ||
-            original.contains("e-prix unleashed") ||
-            original.contains("e prix unleashed")
-    }
+    /** Mantém a API usada pelas preferências de aviso; a regra pertence ao domínio de sessões. */
+    fun ehCorrida(nome: String): Boolean = ClassificadorDeSessoes.ehCorrida(nome)
 
     /** Falso quando a sessão já começou há tempo demais para o aviso ainda fazer sentido. */
     fun aindaVale(milissegundosAteInicio: Long): Boolean =
