@@ -267,11 +267,29 @@ internal object RegrasDeFiltro {
         return resultado
     }
 
-    /** Só a corrida principal (não sprint/abertura/grid invertido) define o fim do evento. */
+    /**
+     * Só a corrida principal define o fim da etapa.
+     *
+     * Não reutiliza PlanoDeAvisos.ehCorrida(): aquela regra é para preferências de avisos e
+     * corretamente inclui sessões como Sprint Race e Qualifying Race. Essas sessões não podem
+     * encerrar a etapa enquanto a corrida principal ainda está pendente.
+     */
     private fun sessaoDefineFimDaEtapa(nome: String): Boolean {
-        val normalizado = Formatacao.normalizar(nome)
-        if (!PlanoDeAvisos.ehCorrida(nome)) return false
-        return listOf("sprint", "grid invertido", "abertura").none { it in normalizado }
+        val original = Formatacao.normalizar(nome)
+        if (original.startsWith("race control")) return false
+
+        val normalizado = Formatacao.normalizar(TraducaoDeSessoes.paraPortugues(nome))
+        val eCorrida = normalizado.startsWith("corrida") ||
+            original.contains("e-prix unleashed") ||
+            original.contains("e prix unleashed")
+        if (!eCorrida) return false
+
+        return listOf(
+            "sprint",
+            "grid invertido",
+            "abertura",
+            "classificacao"
+        ).none { it in normalizado }
     }
 
     /** Quando começa a primeira sessão de cada etapa. */
