@@ -13,7 +13,7 @@
         android:layout_height="match_parent"
         android:orientation="vertical">
 
-        <!-- Faixa azul: menu, título e coração; embaixo, o mês da lista (esquerda) e "Finalizadas" (direita) -->
+        <!-- Faixa azul: menu; embaixo, as categorias e o mês da lista. -->
         <LinearLayout
             android:id="@+id/cabecalho"
             android:layout_width="match_parent"
@@ -23,7 +23,7 @@
             android:elevation="4dp"
             android:paddingBottom="8dp">
 
-            <!-- Linha de cima: menu à esquerda e a seta das categorias à direita. Cada toque tem 48dp. -->
+            <!-- Linha de cima: menu. -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -43,46 +43,6 @@
                     android:focusable="true"
                     android:contentDescription="@string/cd_menu" />
 
-                <!-- Sem o nome do app: o espaço fica livre entre o menu e a seta -->
-                <Space
-                    android:layout_width="0dp"
-                    android:layout_height="48dp"
-                    android:layout_weight="1" />
-
-                <!-- Seta das categorias da página inicial, com um selo quando só algumas aparecem (Kotlin) -->
-                <FrameLayout
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:layout_marginStart="4dp"
-                    android:layout_marginEnd="8dp">
-
-                    <ImageView
-                        android:id="@+id/btnFiltro"
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:padding="12dp"
-                        android:src="@drawable/ic_chevron"
-                        android:background="@drawable/bg_botao_icone"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:contentDescription="@string/cd_categorias_inicio" />
-
-                    <TextView
-                        android:id="@+id/badgeFiltro"
-                        android:layout_width="18dp"
-                        android:layout_height="18dp"
-                        android:layout_gravity="top|end"
-                        android:layout_marginTop="1dp"
-                        android:layout_marginEnd="1dp"
-                        android:background="@drawable/bg_selo_filtro"
-                        android:gravity="center"
-                        android:includeFontPadding="false"
-                        android:textColor="#0B0D0F"
-                        android:textSize="10sp"
-                        android:textStyle="bold"
-                        android:importantForAccessibility="no"
-                        android:visibility="gone" />
-                </FrameLayout>
             </LinearLayout>
 
             <!-- Chips de categoria: filtro rápido com um toque (os botões vêm do Kotlin) -->

@@ -16,11 +16,10 @@ import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 
 /**
- * "Personalizar alertas": página aberta pelo painel de notificações. Tem "avisar só das
- * categorias da página inicial", as antecedências (dá para marcar quantas quiser) e, por
- * categoria, o sino que escolhe o que avisar: todas as sessões, só corridas ou nenhuma. As
- * escolhas são gravadas e os alarmes refeitos como sempre; aqui só muda onde se escolhe, não
- * como os avisos são enviados.
+ * "Personalizar alertas": página aberta pelo painel de notificações. Tem as antecedências
+ * (dá para marcar quantas quiser) e, por categoria, o sino que escolhe o que avisar: todas as
+ * sessões, só corridas ou nenhuma. As escolhas são gravadas e os alarmes refeitos como sempre;
+ * aqui só muda onde se escolhe, não como os avisos são enviados.
  * A abertura e a saída usam a transição padrão do Android.
  */
 class PersonalizarAlertasActivity : AppCompatActivity() {
@@ -30,7 +29,6 @@ class PersonalizarAlertasActivity : AppCompatActivity() {
     private lateinit var corpo: LinearLayout
     private lateinit var gradeDeAntecedencias: LinearLayout
     private lateinit var contagem: TextView
-    private lateinit var cartaoDasFavoritas: LinearLayout
     private lateinit var secaoDeCategorias: LinearLayout
 
     /** Antecedência recém-marcada: a cápsula refeita "estoura" para confirmar o toque. */
@@ -83,17 +81,6 @@ class PersonalizarAlertasActivity : AppCompatActivity() {
             setPadding(emPx(8f), emPx(8f), emPx(8f), emPx(8f))
             background = cartao()
         }
-        cartaoDasFavoritas = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(emPx(16f), emPx(12f), emPx(12f), emPx(12f))
-            background = cartao()
-            layoutParams = LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
-            ).apply { topMargin = emPx(4f) }
-        }
-
         contagem = TextView(this).apply {
             textSize = 12f
             typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
@@ -111,7 +98,6 @@ class PersonalizarAlertasActivity : AppCompatActivity() {
         corpo = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(emPx(16f), emPx(4f), emPx(16f), emPx(28f))
-            addView(cartaoDasFavoritas)
             addView(tituloDaPrimeiraSecao())
             addView(gradeDeAntecedencias)
             addView(tituloDeSecao(R.string.personalizar_categorias))
@@ -126,7 +112,6 @@ class PersonalizarAlertasActivity : AppCompatActivity() {
             LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f)
         )
 
-        desenharFavoritas()
         desenharAntecedencias()
         desenharCategorias()
     }
@@ -258,62 +243,6 @@ class PersonalizarAlertasActivity : AppCompatActivity() {
             }
         }
 
-    /** Estado do interruptor antes do toque; faz a bolinha deslizar quando o cartão é refeito. */
-    private var favoritasAntes: Boolean? = null
-
-    /** "Avisar só das favoritas": as outras categorias ficam sem avisos, sem perder o que foi escolhido. */
-    private fun desenharFavoritas() {
-        cartaoDasFavoritas.removeAllViews()
-
-        val ligado = PreferenciasDeAviso.avisarSoFavoritas(this)
-        val anterior = favoritasAntes
-        favoritasAntes = ligado
-
-        val textos = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
-                .apply { marginEnd = emPx(8f) }
-            addView(
-                TextView(this@PersonalizarAlertasActivity).apply {
-                    text = getString(R.string.avisar_so_favoritas)
-                    setTextColor(getColor(R.color.texto_principal))
-                    textSize = 16f
-                    typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
-                }
-            )
-            addView(
-                TextView(this@PersonalizarAlertasActivity).apply {
-                    text = getString(R.string.avisar_so_favoritas_dica)
-                    setTextColor(getColor(R.color.texto_suave))
-                    textSize = 13f
-                    setPadding(0, emPx(2f), 0, 0)
-                }
-            )
-        }
-
-        val interruptor = InterruptorModerno(
-            this,
-            ligado,
-            anterior,
-            corLigado = getColor(R.color.azul_destaque),
-            corDaTrilha = getColor(R.color.fundo_tela),
-            corDoContorno = getColor(R.color.borda_suave)
-        ).apply {
-            isClickable = true
-            isFocusable = true
-            contentDescription = getString(R.string.avisar_so_favoritas)
-            setOnClickListener {
-                PreferenciasDeAviso.definirAvisarSoFavoritas(this@PersonalizarAlertasActivity, !ligado)
-                AgendadorDeAvisos.reagendarEmSegundoPlano(this@PersonalizarAlertasActivity)
-                desenharFavoritas()
-                desenharCategorias()
-            }
-        }
-
-        cartaoDasFavoritas.addView(textos)
-        cartaoDasFavoritas.addView(interruptor)
-    }
-
     private fun rotuloDoModo(modo: ModoDeAviso): String =
         getString(
             when (modo) {
@@ -405,17 +334,12 @@ class PersonalizarAlertasActivity : AppCompatActivity() {
 
         /** Texto do aviso e cor do sino, de acordo com o que a categoria realmente avisa agora. */
         fun pintar() {
-            val silenciada = PreferenciasDeAviso.silenciadaPorFavoritas(this, categoria.nome)
             val modo = PreferenciasDeAviso.modoSalvoDaCategoria(this, categoria.nome)
-            val avisa = !silenciada && modo != ModoDeAviso.NENHUMA
+            val avisa = modo != ModoDeAviso.NENHUMA
 
-            aviso.text = if (silenciada) {
-                getString(R.string.favoritas_silenciada)
-            } else {
-                getString(R.string.favoritas_avisos, rotuloDoModo(modo))
-            }
+            aviso.text = getString(R.string.favoritas_avisos, rotuloDoModo(modo))
             sino.setColorFilter(if (avisa) getColor(R.color.azul_destaque) else getColor(R.color.texto_suave))
-            sino.alpha = if (silenciada) 0.5f else 1f
+            sino.alpha = 1f
             sino.contentDescription = getString(R.string.cd_alternar_aviso, categoria.nome, rotuloDoModo(modo))
         }
 

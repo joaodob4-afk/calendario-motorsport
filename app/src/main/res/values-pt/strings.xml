@@ -158,33 +158,14 @@
     <string name="antecedencia_dia">1 dia antes da sessão</string>
     <string name="filtros_categorias">Categorias</string>
     <string name="filtros_etapas">Etapas</string>
-    <string name="filtros_favoritas_titulo">Etapas favoritas</string>
-    <string name="filtros_so_favoritas">Mostrar só favoritas</string>
-    <string name="filtros_so_favoritas_dica">A tela inicial mostra só as etapas com estrela</string>
-    <string name="cd_favoritar">Favoritar %s</string>
-    <string name="cd_desfavoritar">Remover %s dos favoritos</string>
     <string name="corridas_no_dia">%d corridas</string>
     <string name="chip_todas">Todas</string>
     <string name="finalizadas_rotulo">Finalizadas</string>
     <string name="cd_finalizadas">Mostrar etapas finalizadas</string>
 
     <string name="personalizar_antecedencia">Alerta por antecedência</string>
-    <string name="cd_favoritas">Minhas categorias</string>
-    <string name="favoritas_titulo">Minhas categorias</string>
-    <string name="favoritas_dica">Coração: mostrar na tela inicial. Sino: escolher quais sessões avisam. Sem nenhuma favorita, a tela inicial mostra todas.</string>
-    <string name="cd_favoritar_categoria">Favoritar %s</string>
-    <string name="cd_desfavoritar_categoria">Remover %s dos favoritos</string>
     <string name="personalizar_marcadas">%d marcadas</string>
-    <string name="favoritas_limpar">Limpar favoritas</string>
     <string name="favoritas_avisos">Avisos: %s</string>
-    <string name="favoritas_silenciada">Silenciada (oculta na página inicial)</string>
     <string name="cd_alternar_aviso">Avisos de %1$s: %2$s. Toque para mudar.</string>
-    <string name="avisar_so_favoritas">Avisar só das categorias da inicial</string>
-    <string name="avisar_so_favoritas_dica">Categorias ocultas na página inicial não enviam avisos</string>
-    <string name="cd_categorias_inicio">Categorias da página inicial</string>
-    <string name="inicial_titulo">Na página inicial</string>
-    <string name="inicial_todas">Todas</string>
-    <string name="cd_mostrar_categoria">Mostrar %s na página inicial</string>
-    <string name="cd_ocultar_categoria">Ocultar %s da página inicial</string>
     <string name="personalizar_categorias">Avisos por categoria</string>
 </resources>

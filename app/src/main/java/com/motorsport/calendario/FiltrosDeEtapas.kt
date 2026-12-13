@@ -14,14 +14,12 @@ import java.util.concurrent.CancellationException
  * - [mostrarFinalizadas]: desligado, as etapas que já terminaram ficam escondidas.
  * - [paises]: vazio = todos; senão, só etapas desses países (o texto é o campo "pais" dos dados).
  * - [meses]: vazio = todos; senão, só etapas que acontecem nesses meses (formato "2026-11").
- * - [categoriasFavoritas]: vazio = todas; senão, só as etapas dessas categorias (nomes normalizados).
  */
 internal data class FiltrosDeEtapas(
     val categoria: String = "",
     val mostrarFinalizadas: Boolean = false,
     val paises: Set<String> = emptySet(),
-    val meses: Set<String> = emptySet(),
-    val categoriasFavoritas: Set<String> = emptySet()
+    val meses: Set<String> = emptySet()
 ) {
     /** Quantos filtros do painel (sem contar a categoria) estão ligados. */
     val quantosAtivos: Int
@@ -346,9 +344,7 @@ internal object RegrasDeFiltro {
             verificarInterrupcao()
             if (
                 (filtros.paises.isEmpty() || etapa.pais in filtros.paises) &&
-                (filtros.meses.isEmpty() || mesesDaEtapa(etapa).any { it in filtros.meses }) &&
-                (filtros.categoriasFavoritas.isEmpty() ||
-                    Formatacao.normalizar(etapa.categoria) in filtros.categoriasFavoritas)
+                (filtros.meses.isEmpty() || mesesDaEtapa(etapa).any { it in filtros.meses })
             ) {
                 filtradas += etapa
             }

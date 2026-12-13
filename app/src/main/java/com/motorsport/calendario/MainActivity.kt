@@ -87,11 +87,8 @@ class MainActivity : AppCompatActivity() {
     private var menuView: View? = null
     private var listaPrincipalPrecisaAtualizar = true
 
-    /** Categorias favoritas e finalizadas escolhidas (painel do coração e interruptor da tela inicial). */
+    /** Filtros selecionados para a lista da tela inicial. */
     private var filtros = FiltrosDeEtapas()
-
-    /** Janelinha da seta, com as categorias que aparecem na página inicial; criada em [mostrarMenu]. */
-    private var miniPagina: MiniPaginaDeCategorias? = null
 
     /** Índices dos cabeçalhos de mês para atualizar o mês fixo conforme a rolagem. */
     private var marcadoresDeMes: List<Pair<Int, java.time.LocalDate>> = emptyList()
@@ -303,9 +300,6 @@ class MainActivity : AppCompatActivity() {
                 meses = it.getStringArrayList(CHAVE_FILTRO_MESES)?.toSet().orEmpty()
             )
         }
-
-        // As categorias favoritas ficam gravadas no aparelho.
-        filtros = filtros.copy(categoriasFavoritas = PreferenciasDeFavoritas.categorias(this))
 
         onBackPressedDispatcher.addCallback(
             this,
@@ -771,29 +765,13 @@ class MainActivity : AppCompatActivity() {
 
             configurarAnimacaoDoMenu()
 
-            val seta = findViewById<View>(R.id.btnFiltro)
-            miniPagina = MiniPaginaDeCategorias(
-                activity = this,
-                selecionadas = { filtros.categoriasFavoritas },
-                aoMudar = { novas -> aplicarFiltros(filtros.copy(categoriasFavoritas = novas)) },
-                aoAbrirOuFechar = { aberta ->
-                    seta.animate().rotation(if (aberta) 180f else 0f).setDuration(220).start()
-                    if (!aberta && listaDesatualizada) {
-                        handlerRedesenho.removeCallbacks(redesenhoDosFiltros)
-                        handlerRedesenho.postDelayed(redesenhoDosFiltros, 60)
-                    }
-                }
-            )
-            seta.setOnClickListener { miniPagina?.alternar(seta) }
             findViewById<View>(R.id.btnMenu).comEfeitoDeToque(escala = 0.9f)
-            findViewById<View>(R.id.btnFiltro).comEfeitoDeToque(escala = 0.9f)
             BarraInferior.montar(this, findViewById(R.id.barraInferior))
             configurarBotaoTopo()
             configurarAtualizacao()
             montarChipsDeCategoria()
         }
 
-        atualizarBotaoFiltro()
         atualizarBarraDeFinalizadas()
 
         // Mantém a atualização periódica de status mesmo se a categoria ficou aberta por vários minutos.
@@ -807,19 +785,6 @@ class MainActivity : AppCompatActivity() {
 
         // Ao retornar sem alterações, não refaz filtros, cards nem posição de rolagem.
         if (menuFoiCriado || listaPrincipalPrecisaAtualizar) mostrarEtapas()
-    }
-
-    /** Selo na seta: quantas categorias aparecem quando são só algumas (some quando aparecem todas). */
-    private fun atualizarBotaoFiltro() {
-        val selo = findViewById<TextView>(R.id.badgeFiltro) ?: return
-        val quantos = filtros.categoriasFavoritas.size.takeIf { it < Categorias.todas.size } ?: 0
-        val estavaVisivel = selo.visibility == View.VISIBLE
-        val antes = selo.text.toString()
-
-        selo.text = quantos.toString()
-        selo.visibility = if (quantos > 0) View.VISIBLE else View.GONE
-
-        if (quantos > 0 && (!estavaVisivel || antes != quantos.toString())) selo.animarPop()
     }
 
     /** O painel de alertas (menu lateral) entra em cascata: cada linha sobe e aparece, uma após a outra. */
@@ -858,12 +823,10 @@ class MainActivity : AppCompatActivity() {
     }
 
     /**
-     * Aplica uma mudança vinda do painel do coração ou do interruptor "Finalizadas": guarda o
-     * que é gravado no aparelho (categorias favoritas) e atualiza a lista.
+     * Aplica uma mudança nos filtros da página inicial.
      *
      * Refazer a lista é o trabalho mais pesado do app e travava as animações do toque. Por isso
-     * ele espera: com a janelinha da seta aberta, só acontece quando ela fecha; com o
-     * interruptor, começa depois da animação dele.
+     * ele espera um pouco antes de atualizar a lista.
      */
     private fun aplicarFiltros(novos: FiltrosDeEtapas) {
         val anteriores = filtros
@@ -878,30 +841,17 @@ class MainActivity : AppCompatActivity() {
         filtros = novos
         // A poda das opções disponíveis acontece no executor quando a lista é preparada.
 
-        // A categoria escolhida nos chips some das opções se deixar de ser favorita.
-        if (filtros.categoria.isNotEmpty() && filtros.categoriasFavoritas.isNotEmpty() &&
-            Formatacao.normalizar(filtros.categoria) !in filtros.categoriasFavoritas
-        ) {
-            filtros = filtros.copy(categoria = "")
-        }
-
-        val favoritasMudaram = filtros.categoriasFavoritas != anteriores.categoriasFavoritas
         val categoriaMudou = filtros.categoria != anteriores.categoria
         val filtrosDeLocalOuDataMudaram =
             filtros.paises != anteriores.paises || filtros.meses != anteriores.meses
         val finalizadasMudaram = filtros.mostrarFinalizadas != anteriores.mostrarFinalizadas
 
-        if (favoritasMudaram) {
-            PreferenciasDeFavoritas.definirCategorias(this, filtros.categoriasFavoritas)
-        }
-
-        atualizarBotaoFiltro()
         atualizarBarraDeFinalizadas()
-        if (favoritasMudaram || categoriaMudou) montarChipsDeCategoria()
+        if (categoriaMudou) montarChipsDeCategoria()
 
         // País e mês também alteram o conjunto exibido. Antes, esses dois filtros atualizavam
         // o estado visual do painel, mas não disparavam uma nova aplicação à lista.
-        if (favoritasMudaram || categoriaMudou || filtrosDeLocalOuDataMudaram || finalizadasMudaram) {
+        if (categoriaMudou || filtrosDeLocalOuDataMudaram || finalizadasMudaram) {
             listaDesatualizada = true
             rolarAoTopoPendente = true
 
@@ -912,14 +862,13 @@ class MainActivity : AppCompatActivity() {
     }
 
     /**
-     * Chips de categoria na faixa azul: "Todas" e uma por categoria com etapas (e favorita, quando
-     * há favoritas). Tocar filtra a lista por ela; tocar de novo na mesma volta a "Todas".
+     * Chips de categoria na faixa azul: "Todas" e uma por categoria com etapas.
+     * Tocar filtra a lista por ela; tocar de novo na mesma volta a "Todas".
      */
     private fun montarChipsDeCategoria() {
         val container = findViewById<LinearLayout>(R.id.containerChips) ?: return
         val faixa = findViewById<View>(R.id.chipsCategorias)
 
-        val favoritas = filtros.categoriasFavoritas
         val origem = origemDasEtapas()
         if (origemCategoriasPresentes?.let { mesmaOrigem(origem, it) } != true) {
             categoriasPresentes = etapasSemFim()
@@ -929,8 +878,7 @@ class MainActivity : AppCompatActivity() {
             origemCategoriasPresentes = origem
         }
         val disponiveis = Categorias.todas.filter { info ->
-            Formatacao.normalizar(info.nome) in categoriasPresentes &&
-                (favoritas.isEmpty() || Formatacao.normalizar(info.nome) in favoritas)
+            Formatacao.normalizar(info.nome) in categoriasPresentes
         }
 
         container.removeAllViews()
@@ -1507,13 +1455,11 @@ class MainActivity : AppCompatActivity() {
         hoje: java.time.LocalDate
     ): List<Etapa> {
         val categoria = Formatacao.normalizar(filtros.categoria)
-        val favoritas = filtros.categoriasFavoritas.map(Formatacao::normalizar).toSet()
         return etapas.filter { etapa ->
             (categoria.isEmpty() || Formatacao.normalizar(etapa.categoria) == categoria) &&
                 (filtros.mostrarFinalizadas || !RegrasDeFiltro.finalizada(etapa, hoje)) &&
                 (filtros.paises.isEmpty() || etapa.pais in filtros.paises) &&
-                (filtros.meses.isEmpty() || RegrasDeFiltro.mesesDaEtapa(etapa).any { it in filtros.meses }) &&
-                (favoritas.isEmpty() || Formatacao.normalizar(etapa.categoria) in favoritas)
+                (filtros.meses.isEmpty() || RegrasDeFiltro.mesesDaEtapa(etapa).any { it in filtros.meses })
         }
     }
 

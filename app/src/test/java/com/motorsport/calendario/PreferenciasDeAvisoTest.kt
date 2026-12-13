@@ -28,33 +28,14 @@ class PreferenciasDeAvisoTest {
     }
 
     @Test
-    fun soFavoritasDesligadoNaoMudaOModoDeNinguem() {
-        PreferenciasDeFavoritas.definirCategorias(context, setOf("f1"))
+    fun preferenciasAntigasDeFavoritasNaoAlteramMaisOsAvisos() {
+        context.getSharedPreferences("preferencias", Context.MODE_PRIVATE).edit()
+            .putBoolean("avisar_so_favoritas", true)
+            .putStringSet("categorias_favoritas", setOf("f1"))
+            .commit()
         PreferenciasDeAviso.definirModo(context, "F2", ModoDeAviso.CORRIDAS)
 
         assertEquals(ModoDeAviso.CORRIDAS, PreferenciasDeAviso.modoDaCategoria(context, "F2"))
-        assertFalse(PreferenciasDeAviso.silenciadaPorFavoritas(context, "F2"))
-    }
-
-    @Test
-    fun soFavoritasLigadoCalaAsOutrasEPreservaOModoSalvo() {
-        PreferenciasDeFavoritas.definirCategorias(context, setOf("f1"))
-        PreferenciasDeAviso.definirModo(context, "F2", ModoDeAviso.CORRIDAS)
-        PreferenciasDeAviso.definirAvisarSoFavoritas(context, true)
-
-        assertEquals(ModoDeAviso.NENHUMA, PreferenciasDeAviso.modoDaCategoria(context, "F2"))
-        assertEquals(ModoDeAviso.CORRIDAS, PreferenciasDeAviso.modoSalvoDaCategoria(context, "F2"))
-        assertEquals(ModoDeAviso.TODAS, PreferenciasDeAviso.modoDaCategoria(context, "F1"))
-
-        PreferenciasDeAviso.definirAvisarSoFavoritas(context, false)
-        assertEquals(ModoDeAviso.CORRIDAS, PreferenciasDeAviso.modoDaCategoria(context, "F2"))
-    }
-
-    @Test
-    fun soDaInicialLigadoSemNenhumaEscolhidaNaoSilenciaNinguem() {
-        PreferenciasDeAviso.definirAvisarSoFavoritas(context, true)
-
-        assertFalse(PreferenciasDeAviso.silenciadaPorFavoritas(context, "F1"))
         assertEquals(ModoDeAviso.TODAS, PreferenciasDeAviso.modoDaCategoria(context, "F1"))
     }
 
