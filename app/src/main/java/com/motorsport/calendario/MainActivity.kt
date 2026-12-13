@@ -1391,15 +1391,19 @@ class MainActivity : AppCompatActivity() {
 
         tarefaPreparacaoLista?.cancel(true)
         tarefaPreparacaoLista = ExecutoresDoApp.calculo.submit {
+            var etapasCalculadas = etapasCacheadas ?: etapasBase
+            var resultadoCalculado: RegrasDeFiltro.ResultadoAplicacao? = null
             try {
                 val etapas = etapasCacheadas
                     ?: RegrasDeFiltro.comFimPorHorario(etapasBase, sessoesDaLista)
+                etapasCalculadas = etapas
                 RegrasDeFiltro.verificarInterrupcao()
                 val filtrosPreparados = RegrasDeFiltro.podar(etapas, filtrosDaLista, hoje)
                 RegrasDeFiltro.verificarInterrupcao()
                 val resultado = RegrasDeFiltro.aplicarComSessoes(
                     etapas, filtrosPreparados, hoje, sessoesDaLista
                 )
+                resultadoCalculado = resultado
                 RegrasDeFiltro.verificarInterrupcao()
                 val proximas = proximasPorCategoria(etapas, hoje)
                 RegrasDeFiltro.verificarInterrupcao()
@@ -1442,20 +1446,38 @@ class MainActivity : AppCompatActivity() {
                 registrarFalha("MainActivity.mostrarEtapas", e)
 
                 // Mantém as etapas visíveis mesmo se uma etapa auxiliar do cálculo falhar.
-                // O resultado não entra no cache e a próxima atualização tenta o fluxo completo.
-                val etapasDeSeguranca = etapasCacheadas ?: etapasBase
-                val resultadoDeSeguranca = RegrasDeFiltro.ResultadoAplicacao(
-                    etapasDeSeguranca, emptyMap(), emptyMap()
-                )
-                val primeiraAtiva = etapasDeSeguranca.indexOfFirst {
+                // Preserva filtros e horários já calculados; se a falha ocorreu antes disso,
+                // tenta uma aplicação simplificada em vez de mostrar todas as etapas sem filtro.
+                val resultadoDeSeguranca = resultadoCalculado ?: try {
+                    RegrasDeFiltro.aplicarComSessoes(
+                        etapasCalculadas, filtrosDaLista, hoje, sessoesDaLista
+                    )
+                } catch (falhaNoFallback: java.util.concurrent.CancellationException) {
+                    throw falhaNoFallback
+                } catch (falhaNoFallback: InterruptedException) {
+                    throw falhaNoFallback
+                } catch (falhaNoFallback: Exception) {
+                    registrarFalha("MainActivity.mostrarEtapas.fallback", falhaNoFallback)
+                    RegrasDeFiltro.ResultadoAplicacao(
+                        filtrarEtapasDeSeguranca(etapasCalculadas, filtrosDaLista, hoje),
+                        emptyMap(),
+                        emptyMap()
+                    )
+                }
+                val primeiraAtiva = resultadoDeSeguranca.etapas.indexOfFirst {
                     !runCatching { RegrasDeFiltro.finalizada(it, hoje) }.getOrDefault(false)
                 }.let { if (it < 0) 0 else it }
                 val visualDeSeguranca = PreparacaoVisualDaLista(
-                    linhas = etapasDeSeguranca.map { LinhaDaLista(it, null) },
+                    linhas = resultadoDeSeguranca.etapas.map { LinhaDaLista(it, null) },
                     primeiraAtiva = primeiraAtiva,
                     ancora = 0,
                     marcadoresDeMes = emptyList(),
-                    statusPorEtapa = etapasDeSeguranca.associateWith { "AGENDADA" }
+                    statusPorEtapa = resultadoDeSeguranca.etapas.associateWith {
+                        runCatching {
+                            statusEtapa(it, hoje, emptyMap(), resultadoDeSeguranca.primeirasSessoes)
+                        }
+                            .getOrDefault("AGENDADA")
+                    }
                 )
 
                 runOnUiThread {
@@ -1476,6 +1498,22 @@ class MainActivity : AppCompatActivity() {
                     listaPrincipalPrecisaAtualizar = true
                 }
             }
+        }
+    }
+
+    private fun filtrarEtapasDeSeguranca(
+        etapas: List<Etapa>,
+        filtros: FiltrosDeEtapas,
+        hoje: java.time.LocalDate
+    ): List<Etapa> {
+        val categoria = Formatacao.normalizar(filtros.categoria)
+        val favoritas = filtros.categoriasFavoritas.map(Formatacao::normalizar).toSet()
+        return etapas.filter { etapa ->
+            (categoria.isEmpty() || Formatacao.normalizar(etapa.categoria) == categoria) &&
+                (filtros.mostrarFinalizadas || !RegrasDeFiltro.finalizada(etapa, hoje)) &&
+                (filtros.paises.isEmpty() || etapa.pais in filtros.paises) &&
+                (filtros.meses.isEmpty() || RegrasDeFiltro.mesesDaEtapa(etapa).any { it in filtros.meses }) &&
+                (favoritas.isEmpty() || Formatacao.normalizar(etapa.categoria) in favoritas)
         }
     }
 

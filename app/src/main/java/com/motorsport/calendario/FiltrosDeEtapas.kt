@@ -272,10 +272,16 @@ internal object RegrasDeFiltro {
         val resultado = HashMap<MainActivity.Etapa, SessaoParaAviso>(associadas.size)
         for ((etapa, lista) in associadas) {
             verificarInterrupcao()
-            resultado[etapa] = lista.maxBy { it.inicio.toInstant() }
+            resultado[etapa] = sessaoFinalDaEtapa(lista)
         }
         return resultado
     }
+
+    private fun sessaoFinalDaEtapa(sessoes: List<SessaoParaAviso>): SessaoParaAviso =
+        sessoes
+            .filter { sessaoDefineFimDaEtapa(it.nome) }
+            .maxByOrNull { it.inicio.toInstant() }
+            ?: sessoes.maxBy { it.inicio.toInstant() }
 
     /** Só a corrida principal (não sprint/abertura/grid invertido) define o fim do evento. */
     private fun sessaoDefineFimDaEtapa(nome: String): Boolean {
@@ -354,7 +360,7 @@ internal object RegrasDeFiltro {
         for ((etapa, lista) in associadas) {
             verificarInterrupcao()
             primeiras[etapa] = lista.minBy { it.inicio.toInstant() }.inicio.toInstant()
-            ultimas[etapa] = lista.maxBy { it.inicio.toInstant() }.inicio.toInstant()
+            ultimas[etapa] = sessaoFinalDaEtapa(lista).inicio.toInstant()
         }
 
         val fuso = ZoneId.systemDefault()
