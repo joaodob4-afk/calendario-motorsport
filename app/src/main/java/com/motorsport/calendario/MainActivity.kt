@@ -462,7 +462,6 @@ class MainActivity : AppCompatActivity() {
             carregandoCalendarios = false
 
             if (categoriaAtual.isEmpty()) {
-                atualizarBotaoFiltro()
                 atualizarBarraDeFinalizadas()
                 montarChipsDeCategoria()
                 mostrarEtapas()
@@ -557,7 +556,6 @@ class MainActivity : AppCompatActivity() {
         atualizarDadosEmMemoria()
 
         if (categoriaAtual.isEmpty()) {
-            atualizarBotaoFiltro()
             atualizarBarraDeFinalizadas()
             montarChipsDeCategoria()
             mostrarEtapas()
@@ -1377,7 +1375,6 @@ class MainActivity : AppCompatActivity() {
                     tarefaPreparacaoLista = null
                     if (filtros != filtrosPreparados) {
                         filtros = filtrosPreparados
-                        atualizarBotaoFiltro()
                         atualizarBarraDeFinalizadas()
                     }
                     renderizarEtapas(resultado, hoje, preparacaoVisual)
