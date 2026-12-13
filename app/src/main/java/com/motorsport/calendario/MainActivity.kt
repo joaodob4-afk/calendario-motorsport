@@ -1554,6 +1554,7 @@ class MainActivity : AppCompatActivity() {
         instanteDaUltimaLista = System.currentTimeMillis()
 
         val etapasOrdenadas = resultadoFiltro.etapas
+        mostrarDiagnosticoFiltroVisivel(etapasOrdenadas)
         primeirasSessoesDaLista = resultadoFiltro.primeirasSessoes
         ultimasSessoesDaLista = resultadoFiltro.ultimasSessoes
 
@@ -1641,6 +1642,20 @@ class MainActivity : AppCompatActivity() {
         if (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0) {
             android.util.Log.d("FiltroHome", mensagem)
         }
+    }
+
+    private fun mostrarDiagnosticoFiltroVisivel(etapas: List<Etapa>) {
+        if (
+            (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) == 0 ||
+            filtros.categoria.isBlank()
+        ) return
+
+        val categorias = etapas.map { it.categoria }.toSet()
+        android.widget.Toast.makeText(
+            this,
+            "Filtro ${filtros.categoria}: ${etapas.size} etapas; categorias=$categorias",
+            android.widget.Toast.LENGTH_LONG
+        ).show()
     }
 
     /** "Sex, 23/10 · 15:30": dia da semana, data e, se houver, o horário da sessão. */
