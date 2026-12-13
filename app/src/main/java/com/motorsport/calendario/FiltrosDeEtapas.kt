@@ -247,11 +247,14 @@ internal object RegrasDeFiltro {
             for (indice in primeiro until depoisDoUltimo) {
                 if ((indice and 0x0F) == 0) verificarInterrupcao()
                 val sessao = daCategoria[indice].sessao
+                val diaDaSessao = daCategoria[indice].dia
                 val eventoDaSessao = Formatacao.normalizar(sessao.evento)
                 val mesmoEvento = eventoDaEtapa.isBlank() ||
                     eventoDaSessao.isBlank() || eventoDaSessao == eventoDaEtapa
                 val mesmoLocal = sessao.local.isNotBlank() &&
-                    Formatacao.normalizar(sessao.local) in locaisDaEtapa
+                    Formatacao.normalizar(sessao.local) in locaisDaEtapa &&
+                    !diaDaSessao.isBefore(inicio.minusDays(1)) &&
+                    !diaDaSessao.isAfter(fim.plusDays(1))
                 if (mesmoEvento || mesmoLocal) correspondentes += sessao
             }
 
