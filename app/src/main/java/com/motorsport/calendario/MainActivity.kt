@@ -907,10 +907,7 @@ class MainActivity : AppCompatActivity() {
 
             handlerRedesenho.removeCallbacks(redesenhoDosFiltros)
 
-            // Com a janelinha aberta, a lista espera ela fechar (ver aoAbrirOuFechar).
-            if (miniPagina?.aberta != true) {
-                handlerRedesenho.postDelayed(redesenhoDosFiltros, 220)
-            }
+            handlerRedesenho.postDelayed(redesenhoDosFiltros, 220)
         }
     }
 

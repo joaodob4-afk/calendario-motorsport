@@ -274,6 +274,39 @@ class FiltrosDeEtapasTest {
     }
 
     @Test
+    fun associacaoDeSessoes_usaCircuitoQuandoNomeDoEventoDiverge() {
+        val evento = MainActivity.Etapa(
+            categoria = "IndyCar",
+            pais = "Estados Unidos",
+            circuito = "St. Petersburg",
+            data = "",
+            dataInicio = "2026-10-20",
+            dataFim = "2026-10-22",
+            nomeEvento = "Firestone Grand Prix"
+        )
+        val sessaoDoMesmoCircuito = SessaoParaAviso(
+            "IndyCar",
+            "St. Petersburg",
+            "Corrida",
+            ZonedDateTime.parse("2026-10-22T16:00:00-03:00[America/Sao_Paulo]"),
+            "Grand Prix of St. Petersburg"
+        )
+        val sessaoDeOutroCircuito = sessaoDoMesmoCircuito.copy(
+            local = "Laguna Seca",
+            inicio = ZonedDateTime.parse("2026-10-22T23:00:00-03:00[America/Sao_Paulo]")
+        )
+
+        val resultado = RegrasDeFiltro.aplicarComSessoes(
+            listOf(evento),
+            FiltrosDeEtapas(),
+            hoje,
+            listOf(sessaoDoMesmoCircuito, sessaoDeOutroCircuito)
+        )
+
+        assertEquals(sessaoDoMesmoCircuito.inicio.toInstant(), resultado.ultimasSessoes[evento])
+    }
+
+    @Test
     fun aplicarComSessoes_semHorariosMantemOrdenacaoPorData() {
         val futuras = listOf(novembro, dezembro, andando)
         val resultado = RegrasDeFiltro.aplicarComSessoes(futuras, FiltrosDeEtapas(), hoje)
