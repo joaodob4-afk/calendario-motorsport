@@ -807,6 +807,7 @@ class MainActivity : AppCompatActivity() {
     /** Há uma mudança de filtro ainda não refletida na lista da tela inicial. */
     private var listaDesatualizada = false
     private var rolarAoTopoPendente = false
+    private var instanteDoUltimoFiltroSolicitado = 0L
 
     private val redesenhoDosFiltros = Runnable {
         if (!listaDesatualizada || categoriaAtual.isNotEmpty()) return@Runnable
@@ -830,6 +831,7 @@ class MainActivity : AppCompatActivity() {
         val anteriores = filtros
 
         if (novos != anteriores) {
+            instanteDoUltimoFiltroSolicitado = android.os.SystemClock.elapsedRealtime()
             listaPrincipalPrecisaAtualizar = true
             // Invalida imediatamente qualquer preparação feita com filtros antigos, mesmo durante
             // o pequeno debounce da animação/painel antes da próxima renderização.
@@ -1646,13 +1648,22 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun mostrarDiagnosticoFiltroVisivel(etapas: List<Etapa>) {
+        val inicio = instanteDoUltimoFiltroSolicitado
+        val duracaoMs = if (inicio > 0L) {
+            android.os.SystemClock.elapsedRealtime() - inicio
+        } else {
+            null
+        }
+        instanteDoUltimoFiltroSolicitado = 0L
+
         if ((applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) == 0) return
 
         val categorias = etapas.map { it.categoria }.toSet()
+        val duracao = duracaoMs?.let { "; ${it}ms" }.orEmpty()
         android.widget.Toast.makeText(
             this,
             "Filtro aplicado: ${filtros.categoria.ifBlank { "Todas" }}; " +
-                "${etapas.size} etapas; categorias=$categorias",
+                "${etapas.size} etapas; categorias=$categorias$duracao",
             android.widget.Toast.LENGTH_LONG
         ).show()
     }
