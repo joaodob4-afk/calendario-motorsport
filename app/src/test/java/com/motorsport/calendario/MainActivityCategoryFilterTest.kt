@@ -11,6 +11,7 @@ import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import java.time.ZonedDateTime
 import java.util.concurrent.TimeUnit
 
 @RunWith(RobolectricTestRunner::class)
@@ -24,6 +25,13 @@ class MainActivityCategoryFilterTest {
         val f2 = etapa("F2", "2099-04-01")
         activity.setCampo("etapasF1Dinamicas", listOf(f1))
         activity.setCampo("etapasF2Dinamicas", listOf(f2))
+        activity.setCampo(
+            "sessoes",
+            listOf(
+                sessao("F1", f1, "2099-03-01T14:00:00Z"),
+                sessao("F2", f2, "2099-04-01T14:00:00Z")
+            )
+        )
         activity.setCampo("carregandoCalendarios", false)
         activity.setCampo("carregamentoCalendariosEmAndamento", true)
         activity.chamarMetodo("montarChipsDeCategoria")
@@ -51,6 +59,18 @@ class MainActivityCategoryFilterTest {
         dataInicio = data,
         dataFim = data,
         nomeEvento = "Etapa $categoria"
+    )
+
+    private fun sessao(
+        categoria: String,
+        etapa: MainActivity.Etapa,
+        inicio: String
+    ) = SessaoParaAviso(
+        categoria = categoria,
+        local = etapa.circuito,
+        nome = "Race",
+        inicio = ZonedDateTime.parse(inicio),
+        evento = etapa.nomeEvento
     )
 
     private fun MainActivity.setCampo(nome: String, valor: Any) {

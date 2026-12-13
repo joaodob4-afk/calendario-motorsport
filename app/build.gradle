@@ -30,6 +30,7 @@ android {
 
     buildTypes {
         debug {
+            debuggable true
             if (signingKeyPath != null && !signingKeyPath.isEmpty()) {
                 signingConfig signingConfigs.permanent
             }
