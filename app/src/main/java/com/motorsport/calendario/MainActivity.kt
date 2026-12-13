@@ -1336,7 +1336,7 @@ class MainActivity : AppCompatActivity() {
         val geracao = ++geracaoPreparacaoLista
 
         tarefaPreparacaoLista?.cancel(true)
-        tarefaPreparacaoLista = ExecutoresDoApp.calculo.submit {
+        tarefaPreparacaoLista = ExecutoresDoApp.executarCalculo {
             var etapasCalculadas = etapasCacheadas ?: etapasBase
             var resultadoCalculado: RegrasDeFiltro.ResultadoAplicacao? = null
             try {
@@ -1382,9 +1382,8 @@ class MainActivity : AppCompatActivity() {
                 }
             } catch (e: java.util.concurrent.CancellationException) {
                 // Uma preparação substituída por outra não é uma falha.
-                Thread.currentThread().interrupt()
             } catch (e: InterruptedException) {
-                Thread.currentThread().interrupt()
+                // O executor é compartilhado; não deixe a interrupção contaminar o próximo cálculo.
             } catch (e: Exception) {
                 // Future.submit guarda exceções e não as envia ao Logcat. Sem este limite,
                 // uma falha em filtros/ordenação/preparação pode deixar a lista vazia sem pista.
