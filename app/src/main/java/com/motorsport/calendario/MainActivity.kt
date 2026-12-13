@@ -807,7 +807,6 @@ class MainActivity : AppCompatActivity() {
     /** Há uma mudança de filtro ainda não refletida na lista da tela inicial. */
     private var listaDesatualizada = false
     private var rolarAoTopoPendente = false
-    private var instanteDoUltimoFiltroSolicitado = 0L
 
     private val redesenhoDosFiltros = Runnable {
         if (!listaDesatualizada || categoriaAtual.isNotEmpty()) return@Runnable
@@ -831,7 +830,6 @@ class MainActivity : AppCompatActivity() {
         val anteriores = filtros
 
         if (novos != anteriores) {
-            instanteDoUltimoFiltroSolicitado = android.os.SystemClock.elapsedRealtime()
             listaPrincipalPrecisaAtualizar = true
             // Invalida imediatamente qualquer preparação feita com filtros antigos, mesmo durante
             // o pequeno debounce da animação/painel antes da próxima renderização.
@@ -846,10 +844,6 @@ class MainActivity : AppCompatActivity() {
             filtros.paises != anteriores.paises || filtros.meses != anteriores.meses
         val finalizadasMudaram = filtros.mostrarFinalizadas != anteriores.mostrarFinalizadas
 
-        if (novos != anteriores) mostrarDiagnosticoFiltroSolicitado(novos)
-        registrarDiagnosticoFiltro(
-            "aplicar: categoria=${filtros.categoria}, mudou=$categoriaMudou"
-        )
         atualizarBarraDeFinalizadas()
         if (categoriaMudou) montarChipsDeCategoria()
 
@@ -1346,9 +1340,6 @@ class MainActivity : AppCompatActivity() {
             var etapasCalculadas = etapasCacheadas ?: etapasBase
             var resultadoCalculado: RegrasDeFiltro.ResultadoAplicacao? = null
             try {
-                registrarDiagnosticoFiltro(
-                    "calcular: categoria=${filtrosDaLista.categoria}, etapas=${etapasCacheadas?.size ?: etapasBase.size}"
-                )
                 val etapas = etapasCacheadas
                     ?: RegrasDeFiltro.comFimPorHorario(etapasBase, sessoesDaLista)
                 etapasCalculadas = etapas
@@ -1359,10 +1350,6 @@ class MainActivity : AppCompatActivity() {
                     etapas, filtrosPreparados, hoje, sessoesDaLista
                 )
                 resultadoCalculado = resultado
-                registrarDiagnosticoFiltro(
-                    "resultado: categoria=${filtrosPreparados.categoria}, etapas=${resultado.etapas.size}, " +
-                        "categorias=${resultado.etapas.map { it.categoria }.toSet()}"
-                )
                 RegrasDeFiltro.verificarInterrupcao()
                 val proximas = proximasPorCategoria(etapas, hoje)
                 RegrasDeFiltro.verificarInterrupcao()
@@ -1557,7 +1544,6 @@ class MainActivity : AppCompatActivity() {
         instanteDaUltimaLista = System.currentTimeMillis()
 
         val etapasOrdenadas = resultadoFiltro.etapas
-        mostrarDiagnosticoFiltroVisivel(etapasOrdenadas)
         primeirasSessoesDaLista = resultadoFiltro.primeirasSessoes
         ultimasSessoesDaLista = resultadoFiltro.ultimasSessoes
 
@@ -1631,51 +1617,11 @@ class MainActivity : AppCompatActivity() {
         }
 
         adaptadorEtapas.substituir(itens)
-        registrarDiagnosticoFiltro(
-            "renderizar: categoria=${filtros.categoria}, etapas=${etapasOrdenadas.size}, linhas=${itens.size}"
-        )
         layoutManagerEtapas.scrollToPositionWithOffset(ancora, 0)
         listaEtapas.post {
             offsetInicialDaAncora = listaEtapas.computeVerticalScrollOffset()
             atualizarMesDoTopo()
         }
-    }
-
-    private fun registrarDiagnosticoFiltro(mensagem: String) {
-        if ((applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0) {
-            android.util.Log.d("FiltroHome", mensagem)
-        }
-    }
-
-    private fun mostrarDiagnosticoFiltroVisivel(etapas: List<Etapa>) {
-        val inicio = instanteDoUltimoFiltroSolicitado
-        val duracaoMs = if (inicio > 0L) {
-            android.os.SystemClock.elapsedRealtime() - inicio
-        } else {
-            null
-        }
-        instanteDoUltimoFiltroSolicitado = 0L
-
-        if ((applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) == 0) return
-
-        val categorias = etapas.map { it.categoria }.toSet()
-        val duracao = duracaoMs?.let { "; ${it}ms" }.orEmpty()
-        android.widget.Toast.makeText(
-            this,
-            "Filtro aplicado: ${filtros.categoria.ifBlank { "Todas" }}; " +
-                "${etapas.size} etapas; categorias=$categorias$duracao",
-            android.widget.Toast.LENGTH_LONG
-        ).show()
-    }
-
-    private fun mostrarDiagnosticoFiltroSolicitado(novos: FiltrosDeEtapas) {
-        if ((applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) == 0) return
-
-        android.widget.Toast.makeText(
-            this,
-            "Filtro solicitado: ${novos.categoria.ifBlank { "Todas" }}",
-            android.widget.Toast.LENGTH_SHORT
-        ).show()
     }
 
     /** "Sex, 23/10 · 15:30": dia da semana, data e, se houver, o horário da sessão. */
