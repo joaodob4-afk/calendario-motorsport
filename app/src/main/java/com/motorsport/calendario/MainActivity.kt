@@ -1638,7 +1638,9 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun registrarDiagnosticoFiltro(mensagem: String) {
-        if (BuildConfig.DEBUG) android.util.Log.d("FiltroHome", mensagem)
+        if (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0) {
+            android.util.Log.d("FiltroHome", mensagem)
+        }
     }
 
     /** "Sex, 23/10 · 15:30": dia da semana, data e, se houver, o horário da sessão. */
