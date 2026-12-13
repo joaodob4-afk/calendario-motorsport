@@ -844,6 +844,9 @@ class MainActivity : AppCompatActivity() {
             filtros.paises != anteriores.paises || filtros.meses != anteriores.meses
         val finalizadasMudaram = filtros.mostrarFinalizadas != anteriores.mostrarFinalizadas
 
+        registrarDiagnosticoFiltro(
+            "aplicar: categoria=${filtros.categoria}, mudou=$categoriaMudou"
+        )
         atualizarBarraDeFinalizadas()
         if (categoriaMudou) montarChipsDeCategoria()
 
@@ -1340,6 +1343,9 @@ class MainActivity : AppCompatActivity() {
             var etapasCalculadas = etapasCacheadas ?: etapasBase
             var resultadoCalculado: RegrasDeFiltro.ResultadoAplicacao? = null
             try {
+                registrarDiagnosticoFiltro(
+                    "calcular: categoria=${filtrosDaLista.categoria}, etapas=${etapasCacheadas?.size ?: etapasBase.size}"
+                )
                 val etapas = etapasCacheadas
                     ?: RegrasDeFiltro.comFimPorHorario(etapasBase, sessoesDaLista)
                 etapasCalculadas = etapas
@@ -1350,6 +1356,10 @@ class MainActivity : AppCompatActivity() {
                     etapas, filtrosPreparados, hoje, sessoesDaLista
                 )
                 resultadoCalculado = resultado
+                registrarDiagnosticoFiltro(
+                    "resultado: categoria=${filtrosPreparados.categoria}, etapas=${resultado.etapas.size}, " +
+                        "categorias=${resultado.etapas.map { it.categoria }.toSet()}"
+                )
                 RegrasDeFiltro.verificarInterrupcao()
                 val proximas = proximasPorCategoria(etapas, hoje)
                 RegrasDeFiltro.verificarInterrupcao()
@@ -1617,11 +1627,18 @@ class MainActivity : AppCompatActivity() {
         }
 
         adaptadorEtapas.substituir(itens)
+        registrarDiagnosticoFiltro(
+            "renderizar: categoria=${filtros.categoria}, etapas=${etapasOrdenadas.size}, linhas=${itens.size}"
+        )
         layoutManagerEtapas.scrollToPositionWithOffset(ancora, 0)
         listaEtapas.post {
             offsetInicialDaAncora = listaEtapas.computeVerticalScrollOffset()
             atualizarMesDoTopo()
         }
+    }
+
+    private fun registrarDiagnosticoFiltro(mensagem: String) {
+        if (BuildConfig.DEBUG) android.util.Log.d("FiltroHome", mensagem)
     }
 
     /** "Sex, 23/10 · 15:30": dia da semana, data e, se houver, o horário da sessão. */
