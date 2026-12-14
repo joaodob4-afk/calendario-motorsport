@@ -494,3 +494,16 @@ class CalendarioWecEmbutidoTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TemporadaNovaWECTest(unittest.TestCase):
+    def test_nao_avanca_para_temporada_nova_sem_sessoes_oficiais(self):
+        novo = {"temporada": 2027, "etapas": [{"circuito": "Qatar", "sessoes": []}]}
+        existente = {"temporada": 2026, "etapas": [{"circuito": "Le Mans", "sessoes": [{"nome": "Corrida"}]}]}
+        with self.assertRaisesRegex(ValueError, "temporada nova ainda incompleta"):
+            wec.validar_programacao_temporada_nova(novo, existente)
+
+    def test_mesma_temporada_pode_recuperar_sessoes_do_cache(self):
+        novo = {"temporada": 2026, "etapas": [{"circuito": "Le Mans", "sessoes": []}]}
+        existente = {"temporada": 2026, "etapas": [{"circuito": "Le Mans", "sessoes": [{"nome": "Corrida"}]}]}
+        wec.validar_programacao_temporada_nova(novo, existente)
