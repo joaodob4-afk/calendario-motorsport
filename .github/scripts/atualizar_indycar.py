@@ -11,7 +11,7 @@ from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from utilitarios import (baixar_texto, formatar_data as fmt, gravar_se_mudou, ler_existente, obter_leitura_confirmada, preservar_sessoes_mesma_temporada, preservar_sessoes_temporada_anterior)  # noqa: E402
+from utilitarios import (baixar_texto, formatar_data as fmt, gravar_se_mudou, ler_existente, obter_leitura_confirmada, preservar_sessoes_temporada_anterior)  # noqa: E402
 
 
 def baixar(url):
@@ -494,6 +494,65 @@ def preservar_sessoes_indycar_temporada_anterior(novo, anterior):
     return preservadas
 
 
+
+def preservar_horarios_indycar_mesma_temporada(novo, anterior):
+    """Preenche horários pendentes apenas para sessões ainda presentes na fonte.
+
+    Na IndyCar, uma sessão ausente da página oficial não deve ser recriada pelo
+    cache. A preservação fica restrita ao horário de uma sessão correspondente.
+    """
+    if str(novo.get("temporada", "")) != str((anterior or {}).get("temporada", "")):
+        return 0
+
+    def chave(etapa):
+        return (
+            str(etapa.get("nome") or etapa.get("nomeEvento") or "").strip().casefold(),
+            str(etapa.get("circuito") or "").strip().casefold(),
+            str(etapa.get("pais") or "").strip().casefold(),
+        )
+
+    antigas = {}
+    for etapa in (anterior or {}).get("etapas", []):
+        if isinstance(etapa, dict):
+            antigas.setdefault(chave(etapa), []).append(etapa)
+
+    preservadas = 0
+    for etapa in novo.get("etapas", []):
+        if not isinstance(etapa, dict):
+            continue
+        candidatas = antigas.get(chave(etapa), [])
+        if len(candidatas) != 1:
+            continue
+        sessoes_antigas = {}
+        for sessao in candidatas[0].get("sessoes", []):
+            if isinstance(sessao, dict):
+                sessoes_antigas.setdefault(
+                    str(sessao.get("nome") or "").strip().casefold(), []
+                ).append(sessao)
+
+        ocorrencias = {}
+        for sessao in etapa.get("sessoes", []):
+            if not isinstance(sessao, dict):
+                continue
+            nome = str(sessao.get("nome") or "").strip().casefold()
+            indice = ocorrencias.get(nome, 0)
+            ocorrencias[nome] = indice + 1
+            correspondentes = sessoes_antigas.get(nome, [])
+            if indice >= len(correspondentes):
+                continue
+            horario = str(sessao.get("horario") or "").strip().casefold()
+            horario_antigo = str(correspondentes[indice].get("horario") or "").strip()
+            if horario in ("", "a confirmar", "tbc", "tba") and horario_antigo.casefold() not in (
+                "", "a confirmar", "tbc", "tba"
+            ):
+                sessao["horario"] = horario_antigo
+                sessao["provisorio"] = True
+                if not sessao.get("data") and correspondentes[indice].get("data"):
+                    sessao["data"] = correspondentes[indice]["data"]
+                preservadas += 1
+    return preservadas
+
+
 def main():
     print("Consultando páginas oficiais da IndyCar...")
     try:
@@ -528,9 +587,9 @@ def main():
     novo = {"indice_confirmado": True, "temporada": ano, "categoria": "IndyCar", "etapas": saida}
     existente = ler_existente(SAIDA) or {}
     preservadas = preservar_sessoes_indycar_temporada_anterior(novo, existente)
-    preservadas_mesma_temporada = preservar_sessoes_mesma_temporada(novo, existente)
+    preservadas_mesma_temporada = preservar_horarios_indycar_mesma_temporada(novo, existente)
     print(f"Sessões provisórias recuperadas da temporada anterior: {preservadas}")
-    print(f"Sessões mantidas da mesma temporada: {preservadas_mesma_temporada}")
+    print(f"Horários pendentes recuperados da mesma temporada: {preservadas_mesma_temporada}")
     if not gravar_se_mudou(SAIDA, novo):
         print("Sem mudanças no calendário.")
         return 0
