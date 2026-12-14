@@ -1,213 +1,167 @@
 {
   "indice_confirmado": true,
-  "temporada": 2026,
+  "temporada": 2027,
   "categoria": "F3",
   "etapas": [
     {
       "etapa": 1,
-      "circuito": "Melbourne",
-      "pais": "Austrália",
-      "inicio": "06/03/2026",
-      "fim": "08/03/2026",
-      "sessoes": [
-        {
-          "nome": "Treino Livre",
-          "data": "05/03/2026",
-          "horario": "18:50"
-        },
-        {
-          "nome": "Classificação",
-          "data": "06/03/2026",
-          "horario": "00:00"
-        },
-        {
-          "nome": "Corrida Sprint",
-          "data": "06/03/2026",
-          "horario": "21:15"
-        },
-        {
-          "nome": "Corrida Feature",
-          "data": "07/03/2026",
-          "horario": "18:50"
-        }
-      ]
+      "circuito": "Sakhir",
+      "pais": "Bahrein",
+      "inicio": "12/03/2027",
+      "fim": "14/03/2027",
+      "sessoes": []
     },
     {
       "etapa": 2,
-      "circuito": "Monte Carlo",
-      "pais": "Mônaco",
-      "inicio": "04/06/2026",
-      "fim": "07/06/2026",
-      "sessoes": [
-        {
-          "nome": "Treino Livre",
-          "data": "04/06/2026",
-          "horario": "08:25"
-        },
-        {
-          "nome": "Classificação 1",
-          "data": "05/06/2026",
-          "horario": "06:05"
-        },
-        {
-          "nome": "Classificação 2",
-          "data": "05/06/2026",
-          "horario": "06:29"
-        },
-        {
-          "nome": "Corrida Sprint",
-          "data": "06/06/2026",
-          "horario": "05:45"
-        },
-        {
-          "nome": "Corrida Feature",
-          "data": "07/06/2026",
-          "horario": "02:45"
-        }
-      ]
+      "circuito": "Jeddah",
+      "pais": "Arábia Saudita",
+      "inicio": "19/03/2027",
+      "fim": "21/03/2027",
+      "sessoes": []
     },
     {
       "etapa": 3,
-      "circuito": "Barcelona",
-      "pais": "Espanha",
-      "inicio": "12/06/2026",
-      "fim": "14/06/2026",
+      "circuito": "Melbourne",
+      "pais": "Austrália",
+      "inicio": "02/04/2027",
+      "fim": "04/04/2027",
       "sessoes": [
         {
           "nome": "Treino Livre",
-          "data": "12/06/2026",
-          "horario": "04:55"
+          "data": "01/04/2027",
+          "horario": "18:50",
+          "provisorio": true
         },
         {
           "nome": "Classificação",
-          "data": "12/06/2026",
-          "horario": "10:00"
+          "data": "02/04/2027",
+          "horario": "00:00",
+          "provisorio": true
         },
         {
           "nome": "Corrida Sprint",
-          "data": "13/06/2026",
-          "horario": "05:05"
+          "data": "02/04/2027",
+          "horario": "21:15",
+          "provisorio": true
         },
         {
           "nome": "Corrida Feature",
-          "data": "14/06/2026",
-          "horario": "03:40"
+          "data": "03/04/2027",
+          "horario": "18:50",
+          "provisorio": true
         }
       ]
     },
     {
       "etapa": 4,
-      "circuito": "Spielberg",
-      "pais": "Áustria",
-      "inicio": "26/06/2026",
-      "fim": "28/06/2026",
-      "sessoes": [
-        {
-          "nome": "Treino Livre",
-          "data": "26/06/2026",
-          "horario": "04:55"
-        },
-        {
-          "nome": "Classificação",
-          "data": "26/06/2026",
-          "horario": "10:00"
-        },
-        {
-          "nome": "Corrida Sprint",
-          "data": "27/06/2026",
-          "horario": "05:05"
-        },
-        {
-          "nome": "Corrida Feature",
-          "data": "28/06/2026",
-          "horario": "03:40"
-        }
-      ]
+      "circuito": "Montreal",
+      "pais": "Canadá",
+      "inicio": "20/05/2027",
+      "fim": "23/05/2027",
+      "sessoes": []
     },
     {
       "etapa": 5,
-      "circuito": "Silverstone",
-      "pais": "Reino Unido",
-      "inicio": "03/07/2026",
-      "fim": "05/07/2026",
+      "circuito": "Monte Carlo",
+      "pais": "Mônaco",
+      "inicio": "03/06/2027",
+      "fim": "06/06/2027",
       "sessoes": [
         {
           "nome": "Treino Livre",
-          "data": "03/07/2026",
-          "horario": "04:50"
+          "data": "03/06/2027",
+          "horario": "08:25",
+          "provisorio": true
         },
         {
-          "nome": "Classificação",
-          "data": "03/07/2026",
-          "horario": "10:00"
+          "nome": "Classificação 1",
+          "data": "04/06/2027",
+          "horario": "06:05",
+          "provisorio": true
+        },
+        {
+          "nome": "Classificação 2",
+          "data": "04/06/2027",
+          "horario": "06:29",
+          "provisorio": true
         },
         {
           "nome": "Corrida Sprint",
-          "data": "04/07/2026",
-          "horario": "05:35"
+          "data": "05/06/2027",
+          "horario": "05:45",
+          "provisorio": true
         },
         {
           "nome": "Corrida Feature",
-          "data": "05/07/2026",
-          "horario": "04:25"
+          "data": "06/06/2027",
+          "horario": "02:45",
+          "provisorio": true
         }
       ]
     },
     {
       "etapa": 6,
-      "circuito": "Spa-Francorchamps",
-      "pais": "Bélgica",
-      "inicio": "17/07/2026",
-      "fim": "19/07/2026",
+      "circuito": "Silverstone",
+      "pais": "Reino Unido",
+      "inicio": "02/07/2027",
+      "fim": "04/07/2027",
       "sessoes": [
         {
           "nome": "Treino Livre",
-          "data": "17/07/2026",
-          "horario": "04:55"
+          "data": "02/07/2027",
+          "horario": "04:50",
+          "provisorio": true
         },
         {
           "nome": "Classificação",
-          "data": "17/07/2026",
-          "horario": "10:00"
+          "data": "02/07/2027",
+          "horario": "10:00",
+          "provisorio": true
         },
         {
           "nome": "Corrida Sprint",
-          "data": "18/07/2026",
-          "horario": "05:00"
+          "data": "03/07/2027",
+          "horario": "05:35",
+          "provisorio": true
         },
         {
           "nome": "Corrida Feature",
-          "data": "19/07/2026",
-          "horario": "03:30"
+          "data": "04/07/2027",
+          "horario": "04:25",
+          "provisorio": true
         }
       ]
     },
     {
       "etapa": 7,
-      "circuito": "Budapeste",
-      "pais": "Hungria",
-      "inicio": "24/07/2026",
-      "fim": "26/07/2026",
+      "circuito": "Spielberg",
+      "pais": "Áustria",
+      "inicio": "09/07/2027",
+      "fim": "11/07/2027",
       "sessoes": [
         {
           "nome": "Treino Livre",
-          "data": "24/07/2026",
-          "horario": "04:55"
+          "data": "09/07/2027",
+          "horario": "04:55",
+          "provisorio": true
         },
         {
           "nome": "Classificação",
-          "data": "24/07/2026",
-          "horario": "10:00"
+          "data": "09/07/2027",
+          "horario": "10:00",
+          "provisorio": true
         },
         {
           "nome": "Corrida Sprint",
-          "data": "25/07/2026",
-          "horario": "05:05"
+          "data": "10/07/2027",
+          "horario": "05:05",
+          "provisorio": true
         },
         {
           "nome": "Corrida Feature",
-          "data": "26/07/2026",
-          "horario": "03:40"
+          "data": "11/07/2027",
+          "horario": "03:40",
+          "provisorio": true
         }
       ]
     },
@@ -215,33 +169,38 @@
       "etapa": 8,
       "circuito": "Monza",
       "pais": "Itália",
-      "inicio": "04/09/2026",
-      "fim": "06/09/2026",
+      "inicio": "03/09/2027",
+      "fim": "05/09/2027",
       "sessoes": [
         {
           "nome": "Treino Livre",
-          "data": "04/09/2026",
-          "horario": "03:35"
+          "data": "03/09/2027",
+          "horario": "03:35",
+          "provisorio": true
         },
         {
           "nome": "Classificação 1",
-          "data": "04/09/2026",
-          "horario": "09:00"
+          "data": "03/09/2027",
+          "horario": "09:00",
+          "provisorio": true
         },
         {
           "nome": "Classificação 2",
-          "data": "04/09/2026",
-          "horario": "09:20"
+          "data": "03/09/2027",
+          "horario": "09:20",
+          "provisorio": true
         },
         {
           "nome": "Corrida Sprint",
-          "data": "05/09/2026",
-          "horario": "04:30"
+          "data": "04/09/2027",
+          "horario": "04:30",
+          "provisorio": true
         },
         {
           "nome": "Corrida Feature",
-          "data": "06/09/2026",
-          "horario": "03:15"
+          "data": "05/09/2027",
+          "horario": "03:15",
+          "provisorio": true
         }
       ]
     },
@@ -249,40 +208,54 @@
       "etapa": 9,
       "circuito": "Madrid",
       "pais": "Espanha",
-      "inicio": "11/09/2026",
-      "fim": "13/09/2026",
+      "inicio": "10/09/2027",
+      "fim": "12/09/2027",
       "sessoes": [
         {
           "nome": "Treino Livre",
-          "data": "11/09/2026",
-          "horario": "04:55"
+          "data": "10/09/2027",
+          "horario": "04:55",
+          "provisorio": true
         },
         {
           "nome": "Classificação 1",
-          "data": "11/09/2026",
-          "horario": "13:25"
+          "data": "10/09/2027",
+          "horario": "13:25",
+          "provisorio": true
         },
         {
           "nome": "Classificação 2",
-          "data": "11/09/2026",
-          "horario": "13:55"
+          "data": "10/09/2027",
+          "horario": "13:55",
+          "provisorio": true
         },
         {
           "nome": "Corrida Sprint",
-          "data": "12/09/2026",
-          "horario": "06:05"
+          "data": "11/09/2027",
+          "horario": "06:05",
+          "provisorio": true
         },
         {
           "nome": "Corrida Feature 1",
-          "data": "12/09/2026",
-          "horario": "13:00"
+          "data": "11/09/2027",
+          "horario": "13:00",
+          "provisorio": true
         },
         {
           "nome": "Corrida Feature 2",
-          "data": "13/09/2026",
-          "horario": "04:45"
+          "data": "12/09/2027",
+          "horario": "04:45",
+          "provisorio": true
         }
       ]
+    },
+    {
+      "etapa": 10,
+      "circuito": "Istanbul Park",
+      "pais": "Türkiye",
+      "inicio": "01/10/2027",
+      "fim": "03/10/2027",
+      "sessoes": []
     }
   ]
 }
