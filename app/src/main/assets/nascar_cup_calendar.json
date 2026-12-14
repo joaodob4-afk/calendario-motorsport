@@ -1,224 +1,173 @@
 {
-  "temporada": 2026,
+  "temporada": 2027,
   "categoria": "NASCAR Cup Series",
   "etapas": [
     {
       "etapa": 1,
-      "nomeEvento": "Cook Out Clash at Bowman Gray",
-      "circuito": "Bowman Gray Stadium",
+      "nomeEvento": "Wheatley Vodka Clash",
+      "circuito": "Daytona International Speedway",
       "pais": "Estados Unidos",
-      "inicio": "04/02/2026",
-      "fim": "04/02/2026",
-      "sessoes": [
-        {
-          "nome": "Practice / Qualifying",
-          "data": "04/02/2026",
-          "horario": "15:30"
-        },
-        {
-          "nome": "Corrida",
-          "data": "04/02/2026",
-          "horario": "20:00"
-        }
-      ]
+      "inicio": "13/02/2027",
+      "fim": "13/02/2027",
+      "sessoes": []
     },
     {
       "etapa": 2,
-      "nomeEvento": "DAYTONA 500",
+      "nomeEvento": "Duel 1 at DAYTONA",
       "circuito": "Daytona International Speedway",
       "pais": "Estados Unidos",
-      "inicio": "11/02/2026",
-      "fim": "15/02/2026",
-      "sessoes": [
-        {
-          "nome": "Practice 1",
-          "data": "11/02/2026",
-          "horario": "12:00"
-        },
-        {
-          "nome": "Qualifying (Impound)",
-          "data": "11/02/2026",
-          "horario": "22:15"
-        },
-        {
-          "nome": "Practice 2",
-          "data": "13/02/2026",
-          "horario": "19:35"
-        },
-        {
-          "nome": "Practice 3",
-          "data": "14/02/2026",
-          "horario": "17:00"
-        },
-        {
-          "nome": "Corrida",
-          "data": "15/02/2026",
-          "horario": "15:30"
-        }
-      ]
+      "inicio": "18/02/2027",
+      "fim": "18/02/2027",
+      "sessoes": []
     },
     {
       "etapa": 3,
-      "nomeEvento": "America 250 Florida Duel at DAYTONA",
+      "nomeEvento": "Duel 2 at DAYTONA",
       "circuito": "Daytona International Speedway",
       "pais": "Estados Unidos",
-      "inicio": "12/02/2026",
-      "fim": "12/02/2026",
-      "sessoes": [
-        {
-          "nome": "Qualifying Race 1",
-          "data": "12/02/2026",
-          "horario": "21:00"
-        },
-        {
-          "nome": "Qualifying Race 2",
-          "data": "12/02/2026",
-          "horario": "22:45"
-        }
-      ]
+      "inicio": "18/02/2027",
+      "fim": "18/02/2027",
+      "sessoes": []
     },
     {
       "etapa": 4,
-      "nomeEvento": "Autotrader 400",
-      "circuito": "Atlanta Motor Speedway",
+      "nomeEvento": "DAYTONA 500",
+      "circuito": "Daytona International Speedway",
       "pais": "Estados Unidos",
-      "inicio": "21/02/2026",
-      "fim": "22/02/2026",
+      "inicio": "21/02/2027",
+      "fim": "21/02/2027",
       "sessoes": [
         {
+          "nome": "Practice 1",
+          "data": "21/02/2027",
+          "horario": "12:00",
+          "provisorio": true
+        },
+        {
           "nome": "Qualifying (Impound)",
-          "data": "21/02/2026",
-          "horario": "13:00"
+          "data": "21/02/2027",
+          "horario": "22:15",
+          "provisorio": true
+        },
+        {
+          "nome": "Practice 2",
+          "data": "23/02/2027",
+          "horario": "19:35",
+          "provisorio": true
+        },
+        {
+          "nome": "Practice 3",
+          "data": "24/02/2027",
+          "horario": "17:00",
+          "provisorio": true
         },
         {
           "nome": "Corrida",
-          "data": "22/02/2026",
-          "horario": "17:00"
+          "data": "25/02/2027",
+          "horario": "15:30",
+          "provisorio": true
         }
       ]
     },
     {
       "etapa": 5,
-      "nomeEvento": "DuraMAX Texas Grand Prix Powered by RelaDyne",
-      "circuito": "Circuit of The Americas",
+      "nomeEvento": "NASCAR Cup Series Race at Atlanta",
+      "circuito": "Atlanta Motor Speedway",
       "pais": "Estados Unidos",
-      "inicio": "28/02/2026",
-      "fim": "01/03/2026",
-      "sessoes": [
-        {
-          "nome": "Practice",
-          "data": "28/02/2026",
-          "horario": "12:00"
-        },
-        {
-          "nome": "Qualifying (Impound)",
-          "data": "28/02/2026",
-          "horario": "13:10"
-        },
-        {
-          "nome": "Corrida",
-          "data": "01/03/2026",
-          "horario": "17:30"
-        }
-      ]
+      "inicio": "28/02/2027",
+      "fim": "28/02/2027",
+      "sessoes": []
     },
     {
       "etapa": 6,
-      "nomeEvento": "Straight Talk Wireless 500",
-      "circuito": "Phoenix Raceway",
+      "nomeEvento": "NASCAR Cup Series Race at COTA",
+      "circuito": "Circuit of The Americas",
       "pais": "Estados Unidos",
-      "inicio": "07/03/2026",
-      "fim": "08/03/2026",
+      "inicio": "07/03/2027",
+      "fim": "07/03/2027",
       "sessoes": [
         {
           "nome": "Practice",
-          "data": "07/03/2026",
-          "horario": "14:00"
+          "data": "07/03/2027",
+          "horario": "12:00",
+          "provisorio": true
         },
         {
           "nome": "Qualifying (Impound)",
-          "data": "07/03/2026",
-          "horario": "15:10"
+          "data": "07/03/2027",
+          "horario": "13:10",
+          "provisorio": true
         },
         {
           "nome": "Corrida",
-          "data": "08/03/2026",
-          "horario": "16:30"
+          "data": "08/03/2027",
+          "horario": "17:30",
+          "provisorio": true
         }
       ]
     },
     {
       "etapa": 7,
-      "nomeEvento": "Pennzoil 400 presented by Jiffy Lube",
-      "circuito": "Las Vegas Motor Speedway",
+      "nomeEvento": "Straight Talk Wireless 500",
+      "circuito": "Phoenix Raceway",
       "pais": "Estados Unidos",
-      "inicio": "14/03/2026",
-      "fim": "15/03/2026",
+      "inicio": "14/03/2027",
+      "fim": "14/03/2027",
       "sessoes": [
         {
           "nome": "Practice",
-          "data": "14/03/2026",
-          "horario": "15:30"
+          "data": "14/03/2027",
+          "horario": "14:00",
+          "provisorio": true
         },
         {
           "nome": "Qualifying (Impound)",
-          "data": "14/03/2026",
-          "horario": "16:40"
+          "data": "14/03/2027",
+          "horario": "15:10",
+          "provisorio": true
         },
         {
           "nome": "Corrida",
-          "data": "15/03/2026",
-          "horario": "17:00"
+          "data": "15/03/2027",
+          "horario": "16:30",
+          "provisorio": true
         }
       ]
     },
     {
       "etapa": 8,
-      "nomeEvento": "Goodyear 400",
-      "circuito": "Darlington Raceway",
+      "nomeEvento": "Pennzoil 400",
+      "circuito": "Las Vegas Motor Speedway",
       "pais": "Estados Unidos",
-      "inicio": "21/03/2026",
-      "fim": "22/03/2026",
-      "sessoes": [
-        {
-          "nome": "Practice",
-          "data": "21/03/2026",
-          "horario": "15:30"
-        },
-        {
-          "nome": "Qualifying (Impound)",
-          "data": "21/03/2026",
-          "horario": "16:40"
-        },
-        {
-          "nome": "Corrida",
-          "data": "22/03/2026",
-          "horario": "16:00"
-        }
-      ]
+      "inicio": "21/03/2027",
+      "fim": "21/03/2027",
+      "sessoes": []
     },
     {
       "etapa": 9,
-      "nomeEvento": "Cook Out 400",
-      "circuito": "Martinsville Speedway",
+      "nomeEvento": "Goodyear 400",
+      "circuito": "Darlington Raceway",
       "pais": "Estados Unidos",
-      "inicio": "28/03/2026",
-      "fim": "29/03/2026",
+      "inicio": "04/04/2027",
+      "fim": "04/04/2027",
       "sessoes": [
         {
           "nome": "Practice",
-          "data": "28/03/2026",
-          "horario": "13:30"
+          "data": "04/04/2027",
+          "horario": "15:30",
+          "provisorio": true
         },
         {
           "nome": "Qualifying (Impound)",
-          "data": "28/03/2026",
-          "horario": "14:40"
+          "data": "04/04/2027",
+          "horario": "16:40",
+          "provisorio": true
         },
         {
           "nome": "Corrida",
-          "data": "29/03/2026",
-          "horario": "16:30"
+          "data": "05/04/2027",
+          "horario": "16:00",
+          "provisorio": true
         }
       ]
     },
@@ -227,463 +176,435 @@
       "nomeEvento": "Food City 500",
       "circuito": "Bristol Motor Speedway",
       "pais": "Estados Unidos",
-      "inicio": "11/04/2026",
-      "fim": "12/04/2026",
+      "inicio": "11/04/2027",
+      "fim": "11/04/2027",
       "sessoes": [
         {
           "nome": "Practice",
-          "data": "11/04/2026",
-          "horario": "17:30"
+          "data": "11/04/2027",
+          "horario": "17:30",
+          "provisorio": true
         },
         {
           "nome": "Qualifying (Impound)",
-          "data": "11/04/2026",
-          "horario": "18:40"
+          "data": "11/04/2027",
+          "horario": "18:40",
+          "provisorio": true
         },
         {
           "nome": "Corrida",
-          "data": "12/04/2026",
-          "horario": "16:00"
+          "data": "12/04/2027",
+          "horario": "16:00",
+          "provisorio": true
         }
       ]
     },
     {
       "etapa": 11,
-      "nomeEvento": "AdventHealth 400",
-      "circuito": "Kansas Speedway",
+      "nomeEvento": "NASCAR Cup Series Race at Martinsville",
+      "circuito": "Martinsville Speedway",
       "pais": "Estados Unidos",
-      "inicio": "18/04/2026",
-      "fim": "19/04/2026",
-      "sessoes": [
-        {
-          "nome": "Practice",
-          "data": "18/04/2026",
-          "horario": "17:00"
-        },
-        {
-          "nome": "Qualifying (Impound)",
-          "data": "18/04/2026",
-          "horario": "18:10"
-        },
-        {
-          "nome": "Corrida",
-          "data": "19/04/2026",
-          "horario": "15:00"
-        }
-      ]
+      "inicio": "18/04/2027",
+      "fim": "18/04/2027",
+      "sessoes": []
     },
     {
       "etapa": 12,
-      "nomeEvento": "Jack Link's 500",
+      "nomeEvento": "NSCAR Cup Series Race at Talladega",
       "circuito": "Talladega Superspeedway",
       "pais": "Estados Unidos",
-      "inicio": "25/04/2026",
-      "fim": "26/04/2026",
-      "sessoes": [
-        {
-          "nome": "Qualifying (Impound)",
-          "data": "25/04/2026",
-          "horario": "11:30"
-        },
-        {
-          "nome": "Corrida",
-          "data": "26/04/2026",
-          "horario": "16:00"
-        }
-      ]
+      "inicio": "25/04/2027",
+      "fim": "25/04/2027",
+      "sessoes": []
     },
     {
       "etapa": 13,
-      "nomeEvento": "Würth 400 presented by LIQUI MOLY",
+      "nomeEvento": "NASCAR Cup Series Race at Texas",
       "circuito": "Texas Motor Speedway",
       "pais": "Estados Unidos",
-      "inicio": "02/05/2026",
-      "fim": "03/05/2026",
+      "inicio": "02/05/2027",
+      "fim": "02/05/2027",
       "sessoes": [
         {
           "nome": "Practice",
-          "data": "02/05/2026",
-          "horario": "13:30"
+          "data": "02/05/2027",
+          "horario": "13:30",
+          "provisorio": true
         },
         {
           "nome": "Qualifying (Impound)",
-          "data": "02/05/2026",
-          "horario": "14:40"
+          "data": "02/05/2027",
+          "horario": "14:40",
+          "provisorio": true
         },
         {
           "nome": "Corrida",
-          "data": "03/05/2026",
-          "horario": "16:30"
+          "data": "03/05/2027",
+          "horario": "16:30",
+          "provisorio": true
         }
       ]
     },
     {
       "etapa": 14,
-      "nomeEvento": "Go Bowling at The Glen",
-      "circuito": "Watkins Glen International",
+      "nomeEvento": "NASCAR Cup Series Race at Kansas",
+      "circuito": "Kansas Speedway",
       "pais": "Estados Unidos",
-      "inicio": "09/05/2026",
-      "fim": "10/05/2026",
-      "sessoes": [
-        {
-          "nome": "Practice",
-          "data": "09/05/2026",
-          "horario": "14:00"
-        },
-        {
-          "nome": "Qualifying (Impound)",
-          "data": "09/05/2026",
-          "horario": "15:10"
-        },
-        {
-          "nome": "Corrida",
-          "data": "10/05/2026",
-          "horario": "16:00"
-        }
-      ]
+      "inicio": "09/05/2027",
+      "fim": "09/05/2027",
+      "sessoes": []
     },
     {
       "etapa": 15,
-      "nomeEvento": "NASCAR All-Star Race",
+      "nomeEvento": "ECOSAVE 400",
       "circuito": "Dover Motor Speedway",
       "pais": "Estados Unidos",
-      "inicio": "15/05/2026",
-      "fim": "17/05/2026",
+      "inicio": "16/05/2027",
+      "fim": "16/05/2027",
       "sessoes": [
         {
           "nome": "Practice",
-          "data": "15/05/2026",
-          "horario": "16:00"
+          "data": "16/05/2027",
+          "horario": "16:00",
+          "provisorio": true
         },
         {
           "nome": "Qualifying",
-          "data": "16/05/2026",
-          "horario": "13:00"
+          "data": "17/05/2027",
+          "horario": "13:00",
+          "provisorio": true
         },
         {
           "nome": "Corrida",
-          "data": "17/05/2026",
-          "horario": "14:00"
+          "data": "18/05/2027",
+          "horario": "14:00",
+          "provisorio": true
         }
       ]
     },
     {
       "etapa": 16,
-      "nomeEvento": "Coca-Cola 600",
-      "circuito": "Charlotte Motor Speedway",
+      "nomeEvento": "NASCAR Cup Series All-Star Race",
+      "circuito": "North Wilkesboro Speedway",
       "pais": "Estados Unidos",
-      "inicio": "23/05/2026",
-      "fim": "24/05/2026",
+      "inicio": "23/05/2027",
+      "fim": "23/05/2027",
       "sessoes": [
         {
-          "nome": "Practice",
-          "data": "23/05/2026",
-          "horario": "15:30"
+          "nome": "Qualifying (Impound)",
+          "data": "23/05/2027",
+          "horario": "19:10",
+          "provisorio": true
         },
         {
-          "nome": "Qualifying (Impound)",
-          "data": "23/05/2026",
-          "horario": "15:40"
+          "nome": "Practice",
+          "data": "23/05/2027",
+          "horario": "19:30",
+          "provisorio": true
         },
         {
           "nome": "Corrida",
-          "data": "24/05/2026",
-          "horario": "19:00"
+          "data": "24/05/2027",
+          "horario": "20:00",
+          "provisorio": true
         }
       ]
     },
     {
       "etapa": 17,
-      "nomeEvento": "Cracker Barrel 400",
-      "circuito": "Nashville Superspeedway",
+      "nomeEvento": "Coca-Cola 600",
+      "circuito": "Charlotte Motor Speedway",
       "pais": "Estados Unidos",
-      "inicio": "30/05/2026",
-      "fim": "31/05/2026",
+      "inicio": "30/05/2027",
+      "fim": "30/05/2027",
       "sessoes": [
         {
           "nome": "Practice",
-          "data": "30/05/2026",
-          "horario": "18:40"
+          "data": "30/05/2027",
+          "horario": "15:30",
+          "provisorio": true
         },
         {
           "nome": "Qualifying (Impound)",
-          "data": "30/05/2026",
-          "horario": "18:40"
+          "data": "30/05/2027",
+          "horario": "15:40",
+          "provisorio": true
         },
         {
           "nome": "Corrida",
-          "data": "31/05/2026",
-          "horario": "20:00"
+          "data": "31/05/2027",
+          "horario": "19:00",
+          "provisorio": true
         }
       ]
     },
     {
       "etapa": 18,
-      "nomeEvento": "FireKeepers Casino 400",
-      "circuito": "Michigan International Speedway",
+      "nomeEvento": "Cracker Barrel 400",
+      "circuito": "Nashville Superspeedway",
       "pais": "Estados Unidos",
-      "inicio": "06/06/2026",
-      "fim": "07/06/2026",
+      "inicio": "06/06/2027",
+      "fim": "06/06/2027",
       "sessoes": [
         {
           "nome": "Practice",
-          "data": "06/06/2026",
-          "horario": "18:00"
+          "data": "06/06/2027",
+          "horario": "18:40",
+          "provisorio": true
         },
         {
           "nome": "Qualifying (Impound)",
-          "data": "06/06/2026",
-          "horario": "19:10"
+          "data": "06/06/2027",
+          "horario": "18:40",
+          "provisorio": true
         },
         {
           "nome": "Corrida",
-          "data": "07/06/2026",
-          "horario": "16:00"
+          "data": "07/06/2027",
+          "horario": "20:00",
+          "provisorio": true
         }
       ]
     },
     {
       "etapa": 19,
-      "nomeEvento": "Great American Getaway 400 presented by VISITPA",
+      "nomeEvento": "NASCAR Cup Series Race at Pocono",
       "circuito": "Pocono Raceway",
       "pais": "Estados Unidos",
-      "inicio": "13/06/2026",
-      "fim": "14/06/2026",
+      "inicio": "13/06/2027",
+      "fim": "13/06/2027",
       "sessoes": [
         {
           "nome": "Practice",
-          "data": "13/06/2026",
-          "horario": "14:00"
+          "data": "13/06/2027",
+          "horario": "14:00",
+          "provisorio": true
         },
         {
           "nome": "Qualifying (Impound)",
-          "data": "13/06/2026",
-          "horario": "15:10"
+          "data": "13/06/2027",
+          "horario": "15:10",
+          "provisorio": true
         },
         {
           "nome": "Corrida",
-          "data": "14/06/2026",
-          "horario": "14:00"
+          "data": "14/06/2027",
+          "horario": "14:00",
+          "provisorio": true
         }
       ]
     },
     {
       "etapa": 20,
-      "nomeEvento": "Anduril 250",
-      "circuito": "San Diego Street Course",
+      "nomeEvento": "Firekeepers Casino 400",
+      "circuito": "Michigan International Speedway",
       "pais": "Estados Unidos",
-      "inicio": "19/06/2026",
-      "fim": "21/06/2026",
+      "inicio": "20/06/2027",
+      "fim": "20/06/2027",
       "sessoes": [
         {
           "nome": "Practice",
-          "data": "19/06/2026",
-          "horario": "18:00"
+          "data": "20/06/2027",
+          "horario": "18:00",
+          "provisorio": true
         },
         {
           "nome": "Qualifying (Impound)",
-          "data": "20/06/2026",
-          "horario": "15:30"
+          "data": "20/06/2027",
+          "horario": "19:10",
+          "provisorio": true
         },
         {
           "nome": "Corrida",
-          "data": "21/06/2026",
-          "horario": "17:00"
+          "data": "21/06/2027",
+          "horario": "16:00",
+          "provisorio": true
         }
       ]
     },
     {
       "etapa": 21,
-      "nomeEvento": "Toyota / Save Mart 350",
-      "circuito": "Sonoma Raceway",
+      "nomeEvento": "eero 400",
+      "circuito": "Chicagoland Speedway",
       "pais": "Estados Unidos",
-      "inicio": "27/06/2026",
-      "fim": "28/06/2026",
+      "inicio": "27/06/2027",
+      "fim": "27/06/2027",
       "sessoes": [
         {
           "nome": "Practice",
-          "data": "27/06/2026",
-          "horario": "15:00"
+          "data": "27/06/2027",
+          "horario": "19:00",
+          "provisorio": true
         },
         {
           "nome": "Qualifying (Impound)",
-          "data": "27/06/2026",
-          "horario": "16:10"
+          "data": "28/06/2027",
+          "horario": "16:00",
+          "provisorio": true
         },
         {
           "nome": "Corrida",
-          "data": "28/06/2026",
-          "horario": "16:30"
+          "data": "29/06/2027",
+          "horario": "19:00",
+          "provisorio": true
         }
       ]
     },
     {
       "etapa": 22,
-      "nomeEvento": "eero 400",
-      "circuito": "Chicagoland Speedway",
+      "nomeEvento": "Iowa Corn 350 Powered by Ethanol",
+      "circuito": "Iowa Speedway",
       "pais": "Estados Unidos",
-      "inicio": "03/07/2026",
-      "fim": "05/07/2026",
+      "inicio": "04/07/2027",
+      "fim": "04/07/2027",
       "sessoes": [
         {
           "nome": "Practice",
-          "data": "03/07/2026",
-          "horario": "19:00"
+          "data": "04/07/2027",
+          "horario": "15:05",
+          "provisorio": true
         },
         {
           "nome": "Qualifying (Impound)",
-          "data": "04/07/2026",
-          "horario": "16:00"
+          "data": "04/07/2027",
+          "horario": "16:10",
+          "provisorio": true
         },
         {
           "nome": "Corrida",
-          "data": "05/07/2026",
-          "horario": "19:00"
+          "data": "05/07/2027",
+          "horario": "16:30",
+          "provisorio": true
         }
       ]
     },
     {
       "etapa": 23,
-      "nomeEvento": "Quaker State 400 Available at Walmart",
-      "circuito": "Atlanta Motor Speedway",
+      "nomeEvento": "Toyota / Save Mart 350",
+      "circuito": "Sonoma Raceway",
       "pais": "Estados Unidos",
-      "inicio": "11/07/2026",
-      "fim": "12/07/2026",
+      "inicio": "11/07/2027",
+      "fim": "11/07/2027",
       "sessoes": [
         {
+          "nome": "Practice",
+          "data": "11/07/2027",
+          "horario": "15:00",
+          "provisorio": true
+        },
+        {
           "nome": "Qualifying (Impound)",
-          "data": "11/07/2026",
-          "horario": "17:30"
+          "data": "11/07/2027",
+          "horario": "16:10",
+          "provisorio": true
         },
         {
           "nome": "Corrida",
-          "data": "12/07/2026",
-          "horario": "20:00"
+          "data": "12/07/2027",
+          "horario": "16:30",
+          "provisorio": true
         }
       ]
     },
     {
       "etapa": 24,
-      "nomeEvento": "Window World 450",
-      "circuito": "North Wilkesboro Speedway",
+      "nomeEvento": "NASCAR Cup Series Race at Atlanta",
+      "circuito": "Atlanta Motor Speedway",
       "pais": "Estados Unidos",
-      "inicio": "18/07/2026",
-      "fim": "19/07/2026",
-      "sessoes": [
-        {
-          "nome": "Qualifying (Impound)",
-          "data": "18/07/2026",
-          "horario": "19:10"
-        },
-        {
-          "nome": "Practice",
-          "data": "18/07/2026",
-          "horario": "19:30"
-        },
-        {
-          "nome": "Corrida",
-          "data": "19/07/2026",
-          "horario": "20:00"
-        }
-      ]
+      "inicio": "18/07/2027",
+      "fim": "18/07/2027",
+      "sessoes": []
     },
     {
       "etapa": 25,
-      "nomeEvento": "Brickyard 400 presented by PPG",
+      "nomeEvento": "NASCAR Cup Series Race at Indianapolis",
       "circuito": "Indianapolis Motor Speedway",
       "pais": "Estados Unidos",
-      "inicio": "24/07/2026",
-      "fim": "26/07/2026",
+      "inicio": "25/07/2027",
+      "fim": "25/07/2027",
       "sessoes": [
         {
           "nome": "Practice",
-          "data": "24/07/2026",
-          "horario": "14:00"
+          "data": "25/07/2027",
+          "horario": "14:00",
+          "provisorio": true
         },
         {
           "nome": "Qualifying (Impound)",
-          "data": "25/07/2026",
-          "horario": "14:30"
+          "data": "26/07/2027",
+          "horario": "14:30",
+          "provisorio": true
         },
         {
           "nome": "Corrida",
-          "data": "26/07/2026",
-          "horario": "15:00"
+          "data": "27/07/2027",
+          "horario": "15:00",
+          "provisorio": true
         }
       ]
     },
     {
       "etapa": 26,
-      "nomeEvento": "Iowa Corn 350 Powered by Ethanol",
-      "circuito": "Iowa Speedway",
+      "nomeEvento": "Anduril 250 Race the Base",
+      "circuito": "San Diego Street Course",
       "pais": "Estados Unidos",
-      "inicio": "08/08/2026",
-      "fim": "09/08/2026",
+      "inicio": "01/08/2027",
+      "fim": "01/08/2027",
       "sessoes": [
         {
           "nome": "Practice",
-          "data": "08/08/2026",
-          "horario": "15:05"
+          "data": "01/08/2027",
+          "horario": "18:00",
+          "provisorio": true
         },
         {
           "nome": "Qualifying (Impound)",
-          "data": "08/08/2026",
-          "horario": "16:10"
+          "data": "02/08/2027",
+          "horario": "15:30",
+          "provisorio": true
         },
         {
           "nome": "Corrida",
-          "data": "09/08/2026",
-          "horario": "16:30"
+          "data": "03/08/2027",
+          "horario": "17:00",
+          "provisorio": true
         }
       ]
     },
     {
       "etapa": 27,
-      "nomeEvento": "Cook Out 400",
-      "circuito": "Richmond Raceway",
+      "nomeEvento": "Bristol Night Race",
+      "circuito": "Bristol Motor Speedway",
       "pais": "Estados Unidos",
-      "inicio": "14/08/2026",
-      "fim": "15/08/2026",
-      "sessoes": [
-        {
-          "nome": "Practice",
-          "data": "14/08/2026",
-          "horario": "16:30"
-        },
-        {
-          "nome": "Qualifying (Impound)",
-          "data": "14/08/2026",
-          "horario": "17:40"
-        },
-        {
-          "nome": "Corrida",
-          "data": "15/08/2026",
-          "horario": "20:00"
-        }
-      ]
+      "inicio": "14/08/2027",
+      "fim": "14/08/2027",
+      "sessoes": []
     },
     {
       "etapa": 28,
-      "nomeEvento": "Dollar Tree 301",
-      "circuito": "New Hampshire Motor Speedway",
+      "nomeEvento": "NASCAR Cup Series Race at WWTR",
+      "circuito": "World Wide Technology Raceway",
       "pais": "Estados Unidos",
-      "inicio": "22/08/2026",
-      "fim": "23/08/2026",
+      "inicio": "22/08/2027",
+      "fim": "22/08/2027",
       "sessoes": [
         {
           "nome": "Practice (Impound)",
-          "data": "22/08/2026",
-          "horario": "11:35"
+          "data": "22/08/2027",
+          "horario": "16:30",
+          "provisorio": true
         },
         {
           "nome": "Qualifying (Impound)",
-          "data": "22/08/2026",
-          "horario": "12:40"
+          "data": "22/08/2027",
+          "horario": "17:35",
+          "provisorio": true
         },
         {
           "nome": "Corrida",
-          "data": "23/08/2026",
-          "horario": "15:00"
+          "data": "23/08/2027",
+          "horario": "16:00",
+          "provisorio": true
         }
       ]
     },
@@ -692,18 +613,20 @@
       "nomeEvento": "Coke Zero Sugar 400",
       "circuito": "Daytona International Speedway",
       "pais": "Estados Unidos",
-      "inicio": "28/08/2026",
-      "fim": "29/08/2026",
+      "inicio": "28/08/2027",
+      "fim": "28/08/2027",
       "sessoes": [
         {
           "nome": "Qualifying (Impound)",
-          "data": "28/08/2026",
-          "horario": "18:00"
+          "data": "28/08/2027",
+          "horario": "18:00",
+          "provisorio": true
         },
         {
           "nome": "Corrida",
-          "data": "29/08/2026",
-          "horario": "20:30"
+          "data": "29/08/2027",
+          "horario": "20:30",
+          "provisorio": true
         }
       ]
     },
@@ -712,243 +635,249 @@
       "nomeEvento": "Cook Out Southern 500",
       "circuito": "Darlington Raceway",
       "pais": "Estados Unidos",
-      "inicio": "05/09/2026",
-      "fim": "06/09/2026",
+      "inicio": "05/09/2027",
+      "fim": "05/09/2027",
       "sessoes": [
         {
           "nome": "Practice (Impound)",
-          "data": "05/09/2026",
-          "horario": "17:00"
+          "data": "05/09/2027",
+          "horario": "17:00",
+          "provisorio": true
         },
         {
           "nome": "Qualifying (Impound)",
-          "data": "05/09/2026",
-          "horario": "18:05"
+          "data": "05/09/2027",
+          "horario": "18:05",
+          "provisorio": true
         },
         {
           "nome": "Corrida",
-          "data": "06/09/2026",
-          "horario": "18:00"
+          "data": "06/09/2027",
+          "horario": "18:00",
+          "provisorio": true
         }
       ]
     },
     {
       "etapa": 31,
-      "nomeEvento": "Enjoy Illinois 300",
-      "circuito": "World Wide Technology Raceway",
+      "nomeEvento": "Cook Out 400",
+      "circuito": "Richmond Raceway",
       "pais": "Estados Unidos",
-      "inicio": "12/09/2026",
-      "fim": "13/09/2026",
+      "inicio": "11/09/2027",
+      "fim": "11/09/2027",
       "sessoes": [
         {
-          "nome": "Practice (Impound)",
-          "data": "12/09/2026",
-          "horario": "16:30"
+          "nome": "Practice",
+          "data": "11/09/2027",
+          "horario": "16:30",
+          "provisorio": true
         },
         {
           "nome": "Qualifying (Impound)",
-          "data": "12/09/2026",
-          "horario": "17:35"
+          "data": "11/09/2027",
+          "horario": "17:40",
+          "provisorio": true
         },
         {
           "nome": "Corrida",
-          "data": "13/09/2026",
-          "horario": "16:00"
+          "data": "12/09/2027",
+          "horario": "20:00",
+          "provisorio": true
         }
       ]
     },
     {
       "etapa": 32,
-      "nomeEvento": "Bass Pro Shops Night Race",
-      "circuito": "Bristol Motor Speedway",
+      "nomeEvento": "Busch Light at The Glen",
+      "circuito": "Watkins Glen International",
       "pais": "Estados Unidos",
-      "inicio": "18/09/2026",
-      "fim": "19/09/2026",
+      "inicio": "19/09/2027",
+      "fim": "19/09/2027",
       "sessoes": [
         {
-          "nome": "Practice (Impound)",
-          "data": "18/09/2026",
-          "horario": "17:30"
+          "nome": "Practice",
+          "data": "19/09/2027",
+          "horario": "14:00",
+          "provisorio": true
         },
         {
           "nome": "Qualifying (Impound)",
-          "data": "18/09/2026",
-          "horario": "18:35"
+          "data": "19/09/2027",
+          "horario": "15:10",
+          "provisorio": true
         },
         {
           "nome": "Corrida",
-          "data": "19/09/2026",
-          "horario": "20:30"
+          "data": "20/09/2027",
+          "horario": "16:00",
+          "provisorio": true
         }
       ]
     },
     {
       "etapa": 33,
-      "nomeEvento": "Hollywood Casino 400",
-      "circuito": "Kansas Speedway",
+      "nomeEvento": "NASCAR Cup Series Race at New Hampshire",
+      "circuito": "New Hampshire Motor Speedway",
       "pais": "Estados Unidos",
-      "inicio": "26/09/2026",
-      "fim": "27/09/2026",
+      "inicio": "26/09/2027",
+      "fim": "26/09/2027",
       "sessoes": [
         {
           "nome": "Practice (Impound)",
-          "data": "26/09/2026",
-          "horario": "11:00"
+          "data": "26/09/2027",
+          "horario": "11:35",
+          "provisorio": true
         },
         {
           "nome": "Qualifying (Impound)",
-          "data": "26/09/2026",
-          "horario": "12:05"
+          "data": "26/09/2027",
+          "horario": "12:40",
+          "provisorio": true
         },
         {
           "nome": "Corrida",
-          "data": "27/09/2026",
-          "horario": "16:00"
+          "data": "27/09/2027",
+          "horario": "15:00",
+          "provisorio": true
         }
       ]
     },
     {
       "etapa": 34,
-      "nomeEvento": "South Point 400",
-      "circuito": "Las Vegas Motor Speedway",
+      "nomeEvento": "Hollywood Casino 400",
+      "circuito": "Kansas Speedway",
       "pais": "Estados Unidos",
-      "inicio": "03/10/2026",
-      "fim": "04/10/2026",
+      "inicio": "03/10/2027",
+      "fim": "03/10/2027",
       "sessoes": [
         {
           "nome": "Practice (Impound)",
-          "data": "03/10/2026",
-          "horario": "17:30"
+          "data": "03/10/2027",
+          "horario": "11:00",
+          "provisorio": true
         },
         {
           "nome": "Qualifying (Impound)",
-          "data": "03/10/2026",
-          "horario": "18:35"
+          "data": "03/10/2027",
+          "horario": "12:05",
+          "provisorio": true
         },
         {
           "nome": "Corrida",
-          "data": "04/10/2026",
-          "horario": "18:30"
+          "data": "04/10/2027",
+          "horario": "16:00",
+          "provisorio": true
         }
       ]
     },
     {
       "etapa": 35,
-      "nomeEvento": "Bank of America 400",
-      "circuito": "Charlotte Motor Speedway",
+      "nomeEvento": "South Point 400",
+      "circuito": "Las Vegas Motor Speedway",
       "pais": "Estados Unidos",
-      "inicio": "10/10/2026",
-      "fim": "11/10/2026",
+      "inicio": "10/10/2027",
+      "fim": "10/10/2027",
       "sessoes": [
         {
           "nome": "Practice (Impound)",
-          "data": "10/10/2026",
-          "horario": "12:00"
+          "data": "10/10/2027",
+          "horario": "17:30",
+          "provisorio": true
         },
         {
           "nome": "Qualifying (Impound)",
-          "data": "10/10/2026",
-          "horario": "13:05"
+          "data": "10/10/2027",
+          "horario": "18:35",
+          "provisorio": true
         },
         {
           "nome": "Corrida",
-          "data": "11/10/2026",
-          "horario": "16:00"
+          "data": "11/10/2027",
+          "horario": "18:30",
+          "provisorio": true
         }
       ]
     },
     {
       "etapa": 36,
-      "nomeEvento": "Freeway Insurance 500",
-      "circuito": "Phoenix Raceway",
+      "nomeEvento": "Bank of America 400",
+      "circuito": "Charlotte Motor Speedway",
       "pais": "Estados Unidos",
-      "inicio": "17/10/2026",
-      "fim": "18/10/2026",
+      "inicio": "17/10/2027",
+      "fim": "17/10/2027",
       "sessoes": [
         {
           "nome": "Practice (Impound)",
-          "data": "17/10/2026",
-          "horario": "17:30"
+          "data": "17/10/2027",
+          "horario": "12:00",
+          "provisorio": true
         },
         {
           "nome": "Qualifying (Impound)",
-          "data": "17/10/2026",
-          "horario": "18:35"
+          "data": "17/10/2027",
+          "horario": "13:05",
+          "provisorio": true
         },
         {
           "nome": "Corrida",
-          "data": "18/10/2026",
-          "horario": "16:00"
+          "data": "18/10/2027",
+          "horario": "16:00",
+          "provisorio": true
         }
       ]
     },
     {
       "etapa": 37,
-      "nomeEvento": "YellaWood 500",
-      "circuito": "Talladega Superspeedway",
+      "nomeEvento": "NASCAR Cup Series Race at Phoenix",
+      "circuito": "Phoenix Raceway",
       "pais": "Estados Unidos",
-      "inicio": "24/10/2026",
-      "fim": "25/10/2026",
-      "sessoes": [
-        {
-          "nome": "Qualifying (Impound)",
-          "data": "24/10/2026",
-          "horario": "14:00"
-        },
-        {
-          "nome": "Corrida",
-          "data": "25/10/2026",
-          "horario": "15:00"
-        }
-      ]
+      "inicio": "24/10/2027",
+      "fim": "24/10/2027",
+      "sessoes": []
     },
     {
       "etapa": 38,
-      "nomeEvento": "Xfinity 500",
-      "circuito": "Martinsville Speedway",
+      "nomeEvento": "NASCAR Cup Series Race at Talladega",
+      "circuito": "Talladega Superspeedway",
       "pais": "Estados Unidos",
-      "inicio": "31/10/2026",
-      "fim": "01/11/2026",
-      "sessoes": [
-        {
-          "nome": "Practice (Impound)",
-          "data": "31/10/2026",
-          "horario": "14:00"
-        },
-        {
-          "nome": "Qualifying (Impound)",
-          "data": "31/10/2026",
-          "horario": "15:05"
-        },
-        {
-          "nome": "Corrida",
-          "data": "01/11/2026",
-          "horario": "16:00"
-        }
-      ]
+      "inicio": "31/10/2027",
+      "fim": "31/10/2027",
+      "sessoes": []
     },
     {
       "etapa": 39,
+      "nomeEvento": "NASCAR Cup Series Race at Martinsville",
+      "circuito": "Martinsville Speedway",
+      "pais": "Estados Unidos",
+      "inicio": "07/11/2027",
+      "fim": "07/11/2027",
+      "sessoes": []
+    },
+    {
+      "etapa": 40,
       "nomeEvento": "NASCAR Cup Series Championship Race",
       "circuito": "Homestead-Miami Speedway",
       "pais": "Estados Unidos",
-      "inicio": "06/11/2026",
-      "fim": "08/11/2026",
+      "inicio": "14/11/2027",
+      "fim": "14/11/2027",
       "sessoes": [
         {
           "nome": "Practice",
-          "data": "06/11/2026",
-          "horario": "19:30"
+          "data": "14/11/2027",
+          "horario": "19:30",
+          "provisorio": true
         },
         {
           "nome": "Qualifying (Impound)",
-          "data": "07/11/2026",
-          "horario": "16:30"
+          "data": "15/11/2027",
+          "horario": "16:30",
+          "provisorio": true
         },
         {
           "nome": "Corrida",
-          "data": "08/11/2026",
-          "horario": "17:00"
+          "data": "16/11/2027",
+          "horario": "17:00",
+          "provisorio": true
         }
       ]
     }

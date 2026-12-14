@@ -1,634 +1,553 @@
 {
-  "temporada": 2026,
+  "temporada": 2027,
   "categoria": "NASCAR Craftsman Truck Series",
   "etapas": [
     {
       "etapa": 1,
-      "nomeEvento": "Fresh From Florida 250",
+      "nomeEvento": "NASCAR FedEx Freight Truck Series Race at Daytona",
       "circuito": "Daytona International Speedway",
       "pais": "Estados Unidos",
-      "inicio": "12/02/2026",
-      "fim": "13/02/2026",
+      "inicio": "19/02/2027",
+      "fim": "19/02/2027",
       "sessoes": [
         {
           "nome": "Practice",
-          "data": "12/02/2026",
-          "horario": "19:00"
+          "data": "19/02/2027",
+          "horario": "19:00",
+          "provisorio": true
         },
         {
           "nome": "Qualifying (Impound)",
-          "data": "13/02/2026",
-          "horario": "17:00"
+          "data": "20/02/2027",
+          "horario": "17:00",
+          "provisorio": true
         },
         {
           "nome": "Corrida",
-          "data": "13/02/2026",
-          "horario": "21:30"
+          "data": "20/02/2027",
+          "horario": "21:30",
+          "provisorio": true
         }
       ]
     },
     {
       "etapa": 2,
-      "nomeEvento": "Fr8 Racing 208",
+      "nomeEvento": "NASCAR FedEx Freight Truck Series Race at Atlanta",
       "circuito": "Atlanta Motor Speedway",
       "pais": "Estados Unidos",
-      "inicio": "20/02/2026",
-      "fim": "21/02/2026",
+      "inicio": "27/02/2027",
+      "fim": "27/02/2027",
       "sessoes": [
         {
           "nome": "Qualifying (Impound)",
-          "data": "20/02/2026",
-          "horario": "17:00"
+          "data": "27/02/2027",
+          "horario": "17:00",
+          "provisorio": true
         },
         {
           "nome": "Corrida",
-          "data": "21/02/2026",
-          "horario": "15:30"
+          "data": "28/02/2027",
+          "horario": "15:30",
+          "provisorio": true
         }
       ]
     },
     {
       "etapa": 3,
-      "nomeEvento": "OnlyBulls Green Flag 150 at St. Petersburg",
+      "nomeEvento": "NASCAR FedEx Freight Truck Series Race at St. Petersburg",
       "circuito": "Grand Prix of St. Petersburg",
       "pais": "Estados Unidos",
-      "inicio": "27/02/2026",
-      "fim": "28/02/2026",
+      "inicio": "06/03/2027",
+      "fim": "06/03/2027",
       "sessoes": [
         {
           "nome": "Practice",
-          "data": "27/02/2026",
-          "horario": "18:00"
+          "data": "06/03/2027",
+          "horario": "18:00",
+          "provisorio": true
         },
         {
           "nome": "Qualifying",
-          "data": "27/02/2026",
-          "horario": "19:05"
+          "data": "06/03/2027",
+          "horario": "19:05",
+          "provisorio": true
         },
         {
           "nome": "Corrida",
-          "data": "28/02/2026",
-          "horario": "14:00"
+          "data": "07/03/2027",
+          "horario": "14:00",
+          "provisorio": true
         }
       ]
     },
     {
       "etapa": 4,
-      "nomeEvento": "Buckle Up South Carolina 200",
+      "nomeEvento": "NASCAR FedEx Freight Truck Series Race at Darlington",
       "circuito": "Darlington Raceway",
       "pais": "Estados Unidos",
-      "inicio": "20/03/2026",
-      "fim": "20/03/2026",
+      "inicio": "02/04/2027",
+      "fim": "02/04/2027",
       "sessoes": [
         {
           "nome": "Practice",
-          "data": "20/03/2026",
-          "horario": "16:30"
+          "data": "02/04/2027",
+          "horario": "16:30",
+          "provisorio": true
         },
         {
           "nome": "Qualifying",
-          "data": "20/03/2026",
-          "horario": "17:35"
+          "data": "02/04/2027",
+          "horario": "17:35",
+          "provisorio": true
         },
         {
           "nome": "Corrida",
-          "data": "20/03/2026",
-          "horario": "20:30"
+          "data": "02/04/2027",
+          "horario": "20:30",
+          "provisorio": true
         }
       ]
     },
     {
       "etapa": 5,
-      "nomeEvento": "Black's Tire 200",
-      "circuito": "Rockingham Speedway",
+      "nomeEvento": "NASCAR FedEx Freight Truck Series Race at Bristol",
+      "circuito": "Bristol Motor Speedway",
       "pais": "Estados Unidos",
-      "inicio": "03/04/2026",
-      "fim": "03/04/2026",
-      "sessoes": [
-        {
-          "nome": "Practice",
-          "data": "03/04/2026",
-          "horario": "12:00"
-        },
-        {
-          "nome": "Qualifying (Impound)",
-          "data": "03/04/2026",
-          "horario": "13:05"
-        },
-        {
-          "nome": "Corrida",
-          "data": "03/04/2026",
-          "horario": "17:30"
-        }
-      ]
+      "inicio": "09/04/2027",
+      "fim": "09/04/2027",
+      "sessoes": []
     },
     {
       "etapa": 6,
-      "nomeEvento": "Tennessee Army National Guard 250",
-      "circuito": "Bristol Motor Speedway",
+      "nomeEvento": "NASCAR FedEx Freight Truck Series Race at Texas",
+      "circuito": "Texas Motor Speedway",
       "pais": "Estados Unidos",
-      "inicio": "10/04/2026",
-      "fim": "10/04/2026",
+      "inicio": "30/04/2027",
+      "fim": "30/04/2027",
       "sessoes": [
         {
           "nome": "Practice",
-          "data": "10/04/2026",
-          "horario": "16:30"
+          "data": "30/04/2027",
+          "horario": "15:30",
+          "provisorio": true
         },
         {
           "nome": "Qualifying (Impound)",
-          "data": "10/04/2026",
-          "horario": "17:35"
+          "data": "30/04/2027",
+          "horario": "16:35",
+          "provisorio": true
         },
         {
           "nome": "Corrida",
-          "data": "10/04/2026",
-          "horario": "20:30"
+          "data": "30/04/2027",
+          "horario": "21:00",
+          "provisorio": true
         }
       ]
     },
     {
       "etapa": 7,
-      "nomeEvento": "SpeedyCash.com 250",
-      "circuito": "Texas Motor Speedway",
+      "nomeEvento": "NASCAR FedEx Freight Truck Series Race at Kansas",
+      "circuito": "Kansas Speedway",
       "pais": "Estados Unidos",
-      "inicio": "01/05/2026",
-      "fim": "01/05/2026",
+      "inicio": "08/05/2027",
+      "fim": "08/05/2027",
       "sessoes": [
         {
           "nome": "Practice",
-          "data": "01/05/2026",
-          "horario": "15:30"
+          "data": "08/05/2027",
+          "horario": "18:00",
+          "provisorio": true
         },
         {
           "nome": "Qualifying (Impound)",
-          "data": "01/05/2026",
-          "horario": "16:35"
+          "data": "08/05/2027",
+          "horario": "19:05",
+          "provisorio": true
         },
         {
           "nome": "Corrida",
-          "data": "01/05/2026",
-          "horario": "21:00"
+          "data": "09/05/2027",
+          "horario": "14:00",
+          "provisorio": true
         }
       ]
     },
     {
       "etapa": 8,
-      "nomeEvento": "Bully Hill Vineyards 176 at The Glen",
-      "circuito": "Watkins Glen International",
+      "nomeEvento": "NASCAR FedEx Freight Truck Series Race at North Wilkesboro",
+      "circuito": "North Wilkesboro Speedway",
       "pais": "Estados Unidos",
-      "inicio": "08/05/2026",
-      "fim": "08/05/2026",
+      "inicio": "21/05/2027",
+      "fim": "21/05/2027",
       "sessoes": [
         {
           "nome": "Practice",
-          "data": "08/05/2026",
-          "horario": "12:00"
+          "data": "21/05/2027",
+          "horario": "15:00",
+          "provisorio": true
         },
         {
           "nome": "Qualifying (Impound)",
-          "data": "08/05/2026",
-          "horario": "13:05"
+          "data": "21/05/2027",
+          "horario": "16:05",
+          "provisorio": true
         },
         {
           "nome": "Corrida",
-          "data": "08/05/2026",
-          "horario": "17:30"
+          "data": "22/05/2027",
+          "horario": "13:30",
+          "provisorio": true
         }
       ]
     },
     {
       "etapa": 9,
-      "nomeEvento": "ECOSAVE 200",
-      "circuito": "Dover Motor Speedway",
+      "nomeEvento": "NASCAR FedEx Freight Truck Series Race at Charlotte",
+      "circuito": "Charlotte Motor Speedway",
       "pais": "Estados Unidos",
-      "inicio": "15/05/2026",
-      "fim": "15/05/2026",
-      "sessoes": [
-        {
-          "nome": "Practice",
-          "data": "15/05/2026",
-          "horario": "13:30"
-        },
-        {
-          "nome": "Qualifying (Impound)",
-          "data": "15/05/2026",
-          "horario": "14:40"
-        },
-        {
-          "nome": "Corrida",
-          "data": "15/05/2026",
-          "horario": "18:00"
-        }
-      ]
+      "inicio": "28/05/2027",
+      "fim": "28/05/2027",
+      "sessoes": []
     },
     {
       "etapa": 10,
-      "nomeEvento": "North Carolina Education Lottery 200",
-      "circuito": "Charlotte Motor Speedway",
+      "nomeEvento": "NASCAR FedEx Freight Truck Series Race at Nashville",
+      "circuito": "Nashville Superspeedway",
       "pais": "Estados Unidos",
-      "inicio": "22/05/2026",
-      "fim": "24/05/2026",
+      "inicio": "04/06/2027",
+      "fim": "04/06/2027",
       "sessoes": [
         {
           "nome": "Practice",
-          "data": "22/05/2026",
-          "horario": "16:30"
+          "data": "04/06/2027",
+          "horario": "17:00",
+          "provisorio": true
         },
         {
           "nome": "Qualifying (Impound)",
-          "data": "22/05/2026",
-          "horario": "17:35"
+          "data": "04/06/2027",
+          "horario": "18:05",
+          "provisorio": true
         },
         {
           "nome": "Corrida",
-          "data": "22/05/2026",
-          "horario": "20:00"
-        },
-        {
-          "nome": "Corrida",
-          "data": "23/05/2026",
-          "horario": "22:00"
-        },
-        {
-          "nome": "Corrida",
-          "data": "24/05/2026",
-          "horario": "11:00"
+          "data": "04/06/2027",
+          "horario": "21:00",
+          "provisorio": true
         }
       ]
     },
     {
       "etapa": 11,
-      "nomeEvento": "Allegiance 200",
-      "circuito": "Nashville Superspeedway",
+      "nomeEvento": "NASCAR FedEx Freight Truck Series Race at Pocono",
+      "circuito": "Pocono Raceway",
       "pais": "Estados Unidos",
-      "inicio": "29/05/2026",
-      "fim": "29/05/2026",
-      "sessoes": [
-        {
-          "nome": "Practice",
-          "data": "29/05/2026",
-          "horario": "17:00"
-        },
-        {
-          "nome": "Qualifying (Impound)",
-          "data": "29/05/2026",
-          "horario": "18:05"
-        },
-        {
-          "nome": "Corrida",
-          "data": "29/05/2026",
-          "horario": "21:00"
-        }
-      ]
+      "inicio": "11/06/2027",
+      "fim": "11/06/2027",
+      "sessoes": []
     },
     {
       "etapa": 12,
-      "nomeEvento": "DQS Solutions & Staffing 250 powered by Precision Vehicle Logistics",
+      "nomeEvento": "NASCAR FedEx Freight Truck Series Race at Michigan",
       "circuito": "Michigan International Speedway",
       "pais": "Estados Unidos",
-      "inicio": "06/06/2026",
-      "fim": "06/06/2026",
+      "inicio": "19/06/2027",
+      "fim": "19/06/2027",
       "sessoes": [
         {
           "nome": "Practice",
-          "data": "06/06/2026",
-          "horario": "10:30"
+          "data": "19/06/2027",
+          "horario": "10:30",
+          "provisorio": true
         },
         {
           "nome": "Qualifying (Impound)",
-          "data": "06/06/2026",
-          "horario": "11:35"
+          "data": "19/06/2027",
+          "horario": "11:35",
+          "provisorio": true
         },
         {
           "nome": "Corrida",
-          "data": "06/06/2026",
-          "horario": "14:30"
+          "data": "19/06/2027",
+          "horario": "14:30",
+          "provisorio": true
         }
       ]
     },
     {
       "etapa": 13,
-      "nomeEvento": "Navy 250",
-      "circuito": "San Diego Street Course",
+      "nomeEvento": "NASCAR FedEx Freight Truck Series Race at Lime Rock",
+      "circuito": "Lime Rock Park",
       "pais": "Estados Unidos",
-      "inicio": "19/06/2026",
-      "fim": "19/06/2026",
+      "inicio": "10/07/2027",
+      "fim": "10/07/2027",
       "sessoes": [
         {
-          "nome": "Practice 1",
-          "data": "19/06/2026",
-          "horario": "13:00"
-        },
-        {
-          "nome": "Practice 2",
-          "data": "19/06/2026",
-          "horario": "14:00"
+          "nome": "Practice",
+          "data": "10/07/2027",
+          "horario": "10:00",
+          "provisorio": true
         },
         {
           "nome": "Qualifying (Impound)",
-          "data": "19/06/2026",
-          "horario": "15:00"
+          "data": "10/07/2027",
+          "horario": "11:05",
+          "provisorio": true
         },
         {
           "nome": "Corrida",
-          "data": "19/06/2026",
-          "horario": "20:00"
+          "data": "10/07/2027",
+          "horario": "14:00",
+          "provisorio": true
         }
       ]
     },
     {
       "etapa": 14,
-      "nomeEvento": "Liuna 150 at Lime Rock Park",
-      "circuito": "Lime Rock Park",
+      "nomeEvento": "NASCAR FedEx Freight Truck Series Race at Atlanta",
+      "circuito": "Atlanta Motor Speedway",
       "pais": "Estados Unidos",
-      "inicio": "11/07/2026",
-      "fim": "11/07/2026",
+      "inicio": "17/07/2027",
+      "fim": "17/07/2027",
       "sessoes": [
         {
-          "nome": "Practice",
-          "data": "11/07/2026",
-          "horario": "10:00"
-        },
-        {
           "nome": "Qualifying (Impound)",
-          "data": "11/07/2026",
-          "horario": "11:05"
+          "data": "17/07/2027",
+          "horario": "17:00",
+          "provisorio": true
         },
         {
           "nome": "Corrida",
-          "data": "11/07/2026",
-          "horario": "14:00"
+          "data": "18/07/2027",
+          "horario": "15:30",
+          "provisorio": true
         }
       ]
     },
     {
       "etapa": 15,
-      "nomeEvento": "FaithFest 250 presented by Mercer Transportation",
-      "circuito": "North Wilkesboro Speedway",
+      "nomeEvento": "NASCAR FedEx Freight Truck Series Race at LOIRP",
+      "circuito": "Lucas Oil Indianapolis Raceway Park",
       "pais": "Estados Unidos",
-      "inicio": "17/07/2026",
-      "fim": "18/07/2026",
+      "inicio": "23/07/2027",
+      "fim": "23/07/2027",
       "sessoes": [
         {
           "nome": "Practice",
-          "data": "17/07/2026",
-          "horario": "15:00"
+          "data": "23/07/2027",
+          "horario": "16:00",
+          "provisorio": true
         },
         {
           "nome": "Qualifying (Impound)",
-          "data": "17/07/2026",
-          "horario": "16:05"
+          "data": "23/07/2027",
+          "horario": "17:05",
+          "provisorio": true
         },
         {
           "nome": "Corrida",
-          "data": "18/07/2026",
-          "horario": "13:30"
+          "data": "23/07/2027",
+          "horario": "21:00",
+          "provisorio": true
         }
       ]
     },
     {
       "etapa": 16,
-      "nomeEvento": "TSport 200 presented by Warn Industries",
-      "circuito": "Lucas Oil Indianapolis Raceway Park",
+      "nomeEvento": "NASCAR FedEx Freight Truck Series Race at Bristol",
+      "circuito": "Bristol Motor Speedway",
       "pais": "Estados Unidos",
-      "inicio": "24/07/2026",
-      "fim": "24/07/2026",
-      "sessoes": [
-        {
-          "nome": "Practice",
-          "data": "24/07/2026",
-          "horario": "16:00"
-        },
-        {
-          "nome": "Qualifying (Impound)",
-          "data": "24/07/2026",
-          "horario": "17:05"
-        },
-        {
-          "nome": "Corrida",
-          "data": "24/07/2026",
-          "horario": "21:00"
-        }
-      ]
+      "inicio": "12/08/2027",
+      "fim": "12/08/2027",
+      "sessoes": []
     },
     {
       "etapa": 17,
-      "nomeEvento": "Black's Tire 250 presented by BTS Rewards",
-      "circuito": "Richmond Raceway",
+      "nomeEvento": "NASCAR FedEx Freight Truck Series Race at Bowman Gray",
+      "circuito": "Bowman Gray Stadium",
       "pais": "Estados Unidos",
-      "inicio": "14/08/2026",
-      "fim": "15/08/2026",
-      "sessoes": [
-        {
-          "nome": "Practice",
-          "data": "14/08/2026",
-          "horario": "14:00"
-        },
-        {
-          "nome": "Qualifying (Impound)",
-          "data": "14/08/2026",
-          "horario": "15:05"
-        },
-        {
-          "nome": "Corrida",
-          "data": "15/08/2026",
-          "horario": "13:00"
-        }
-      ]
+      "inicio": "20/08/2027",
+      "fim": "20/08/2027",
+      "sessoes": []
     },
     {
       "etapa": 18,
-      "nomeEvento": "Team EJP 175",
-      "circuito": "New Hampshire Motor Speedway",
-      "pais": "Estados Unidos",
-      "inicio": "21/08/2026",
-      "fim": "22/08/2026",
-      "sessoes": [
-        {
-          "nome": "Practice",
-          "data": "21/08/2026",
-          "horario": "17:00"
-        },
-        {
-          "nome": "Qualifying (Impound)",
-          "data": "21/08/2026",
-          "horario": "18:05"
-        },
-        {
-          "nome": "Corrida",
-          "data": "22/08/2026",
-          "horario": "14:30"
-        }
-      ]
+      "nomeEvento": "NASCAR FedEx Freight Truck Series Race at CTMP",
+      "circuito": "Canadian Tire Motorsport Park",
+      "pais": "Canadá",
+      "inicio": "05/09/2027",
+      "fim": "05/09/2027",
+      "sessoes": []
     },
     {
       "etapa": 19,
-      "nomeEvento": "UNOH 250 presented by Ohio Logistics",
-      "circuito": "Bristol Motor Speedway",
+      "nomeEvento": "NASCAR FedEx Freight Truck Series Race at New Hampshire",
+      "circuito": "New Hampshire Motor Speedway",
       "pais": "Estados Unidos",
-      "inicio": "17/09/2026",
-      "fim": "17/09/2026",
+      "inicio": "25/09/2027",
+      "fim": "25/09/2027",
       "sessoes": [
         {
           "nome": "Practice",
-          "data": "17/09/2026",
-          "horario": "16:00"
+          "data": "25/09/2027",
+          "horario": "17:00",
+          "provisorio": true
         },
         {
           "nome": "Qualifying (Impound)",
-          "data": "17/09/2026",
-          "horario": "17:05"
+          "data": "25/09/2027",
+          "horario": "18:05",
+          "provisorio": true
         },
         {
           "nome": "Corrida",
-          "data": "17/09/2026",
-          "horario": "21:00"
+          "data": "26/09/2027",
+          "horario": "14:30",
+          "provisorio": true
         }
       ]
     },
     {
       "etapa": 20,
-      "nomeEvento": "Race to Stop Suicide 200",
+      "nomeEvento": "NASCAR FedEx Freight Truck Series Race at Kansas",
       "circuito": "Kansas Speedway",
       "pais": "Estados Unidos",
-      "inicio": "25/09/2026",
-      "fim": "26/09/2026",
+      "inicio": "01/10/2027",
+      "fim": "01/10/2027",
       "sessoes": [
         {
           "nome": "Practice",
-          "data": "25/09/2026",
-          "horario": "18:00"
+          "data": "01/10/2027",
+          "horario": "18:00",
+          "provisorio": true
         },
         {
           "nome": "Qualifying (Impound)",
-          "data": "25/09/2026",
-          "horario": "19:05"
+          "data": "01/10/2027",
+          "horario": "19:05",
+          "provisorio": true
         },
         {
           "nome": "Corrida",
-          "data": "26/09/2026",
-          "horario": "14:00"
+          "data": "02/10/2027",
+          "horario": "14:00",
+          "provisorio": true
         }
       ]
     },
     {
       "etapa": 21,
-      "nomeEvento": "Ecosave 200",
+      "nomeEvento": "NASCAR FedEx Freight Truck Series Race at Charlotte",
       "circuito": "Charlotte Motor Speedway",
       "pais": "Estados Unidos",
-      "inicio": "09/10/2026",
-      "fim": "09/10/2026",
-      "sessoes": [
-        {
-          "nome": "Practice",
-          "data": "09/10/2026",
-          "horario": "14:00"
-        },
-        {
-          "nome": "Qualifying (Impound)",
-          "data": "09/10/2026",
-          "horario": "15:05"
-        },
-        {
-          "nome": "Corrida",
-          "data": "09/10/2026",
-          "horario": "18:00"
-        }
-      ]
+      "inicio": "15/10/2027",
+      "fim": "15/10/2027",
+      "sessoes": []
     },
     {
       "etapa": 22,
-      "nomeEvento": "Zero Carbon Bioethanol 150 Powered by POET",
+      "nomeEvento": "NASCAR FedEx Freight Truck Series Race at Phoenix",
       "circuito": "Phoenix Raceway",
       "pais": "Estados Unidos",
-      "inicio": "16/10/2026",
-      "fim": "16/10/2026",
+      "inicio": "22/10/2027",
+      "fim": "22/10/2027",
       "sessoes": [
         {
           "nome": "Practice",
-          "data": "16/10/2026",
-          "horario": "16:30"
+          "data": "22/10/2027",
+          "horario": "16:30",
+          "provisorio": true
         },
         {
           "nome": "Qualifying",
-          "data": "16/10/2026",
-          "horario": "17:35"
+          "data": "22/10/2027",
+          "horario": "17:35",
+          "provisorio": true
         },
         {
           "nome": "Corrida",
-          "data": "16/10/2026",
-          "horario": "20:30"
+          "data": "22/10/2027",
+          "horario": "20:30",
+          "provisorio": true
         }
       ]
     },
     {
       "etapa": 23,
-      "nomeEvento": "Love's RV Stop 225",
+      "nomeEvento": "NASCAR FedEx Freight Truck Series Race at Talladega",
       "circuito": "Talladega Superspeedway",
       "pais": "Estados Unidos",
-      "inicio": "23/10/2026",
-      "fim": "23/10/2026",
+      "inicio": "29/10/2027",
+      "fim": "29/10/2027",
       "sessoes": [
         {
           "nome": "Qualifying (Impound)",
-          "data": "23/10/2026",
-          "horario": "13:30"
+          "data": "29/10/2027",
+          "horario": "13:30",
+          "provisorio": true
         },
         {
           "nome": "Corrida",
-          "data": "23/10/2026",
-          "horario": "17:00"
+          "data": "29/10/2027",
+          "horario": "17:00",
+          "provisorio": true
         }
       ]
     },
     {
       "etapa": 24,
-      "nomeEvento": "Black's Tire 200 presented by Down East Heating & Air Conditioning",
+      "nomeEvento": "NASCAR FedEx Freight Truck Series Race at Martinsville",
       "circuito": "Martinsville Speedway",
       "pais": "Estados Unidos",
-      "inicio": "30/10/2026",
-      "fim": "30/10/2026",
+      "inicio": "05/11/2027",
+      "fim": "05/11/2027",
       "sessoes": [
         {
           "nome": "Practice",
-          "data": "30/10/2026",
-          "horario": "13:30"
+          "data": "05/11/2027",
+          "horario": "13:30",
+          "provisorio": true
         },
         {
           "nome": "Qualifying (Impound)",
-          "data": "30/10/2026",
-          "horario": "14:35"
+          "data": "05/11/2027",
+          "horario": "14:35",
+          "provisorio": true
         },
         {
           "nome": "Corrida",
-          "data": "30/10/2026",
-          "horario": "19:00"
+          "data": "05/11/2027",
+          "horario": "19:00",
+          "provisorio": true
         }
       ]
     },
     {
       "etapa": 25,
-      "nomeEvento": "NASCAR CRAFTSMAN Truck Series Championship Race",
+      "nomeEvento": "NASCAR FedEx Freight Truck Series Championship Race",
       "circuito": "Homestead-Miami Speedway",
       "pais": "Estados Unidos",
-      "inicio": "05/11/2026",
-      "fim": "06/11/2026",
+      "inicio": "12/11/2027",
+      "fim": "12/11/2027",
       "sessoes": [
         {
           "nome": "Practice",
-          "data": "05/11/2026",
-          "horario": "20:30"
+          "data": "12/11/2027",
+          "horario": "20:30",
+          "provisorio": true
         },
         {
           "nome": "Qualifying (Impound)",
-          "data": "06/11/2026",
-          "horario": "16:30"
+          "data": "13/11/2027",
+          "horario": "16:30",
+          "provisorio": true
         },
         {
           "nome": "Corrida",
-          "data": "06/11/2026",
-          "horario": "21:30"
+          "data": "13/11/2027",
+          "horario": "21:30",
+          "provisorio": true
         }
       ]
     }
