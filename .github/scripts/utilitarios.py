@@ -357,8 +357,16 @@ def preservar_sessoes_mesma_temporada(novo, anterior):
             sessoes_atuais = []
             etapa["sessoes"] = sessoes_atuais
 
-        # Na mesma temporada, as datas já pertencem ao mesmo calendário.
-        deslocamento = timedelta(0)
+        # Mesmo dentro da temporada, a organização pode alterar datas.
+        # Desloca sessões antigas preservadas pela diferença entre os inícios
+        # das etapas, sem tocar nas datas que a fonte atual já publicou.
+        inicio_anterior = data_inicio(antiga_etapa)
+        inicio_atual = data_inicio(etapa)
+        deslocamento = (
+            inicio_atual - inicio_anterior
+            if inicio_atual is not None and inicio_anterior is not None
+            else timedelta(0)
+        )
         por_nome = {}
         for sessao in sessoes_atuais:
             if isinstance(sessao, dict):
