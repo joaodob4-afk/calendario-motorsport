@@ -33,6 +33,74 @@
       ]
     },
     {
+      "etapa": 6,
+      "circuito": "Jeddah",
+      "pais": "Arábia Saudita",
+      "inicio": "15/01/2027",
+      "fim": "16/04/2027",
+      "sessoes": [
+        {
+          "nome": "Treino Livre 1",
+          "data": "15/01/2027",
+          "horario": "10:15"
+        },
+        {
+          "nome": "Treino Livre 2",
+          "data": "16/01/2027",
+          "horario": "01:30"
+        },
+        {
+          "nome": "Classificação",
+          "data": "16/01/2027",
+          "horario": "04:00"
+        },
+        {
+          "nome": "Corrida (Rodada 6)",
+          "data": "16/01/2027",
+          "horario": "09:05"
+        },
+        {
+          "nome": "Corrida (Rodada 7)",
+          "data": "16/04/2027",
+          "horario": "A confirmar"
+        }
+      ]
+    },
+    {
+      "etapa": 13,
+      "circuito": "Tóquio",
+      "pais": "Japão",
+      "inicio": "15/01/2027",
+      "fim": "24/07/2027",
+      "sessoes": [
+        {
+          "nome": "Treino Livre 1",
+          "data": "15/01/2027",
+          "horario": "04:15"
+        },
+        {
+          "nome": "Treino Livre 2",
+          "data": "15/01/2027",
+          "horario": "19:30"
+        },
+        {
+          "nome": "Classificação",
+          "data": "15/01/2027",
+          "horario": "22:00"
+        },
+        {
+          "nome": "Corrida (Rodada 20)",
+          "data": "16/01/2027",
+          "horario": "03:05"
+        },
+        {
+          "nome": "Corrida (Rodada 21)",
+          "data": "24/07/2027",
+          "horario": "A confirmar"
+        }
+      ]
+    },
+    {
       "etapa": 2,
       "circuito": "Austin",
       "pais": "Estados Unidos",
@@ -134,39 +202,40 @@
       ]
     },
     {
-      "etapa": 6,
-      "circuito": "Jeddah",
-      "pais": "Arábia Saudita",
-      "inicio": "15/04/2027",
-      "fim": "16/04/2027",
-      "sessoes": [
-        {
-          "nome": "Corrida (Rodada 6)",
-          "data": "15/04/2027",
-          "horario": "A confirmar"
-        },
-        {
-          "nome": "Corrida (Rodada 7)",
-          "data": "16/04/2027",
-          "horario": "A confirmar"
-        }
-      ]
-    },
-    {
       "etapa": 7,
       "circuito": "Monte Carlo",
       "pais": "Mônaco",
-      "inicio": "30/04/2027",
-      "fim": "01/05/2027",
+      "inicio": "01/05/2027",
+      "fim": "02/05/2027",
       "sessoes": [
         {
+          "nome": "Treino Livre 1",
+          "data": "01/05/2027",
+          "horario": "02:30"
+        },
+        {
+          "nome": "Classificação",
+          "data": "01/05/2027",
+          "horario": "05:00"
+        },
+        {
           "nome": "Corrida (Rodada 8)",
-          "data": "30/04/2027",
-          "horario": "A confirmar"
+          "data": "01/05/2027",
+          "horario": "10:00"
+        },
+        {
+          "nome": "Treino Livre 2",
+          "data": "02/05/2027",
+          "horario": "02:30"
+        },
+        {
+          "nome": "Classificação",
+          "data": "02/05/2027",
+          "horario": "05:00"
         },
         {
           "nome": "Corrida (Rodada 9)",
-          "data": "01/05/2027",
+          "data": "02/05/2027",
           "horario": "A confirmar"
         }
       ]
@@ -194,7 +263,7 @@
       "etapa": 9,
       "circuito": "Brands Hatch",
       "pais": "Reino Unido",
-      "inicio": "28/05/2027",
+      "inicio": "29/05/2027",
       "fim": "30/05/2027",
       "sessoes": [
         {
@@ -276,6 +345,11 @@
           "horario": "04:30"
         },
         {
+          "nome": "Classificação",
+          "data": "27/06/2027",
+          "horario": "07:00"
+        },
+        {
           "nome": "Corrida (Rodada 17)",
           "data": "27/06/2027",
           "horario": "A confirmar"
@@ -297,25 +371,6 @@
         {
           "nome": "Corrida (Rodada 19)",
           "data": "10/07/2027",
-          "horario": "A confirmar"
-        }
-      ]
-    },
-    {
-      "etapa": 13,
-      "circuito": "Tóquio",
-      "pais": "Japão",
-      "inicio": "23/07/2027",
-      "fim": "24/07/2027",
-      "sessoes": [
-        {
-          "nome": "Corrida (Rodada 20)",
-          "data": "23/07/2027",
-          "horario": "A confirmar"
-        },
-        {
-          "nome": "Corrida (Rodada 21)",
-          "data": "24/07/2027",
           "horario": "A confirmar"
         }
       ]
