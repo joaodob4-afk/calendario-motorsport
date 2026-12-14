@@ -5,7 +5,6 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -18,36 +17,6 @@ import java.util.concurrent.TimeUnit
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28])
 class MainActivityCategoryFilterTest {
-
-    @Test
-    fun calendarioFormulaEAtualizadoApareceAoVoltarParaHome() {
-        val activity = Robolectric.buildActivity(MainActivity::class.java).create().get()
-        val f1 = etapa("F1", "2099-03-01")
-        activity.setCampo("etapasF1Dinamicas", listOf(f1))
-        activity.setCampo("carregandoCalendarios", false)
-        activity.setCampo("carregamentoCalendariosEmAndamento", true)
-        activity.setCampo("listaPrincipalPrecisaAtualizar", true)
-        activity.chamarMetodo("montarChipsDeCategoria")
-        activity.chamarMetodo("mostrarEtapas")
-        aguardarRenderizacao()
-
-        val formulaE = etapa("Formula E", "2099-04-01")
-        activity.setCampo("etapasFormulaEDinamicas", listOf(formulaE))
-        activity.setCampo("listaPrincipalPrecisaAtualizar", true)
-        activity.chamarMetodo("mostrarMenu", Boolean::class.javaPrimitiveType!!)
-        aguardarRenderizacao()
-
-        val chips = activity.findViewById<LinearLayout>(R.id.containerChips)
-        assertTrue(
-            (0 until chips.childCount)
-                .map { chips.getChildAt(it) }
-                .filterIsInstance<TextView>()
-                .any { it.text.toString() == "FORMULA E" }
-        )
-
-        val adapter = activity.findViewById<RecyclerView>(R.id.scrollPrincipal).adapter
-        assertEquals(6, adapter?.itemCount)
-    }
 
     @Test
     fun tocarChipDeCategoriaAtualizaAsEtapasExibidas() {
@@ -74,7 +43,7 @@ class MainActivityCategoryFilterTest {
             .first { it.text.toString() == "F1" }
 
         chipF1.performClick()
-        shadowOf(Looper.getMainLooper()).idleFor(120, TimeUnit.MILLISECONDS)
+        shadowOf(Looper.getMainLooper()).idleFor(300, TimeUnit.MILLISECONDS)
         ExecutoresDoApp.executarCalculo {}.get(5, TimeUnit.SECONDS)
         shadowOf(Looper.getMainLooper()).idle()
 
@@ -116,18 +85,5 @@ class MainActivityCategoryFilterTest {
             isAccessible = true
             invoke(this@chamarMetodo)
         }
-    }
-
-    private fun MainActivity.chamarMetodo(nome: String, parametro: Class<*>) {
-        MainActivity::class.java.getDeclaredMethod(nome, parametro).apply {
-            isAccessible = true
-            invoke(this@chamarMetodo, false)
-        }
-    }
-
-    private fun aguardarRenderizacao() {
-        shadowOf(Looper.getMainLooper()).idle()
-        ExecutoresDoApp.executarCalculo {}.get(5, TimeUnit.SECONDS)
-        shadowOf(Looper.getMainLooper()).idle()
     }
 }

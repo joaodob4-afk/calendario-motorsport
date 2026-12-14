@@ -667,8 +667,6 @@ class MainActivity : AppCompatActivity() {
                 if (etapas != null) {
                     aplicar(etapas)
                     atualizarDadosEmMemoria()
-                    if (categoriaAtual.isEmpty()) montarChipsDeCategoria()
-                    redesenharListaDepois()
                 }
                 atualizarSessoesDaListaDepois()
             }
@@ -769,11 +767,9 @@ class MainActivity : AppCompatActivity() {
             BarraInferior.montar(this, findViewById(R.id.barraInferior))
             configurarBotaoTopo()
             configurarAtualizacao()
+            montarChipsDeCategoria()
         }
 
-        // A fonte de uma categoria pode atualizar enquanto a tela de calendário está aberta.
-        // Recalcula os chips também ao voltar para a home, mesmo com a árvore já reutilizada.
-        montarChipsDeCategoria()
         atualizarBarraDeFinalizadas()
 
         // Mantém a atualização periódica de status mesmo se a categoria ficou aberta por vários minutos.
@@ -859,16 +855,7 @@ class MainActivity : AppCompatActivity() {
 
             handlerRedesenho.removeCallbacks(redesenhoDosFiltros)
 
-            if (categoriaMudou) {
-                // Trocar de categoria é uma ação muito usada e não precisa esperar o debounce
-                // reservado para mudanças compostas do painel. O cálculo é cancelável e continua
-                // fora da thread da interface.
-                listaDesatualizada = false
-                rolarAoTopoPendente = false
-                mostrarEtapas()
-            } else {
-                handlerRedesenho.postDelayed(redesenhoDosFiltros, 80)
-            }
+            handlerRedesenho.postDelayed(redesenhoDosFiltros, 220)
         }
     }
 
