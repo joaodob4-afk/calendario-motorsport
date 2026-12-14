@@ -123,12 +123,12 @@
       "etapa": 5,
       "circuito": "Sanya",
       "pais": "China",
-      "inicio": "02/04/2027",
-      "fim": "02/04/2027",
+      "inicio": "03/04/2027",
+      "fim": "03/04/2027",
       "sessoes": [
         {
           "nome": "Corrida (Rodada 5)",
-          "data": "02/04/2027",
+          "data": "03/04/2027",
           "horario": "A confirmar"
         }
       ]
@@ -137,17 +137,17 @@
       "etapa": 6,
       "circuito": "Jeddah",
       "pais": "Arábia Saudita",
-      "inicio": "15/04/2027",
-      "fim": "16/04/2027",
+      "inicio": "16/04/2027",
+      "fim": "17/04/2027",
       "sessoes": [
         {
           "nome": "Corrida (Rodada 6)",
-          "data": "15/04/2027",
+          "data": "16/04/2027",
           "horario": "A confirmar"
         },
         {
           "nome": "Corrida (Rodada 7)",
-          "data": "16/04/2027",
+          "data": "17/04/2027",
           "horario": "A confirmar"
         }
       ]
@@ -197,17 +197,17 @@
       "etapa": 8,
       "circuito": "Berlim",
       "pais": "Alemanha",
-      "inicio": "07/05/2027",
-      "fim": "08/05/2027",
+      "inicio": "08/05/2027",
+      "fim": "09/05/2027",
       "sessoes": [
         {
           "nome": "Corrida (Rodada 10)",
-          "data": "07/05/2027",
+          "data": "08/05/2027",
           "horario": "A confirmar"
         },
         {
           "nome": "Corrida (Rodada 11)",
-          "data": "08/05/2027",
+          "data": "09/05/2027",
           "horario": "A confirmar"
         }
       ]
@@ -258,17 +258,17 @@
       "etapa": 10,
       "circuito": "Zandvoort",
       "pais": "Holanda",
-      "inicio": "17/06/2027",
-      "fim": "18/06/2027",
+      "inicio": "18/06/2027",
+      "fim": "19/06/2027",
       "sessoes": [
         {
           "nome": "Corrida (Rodada 14)",
-          "data": "17/06/2027",
+          "data": "18/06/2027",
           "horario": "A confirmar"
         },
         {
           "nome": "Corrida (Rodada 15)",
-          "data": "18/06/2027",
+          "data": "19/06/2027",
           "horario": "A confirmar"
         }
       ]
@@ -318,17 +318,17 @@
       "etapa": 12,
       "circuito": "Xangai",
       "pais": "China",
-      "inicio": "09/07/2027",
-      "fim": "10/07/2027",
+      "inicio": "10/07/2027",
+      "fim": "11/07/2027",
       "sessoes": [
         {
           "nome": "Corrida (Rodada 18)",
-          "data": "09/07/2027",
+          "data": "10/07/2027",
           "horario": "A confirmar"
         },
         {
           "nome": "Corrida (Rodada 19)",
-          "data": "10/07/2027",
+          "data": "11/07/2027",
           "horario": "A confirmar"
         }
       ]
@@ -337,17 +337,17 @@
       "etapa": 13,
       "circuito": "Tóquio",
       "pais": "Japão",
-      "inicio": "23/07/2027",
-      "fim": "24/07/2027",
+      "inicio": "24/07/2027",
+      "fim": "25/07/2027",
       "sessoes": [
         {
           "nome": "Corrida (Rodada 20)",
-          "data": "23/07/2027",
+          "data": "24/07/2027",
           "horario": "A confirmar"
         },
         {
           "nome": "Corrida (Rodada 21)",
-          "data": "24/07/2027",
+          "data": "25/07/2027",
           "horario": "A confirmar"
         }
       ]
