@@ -6,6 +6,7 @@
     {
       "etapa": 1,
       "circuito": "Cidade do México",
+      "nome_circuito": "Autódromo Hermanos Rodríguez",
       "pais": "México",
       "inicio": "15/01/2027",
       "fim": "16/01/2027",
@@ -30,12 +31,12 @@
           "data": "16/01/2027",
           "horario": "18:05"
         }
-      ],
-      "nome_circuito": "Autódromo Hermanos Rodríguez"
+      ]
     },
     {
       "etapa": 2,
       "circuito": "Austin",
+      "nome_circuito": "Circuit of The Americas (COTA)",
       "pais": "Estados Unidos",
       "inicio": "05/02/2027",
       "fim": "06/02/2027",
@@ -60,12 +61,12 @@
           "data": "06/02/2027",
           "horario": "18:00"
         }
-      ],
-      "nome_circuito": "Circuit of The Americas (COTA)"
+      ]
     },
     {
       "etapa": 3,
       "circuito": "Miami",
+      "nome_circuito": "Miami International Autodrome",
       "pais": "Estados Unidos",
       "inicio": "19/02/2027",
       "fim": "20/02/2027",
@@ -90,12 +91,12 @@
           "data": "20/02/2027",
           "horario": "17:00"
         }
-      ],
-      "nome_circuito": "Miami International Autodrome"
+      ]
     },
     {
       "etapa": 4,
       "circuito": "São Paulo",
+      "nome_circuito": "Anhembi Sambadrome Circuit",
       "pais": "Brasil",
       "inicio": "12/03/2027",
       "fim": "13/03/2027",
@@ -120,12 +121,12 @@
           "data": "13/03/2027",
           "horario": "15:00"
         }
-      ],
-      "nome_circuito": "Anhembi Sambadrome Circuit"
+      ]
     },
     {
       "etapa": 5,
       "circuito": "Sanya",
+      "nome_circuito": "Haitang Bay Circuit",
       "pais": "China",
       "inicio": "03/04/2027",
       "fim": "03/04/2027",
@@ -135,12 +136,12 @@
           "data": "03/04/2027",
           "horario": "A confirmar"
         }
-      ],
-      "nome_circuito": "Haitang Bay Circuit"
+      ]
     },
     {
       "etapa": 6,
       "circuito": "Jeddah",
+      "nome_circuito": "Jeddah Corniche Circuit",
       "pais": "Arábia Saudita",
       "inicio": "16/04/2027",
       "fim": "17/04/2027",
@@ -155,12 +156,12 @@
           "data": "17/04/2027",
           "horario": "A confirmar"
         }
-      ],
-      "nome_circuito": "Jeddah Corniche Circuit"
+      ]
     },
     {
       "etapa": 7,
       "circuito": "Monte Carlo",
+      "nome_circuito": "Circuit de Monaco",
       "pais": "Mônaco",
       "inicio": "01/05/2027",
       "fim": "02/05/2027",
@@ -197,12 +198,12 @@
           "horario": "05:00",
           "provisorio": true
         }
-      ],
-      "nome_circuito": "Circuit de Monaco"
+      ]
     },
     {
       "etapa": 8,
       "circuito": "Berlim",
+      "nome_circuito": "Tempelhof Airport Street Circuit",
       "pais": "Alemanha",
       "inicio": "08/05/2027",
       "fim": "09/05/2027",
@@ -217,12 +218,12 @@
           "data": "09/05/2027",
           "horario": "A confirmar"
         }
-      ],
-      "nome_circuito": "Tempelhof Airport Street Circuit"
+      ]
     },
     {
       "etapa": 9,
       "circuito": "Brands Hatch",
+      "nome_circuito": "Brands Hatch",
       "pais": "Reino Unido",
       "inicio": "29/05/2027",
       "fim": "30/05/2027",
@@ -260,12 +261,12 @@
           "horario": "11:00",
           "provisorio": true
         }
-      ],
-      "nome_circuito": "Brands Hatch"
+      ]
     },
     {
       "etapa": 10,
       "circuito": "Zandvoort",
+      "nome_circuito": "MASCOT Zandvoort Circuit",
       "pais": "Holanda",
       "inicio": "18/06/2027",
       "fim": "19/06/2027",
@@ -280,12 +281,12 @@
           "data": "19/06/2027",
           "horario": "A confirmar"
         }
-      ],
-      "nome_circuito": "MASCOT Zandvoort Circuit"
+      ]
     },
     {
       "etapa": 11,
       "circuito": "Madrid",
+      "nome_circuito": "Circuito de Madrid Jarama-RACE",
       "pais": "Espanha",
       "inicio": "26/06/2027",
       "fim": "27/06/2027",
@@ -322,12 +323,12 @@
           "horario": "07:00",
           "provisorio": true
         }
-      ],
-      "nome_circuito": "Circuito de Madrid Jarama-RACE"
+      ]
     },
     {
       "etapa": 12,
       "circuito": "Xangai",
+      "nome_circuito": "Shanghai International Circuit",
       "pais": "China",
       "inicio": "10/07/2027",
       "fim": "11/07/2027",
@@ -342,12 +343,12 @@
           "data": "11/07/2027",
           "horario": "A confirmar"
         }
-      ],
-      "nome_circuito": "Shanghai International Circuit"
+      ]
     },
     {
       "etapa": 13,
       "circuito": "Tóquio",
+      "nome_circuito": "Tokyo Street Circuit",
       "pais": "Japão",
       "inicio": "24/07/2027",
       "fim": "25/07/2027",
@@ -362,8 +363,7 @@
           "data": "25/07/2027",
           "horario": "A confirmar"
         }
-      ],
-      "nome_circuito": "Tokyo Street Circuit"
+      ]
     }
   ]
 }
