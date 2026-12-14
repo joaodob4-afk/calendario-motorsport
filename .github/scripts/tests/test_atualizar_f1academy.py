@@ -106,9 +106,14 @@ class AtualizadorF1AcademyTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             f1a.montar_etapa(html)
 
-    def test_pagina_sem_sessoes_ou_sem_dados_recusa(self):
-        with self.assertRaises(ValueError):
-            f1a.montar_etapa(pagina("Round 1: Shanghai 13-15 March 2026", []))
+    def test_etapa_com_datas_oficiais_e_sem_sessoes_e_aceita(self):
+        etapa = f1a.montar_etapa(pagina("Round 1: Shanghai 13-15 March 2027", []))
+        self.assertEqual((etapa["inicio"], etapa["fim"]), ("13/03/2027", "15/03/2027"))
+        self.assertEqual(etapa["sessoes"], [])
+
+    def test_pagina_sem_sessoes_e_sem_datas_recusa(self):
+        with self.assertRaisesRegex(ValueError, "sem sessões e sem datas oficiais"):
+            f1a.montar_etapa(pagina("Round 1: Shanghai dates TBC", []))
         with self.assertRaises(ValueError):
             f1a.montar_etapa("<html><head><title>Round 1: Shanghai 13-15 March 2026</title></head></html>")
 
@@ -120,10 +125,18 @@ class AtualizadorF1AcademyTest(unittest.TestCase):
             }]
         })
 
-    def test_validacao_recusa_etapa_sem_sessoes(self):
-        with self.assertRaisesRegex(ValueError, "sem sessões"):
+    def test_validacao_aceita_etapa_sem_sessoes_com_datas_oficiais(self):
+        f1a.validar_programacao({
+            "etapas": [{
+                "circuito": "Xangai", "inicio": "13/03/2027",
+                "fim": "15/03/2027", "sessoes": [],
+            }]
+        })
+
+    def test_validacao_recusa_etapa_sem_datas_oficiais(self):
+        with self.assertRaisesRegex(ValueError, "datas oficiais ausentes"):
             f1a.validar_programacao({
-                "etapas": [{"circuito": "Xangai", "sessoes": []}]
+                "etapas": [{"circuito": "Xangai", "inicio": "", "fim": "", "sessoes": []}]
             })
 
     def test_validacao_aceita_corridas_da_f1_academy(self):
