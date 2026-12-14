@@ -126,7 +126,7 @@ class F2F3CachePreservationTest {
         val context = RuntimeEnvironment.getApplication()
         val (cache, backup) = prepareCache(context, "f2_calendar_cache.json")
         try {
-            assertTrue(F2CalendarJson.gravarCacheSeguro(context, calendarJson("F2", 2026, 10)))
+            assertTrue(F2CalendarJson.gravarCacheSeguro(context, calendarJson("F2", 2028, 10)))
             assertEquals(10, F2CalendarJson.carregar(context).size)
         } finally {
             cache.delete()
@@ -153,7 +153,7 @@ class F2F3CachePreservationTest {
         val context = RuntimeEnvironment.getApplication()
         val (cache, backup) = prepareCache(context, "f3_calendar_cache.json")
         try {
-            assertTrue(F3CalendarJson.gravarCacheSeguro(context, calendarJson("F3", 2026, 8)))
+            assertTrue(F3CalendarJson.gravarCacheSeguro(context, calendarJson("F3", 2028, 8)))
             assertEquals(8, F3CalendarJson.carregar(context).size)
         } finally {
             cache.delete()
@@ -206,12 +206,12 @@ class F2F3CachePreservationTest {
         val (cache, backup) = prepareCache(context, "f3_calendar_cache.json")
 
         try {
-            val completo = calendarJson("F3", 2026, 9)
+            val completo = calendarJson("F3", 2028, 9)
             assertTrue(F3CalendarJson.gravarCacheSeguro(context, completo))
             assertTrue(
                 F3CalendarJson.gravarCacheSeguro(
                     context,
-                    calendarJson("F3", 2026, 5)
+                    calendarJson("F3", 2028, 5)
                 )
             )
             assertEquals(9, F3CalendarJson.carregar(context).size)
