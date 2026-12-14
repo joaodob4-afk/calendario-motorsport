@@ -127,7 +127,7 @@ class AtualizadorF1AcademyTest(unittest.TestCase):
             })
 
     def test_validacao_aceita_corridas_da_f1_academy(self):
-        f1a.validar_corridas({
+        f1a.validar_programacao({
             "etapas": [{
                 "circuito": "Xangai",
                 "sessoes": [
@@ -136,7 +136,7 @@ class AtualizadorF1AcademyTest(unittest.TestCase):
                 ],
             }]
         })
-        f1a.validar_corridas({
+        f1a.validar_programacao({
             "etapas": [{
                 "circuito": "Las Vegas",
                 "sessoes": [{"nome": "Race 2"}],
