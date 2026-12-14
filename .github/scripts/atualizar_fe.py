@@ -637,7 +637,7 @@ def main():
 
     novo = {"indice_confirmado": True, "temporada": rotulo_temporada(rodadas), "categoria": "Formula E", "etapas": etapas}
     existente = ler_existente(SAIDA) or {}
-    preservadas_mesma = preservar_sessoes_mesma_temporada(novo, existente)
+    preservadas_mesma = preservar_sessoes_mesma_temporada(novo, existente, deslocar_datas=True)
     preservadas_anteriores = preservar_sessoes_temporada_anterior(novo, existente)
     print(
         f"Sessões preservadas da temporada atual: {preservadas_mesma}; "
