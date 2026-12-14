@@ -13,7 +13,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 from zoneinfo import ZoneInfo
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from utilitarios import (CABECALHOS_PAGINA, gravar_se_mudou, ler_existente, localizar_evento_jsonld, obter_leitura_confirmada, parse_utc, preservar_sessoes_mesma_temporada, preservar_sessoes_temporada_anterior)  # noqa: E402
+from utilitarios import (CABECALHOS_PAGINA, gravar_se_mudou, ler_existente, localizar_evento_jsonld, obter_leitura_confirmada, parse_utc, preservar_sessoes_mesma_temporada, preservar_sessoes_temporada_anterior, temporada_encerrada)  # noqa: E402
 
 BASE = "https://www.fiaformula2.com"
 TEMPORADA_ATUAL = datetime.now().year
@@ -87,7 +87,18 @@ def descobrir_calendario():
     """
     # No começo do ano, enquanto o site não publica a nova temporada, mantém a anterior
     # (o arquivo não muda) em vez de falhar todos os dias.
-    temporadas = (TEMPORADA_ATUAL, TEMPORADA_ATUAL - 1)
+    existente = ler_existente(SAIDA) or {}
+    cache_da_temporada_atual_terminou = (
+        str(existente.get("temporada") or "") == str(TEMPORADA_ATUAL)
+        and temporada_encerrada(existente, datetime.now(ZoneInfo("America/Sao_Paulo")).date())
+    )
+    # Só consulta a próxima temporada primeiro depois do fim confirmado da atual.
+    # Se a página futura ainda não existir, continua tentando a temporada atual.
+    temporadas = (
+        (TEMPORADA_ATUAL + 1, TEMPORADA_ATUAL, TEMPORADA_ATUAL - 1)
+        if cache_da_temporada_atual_terminou
+        else (TEMPORADA_ATUAL, TEMPORADA_ATUAL - 1)
+    )
 
     for temporada in temporadas:
         indice_observado = False

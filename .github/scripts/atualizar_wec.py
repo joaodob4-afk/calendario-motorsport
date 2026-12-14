@@ -367,6 +367,23 @@ def validar(novo):
             raise ValueError(f"WEC: etapa {e['etapa']} com fim antes do início")
 
 
+def validar_programacao_temporada_nova(novo, existente):
+    """Não troca a temporada quando o site publicou apenas datas sem sessões.
+
+    Na mesma temporada, as sessões omitidas podem ser recuperadas do cache.
+    Em uma temporada diferente, a ausência total de sessões indica que o novo
+    calendário ainda está incompleto; nesse caso, conserva-se a temporada salva.
+    """
+    if str(novo.get("temporada")) == str((existente or {}).get("temporada")):
+        return
+    for etapa in novo.get("etapas", []):
+        if not etapa.get("sessoes"):
+            raise ValueError(
+                f"WEC: {etapa.get('circuito') or 'etapa'} sem sessões oficiais; "
+                "temporada nova ainda incompleta, mantendo o calendário anterior"
+            )
+
+
 def coletar(baixar=baixar_texto):
     """Baixa o calendário e todas as páginas de etapa. Devolve {ano: [etapas]}."""
     corridas = []
@@ -407,11 +424,12 @@ def main():
     ano = escolher_temporada(por_ano, hoje)
 
     novo = montar(por_ano[ano], ano)
-    validar(novo)
 
     existente = ler_existente(ARQUIVO) or {}
     preservadas_mesma = preservar_sessoes_mesma_temporada(novo, existente)
     preservadas_anteriores = preservar_sessoes_temporada_anterior(novo, existente)
+    validar_programacao_temporada_nova(novo, existente)
+    validar(novo)
     # A preservação pode acrescentar uma sessão que a página omitiu; a corrida continua por último.
     for etapa in novo["etapas"]:
         sessoes = etapa.get("sessoes", [])

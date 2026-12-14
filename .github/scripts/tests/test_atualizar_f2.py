@@ -2,6 +2,7 @@
 # A localização dinâmica deve vir exclusivamente do JSON-LD oficial.
 import importlib.util
 import unittest
+from datetime import date, timedelta
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[3]
@@ -47,7 +48,7 @@ class AtualizadorF2SessoesTest(unittest.TestCase):
         from unittest.mock import patch
         temporada_atual = f2.TEMPORADA_ATUAL
         html_atual = f'<a href="/en/racing/{temporada_atual}/melbourne">Melbourne</a>'
-        with patch.object(
+        with patch.object(f2, "ler_existente", return_value={}), patch.object(
             f2,
             "baixar_com_url",
             side_effect=[
@@ -66,7 +67,7 @@ class AtualizadorF2SessoesTest(unittest.TestCase):
         parcial = f'<a href="/en/racing/{temporada}/melbourne">Melbourne</a>'
         completo = parcial + f'<a href="/en/racing/{temporada}/monza">Monza</a>'
         url_final = f"https://www.fiaformula2.com/en/racing/{temporada}"
-        with patch.object(
+        with patch.object(f2, "ler_existente", return_value={}), patch.object(
             f2,
             "baixar_com_url",
             side_effect=[
@@ -87,7 +88,7 @@ class AtualizadorF2SessoesTest(unittest.TestCase):
         parcial = f'<a href="/en/racing/{temporada}/melbourne">Melbourne</a>'
         completo = parcial + f'<a href="/en/racing/{temporada}/monza">Monza</a>'
         url_final = f"https://www.fiaformula2.com/en/racing/{temporada}"
-        with patch.object(
+        with patch.object(f2, "ler_existente", return_value={}), patch.object(
             f2,
             "baixar_com_url",
             side_effect=[
@@ -206,3 +207,19 @@ class AtualizadorF2SessoesTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class DescobertaProximaTemporadaF2Test(unittest.TestCase):
+    def test_consulta_proxima_temporada_apos_fim_confirmado_da_atual(self):
+        from unittest.mock import patch
+
+        ano = f2.TEMPORADA_ATUAL
+        html = f'<a href="/en/racing/{ano + 1}/melbourne">Melbourne</a>'
+        cache = {"temporada": ano, "etapas": [{"inicio": "01/03/2026", "fim": (date.today() - timedelta(days=2)).strftime("%d/%m/%Y")}]}
+        url_final = f"https://www.fiaformula2.com/en/racing/{ano + 1}"
+        with patch.object(f2, "ler_existente", return_value=cache), patch.object(
+            f2, "baixar_com_url", side_effect=[(html, url_final), (html, url_final)]
+        ):
+            temporada, slugs = f2.descobrir_calendario()
+        self.assertEqual(temporada, ano + 1)
+        self.assertEqual(slugs, ["melbourne"])

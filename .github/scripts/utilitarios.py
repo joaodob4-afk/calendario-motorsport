@@ -182,6 +182,25 @@ def _data_calendario(texto):
     except (TypeError, ValueError):
         return None
 
+def temporada_encerrada(dados, hoje=None):
+    """Só considera a temporada encerrada quando todas as etapas têm fim conhecido e passado.
+
+    Uma fonte incompleta nunca provoca avanço prematuro para a próxima temporada.
+    """
+    from datetime import date
+
+    if not isinstance(dados, dict) or not isinstance(dados.get("etapas"), list):
+        return False
+    etapas = [etapa for etapa in dados["etapas"] if isinstance(etapa, dict)]
+    if not etapas or len(etapas) != len(dados["etapas"]):
+        return False
+    finais = [_data_calendario(etapa.get("fim")) for etapa in etapas]
+    if not all(finais):
+        return False
+    hoje = hoje or date.today()
+    return max(finais) < hoje
+
+
 
 
 def preservar_sessoes_mesma_temporada(novo, anterior):
