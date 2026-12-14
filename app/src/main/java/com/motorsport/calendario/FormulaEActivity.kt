@@ -188,7 +188,9 @@ class FormulaEActivity : AppCompatActivity() {
                     NomesDeEventos.nome("Formula E", evento.circuito)
                         ?: "${Idioma.lugar(this, evento.circuito)} E-Prix"
                 ),
-                circuito = if (evento.sessoes.size <= 1) getString(R.string.fe_formato_unico) else "",
+                circuito = evento.nomeCircuito.ifBlank {
+                    if (evento.sessoes.size <= 1) getString(R.string.fe_formato_unico) else ""
+                },
                 bandeiraRes = obterRecursoBandeira(evento.pais),
                 local = "${Idioma.lugar(this, evento.circuito)}, ${Idioma.lugar(this, evento.pais)}",
                 periodo = textoDoIntervalo(evento),
