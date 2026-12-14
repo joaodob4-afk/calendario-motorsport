@@ -91,17 +91,24 @@ def descobrir_calendario():
     # No começo do ano, enquanto o site não publica a nova temporada, mantém a anterior
     # (o arquivo não muda) em vez de falhar todos os dias.
     existente = ler_existente(SAIDA) or {}
+    temporada_cache = int(existente.get("temporada") or 0)
+    cache_futuro_oficial = (
+        temporada_cache > TEMPORADA_ATUAL
+        and bool(calendario_oficial("F2", temporada_cache))
+    )
     cache_da_temporada_atual_terminou = (
-        str(existente.get("temporada") or "") == str(TEMPORADA_ATUAL)
+        temporada_cache == TEMPORADA_ATUAL
         and temporada_encerrada(existente, datetime.now(ZoneInfo("America/Sao_Paulo")).date())
     )
-    # Só consulta a próxima temporada primeiro depois do fim confirmado da atual.
-    # Se a página futura ainda não existir, continua tentando a temporada atual.
-    temporadas = (
-        (TEMPORADA_ATUAL + 1, TEMPORADA_ATUAL, TEMPORADA_ATUAL - 1)
-        if cache_da_temporada_atual_terminou
-        else (TEMPORADA_ATUAL, TEMPORADA_ATUAL - 1)
-    )
+    # Se o calendário oficial da próxima temporada já foi publicado e o cache
+    # já aponta para ela, não voltamos à temporada corrente em atualizações
+    # manuais/automáticas. Sem cache futuro, só avançamos após o fim confirmado.
+    if cache_futuro_oficial:
+        temporadas = (temporada_cache, TEMPORADA_ATUAL, TEMPORADA_ATUAL - 1)
+    elif cache_da_temporada_atual_terminou:
+        temporadas = (TEMPORADA_ATUAL + 1, TEMPORADA_ATUAL, TEMPORADA_ATUAL - 1)
+    else:
+        temporadas = (TEMPORADA_ATUAL, TEMPORADA_ATUAL - 1)
 
     for temporada in temporadas:
         indice_observado = False
