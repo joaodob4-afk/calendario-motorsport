@@ -70,15 +70,24 @@ def listar_slugs(html, temporada=None):
 def descobrir_calendario():
     """Descobre a temporada atual ou a próxima já publicada, sem avançar cedo."""
     existente = ler_existente(SAIDA) or {}
+    temporada_atual = TEMPORADAS_PREFERIDAS[0]
+    temporada_cache = int(existente.get("temporada") or 0)
+    cache_futuro_oficial = (
+        temporada_cache > temporada_atual
+        and bool(calendario_oficial("F3", temporada_cache))
+    )
     cache_da_temporada_atual_terminou = (
-        str(existente.get("temporada") or "") == str(TEMPORADAS_PREFERIDAS[0])
+        temporada_cache == temporada_atual
         and temporada_encerrada(existente, datetime.now(ZoneInfo("America/Sao_Paulo")).date())
     )
-    temporadas = (
-        (TEMPORADAS_PREFERIDAS[0] + 1, *TEMPORADAS_PREFERIDAS)
-        if cache_da_temporada_atual_terminou
-        else TEMPORADAS_PREFERIDAS
-    )
+    # Não regredir para o ano corrente quando o cache já contém uma temporada
+    # futura cujo calendário foi confirmado oficialmente pela FIA.
+    if cache_futuro_oficial:
+        temporadas = (temporada_cache, *TEMPORADAS_PREFERIDAS)
+    elif cache_da_temporada_atual_terminou:
+        temporadas = (temporada_atual + 1, *TEMPORADAS_PREFERIDAS)
+    else:
+        temporadas = TEMPORADAS_PREFERIDAS
     for temporada in temporadas:
         indice_observado = False
         urls = (f"{BASE}/en/racing/{temporada}", f"{BASE}/en/racing")
