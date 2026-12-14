@@ -200,7 +200,8 @@ def extrair_temporada(temporada, series_id, resposta):
             )
         sessoes.sort(key=lambda s: s["_instante"])
         if sessoes:
-            inicio, fim = sessoes[0]["_instante"], sessoes[-1]["_instante"]
+            inicio = sessoes[0]["_instante"]
+            fim = max(sessoes[-1]["_instante"], data_evento) if data_evento else sessoes[-1]["_instante"]
         else:
             # A NASCAR já publicou a etapa, mas ainda não divulgou sessões.
             # A etapa entra no calendário com a data oficial e lista vazia.
