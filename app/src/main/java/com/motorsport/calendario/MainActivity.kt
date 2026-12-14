@@ -1892,6 +1892,7 @@ class MainActivity : AppCompatActivity() {
         voltar.setOnClickListener {
             categoriaAtual = ""
             mostrarMenu()
+            carregarCalendarios(baixar = true)
             overridePendingTransition(
                 R.anim.slide_in_left,
                 R.anim.slide_out_right
