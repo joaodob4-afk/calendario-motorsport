@@ -142,6 +142,11 @@ def descobrir_calendario():
         if temporada == TEMPORADA_ATUAL and indice_observado:
             print("Índice F2 atual sem confirmação; preservando a temporada já publicada.")
             return None, []
+        if not indice_observado:
+            oficiais = calendario_oficial("F2", temporada)
+            if oficiais:
+                print(f"Usando datas oficiais da FIA para a temporada {temporada} (F2).")
+                return temporada, [etapa["slug"] for etapa in oficiais]
         print(f"Calendário F2 {temporada} ainda não publicado como página de etapas.")
     return None, []
 
@@ -248,7 +253,7 @@ def avisos_de_horario(slug, sessoes):
     return avisos
 
 
-def montar_etapa(slug, html):
+def montar_etapa(slug, html, intervalo_datas=None):
     metadados = CIRCUITOS.get(slug)
     if metadados:
         circuito, pais, fuso = metadados
@@ -283,15 +288,29 @@ def montar_etapa(slug, html):
         for aviso in avisos_de_horario(slug, sessoes):
             print("AVISO", aviso)
 
-    if not sessoes:
-        raise ValueError(f"{slug}: nenhuma sessão encontrada")
     fmt = "%d/%m/%Y"
+    if not sessoes:
+        if not intervalo_datas:
+            raise ValueError(f"{slug}: nenhuma sessão encontrada e sem datas oficiais")
+        inicio_oficial, fim_oficial = intervalo_datas
+        inicio_data = datetime.strptime(inicio_oficial, "%Y-%m-%d").date()
+        fim_data = datetime.strptime(fim_oficial, "%Y-%m-%d").date()
+        return {
+            "_inicio_utc": datetime.combine(inicio_data, datetime.min.time(), tzinfo=timezone.utc),
+            "circuito": circuito,
+            "pais": pais,
+            "inicio": inicio_data.strftime(fmt),
+            "fim": fim_data.strftime(fmt),
+            "sessoes": [],
+        }
+    inicio_evento = datetime.strptime(intervalo_datas[0], "%Y-%m-%d").date() if intervalo_datas else sessoes[0][1].astimezone(local).date()
+    fim_evento = datetime.strptime(intervalo_datas[1], "%Y-%m-%d").date() if intervalo_datas else sessoes[-1][1].astimezone(local).date()
     return {
-        "_inicio_utc": sessoes[0][1],
+        "_inicio_utc": datetime.combine(inicio_evento, datetime.min.time(), tzinfo=timezone.utc),
         "circuito": circuito,
         "pais": pais,
-        "inicio": sessoes[0][1].astimezone(local).strftime(fmt),
-        "fim": sessoes[-1][1].astimezone(local).strftime(fmt),
+        "inicio": inicio_evento.strftime(fmt),
+        "fim": fim_evento.strftime(fmt),
         "sessoes": [
             {
                 "nome": nome,
@@ -305,16 +324,23 @@ def montar_etapa(slug, html):
 
 
 def obter_etapa_confirmada(slug, temporada):
+    intervalo = intervalo_oficial("F2", temporada, slug)
     url = f"{BASE}/en/racing/{temporada}/{slug}"
-    html = obter_leitura_confirmada(
-        lambda: baixar(url),
-        lambda pagina: sorted(
-            (evento.get("name", ""), evento.get("startDate", ""))
-            for evento in sub_eventos(pagina)
-        ),
-        f"F2 {slug}",
-    )
-    return montar_etapa(slug, html)
+    try:
+        html = obter_leitura_confirmada(
+            lambda: baixar(url),
+            lambda pagina: sorted(
+                (evento.get("name", ""), evento.get("startDate", ""))
+                for evento in sub_eventos(pagina)
+            ),
+            f"F2 {slug}",
+        )
+    except Exception:
+        if not intervalo:
+            raise
+        print(f"{slug}: página detalhada ainda indisponível; usando somente as datas oficiais da FIA.")
+        html = ""
+    return montar_etapa(slug, html, intervalo)
 
 
 def main():
