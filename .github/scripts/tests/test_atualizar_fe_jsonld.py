@@ -337,17 +337,60 @@ class SessoesOficiaisEventoTest(unittest.TestCase):
             ["E-Prix Unleashed (Rodada 8)", "Corrida (Rodada 9)"],
         )
 
-    def test_etapa_de_rodada_dupla_rejeita_programacao_com_uma_corrida(self):
+    def test_etapa_de_rodada_dupla_aceita_programacao_parcial(self):
         html = """
         <table>
           <tr><th>Session</th><th>Date</th><th>Track time</th></tr>
+          <tr><td>Practice 1</td><td>Sat 01 May</td><td>09:00 – 09:45</td></tr>
           <tr><td>Race</td><td>Sat 01 May</td><td>15:00 – 16:00</td></tr>
         </table>
         """
-        with self.assertRaisesRegex(ValueError, "Programação incompleta"):
-            fe.extrair_sessoes_evento(
-                html, 2027, "Europe/Monaco", [8, 9]
-            )
+        sessoes = fe.extrair_sessoes_evento(
+            html, 2027, "Europe/Monaco", [8, 9]
+        )
+        self.assertEqual(
+            sessoes[-1]["nome"],
+            "Corrida (Rodada 8)",
+        )
+        self.assertEqual(len(sessoes), 2)
+
+    def test_programacao_parcial_preserva_corrida_pendente_e_corrige_data(self):
+        html = """
+        <h3>Round 16, 26 June 2027</h3>
+        <h3>Round 17, 27 June 2027</h3>
+        <table>
+          <tr><th>Session</th><th>Date</th><th>Track time</th></tr>
+          <tr><td>Practice 1</td><td>Sat 26 Jun</td><td>09:30 – 10:15</td></tr>
+          <tr><td>Qualifying</td><td>Sat 26 Jun</td><td>12:00 – 13:10</td></tr>
+          <tr><td>E Prix</td><td>Sat 26 Jun</td><td>17:00 – 18:00</td></tr>
+          <tr><td>Practice 2</td><td>Sun 27 Jun</td><td>09:30 – 10:15</td></tr>
+        </table>
+        """
+        etapa = {
+            "etapa": 11,
+            "circuito": "Madrid",
+            "pais": "Espanha",
+            "inicio": "25/06/2027",
+            "fim": "26/06/2027",
+            "sessoes": [
+                {"nome": "Corrida (Rodada 16)", "data": "25/06/2027", "horario": "A confirmar"},
+                {"nome": "Corrida (Rodada 17)", "data": "26/06/2027", "horario": "A confirmar"},
+            ],
+        }
+        resultado = fe.preencher_sessoes_etapa(etapa, baixar_html=lambda _: html)
+        self.assertTrue(resultado)
+        self.assertEqual(etapa["inicio"], "26/06/2027")
+        self.assertEqual(etapa["fim"], "27/06/2027")
+        self.assertEqual(
+            etapa["sessoes"],
+            [
+                {"nome": "Treino Livre 1", "data": "26/06/2027", "horario": "04:30"},
+                {"nome": "Classificação", "data": "26/06/2027", "horario": "07:00"},
+                {"nome": "Corrida (Rodada 16)", "data": "26/06/2027", "horario": "12:00"},
+                {"nome": "Treino Livre 2", "data": "27/06/2027", "horario": "04:30"},
+                {"nome": "Corrida (Rodada 17)", "data": "27/06/2027", "horario": "A confirmar"},
+            ],
+        )
 
     def test_nao_substitui_placeholder_se_pagina_nao_tiver_corrida(self):
         html = """
@@ -356,7 +399,7 @@ class SessoesOficiaisEventoTest(unittest.TestCase):
           <tr><td>Practice 1</td><td>Fri 15 Jan</td><td>16:15 – 17:00</td></tr>
         </table>
         """
-        with self.assertRaisesRegex(ValueError, "Programação incompleta"):
+        with self.assertRaisesRegex(ValueError, "Nenhuma corrida encontrada"):
             fe.extrair_sessoes_evento(html, 2027, "America/Mexico_City", 1)
 
     def test_etapa_brands_hatch_usa_slug_oficial_great_britain(self):
