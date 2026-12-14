@@ -307,3 +307,16 @@ class DescobertaProximaTemporadaF3Test(unittest.TestCase):
             temporada, slugs = f3.descobrir_calendario()
         self.assertEqual(temporada, ano + 1)
         self.assertEqual(slugs, ["melbourne"])
+
+
+class CacheTemporadaFuturaF3Test(unittest.TestCase):
+    def test_nao_regride_para_temporada_corrente_com_cache_futuro_oficial(self):
+        ano = f3.TEMPORADAS_PREFERIDAS[0] + 1
+        html = f'<a href="/en/racing/{ano}/melbourne">Melbourne</a>'
+        cache = {"temporada": ano, "etapas": []}
+        with patch.object(f3, "ler_existente", return_value=cache), patch.object(
+            f3, "baixar", side_effect=[html, html]
+        ):
+            temporada, slugs = f3.descobrir_calendario()
+        self.assertEqual(temporada, ano)
+        self.assertEqual(slugs, ["melbourne"])
