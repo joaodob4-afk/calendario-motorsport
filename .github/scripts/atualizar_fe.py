@@ -284,6 +284,36 @@ def extrair_datas_rodadas(html, ano):
     return datas
 
 
+def extrair_datas_calendario_visiveis(html):
+    """Lê as datas exibidas no índice oficial (ex.: 'R05 · 03 April 2027').
+
+    O JSON-LD pode ficar desatualizado após uma alteração do calendário.
+    Quando a página apresenta todas as rodadas, as datas visíveis prevalecem.
+    """
+    leitor = _LeitorTexto()
+    leitor.feed(html)
+    texto = " ".join(leitor.partes)
+    padrao = re.compile(
+        r"\\bR\\s*0*(\\d{1,2})\\s*[·•]\\s*(\\d{1,2})\\s+"
+        r"([A-Za-z]+)\\s+(\\d{4})\\b",
+        re.I,
+    )
+    datas = {}
+    for match in padrao.finditer(texto):
+        rodada, dia, mes_nome, ano_texto = match.groups()
+        mes = MESES_COMPLETOS.get(mes_nome.casefold())
+        if mes is None:
+            continue
+        data_evento = date(int(ano_texto), mes, int(dia))
+        numero = int(rodada)
+        if numero in datas and datas[numero] != data_evento:
+            raise ValueError(
+                f"Índice oficial apresenta datas conflitantes para a rodada R{numero}"
+            )
+        datas[numero] = data_evento
+    return datas
+
+
 def preencher_sessoes_etapa(etapa, baixar_html=baixar):
     """Atualiza as sessões de uma etapa usando sua página oficial."""
     cidade = etapa["circuito"]
@@ -506,10 +536,29 @@ def extrair_rodadas(dados):
     return rodadas
 
 
+def extrair_rodadas_confirmadas(html):
+    """Combina o índice estruturado com as datas atuais exibidas na página oficial."""
+    rodadas = extrair_rodadas(lista_do_calendario(html))
+    datas_visiveis = extrair_datas_calendario_visiveis(html)
+    numeros = {rodada["rodada"] for rodada in rodadas}
+
+    # Só substitui em lote quando a página apresenta todas as rodadas do índice.
+    # Isso evita misturar uma leitura visível parcial com datas antigas do JSON-LD.
+    if numeros and numeros.issubset(datas_visiveis):
+        for rodada in rodadas:
+            rodada["data"] = datas_visiveis[rodada["rodada"]]
+    elif datas_visiveis:
+        print(
+            "Datas visíveis do calendário incompletas; "
+            "mantendo as datas do JSON-LD nesta leitura."
+        )
+    return rodadas
+
+
 def obter_rodadas_confirmadas():
     """Confirma o índice oficial em duas leituras antes de substituir o calendário."""
-    primeira = extrair_rodadas(lista_do_calendario(baixar(URL)))
-    segunda = extrair_rodadas(lista_do_calendario(baixar(URL)))
+    primeira = extrair_rodadas_confirmadas(baixar(URL))
+    segunda = extrair_rodadas_confirmadas(baixar(URL))
     if primeira != segunda:
         raise ValueError("Índice oficial mudou entre leituras; atualização cancelada")
     return segunda
