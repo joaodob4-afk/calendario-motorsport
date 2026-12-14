@@ -7,12 +7,13 @@ Se qualquer etapa falhar na validacao, NAO altera o arquivo e sai com erro.
 import json
 import re
 import sys
-from datetime import datetime
+from datetime import datetime, timezone
 import urllib.request
 from html.parser import HTMLParser
 from pathlib import Path
 from zoneinfo import ZoneInfo
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from calendario_oficial_fia import calendario_oficial, intervalo_oficial  # noqa: E402
 from utilitarios import (CABECALHOS_PAGINA, gravar_se_mudou, ler_existente, localizar_evento_jsonld, obter_leitura_confirmada, parse_utc, preservar_sessoes_mesma_temporada, preservar_sessoes_temporada_anterior, temporada_encerrada, validar_cobertura_etapas_futuras)  # noqa: E402
 
 BASE = "https://www.fiaformula2.com"
@@ -24,6 +25,8 @@ BRASILIA = ZoneInfo("America/Sao_Paulo")
 CIRCUITOS = {
     "sakhir": ("Sakhir", "Bahrein", "Asia/Bahrain"),
     "jeddah": ("Jeddah", "Arábia Saudita", "Asia/Riyadh"),
+    "istanbul": ("Istanbul Park", "Türkiye", "Europe/Istanbul"),
+    "mexico-city": ("Autódromo Hermanos Rodríguez", "México", "America/Mexico_City"),
     "melbourne": ("Melbourne", "Austrália", "Australia/Melbourne"),
     "miami-gardens": ("Miami", "Estados Unidos", "America/New_York"),
     "montreal": ("Montreal", "Canadá", "America/Toronto"),
