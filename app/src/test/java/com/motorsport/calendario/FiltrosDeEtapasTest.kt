@@ -368,7 +368,8 @@ class FiltrosDeEtapasTest {
             "F1",
             "Laguna Seca",
             "Corrida",
-            ZonedDateTime.parse("2026-10-22T16:00:00-03:00[America/Sao_Paulo]")
+            ZonedDateTime.parse("2026-10-22T16:00:00-03:00[America/Sao_Paulo]"),
+            "Outro GP"
         )
 
         val resultado = RegrasDeFiltro.aplicarComSessoes(
