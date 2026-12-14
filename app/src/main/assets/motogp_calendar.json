@@ -13,8 +13,7 @@
         {
           "nome": "Treino Livre 1",
           "data": "05/03/2027",
-          "horario": "00:45",
-          "provisorio": true
+          "horario": "02:00"
         },
         {
           "nome": "Treino",
@@ -24,27 +23,33 @@
         },
         {
           "nome": "Treino Livre 2",
+          "data": "05/03/2027",
+          "horario": "05:15"
+        },
+        {
+          "nome": "Sprint Qualifying",
+          "data": "05/03/2027",
+          "horario": "06:00"
+        },
+        {
+          "nome": "Free Practice 3",
           "data": "06/03/2027",
-          "horario": "00:10",
-          "provisorio": true
+          "horario": "01:30"
         },
         {
           "nome": "Classificação 1",
           "data": "06/03/2027",
-          "horario": "00:50",
-          "provisorio": true
+          "horario": "02:00"
         },
         {
           "nome": "Classificação 2",
           "data": "06/03/2027",
-          "horario": "01:15",
-          "provisorio": true
+          "horario": "02:25"
         },
         {
           "nome": "Corrida Sprint",
           "data": "06/03/2027",
-          "horario": "05:00",
-          "provisorio": true
+          "horario": "06:00"
         },
         {
           "nome": "Warm-up",
@@ -55,8 +60,7 @@
         {
           "nome": "Corrida",
           "data": "07/03/2027",
-          "horario": "05:00",
-          "provisorio": true
+          "horario": "05:00"
         }
       ]
     },
