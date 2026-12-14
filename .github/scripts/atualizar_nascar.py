@@ -96,6 +96,20 @@ def filtrar_sessoes_de_pista(dados):
     return filtrado
 
 
+def agenda_tem_sessoes_sem_horario(agenda):
+    """Identifica sessões do feed principal que ainda não têm horário."""
+    for item in agenda or []:
+        if not isinstance(item, dict):
+            continue
+        if item.get("run_type") is None and not item.get("event_name"):
+            continue
+        try:
+            converter_instante(item.get("start_time_utc") or item.get("start_time"))
+        except (TypeError, ValueError):
+            return True
+    return False
+
+
 def selecionar_corridas(resposta, series_id):
     """Seleciona somente a série pedida no formato real do feed NASCAR."""
     if isinstance(resposta, list):
@@ -114,7 +128,7 @@ def selecionar_corridas(resposta, series_id):
     raise ValueError(f"Feed NASCAR sem lista válida para series_{series_id}")
 
 
-def extrair_temporada(temporada, series_id, resposta, agendas_por_corrida=None):
+def extrair_temporada(temporada, series_id, resposta):
     """Converte a lista de corridas de uma única série em etapas do app."""
     categoria, _ = SERIES[series_id]
     corridas = selecionar_corridas(resposta, series_id)
@@ -129,9 +143,7 @@ def extrair_temporada(temporada, series_id, resposta, agendas_por_corrida=None):
             continue
 
         sessoes = []
-        agenda = (agendas_por_corrida or {}).get(corrida.get("race_id"))
-        if agenda is None:
-            agenda = corrida.get("schedule") or []
+        agenda = corrida.get("schedule") or []
         for item in agenda:
             if not isinstance(item, dict):
                 continue
@@ -253,14 +265,12 @@ def preservar_sessoes_publicadas_sem_agenda(dados, existente, nomes_eventos):
                 None,
             )
             if indice is not None:
-                antiga = restantes.pop(indice)
-                if antiga.get("horario"):
-                    sessao["horario"] = antiga["horario"]
-                    preservadas += 1
+                restantes.pop(indice)
             sessoes.append(sessao)
 
         # O feed principal pode omitir sessões já publicadas; não as apagamos
         # por causa de uma resposta incompleta.
+        preservadas += len(restantes)
         sessoes.extend(restantes)
         # Horários provisórios ("A confirmar"), ausentes ou inválidos não podem
         # interromper a atualização. A ordenação é estável: sessões sem horário
