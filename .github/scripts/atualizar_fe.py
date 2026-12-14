@@ -7,7 +7,7 @@ Programações parciais são aproveitadas sem descartar sessões ainda pendentes
 import json
 import re
 import sys
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from html.parser import HTMLParser
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -306,14 +306,13 @@ def preencher_sessoes_etapa(etapa, baixar_html=baixar):
         ano = datetime.strptime(etapa["inicio"], "%d/%m/%Y").year
         datas_rodadas = extrair_datas_rodadas(html, ano)
         if datas_rodadas:
-            data_inicio = min(datas_rodadas.values())
-            data_fim = max(datas_rodadas.values())
+            data_inicio = min(datas_rodadas.values()) - timedelta(days=1)
+            data_fim = max(datas_rodadas.values()) + timedelta(days=1)
         else:
             inicio_indice = datetime.strptime(etapa["inicio"], "%d/%m/%Y").date()
             fim_indice = datetime.strptime(etapa["fim"], "%d/%m/%Y").date()
             # O índice pode diferir por um dia; essa margem é aplicada à data
             # local da pista, antes da conversão para Brasília.
-            from datetime import timedelta
             data_inicio = inicio_indice - timedelta(days=1)
             data_fim = fim_indice + timedelta(days=1)
         sessoes = extrair_sessoes_evento(
