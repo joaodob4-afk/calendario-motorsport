@@ -2,6 +2,7 @@
 # A localização dinâmica deve vir exclusivamente do JSON-LD oficial.
 import importlib.util
 import unittest
+from unittest.mock import patch
 from datetime import date, timedelta
 from pathlib import Path
 
