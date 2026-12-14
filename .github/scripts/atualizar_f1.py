@@ -49,7 +49,7 @@ def _instante(timestamp):
         return None
 
 
-def normalizar(resposta, ano_padrao=None):
+def normalizar(resposta, ano_padrao=None, calendario_anterior=None):
     """Converte a resposta do endpoint alpha (data.events[].schedule[]) para o formato Ergast.
 
     É o mesmo que F1CalendarApi.normalizarProgramacaoDetalhada faz no app.
@@ -57,6 +57,9 @@ def normalizar(resposta, ano_padrao=None):
     raiz = resposta["data"]
     ano = int(raiz.get("year") or ano_padrao or datetime.now().year)
     corridas = []
+    tabela_anterior = (calendario_anterior or {}).get("MRData", {}).get("RaceTable", {})
+    corridas_anteriores = tabela_anterior.get("Races", [])
+    temporada_anterior = str(tabela_anterior.get("season") or "")
     for i, evento in enumerate(raiz.get("events", [])):
         rodada = evento.get("round")
         circuito = evento.get("circuit")
@@ -82,10 +85,23 @@ def normalizar(resposta, ano_padrao=None):
             elif codigo in CAMPOS_DE_SESSAO:
                 sessoes[CAMPOS_DE_SESSAO[codigo]] = {"date": data, "time": hora}
 
-        # A data da etapa deve vir explicitamente da sessão de corrida (R).
-        # Usar o primeiro treino como fallback pode deslocar a corrida para outro dia.
+        # Sem R, nunca deduz a data pelo treino. Reutiliza apenas o cache
+        # da mesma temporada, rodada e circuito.
+        if not data_corrida and temporada_anterior == str(ano):
+            numero = str(rodada.get("number") or i + 1)
+            circuito_id = str(circuito.get("id") or f"round_{i + 1}")
+            correspondentes = [
+                antiga for antiga in corridas_anteriores
+                if str(antiga.get("round", "")) == numero
+                and str(antiga.get("Circuit", {}).get("circuitId", "")) == circuito_id
+                and antiga.get("date")
+            ]
+            if len(correspondentes) == 1:
+                anterior = correspondentes[0]
+                data_corrida = anterior["date"]
+                hora_corrida = anterior.get("time", "")
         if not data_corrida:
-            raise ValueError(f"F1: rodada {rodada.get('number') or i + 1} sem data de corrida")
+            raise ValueError(f"F1: rodada {rodada.get('number') or i + 1} sem data de corrida publicada ou preservável")
 
         corrida = {
             "season": str(ano),
@@ -176,9 +192,9 @@ def validar(novo):
 
 
 
-def escolher_calendario(ano_atual, hoje, obter):
+def escolher_calendario(ano_atual, hoje, obter, calendario_anterior=None):
     """Seleciona a próxima temporada somente após o encerramento da atual."""
-    atual = normalizar(obter(ano_atual), ano_atual)
+    atual = normalizar(obter(ano_atual), ano_atual, calendario_anterior)
     validar(atual)
     if int(atual["MRData"]["RaceTable"]["season"]) != ano_atual:
         raise ValueError("F1: a fonte atual retornou outra temporada")
@@ -200,6 +216,7 @@ def escolher_calendario(ano_atual, hoje, obter):
 def main():
     ano_atual = datetime.now(timezone.utc).year
     print(f"Consultando a Jolpica para a temporada {ano_atual}...")
+    existente = ler_existente(SAIDA) or {}
     try:
         ano, novo = escolher_calendario(
             ano_atual,
@@ -209,6 +226,7 @@ def main():
                 assinatura_resposta,
                 f"F1 {temporada}",
             ),
+            existente,
         )
     except Exception as erro:  # noqa: BLE001
         print("ERRO:", erro)
@@ -217,7 +235,6 @@ def main():
 
     print(f"Temporada selecionada: {ano}")
     print("Corridas:", len(_corridas(novo)), "| sessões:", _total_de_sessoes(novo))
-    existente = ler_existente(SAIDA) or {}
     preservados_mesma = preservar_horarios_f1_mesma_temporada(novo, existente)
     preservados = preservar_horarios_f1_temporada_anterior(novo, existente)
     print(f"Horários preservados da temporada atual: {preservados_mesma}")
