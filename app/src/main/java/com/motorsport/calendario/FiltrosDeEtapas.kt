@@ -247,8 +247,9 @@ internal object RegrasDeFiltro {
                 val sessao = daCategoria[indice].sessao
                 val diaDaSessao = daCategoria[indice].dia
                 val eventoDaSessao = Formatacao.normalizar(sessao.evento)
-                val mesmoEvento = eventoDaEtapa.isBlank() ||
-                    eventoDaSessao.isBlank() || eventoDaSessao == eventoDaEtapa
+                val mesmoEvento = eventoDaEtapa.isNotBlank() &&
+                    eventoDaSessao.isNotBlank() &&
+                    eventoDaSessao == eventoDaEtapa
                 val mesmoLocal = sessao.local.isNotBlank() &&
                     Formatacao.normalizar(sessao.local) in locaisDaEtapa &&
                     !diaDaSessao.isBefore(inicio.minusDays(1)) &&
