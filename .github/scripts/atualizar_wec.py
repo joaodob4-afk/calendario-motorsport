@@ -426,10 +426,13 @@ def main():
     novo = montar(por_ano[ano], ano)
 
     existente = ler_existente(ARQUIVO) or {}
-    preservadas_mesma = preservar_sessoes_mesma_temporada(novo, existente)
-    preservadas_anteriores = preservar_sessoes_temporada_anterior(novo, existente)
+    # A programação oficial precisa ser validada ANTES de recuperar sessões do
+    # cache. Caso contrário, sessões provisórias da temporada anterior poderiam
+    # mascarar uma etapa nova cuja página ainda não publicou nenhuma sessão.
     validar_programacao_temporada_nova(novo, existente)
     validar(novo)
+    preservadas_mesma = preservar_sessoes_mesma_temporada(novo, existente)
+    preservadas_anteriores = preservar_sessoes_temporada_anterior(novo, existente)
     # A preservação pode acrescentar uma sessão que a página omitiu; a corrida continua por último.
     for etapa in novo["etapas"]:
         sessoes = etapa.get("sessoes", [])
