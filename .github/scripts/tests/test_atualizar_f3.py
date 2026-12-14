@@ -1,6 +1,7 @@
 """Testes de regressão offline para a tradução de sessões da F3."""
 import importlib.util
 import unittest
+from datetime import date, timedelta
 from unittest.mock import patch
 from pathlib import Path
 
@@ -275,7 +276,7 @@ class DescobertaProximaTemporadaF3Test(unittest.TestCase):
     def test_consulta_proxima_temporada_apos_fim_confirmado_da_atual(self):
         ano = f3.TEMPORADAS_PREFERIDAS[0]
         html = f'<a href="/en/racing/{ano + 1}/melbourne">Melbourne</a>'
-        cache = {"temporada": ano, "etapas": [{"inicio": "01/03/2026", "fim": "05/12/2026"}]}
+        cache = {"temporada": ano, "etapas": [{"inicio": "01/03/2026", "fim": (date.today() - timedelta(days=1)).strftime("%d/%m/%Y")}]}
         with patch.object(f3, "ler_existente", return_value=cache), patch.object(
             f3, "baixar", side_effect=[html, html]
         ):
