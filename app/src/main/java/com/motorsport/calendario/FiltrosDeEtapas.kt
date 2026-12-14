@@ -14,14 +14,12 @@ import java.util.concurrent.CancellationException
  * - [mostrarFinalizadas]: desligado, as etapas que já terminaram ficam escondidas.
  * - [paises]: vazio = todos; senão, só etapas desses países (o texto é o campo "pais" dos dados).
  * - [meses]: vazio = todos; senão, só etapas que acontecem nesses meses (formato "2026-11").
- * - [categoriasFavoritas]: vazio = todas; senão, só as etapas dessas categorias (nomes normalizados).
  */
 internal data class FiltrosDeEtapas(
     val categoria: String = "",
     val mostrarFinalizadas: Boolean = false,
     val paises: Set<String> = emptySet(),
-    val meses: Set<String> = emptySet(),
-    val categoriasFavoritas: Set<String> = emptySet()
+    val meses: Set<String> = emptySet()
 ) {
     /** Quantos filtros do painel (sem contar a categoria) estão ligados. */
     val quantosAtivos: Int
@@ -272,10 +270,16 @@ internal object RegrasDeFiltro {
         val resultado = HashMap<MainActivity.Etapa, SessaoParaAviso>(associadas.size)
         for ((etapa, lista) in associadas) {
             verificarInterrupcao()
-            resultado[etapa] = lista.maxBy { it.inicio.toInstant() }
+            resultado[etapa] = sessaoFinalDaEtapa(lista)
         }
         return resultado
     }
+
+    private fun sessaoFinalDaEtapa(sessoes: List<SessaoParaAviso>): SessaoParaAviso =
+        sessoes
+            .filter { sessaoDefineFimDaEtapa(it.nome) }
+            .maxByOrNull { it.inicio.toInstant() }
+            ?: sessoes.maxBy { it.inicio.toInstant() }
 
     /** Só a corrida principal (não sprint/abertura/grid invertido) define o fim do evento. */
     private fun sessaoDefineFimDaEtapa(nome: String): Boolean {
@@ -340,9 +344,7 @@ internal object RegrasDeFiltro {
             verificarInterrupcao()
             if (
                 (filtros.paises.isEmpty() || etapa.pais in filtros.paises) &&
-                (filtros.meses.isEmpty() || mesesDaEtapa(etapa).any { it in filtros.meses }) &&
-                (filtros.categoriasFavoritas.isEmpty() ||
-                    Formatacao.normalizar(etapa.categoria) in filtros.categoriasFavoritas)
+                (filtros.meses.isEmpty() || mesesDaEtapa(etapa).any { it in filtros.meses })
             ) {
                 filtradas += etapa
             }
@@ -354,7 +356,7 @@ internal object RegrasDeFiltro {
         for ((etapa, lista) in associadas) {
             verificarInterrupcao()
             primeiras[etapa] = lista.minBy { it.inicio.toInstant() }.inicio.toInstant()
-            ultimas[etapa] = lista.maxBy { it.inicio.toInstant() }.inicio.toInstant()
+            ultimas[etapa] = sessaoFinalDaEtapa(lista).inicio.toInstant()
         }
 
         val fuso = ZoneId.systemDefault()

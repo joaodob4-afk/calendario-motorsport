@@ -1,6 +1,7 @@
 package com.motorsport.calendario
 
 import java.util.concurrent.Executors
+import java.util.concurrent.Future
 import java.util.concurrent.ThreadFactory
 import java.util.concurrent.atomic.AtomicInteger
 
@@ -26,9 +27,18 @@ internal object ExecutoresDoApp {
      * Cálculos puros da interface (filtros, associação de sessões e ordenação).
      * Separado do pool de I/O para downloads simultâneos não atrasarem a resposta dos filtros.
      */
-    val calculo = Executors.newSingleThreadExecutor { tarefa ->
+    private val calculo = Executors.newSingleThreadExecutor { tarefa ->
         Thread(tarefa, "motorsport-calculo").apply {
             priority = Thread.NORM_PRIORITY
         }
     }
+
+    fun executarCalculo(tarefa: () -> Unit): Future<*> =
+        calculo.submit(Runnable {
+            try {
+                tarefa()
+            } finally {
+                Thread.interrupted()
+            }
+        })
 }

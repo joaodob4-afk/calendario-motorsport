@@ -73,6 +73,16 @@ internal object PlanoDeAvisos {
     /** Os horários dos calendários do app estão em Brasília. */
     val BRASILIA: ZoneId = ZoneId.of("America/Sao_Paulo")
 
+    private val espacosRepetidos = Regex("\\s+")
+    private val prefixosCorridaEmIngles = listOf(
+        "race",
+        "sprint race",
+        "feature race",
+        "qualifying race",
+        "opening race",
+        "reverse grid race"
+    )
+
     /**
      * O Android limita a quantidade de alarmes por app. Agendamos só os próximos, em
      * qualquer data; os seguintes entram sozinhos a cada aviso mostrado e a cada
@@ -241,16 +251,27 @@ internal object PlanoDeAvisos {
      * feature e as rodadas da Fórmula E. Treino, classificação, warm-up e shows não entram.
      */
     fun ehCorrida(nome: String): Boolean {
-        val original = Formatacao.normalizar(nome)
+        val original = Formatacao.normalizar(
+            nome.replace('\u00A0', ' ')
+                .replace(espacosRepetidos, " ")
+                .trim()
+        )
         if (original.startsWith("race control")) return false
 
-        // Algumas fontes (principalmente NASCAR) entregam os nomes em inglês:
-        // "Race", "Sprint Race" e "Qualifying Race". Reaproveita o tradutor
-        // de sessões para reconhecer esses formatos sem alterar o nome salvo.
-        val normalizado = Formatacao.normalizar(TraducaoDeSessoes.paraPortugues(nome))
-        return normalizado.startsWith("corrida") ||
+        // A tela inicial consulta esta regra para muitas sessões; não traduza o nome inteiro
+        // e avalie todas as regras de substituição a cada etapa.
+        if (
+            original.startsWith("corrida") ||
             original.contains("e-prix unleashed") ||
             original.contains("e prix unleashed")
+        ) return true
+
+        return prefixosCorridaEmIngles.any { prefixo ->
+            original.startsWith(prefixo) &&
+                (original.length == prefixo.length ||
+                    (!original[prefixo.length].isLetterOrDigit() &&
+                        original[prefixo.length] != '-'))
+        }
     }
 
     /** Falso quando a sessão já começou há tempo demais para o aviso ainda fazer sentido. */

@@ -11,7 +11,6 @@ import android.os.Build
 internal object PreferenciasDeAviso {
 
     private const val ARQUIVO = "preferencias"
-    private const val CHAVE_SO_FAVORITAS = "avisar_so_favoritas"
     private const val CHAVE_MINUTOS = "aviso_minutos_antes"
     private const val CHAVE_ULTIMOS_MINUTOS = "aviso_ultimos_minutos"
     private const val CHAVE_LISTA = "aviso_minutos_lista"
@@ -127,7 +126,7 @@ internal object PreferenciasDeAviso {
     private fun chaveDoModo(categoria: String) =
         PREFIXO_MODO + Formatacao.normalizar(categoria)
 
-    /** O que o usuário escolheu para a categoria, sem olhar o "só favoritas". Sem escolha, todas. */
+    /** O que o usuário escolheu para a categoria. Sem escolha, todas. */
     fun modoSalvoDaCategoria(context: Context, categoria: String): ModoDeAviso {
         val salvo = arquivo(context).getString(chaveDoModo(categoria), null)
 
@@ -138,34 +137,8 @@ internal object PreferenciasDeAviso {
     fun modoFoiEscolhido(context: Context, categoria: String): Boolean =
         arquivo(context).contains(chaveDoModo(categoria))
 
-    /** Com "só favoritas" ligado, só as categorias favoritas avisam; as outras ficam em silêncio. */
-    fun avisarSoFavoritas(context: Context): Boolean =
-        arquivo(context).getBoolean(CHAVE_SO_FAVORITAS, false)
-
-    fun definirAvisarSoFavoritas(context: Context, ligado: Boolean) {
-        arquivo(context).edit().putBoolean(CHAVE_SO_FAVORITAS, ligado).apply()
-    }
-
-    /** A categoria está calada só porque "só da inicial" está ligado e ela não aparece na página inicial. */
-    fun silenciadaPorFavoritas(context: Context, categoria: String): Boolean {
-        if (!avisarSoFavoritas(context)) return false
-
-        // Sem nenhuma escolhida, a página inicial mostra todas e ninguém fica em silêncio.
-        val daInicial = PreferenciasDeFavoritas.categorias(context)
-
-        return daInicial.isNotEmpty() && Formatacao.normalizar(categoria) !in daInicial
-    }
-
-    /**
-     * O que avisar da categoria, já considerando "só favoritas". É este que o agendador consulta;
-     * o que o usuário escolheu continua guardado e volta quando "só favoritas" é desligado.
-     */
     fun modoDaCategoria(context: Context, categoria: String): ModoDeAviso =
-        if (silenciadaPorFavoritas(context, categoria)) {
-            ModoDeAviso.NENHUMA
-        } else {
-            modoSalvoDaCategoria(context, categoria)
-        }
+        modoSalvoDaCategoria(context, categoria)
 
     fun definirModo(context: Context, categoria: String, modo: ModoDeAviso) {
         arquivo(context).edit().putString(chaveDoModo(categoria), modo.name).apply()

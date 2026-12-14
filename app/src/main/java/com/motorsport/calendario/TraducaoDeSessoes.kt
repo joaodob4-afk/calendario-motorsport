@@ -10,6 +10,10 @@ package com.motorsport.calendario
  */
 internal object TraducaoDeSessoes {
 
+    private data class Regra(val termo: Regex, val destino: String)
+
+    private val espacosRepetidos = Regex("\\s+")
+
     // Expressões compostas precisam vir antes dos termos genéricos.
     private val paraIngles = listOf(
         "Classificação Sprint" to "Sprint Qualifying",
@@ -49,26 +53,36 @@ internal object TraducaoDeSessoes {
         "Round" to "Rodada"
     )
 
+    private val regrasParaIngles = compilarRegras(paraIngles)
+    private val regrasParaPortugues = compilarRegras(paraPortugues)
+
+    private fun compilarRegras(regras: List<Pair<String, String>>): List<Regra> =
+        regras.map { (origem, destino) ->
+            Regra(
+                Regex(
+                    "(?<![\\p{L}\\p{N}-])${Regex.escape(origem)}(?![\\p{L}\\p{N}-])",
+                    RegexOption.IGNORE_CASE
+                ),
+                destino
+            )
+        }
+
     /**
      * Substitui termos completos, sem alterar palavras maiores como "Pre-Race".
      * Normaliza espaços repetidos e não separáveis que podem vir das fontes.
      */
-    private fun substituir(nome: String, regras: List<Pair<String, String>>): String {
+    private fun substituir(nome: String, regras: List<Regra>): String {
         val normalizado = nome
             .replace('\u00A0', ' ')
-            .replace(Regex("\\s+"), " ")
+            .replace(espacosRepetidos, " ")
             .trim()
 
-        return regras.fold(normalizado) { texto, (origem, destino) ->
-            val termo = Regex(
-                "(?<![\\p{L}\\p{N}-])${Regex.escape(origem)}(?![\\p{L}\\p{N}-])",
-                RegexOption.IGNORE_CASE
-            )
-            termo.replace(texto, destino)
+        return regras.fold(normalizado) { texto, regra ->
+            regra.termo.replace(texto, regra.destino)
         }
     }
 
-    fun paraIngles(nome: String): String = substituir(nome, paraIngles)
+    fun paraIngles(nome: String): String = substituir(nome, regrasParaIngles)
 
-    fun paraPortugues(nome: String): String = substituir(nome, paraPortugues)
+    fun paraPortugues(nome: String): String = substituir(nome, regrasParaPortugues)
 }

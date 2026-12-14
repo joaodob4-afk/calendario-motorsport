@@ -159,33 +159,14 @@
     <string name="antecedencia_dia">1 day before the session</string>
     <string name="filtros_categorias">Categories</string>
     <string name="filtros_etapas">Rounds</string>
-    <string name="filtros_favoritas_titulo">Favorite rounds</string>
-    <string name="filtros_so_favoritas">Show only favorites</string>
-    <string name="filtros_so_favoritas_dica">The home screen lists only starred rounds</string>
-    <string name="cd_favoritar">Add %s to favorites</string>
-    <string name="cd_desfavoritar">Remove %s from favorites</string>
     <string name="corridas_no_dia">%d races</string>
     <string name="chip_todas">All</string>
     <string name="finalizadas_rotulo">Finished</string>
     <string name="cd_finalizadas">Show finished rounds</string>
 
     <string name="personalizar_antecedencia">Alert by lead time</string>
-    <string name="cd_favoritas">My categories</string>
-    <string name="favoritas_titulo">My categories</string>
-    <string name="favoritas_dica">Heart: show on the home screen. Bell: choose which sessions alert you. With no favorites, the home screen shows all.</string>
-    <string name="cd_favoritar_categoria">Add %s to favorites</string>
-    <string name="cd_desfavoritar_categoria">Remove %s from favorites</string>
     <string name="personalizar_marcadas">%d selected</string>
-    <string name="favoritas_limpar">Clear favorites</string>
     <string name="favoritas_avisos">Alerts: %s</string>
-    <string name="favoritas_silenciada">Silenced (hidden on the home screen)</string>
     <string name="cd_alternar_aviso">Alerts for %1$s: %2$s. Tap to change.</string>
-    <string name="avisar_so_favoritas">Alert only for home categories</string>
-    <string name="avisar_so_favoritas_dica">Categories hidden on the home screen send no alerts</string>
-    <string name="cd_categorias_inicio">Categories on the home screen</string>
-    <string name="inicial_titulo">On the home screen</string>
-    <string name="inicial_todas">All</string>
-    <string name="cd_mostrar_categoria">Show %s on the home screen</string>
-    <string name="cd_ocultar_categoria">Hide %s from the home screen</string>
     <string name="personalizar_categorias">Alerts by category</string>
 </resources>

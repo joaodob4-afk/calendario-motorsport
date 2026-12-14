@@ -41,6 +41,18 @@ class UltimaSessaoTest {
     }
 
     @Test
+    fun ultimaSessao_priorizaHorarioDaCorrida() {
+        val treino = sessao(25, 16).copy(nome = "Treino Livre 3")
+        val corrida = sessao(25, 10).copy(nome = "Corrida")
+        val sessoes = listOf(treino, corrida)
+
+        assertEquals(
+            corrida.inicio.toInstant(),
+            RegrasDeFiltro.ultimasSessoes(listOf(etapa), sessoes)[etapa]
+        )
+    }
+
+    @Test
     fun semSessoesDaCategoria_naoHaResultado() {
         val sessoes = listOf(sessao(24, 16, categoria = "MotoGP"))
 

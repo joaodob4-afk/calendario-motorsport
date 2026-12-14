@@ -185,34 +185,6 @@ class FiltrosDeEtapasTest {
     }
 
     @Test
-    fun categoriasFavoritas_mostramSoEssasCategorias() {
-        val lista = RegrasDeFiltro.aplicar(
-            todas,
-            FiltrosDeEtapas(categoriasFavoritas = setOf("f1", "moto2")),
-            hoje
-        )
-
-        assertEquals(listOf("novembro", "dezembro"), circuitos(lista))
-    }
-
-    @Test
-    fun semCategoriasFavoritas_mostraTodas() {
-        val lista = RegrasDeFiltro.aplicar(todas, FiltrosDeEtapas(categoriasFavoritas = emptySet()), hoje)
-
-        assertEquals(listOf("andando", "novembro", "dezembro", "semdata"), circuitos(lista))
-    }
-
-    @Test
-    fun categoriasFavoritas_combinamComFinalizadas() {
-        val lista = RegrasDeFiltro.aplicar(
-            todas,
-            FiltrosDeEtapas(mostrarFinalizadas = true, categoriasFavoritas = setOf("f1")),
-            hoje
-        )
-
-        assertEquals(listOf("passada", "novembro"), circuitos(lista))
-    }
-    @Test
     fun aplicarComSessoes_reutilizaAssociacaoParaPrimeiraEUltimaSessao() {
         val evento = etapa("F1", "Brasil", "gp", "2026-10-20", "2026-10-22")
         val treino = SessaoParaAviso(

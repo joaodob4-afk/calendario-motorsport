@@ -44,14 +44,14 @@ class PersonalizarAlertasTest {
         todas(raiz()).filterIsInstance<TextView>().first { it.text.toString() == texto }
 
     @Test
-    fun mostraTodasAsAntecedenciasEOInterruptorDasFavoritas() {
+    fun mostraTodasAsAntecedenciasSemFiltroDeCategoriasFavoritas() {
         val textos = textos()
 
         PreferenciasDeAviso.todasAsOpcoes.forEach {
             val rotulo = rotuloCurtoDaAntecedencia(activity, it)
             assertTrue("Falta $rotulo", rotulo in textos)
         }
-        assertTrue(activity.getString(R.string.avisar_so_favoritas) in textos)
+        assertFalse(todas(raiz()).any { it is InterruptorModerno })
     }
 
     @Test
@@ -86,21 +86,5 @@ class PersonalizarAlertasTest {
 
         textView("15 min").performClick()
         assertEquals(listOf(5), PreferenciasDeAviso.minutosSelecionados(activity))
-    }
-
-    @Test
-    fun ligarSoFavoritasSilenciaQuemNaoEFavoritaSemPerderAEscolha() {
-        PreferenciasDeAviso.definirModo(activity, "F2", ModoDeAviso.TODAS)
-        PreferenciasDeFavoritas.definirCategorias(activity, setOf("f1"))
-
-        todas(raiz()).filterIsInstance<InterruptorModerno>().first().performClick()
-
-        assertTrue(PreferenciasDeAviso.avisarSoFavoritas(activity))
-        assertEquals(ModoDeAviso.NENHUMA, PreferenciasDeAviso.modoDaCategoria(activity, "F2"))
-        assertEquals(ModoDeAviso.TODAS, PreferenciasDeAviso.modoDaCategoria(activity, "F1"))
-
-        // A escolha de F2 continua guardada: ao desligar, ela volta.
-        todas(raiz()).filterIsInstance<InterruptorModerno>().first().performClick()
-        assertEquals(ModoDeAviso.TODAS, PreferenciasDeAviso.modoDaCategoria(activity, "F2"))
     }
 }
