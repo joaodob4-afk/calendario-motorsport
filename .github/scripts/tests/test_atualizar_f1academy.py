@@ -113,7 +113,7 @@ class AtualizadorF1AcademyTest(unittest.TestCase):
 
     def test_pagina_sem_sessoes_e_sem_datas_recusa(self):
         with self.assertRaisesRegex(ValueError, "sem sessões e sem datas oficiais"):
-            f1a.montar_etapa(pagina("Round 1: Shanghai dates TBC", []))
+            f1a.montar_etapa(pagina("Round 1: Shanghai 13-15 TBD 2027", []))
         with self.assertRaises(ValueError):
             f1a.montar_etapa("<html><head><title>Round 1: Shanghai 13-15 March 2026</title></head></html>")
 
