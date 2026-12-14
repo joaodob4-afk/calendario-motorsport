@@ -48,7 +48,7 @@ class AtualizadorF3SessoesTest(unittest.TestCase):
     def test_descobre_temporada_atual(self):
         temporada_atual = f3.TEMPORADAS_PREFERIDAS[0]
         html_atual = f'<a href="/en/racing/{temporada_atual}/melbourne">Melbourne</a><a href="/en/racing/{temporada_atual}/monza">Monza</a>'
-        with patch.object(f3, "baixar", return_value=html_atual):
+        with patch.object(f3, "ler_existente", return_value={}), patch.object(f3, "baixar", return_value=html_atual):
             temporada, slugs = f3.descobrir_calendario()
         self.assertEqual(temporada, temporada_atual)
         self.assertEqual(slugs, ["melbourne", "monza"])
@@ -56,7 +56,7 @@ class AtualizadorF3SessoesTest(unittest.TestCase):
     def test_descobre_temporada_atual_pela_rota_estavel_se_url_do_ano_falhar(self):
         temporada_atual = f3.TEMPORADAS_PREFERIDAS[0]
         html_atual = f'<a href="/en/racing/{temporada_atual}/melbourne">Melbourne</a><a href="/en/racing/{temporada_atual}/monza">Monza</a>'
-        with patch.object(
+        with patch.object(f3, "ler_existente", return_value={}), patch.object(
             f3, "baixar",
             side_effect=[RuntimeError("HTTP 500"), html_atual, html_atual],
         ):
@@ -276,7 +276,7 @@ class DescobertaProximaTemporadaF3Test(unittest.TestCase):
     def test_consulta_proxima_temporada_apos_fim_confirmado_da_atual(self):
         ano = f3.TEMPORADAS_PREFERIDAS[0]
         html = f'<a href="/en/racing/{ano + 1}/melbourne">Melbourne</a>'
-        cache = {"temporada": ano, "etapas": [{"inicio": "01/03/2026", "fim": (date.today() - timedelta(days=1)).strftime("%d/%m/%Y")}]}
+        cache = {"temporada": ano, "etapas": [{"inicio": "01/03/2026", "fim": (date.today() - timedelta(days=2)).strftime("%d/%m/%Y")}]}
         with patch.object(f3, "ler_existente", return_value=cache), patch.object(
             f3, "baixar", side_effect=[html, html]
         ):
