@@ -235,7 +235,7 @@ def temporada_encerrada(dados, hoje=None):
 
 
 
-def preservar_sessoes_mesma_temporada(novo, anterior):
+def preservar_sessoes_mesma_temporada(novo, anterior, deslocar_datas=False):
     """Preserva sessões e etapas já conhecidas quando a fonte atual as omite.
 
     Só atua na mesma temporada. Associa eventos por identidade, nome ou circuito,
@@ -357,8 +357,14 @@ def preservar_sessoes_mesma_temporada(novo, anterior):
             sessoes_atuais = []
             etapa["sessoes"] = sessoes_atuais
 
-        # Na mesma temporada, as datas já pertencem ao mesmo calendário.
+        # Algumas categorias alteram datas dentro da temporada. A opção é
+        # explícita para não mudar a regra de preservação das demais categorias.
         deslocamento = timedelta(0)
+        if deslocar_datas:
+            inicio_anterior = data_inicio(antiga_etapa)
+            inicio_atual = data_inicio(etapa)
+            if inicio_atual is not None and inicio_anterior is not None:
+                deslocamento = inicio_atual - inicio_anterior
         por_nome = {}
         for sessao in sessoes_atuais:
             if isinstance(sessao, dict):

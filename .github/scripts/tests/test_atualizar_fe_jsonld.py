@@ -90,6 +90,21 @@ class DescobertaItemListJsonLdTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "mudou entre leituras"):
                 fe.obter_rodadas_confirmadas()
 
+    def test_datas_visiveis_do_indice_corrigem_jsonld_desatualizado(self):
+        html = """
+        <h3>R05 · 03 April 2027</h3>
+        <script type="application/ld+json">
+        {"itemListElement":[{"item":{
+          "name":"R5 Sanya E-Prix",
+          "startDate":"2027-04-02",
+          "location":{"address":{"addressCountry":"CN"}}
+        }}]}
+        </script>
+        """
+        rodada = fe.extrair_rodadas_confirmadas(html)[0]
+        self.assertEqual(rodada["rodada"], 5)
+        self.assertEqual(rodada["data"], fe.date(2027, 4, 3))
+
     def test_rotulo_temporada_com_dois_anos(self):
         rodadas = [
             {"data": fe.date(2026, 12, 5)},
