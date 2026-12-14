@@ -284,6 +284,7 @@ class AtualizarNascarTest(unittest.TestCase):
         etapa = salvo["etapas"][0]
         self.assertEqual([s["nome"] for s in etapa["sessoes"]], ["Practice", "Qualifying"])
         self.assertNotIn("Corrida", [s["nome"] for s in etapa["sessoes"]])
+        self.assertEqual(etapa["fim"], "31/05/2026")
         self.assertEqual(resultado["NASCAR Cup Series"]["etapas"], 1)
 
     def test_validacao_aceita_etapa_sem_sessoes_com_data_oficial(self):
