@@ -638,9 +638,14 @@ def nomes_circuitos_anteriores(existente):
     return nomes
 
 
-def aplicar_nomes_circuitos(rodadas, nomes_oficiais, existente=None):
-    """Aplica nomes oficiais por rodada e preserva o último nome conhecido se faltar."""
-    anteriores = nomes_circuitos_anteriores(existente)
+def aplicar_nomes_circuitos(rodadas, nomes_oficiais, existente=None, temporada=None):
+    """Aplica nomes oficiais por rodada e preserva nomes somente da mesma temporada."""
+    mesma_temporada = (
+        existente
+        and temporada
+        and existente.get("temporada") == temporada
+    )
+    anteriores = nomes_circuitos_anteriores(existente) if mesma_temporada else {}
     for rodada in rodadas:
         rodada["nome_circuito"] = (
             nomes_oficiais.get(rodada["rodada"])
@@ -720,21 +725,22 @@ def main():
         return 1
 
     existente = ler_existente(SAIDA) or {}
+    temporada_atual = rotulo_temporada(rodadas)
     try:
         url_circuitos = url_artigo_circuitos(rodadas)
         nomes_oficiais = extrair_nomes_circuitos(baixar(url_circuitos))
-        aplicar_nomes_circuitos(rodadas, nomes_oficiais, existente)
+        aplicar_nomes_circuitos(rodadas, nomes_oficiais, existente, temporada_atual)
         print(f"Nomes oficiais de circuitos encontrados: {len(nomes_oficiais)} rodadas")
     except Exception as erro:  # noqa: BLE001
         print(f"Nomes oficiais de circuitos indisponíveis nesta execução: {erro}")
-        aplicar_nomes_circuitos(rodadas, {}, existente)
+        aplicar_nomes_circuitos(rodadas, {}, existente, temporada_atual)
 
     etapas = montar(agrupar_etapas(rodadas))
     preencher_sessoes_eventos(etapas)
     for e in etapas:
         print(f"  {e['etapa']:>2}  {e['circuito']} ({e['pais']})  {e['inicio']} a {e['fim']}")
 
-    novo = {"indice_confirmado": True, "temporada": rotulo_temporada(rodadas), "categoria": "Formula E", "etapas": etapas}
+    novo = {"indice_confirmado": True, "temporada": temporada_atual, "categoria": "Formula E", "etapas": etapas}
     preservadas_mesma = preservar_sessoes_mesma_temporada(novo, existente, deslocar_datas=True)
     preservadas_anteriores = preservar_sessoes_temporada_anterior(novo, existente)
     print(
