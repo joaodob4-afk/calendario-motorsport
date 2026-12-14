@@ -425,7 +425,7 @@ class SessoesOficiaisEventoTest(unittest.TestCase):
             fe.extrair_sessoes_evento(
                 html, 2027, "Asia/Riyadh", [6],
                 data_inicio=fe.date(2027, 4, 16),
-                data_fim=fe.date(2027, 4, 17),
+                data_fim=fe.date(2027, 4, 16),
             )
 
     def test_nao_substitui_placeholder_se_pagina_nao_tiver_corrida(self):
