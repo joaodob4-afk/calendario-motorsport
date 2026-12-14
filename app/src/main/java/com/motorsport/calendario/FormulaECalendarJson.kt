@@ -18,7 +18,8 @@ data class FormulaEEvent(
     val pais: String,
     val inicio: String,
     val fim: String,
-    val sessoes: List<FormulaESession>
+    val sessoes: List<FormulaESession>,
+    val nomeCircuito: String = ""
 )
 
 object FormulaECalendarJson {
@@ -135,6 +136,7 @@ object FormulaECalendarJson {
 
             val numero = etapa.getInt("etapa")
             val circuito = etapa.getString("circuito").trim()
+            val nomeCircuito = etapa.optString("nome_circuito", "").trim()
             val pais = etapa.getString("pais").trim()
             val inicioTexto = etapa.getString("inicio").trim()
             val fimTexto = etapa.getString("fim").trim()
@@ -216,7 +218,8 @@ object FormulaECalendarJson {
                     pais = pais,
                     inicio = inicioTexto,
                     fim = fimTexto,
-                    sessoes = sessoes
+                    sessoes = sessoes,
+                    nomeCircuito = nomeCircuito
                 )
             )
         }
