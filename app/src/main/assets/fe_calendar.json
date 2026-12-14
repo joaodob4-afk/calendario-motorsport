@@ -30,7 +30,8 @@
           "data": "16/01/2027",
           "horario": "18:05"
         }
-      ]
+      ],
+      "nome_circuito": "Autódromo Hermanos Rodríguez"
     },
     {
       "etapa": 2,
@@ -59,7 +60,8 @@
           "data": "06/02/2027",
           "horario": "18:00"
         }
-      ]
+      ],
+      "nome_circuito": "Circuit of The Americas (COTA)"
     },
     {
       "etapa": 3,
@@ -88,7 +90,8 @@
           "data": "20/02/2027",
           "horario": "17:00"
         }
-      ]
+      ],
+      "nome_circuito": "Miami International Autodrome"
     },
     {
       "etapa": 4,
@@ -117,7 +120,8 @@
           "data": "13/03/2027",
           "horario": "15:00"
         }
-      ]
+      ],
+      "nome_circuito": "Anhembi Sambadrome Circuit"
     },
     {
       "etapa": 5,
@@ -131,7 +135,8 @@
           "data": "03/04/2027",
           "horario": "A confirmar"
         }
-      ]
+      ],
+      "nome_circuito": "Haitang Bay Circuit"
     },
     {
       "etapa": 6,
@@ -150,7 +155,8 @@
           "data": "17/04/2027",
           "horario": "A confirmar"
         }
-      ]
+      ],
+      "nome_circuito": "Jeddah Corniche Circuit"
     },
     {
       "etapa": 7,
@@ -191,7 +197,8 @@
           "horario": "05:00",
           "provisorio": true
         }
-      ]
+      ],
+      "nome_circuito": "Circuit de Monaco"
     },
     {
       "etapa": 8,
@@ -210,7 +217,8 @@
           "data": "09/05/2027",
           "horario": "A confirmar"
         }
-      ]
+      ],
+      "nome_circuito": "Tempelhof Airport Street Circuit"
     },
     {
       "etapa": 9,
@@ -252,7 +260,8 @@
           "horario": "11:00",
           "provisorio": true
         }
-      ]
+      ],
+      "nome_circuito": "Brands Hatch"
     },
     {
       "etapa": 10,
@@ -271,7 +280,8 @@
           "data": "19/06/2027",
           "horario": "A confirmar"
         }
-      ]
+      ],
+      "nome_circuito": "MASCOT Zandvoort Circuit"
     },
     {
       "etapa": 11,
@@ -312,7 +322,8 @@
           "horario": "07:00",
           "provisorio": true
         }
-      ]
+      ],
+      "nome_circuito": "Circuito de Madrid Jarama-RACE"
     },
     {
       "etapa": 12,
@@ -331,7 +342,8 @@
           "data": "11/07/2027",
           "horario": "A confirmar"
         }
-      ]
+      ],
+      "nome_circuito": "Shanghai International Circuit"
     },
     {
       "etapa": 13,
@@ -350,7 +362,8 @@
           "data": "25/07/2027",
           "horario": "A confirmar"
         }
-      ]
+      ],
+      "nome_circuito": "Tokyo Street Circuit"
     }
   ]
 }

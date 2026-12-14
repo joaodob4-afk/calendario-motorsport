@@ -565,5 +565,97 @@ class TodasEtapasFuturasTest(unittest.TestCase):
         self.assertEqual(etapas[1]["sessoes"][-1]["horario"], "18:00")
 
 
+
+class NomesOficiaisDeCircuitosTest(unittest.TestCase):
+    HTML_CALENDARIO = """
+    <table>
+      <tr><th>Round(s)</th><th>Location</th><th>Circuit</th><th>Date(s)</th></tr>
+      <tr><td>1 &amp; 2</td><td>Jeddah, Saudi Arabia</td><td>Jeddah Corniche Circuit</td><td>18 &amp; 19 December 2026</td></tr>
+      <tr><td>3</td><td>Mexico City, Mexico</td><td>Autódromo Hermanos Rodríguez</td><td>16 January 2027</td></tr>
+      <tr><td>4</td><td>Austin, USA</td><td>Circuit of The Americas (COTA)</td><td>06 February 2027</td></tr>
+    </table>
+    """
+
+    def test_extrai_circuito_por_rodada_incluindo_rodada_dupla(self):
+        nomes = fe.extrair_nomes_circuitos(self.HTML_CALENDARIO)
+        self.assertEqual(nomes[1], "Jeddah Corniche Circuit")
+        self.assertEqual(nomes[2], "Jeddah Corniche Circuit")
+        self.assertEqual(nomes[3], "Autódromo Hermanos Rodríguez")
+        self.assertEqual(nomes[4], "Circuit of The Americas (COTA)")
+
+    def test_monta_url_da_temporada_mesmo_quando_indice_so_tem_ano_final(self):
+        rodadas = [{"data": fe.date(2027, 1, 16)}]
+        self.assertEqual(
+            fe.url_artigo_circuitos(rodadas),
+            "https://www.fiaformulae.com/en/news/races/"
+            "season-13-calendar-where-will-formula-e-be-racing-in-202627",
+        )
+
+    def test_preserva_nome_anterior_quando_fonte_nao_publica_a_rodada(self):
+        rodadas = [
+            {"rodada": 1, "cidade": "Jeddah"},
+            {"rodada": 2, "cidade": "Jeddah"},
+            {"rodada": 3, "cidade": "Cidade do México"},
+        ]
+        existente = {
+            "etapas": [{
+                "nome_circuito": "Jeddah Corniche Circuit",
+                "sessoes": [
+                    {"nome": "Corrida (Rodada 1)"},
+                    {"nome": "Corrida (Rodada 2)"},
+                ],
+            }]
+        }
+        existente["temporada"] = "2027"
+        fe.aplicar_nomes_circuitos(
+            rodadas, {3: "Autódromo Hermanos Rodríguez"}, existente, "2027"
+        )
+        self.assertEqual(
+            [r["nome_circuito"] for r in rodadas],
+            [
+                "Jeddah Corniche Circuit",
+                "Jeddah Corniche Circuit",
+                "Autódromo Hermanos Rodríguez",
+            ],
+        )
+
+
+    def test_nao_reaproveita_nome_de_circuito_da_temporada_anterior(self):
+        rodadas = [{"rodada": 1, "cidade": "Nova cidade"}]
+        existente = {
+            "temporada": "2026",
+            "etapas": [{
+                "nome_circuito": "Circuito antigo",
+                "sessoes": [{"nome": "Corrida (Rodada 1)"}],
+            }],
+        }
+        fe.aplicar_nomes_circuitos(rodadas, {}, existente, "2027")
+        self.assertEqual(rodadas[0]["nome_circuito"], "")
+
+    def test_montagem_grava_nome_oficial_sem_substituir_cidade(self):
+        rodadas = [{
+            "rodada": 3,
+            "cidade": "Cidade do México",
+            "pais": "México",
+            "data": fe.date(2027, 1, 16),
+            "nome_circuito": "Autódromo Hermanos Rodríguez",
+        }]
+        etapa = fe.montar(fe.agrupar_etapas(rodadas))[0]
+        self.assertEqual(etapa["circuito"], "Cidade do México")
+        self.assertEqual(etapa["nome_circuito"], "Autódromo Hermanos Rodríguez")
+
+    def test_rejeita_circuitos_conflitantes_para_mesma_rodada(self):
+        html = """
+        <table>
+          <tr><th>Round(s)</th><th>Location</th><th>Circuit</th></tr>
+          <tr><td>1</td><td>Local A</td><td>Circuito A</td></tr>
+          <tr><td>1</td><td>Local B</td><td>Circuito B</td></tr>
+        </table>
+        """
+        with self.assertRaisesRegex(ValueError, "conflitantes"):
+            fe.extrair_nomes_circuitos(html)
+
+
+
 if __name__ == "__main__":
     unittest.main()
