@@ -95,12 +95,27 @@
       "circuito": "São Paulo",
       "pais": "Brasil",
       "inicio": "12/03/2027",
-      "fim": "12/03/2027",
+      "fim": "13/03/2027",
       "sessoes": [
         {
-          "nome": "Corrida (Rodada 4)",
+          "nome": "Treino Livre 1",
           "data": "12/03/2027",
-          "horario": "A confirmar"
+          "horario": "16:15"
+        },
+        {
+          "nome": "Treino Livre 2",
+          "data": "13/03/2027",
+          "horario": "07:30"
+        },
+        {
+          "nome": "Classificação",
+          "data": "13/03/2027",
+          "horario": "10:00"
+        },
+        {
+          "nome": "Corrida (Rodada 4)",
+          "data": "13/03/2027",
+          "horario": "15:00"
         }
       ]
     },
