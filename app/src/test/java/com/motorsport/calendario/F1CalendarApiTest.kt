@@ -40,6 +40,34 @@ class F1CalendarApiTest {
     }
 
     @Test
+    fun aceitaSessoesParciaisUsandoDataDoCacheDaMesmaTemporada() {
+        val anterior = """
+            {"MRData":{"RaceTable":{"season":"2026","Races":[{
+              "round":"1","date":"2026-03-08","time":"04:00:00Z",
+              "Circuit":{"circuitId":"albert_park"}
+            }]}}}
+        """.trimIndent()
+        val normalizado = F1CalendarApi.normalizarProgramacaoDetalhada(resposta("Q"), anterior)
+        val corrida = JSONObject(normalizado!!)
+            .getJSONObject("MRData").getJSONObject("RaceTable")
+            .getJSONArray("Races").getJSONObject(0)
+        assertEquals("2026-03-08", corrida.getString("date"))
+        assertEquals("04:00Z", corrida.getString("time"))
+        assertEquals("2026-03-06", corrida.getJSONObject("FirstPractice").getString("date"))
+    }
+
+    @Test
+    fun naoReutilizaDataDeOutraTemporada() {
+        val anterior = """
+            {"MRData":{"RaceTable":{"season":"2025","Races":[{
+              "round":"1","date":"2025-03-08",
+              "Circuit":{"circuitId":"albert_park"}
+            }]}}}
+        """.trimIndent()
+        assertNull(F1CalendarApi.normalizarProgramacaoDetalhada(resposta("Q"), anterior))
+    }
+
+    @Test
     fun identificaTemporadaDoCalendarioNormalizado() {
         val calendario = F1CalendarApi.normalizarProgramacaoDetalhada(resposta("R"))!!
         assertEquals(2026, F1CalendarApi.temporadaDoCalendario(calendario))
