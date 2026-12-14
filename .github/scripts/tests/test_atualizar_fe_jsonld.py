@@ -392,6 +392,42 @@ class SessoesOficiaisEventoTest(unittest.TestCase):
             ],
         )
 
+    def test_nao_mistura_tabelas_de_programacao_separadas(self):
+        html = """
+        <table>
+          <tr><th>Session</th><th>Date</th><th>Track time</th></tr>
+          <tr><td>Practice 1</td><td>Sat 06 Feb</td><td>09:00 – 09:45</td></tr>
+          <tr><td>Qualifying</td><td>Sat 06 Feb</td><td>10:00 – 11:00</td></tr>
+          <tr><td>Race</td><td>Sat 06 Feb</td><td>15:00 – 16:00</td></tr>
+        </table>
+        <table>
+          <tr><th>Session</th><th>Date</th><th>Track time</th></tr>
+          <tr><td>Practice 1</td><td>Sat 17 Apr</td><td>09:00 – 09:45</td></tr>
+          <tr><td>Race</td><td>Sat 17 Apr</td><td>15:00 – 16:00</td></tr>
+        </table>
+        """
+        sessoes = fe.extrair_sessoes_evento(
+            html, 2027, "America/Chicago", [2]
+        )
+        self.assertEqual(len(sessoes), 3)
+        self.assertTrue(all(s["data"] in ("06/02/2027",) for s in sessoes))
+        self.assertEqual(sessoes[-1]["nome"], "Corrida (Rodada 2)")
+
+    def test_rejeita_sessao_fora_do_intervalo_da_etapa(self):
+        html = """
+        <table>
+          <tr><th>Session</th><th>Date</th><th>Track time</th></tr>
+          <tr><td>Practice 1</td><td>Sat 17 Apr</td><td>09:00 – 09:45</td></tr>
+          <tr><td>Race</td><td>Sat 17 Apr</td><td>15:00 – 16:00</td></tr>
+        </table>
+        """
+        with self.assertRaisesRegex(ValueError, "fora do intervalo"):
+            fe.extrair_sessoes_evento(
+                html, 2027, "Asia/Riyadh", [6],
+                data_inicio=fe.date(2027, 4, 16),
+                data_fim=fe.date(2027, 4, 17),
+            )
+
     def test_nao_substitui_placeholder_se_pagina_nao_tiver_corrida(self):
         html = """
         <table>
