@@ -41,11 +41,11 @@ internal object Idioma {
         }
 
     /**
-     * Nome do evento no idioma do aparelho. Nomes oficiais sem tradução conhecida são preservados.
+     * Mantém o nome oficial do evento. Chaves internas em português são convertidas
+     * para a denominação oficial em inglês; nomes oficiais recebidos da fonte não mudam.
      */
-    fun evento(context: Context, nome: String): String =
-        if (ingles(context)) TraducaoDeNomes.evento(nome)
-        else TraducaoDeNomes.eventoParaPortugues(nome)
+    fun evento(@Suppress("UNUSED_PARAMETER") context: Context, nome: String): String =
+        TraducaoDeNomes.evento(nome)
 
     /** Traduz nomes de sessão conforme o idioma do app, mesmo quando a fonte já vem em inglês. */
     fun sessao(context: Context, nome: String): String =
