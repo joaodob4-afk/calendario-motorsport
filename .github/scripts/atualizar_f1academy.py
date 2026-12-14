@@ -85,10 +85,34 @@ def obter_etapa_confirmada(raceid, baixar_pagina=baixar):
     )
 
 
+def datas_do_titulo(titulo):
+    """Extrai o intervalo oficial do fim de semana do título da etapa."""
+    faixa = re.search(
+        r"\b(\d{1,2})\s*[-–]\s*(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})\b",
+        titulo,
+    )
+    if faixa:
+        dia_inicio, dia_fim = int(faixa.group(1)), int(faixa.group(2))
+        mes, ano = faixa.group(3), int(faixa.group(4))
+    else:
+        dia = re.search(r"\b(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})\b", titulo)
+        if not dia:
+            return None
+        dia_inicio = dia_fim = int(dia.group(1))
+        mes, ano = dia.group(2), int(dia.group(3))
+    try:
+        inicio = datetime.strptime(f"{dia_inicio} {mes} {ano}", "%d %B %Y")
+        fim = datetime.strptime(f"{dia_fim} {mes} {ano}", "%d %B %Y")
+    except ValueError:
+        return None
+    return (inicio, fim) if fim >= inicio else None
+
+
 def dados_da_pagina(html):
-    """(cidade, país do site, lista de sessões brutas) tirados da página de uma etapa."""
-    titulo = re.search(r"<title>(.*?)</title>", html, flags=re.S)
-    cidade = re.search(r"Round\s+\d+:\s*(.+?)\s+\d{1,2}\b", titulo.group(1) if titulo else "")
+    """(cidade, país, sessões e datas oficiais) extraídos da página da etapa."""
+    titulo_match = re.search(r"<title>(.*?)</title>", html, flags=re.S)
+    titulo = re.sub(r"<[^>]+>", "", titulo_match.group(1) if titulo_match else "")
+    cidade = re.search(r"Round\s+\d+:\s*(.+?)\s+\d{1,2}\b", titulo)
     if not cidade:
         raise ValueError("título da página sem cidade")
     m = re.search(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', html, flags=re.S)
@@ -96,10 +120,15 @@ def dados_da_pagina(html):
         raise ValueError("página sem __NEXT_DATA__")
     page = json.loads(m.group(1))["props"]["pageProps"]["pageData"]
     sessoes = page.get("SessionResults") or []
-    if not sessoes:
-        raise ValueError("nenhuma sessão em SessionResults")
-    return cidade.group(1).strip(), str(page.get("CountryName") or "").strip(), sessoes
-
+    intervalo = datas_do_titulo(titulo)
+    if not sessoes and intervalo is None:
+        raise ValueError("sem sessões e sem datas oficiais no título")
+    return (
+        cidade.group(1).strip(),
+        str(page.get("CountryName") or "").strip(),
+        sessoes,
+        intervalo,
+    )
 
 def nome_da_sessao(sessao):
     """Nome em português, pelo nome que o site usa."""
@@ -125,7 +154,7 @@ def nome_da_sessao(sessao):
 
 
 def montar_etapa(html):
-    cidade, pais_do_site, brutas = dados_da_pagina(html)
+    cidade, pais_do_site, brutas, intervalo = dados_da_pagina(html)
     if cidade.lower() in CIRCUITOS:
         circuito, pais = CIRCUITOS[cidade.lower()]
     else:
@@ -155,12 +184,20 @@ def montar_etapa(html):
         if sessao not in sessoes:
             sessoes.append(sessao)
 
+    if itens:
+        inicio_data = min(item[0] for item in itens).date()
+        fim_data = max(item[0] for item in itens).date()
+    else:
+        # Datas do título oficial: válidas mesmo antes da publicação das sessões.
+        inicio_evento, fim_evento = intervalo
+        inicio_data, fim_data = inicio_evento.date(), fim_evento.date()
+
     return {
-        "_inicio": itens[0][0],
+        "_inicio": datetime.combine(inicio_data, datetime.min.time()),
         "circuito": circuito,
         "pais": pais,
-        "inicio": itens[0][0].strftime(FORMATO),  # dias no calendário local do circuito
-        "fim": itens[-1][0].strftime(FORMATO),
+        "inicio": inicio_data.strftime(FORMATO),
+        "fim": fim_data.strftime(FORMATO),
         "sessoes": sessoes,
     }
 
@@ -189,11 +226,15 @@ def montar_calendario(etapas):
 
 
 def validar_programacao(calendario):
-    """Aceita sessões publicadas gradualmente, mas nunca uma etapa sem sessões."""
+    """Aceita etapas oficiais mesmo antes da publicação da programação."""
+    if not calendario.get("etapas"):
+        raise ValueError("calendário sem etapas")
     for etapa in calendario.get("etapas", []):
-        if not etapa.get("sessoes"):
+        if not etapa.get("sessoes") and (
+            not etapa.get("inicio") or not etapa.get("fim")
+        ):
             raise ValueError(
-                f"{etapa.get('circuito') or 'F1 Academy'}: programação sem sessões"
+                f"{etapa.get('circuito') or 'F1 Academy'}: datas oficiais ausentes"
             )
 
 
