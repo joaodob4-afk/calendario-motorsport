@@ -346,7 +346,7 @@ def preencher_sessoes_etapa(etapa, baixar_html=baixar):
             if pendente is None:
                 pendente = {
                     "nome": f"Corrida (Rodada {rodada})",
-                    "data": fmt(datas_rodadas[rodada]) if rodada in datas_rodadas else etapa["fim"],
+                    "data": fmt(datas_rodadas_etapa[rodada]) if rodada in datas_rodadas_etapa else etapa["fim"],
                     "horario": "A confirmar",
                 }
             elif rodada in datas_rodadas_etapa:
