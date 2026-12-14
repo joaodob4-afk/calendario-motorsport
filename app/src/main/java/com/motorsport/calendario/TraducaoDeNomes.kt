@@ -1,7 +1,7 @@
 package com.motorsport.calendario
 
 /**
- * Tradução para inglês dos nomes de eventos ([NomesDeEventos] está em português).
+ * Conversão de nomes internos em português para denominações oficiais em inglês.
  * Só é usada na hora de mostrar o texto; a lógica do app continua com os nomes originais.
  * Nomes desconhecidos (por exemplo os da IndyCar, que já vêm em inglês) ficam como estão.
  */

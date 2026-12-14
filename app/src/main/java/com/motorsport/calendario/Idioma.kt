@@ -41,8 +41,8 @@ internal object Idioma {
         }
 
     /**
-     * Nome de evento no original ("Italian Grand Prix", "6 Hours of Monza"), igual em qualquer
-     * idioma do app. Os nomes guardados em português só servem de chave para achar o original.
+     * Mantém o nome oficial do evento. Chaves internas em português são convertidas
+     * para a denominação oficial em inglês; nomes oficiais recebidos da fonte não mudam.
      */
     fun evento(@Suppress("UNUSED_PARAMETER") context: Context, nome: String): String =
         TraducaoDeNomes.evento(nome)
