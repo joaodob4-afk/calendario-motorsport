@@ -80,7 +80,7 @@ class AtualizadorF3SessoesTest(unittest.TestCase):
         temporada = f3.TEMPORADAS_PREFERIDAS[0]
         parcial = f'<a href="/en/racing/{temporada}/melbourne">Melbourne</a>'
         completo = parcial + f'<a href="/en/racing/{temporada}/monza">Monza</a>'
-        with patch.object(
+        with patch.object(f3, "ler_existente", return_value={}), patch.object(
             f3,
             "baixar",
             side_effect=[parcial, completo, completo, completo],
