@@ -2,6 +2,7 @@
 # A localização dinâmica deve vir exclusivamente do JSON-LD oficial.
 import importlib.util
 import unittest
+from datetime import date, timedelta
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[3]
@@ -214,7 +215,7 @@ class DescobertaProximaTemporadaF2Test(unittest.TestCase):
 
         ano = f2.TEMPORADA_ATUAL
         html = f'<a href="/en/racing/{ano + 1}/melbourne">Melbourne</a>'
-        cache = {"temporada": ano, "etapas": [{"inicio": "01/03/2026", "fim": "05/12/2026"}]}
+        cache = {"temporada": ano, "etapas": [{"inicio": "01/03/2026", "fim": (date.today() - timedelta(days=1)).strftime("%d/%m/%Y")}]}
         url_final = f"https://www.fiaformula2.com/en/racing/{ano + 1}"
         with patch.object(f2, "ler_existente", return_value=cache), patch.object(
             f2, "baixar_com_url", side_effect=[(html, url_final), (html, url_final)]
