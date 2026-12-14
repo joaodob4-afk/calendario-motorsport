@@ -37,12 +37,27 @@
       "circuito": "Austin",
       "pais": "Estados Unidos",
       "inicio": "05/02/2027",
-      "fim": "05/02/2027",
+      "fim": "06/02/2027",
       "sessoes": [
         {
-          "nome": "Corrida (Rodada 2)",
+          "nome": "Treino Livre 1",
           "data": "05/02/2027",
-          "horario": "A confirmar"
+          "horario": "19:15"
+        },
+        {
+          "nome": "Treino Livre 2",
+          "data": "06/02/2027",
+          "horario": "10:30"
+        },
+        {
+          "nome": "Classificação",
+          "data": "06/02/2027",
+          "horario": "13:00"
+        },
+        {
+          "nome": "Corrida (Rodada 2)",
+          "data": "06/02/2027",
+          "horario": "18:00"
         }
       ]
     },
@@ -51,12 +66,27 @@
       "circuito": "Miami",
       "pais": "Estados Unidos",
       "inicio": "19/02/2027",
-      "fim": "19/02/2027",
+      "fim": "20/02/2027",
       "sessoes": [
         {
-          "nome": "Corrida (Rodada 3)",
+          "nome": "Treino Livre 1",
           "data": "19/02/2027",
-          "horario": "A confirmar"
+          "horario": "18:15"
+        },
+        {
+          "nome": "Treino Livre 2",
+          "data": "20/02/2027",
+          "horario": "09:30"
+        },
+        {
+          "nome": "Classificação",
+          "data": "20/02/2027",
+          "horario": "12:00"
+        },
+        {
+          "nome": "Corrida (Rodada 3)",
+          "data": "20/02/2027",
+          "horario": "17:00"
         }
       ]
     },
@@ -150,17 +180,37 @@
       "circuito": "Brands Hatch",
       "pais": "Reino Unido",
       "inicio": "28/05/2027",
-      "fim": "29/05/2027",
+      "fim": "30/05/2027",
       "sessoes": [
         {
+          "nome": "Treino Livre 1",
+          "data": "29/05/2027",
+          "horario": "03:30"
+        },
+        {
+          "nome": "Classificação",
+          "data": "29/05/2027",
+          "horario": "06:00"
+        },
+        {
           "nome": "Corrida (Rodada 12)",
-          "data": "28/05/2027",
-          "horario": "A confirmar"
+          "data": "29/05/2027",
+          "horario": "11:00"
+        },
+        {
+          "nome": "Treino Livre 1",
+          "data": "30/05/2027",
+          "horario": "03:30"
+        },
+        {
+          "nome": "Classificação",
+          "data": "30/05/2027",
+          "horario": "06:00"
         },
         {
           "nome": "Corrida (Rodada 13)",
-          "data": "29/05/2027",
-          "horario": "A confirmar"
+          "data": "30/05/2027",
+          "horario": "11:00"
         }
       ]
     },
