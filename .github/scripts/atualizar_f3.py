@@ -28,7 +28,6 @@ CIRCUITOS = {
     "jeddah": ("Jeddah", "Arábia Saudita", "Asia/Riyadh"),
     "montreal": ("Montreal", "Canadá", "America/Toronto"),
     "istanbul": ("Istanbul Park", "Türkiye", "Europe/Istanbul"),
-    "jeddah": ("Jeddah", "Arábia Saudita", "Asia/Riyadh"),
     "melbourne": ("Melbourne", "Austrália", "Australia/Melbourne"),
     "miami-gardens": ("Miami", "Estados Unidos", "America/New_York"),
     "monte-carlo": ("Monte Carlo", "Mônaco", "Europe/Monaco"),
