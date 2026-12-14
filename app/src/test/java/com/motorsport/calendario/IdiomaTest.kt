@@ -47,7 +47,7 @@ class IdiomaTest {
     @Config(qualifiers = "en")
     fun preservaNomeOficialNoAparelhoConfiguradoEmIngles() {
         val context = RuntimeEnvironment.getApplication()
-        assertEquals("Brazilian Grand Prix", Idioma.evento(context, "GP de São Paulo"))
+        assertEquals("São Paulo Grand Prix", Idioma.evento(context, "GP de São Paulo"))
         assertEquals("Australian Grand Prix", Idioma.evento(context, "GP da Austrália"))
     }
 
