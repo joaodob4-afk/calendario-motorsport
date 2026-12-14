@@ -96,26 +96,8 @@ def filtrar_sessoes_de_pista(dados):
     return filtrado
 
 
-def agenda_tem_horarios_duplicados(agenda):
-    """Detecta sessões distintas publicadas para o mesmo instante no mesmo evento."""
-    vistos = set()
-    for item in agenda or []:
-        if not isinstance(item, dict):
-            continue
-        try:
-            if item.get("run_type") is None and not item.get("event_name"):
-                continue
-            instante = converter_instante(item.get("start_time_utc") or item.get("start_time"))
-        except (TypeError, ValueError):
-            continue
-        if instante in vistos:
-            return True
-        vistos.add(instante)
-    return False
-
-
 def agenda_tem_sessoes_sem_horario(agenda):
-    """Detecta atividades válidas que ainda não têm data/hora publicada."""
+    """Identifica sessões do feed principal que ainda não têm horário."""
     for item in agenda or []:
         if not isinstance(item, dict):
             continue
@@ -126,56 +108,6 @@ def agenda_tem_sessoes_sem_horario(agenda):
         except (TypeError, ValueError):
             return True
     return False
-
-
-def obter_agenda_corrida(corrida, baixar):
-    """Consulta o cronograma detalhado, mantendo inclusive sessões canceladas ou adiadas."""
-    race_id = corrida.get("race_id")
-    if not race_id:
-        raise ValueError(f"{corrida.get('race_name', 'NASCAR')}: race_id ausente para conferir a agenda")
-
-    url = f"https://feed.nascar.com/api/weekendschedule/{race_id}?v=1"
-    agenda = baixar(url)
-    if isinstance(agenda, dict):
-        agenda = (
-            agenda.get("weekend_schedule")
-            or agenda.get("schedule")
-            or agenda.get("data")
-            or ([agenda] if agenda.get("event_name") else None)
-        )
-    if not isinstance(agenda, list) or not agenda:
-        raise ValueError(f"NASCAR {race_id}: cronograma oficial detalhado vazio")
-
-    agenda = [
-        item for item in agenda
-        if isinstance(item, dict)
-        and (item.get("run_type") is not None or item.get("event_name"))
-    ]
-    if not agenda:
-        raise ValueError(f"NASCAR {race_id}: nenhuma sessão válida no cronograma oficial")
-    return agenda
-
-
-def mesclar_agendas(schedule_basico, agenda_detalhada):
-    """Usa horários detalhados sem perder sessões presentes no feed básico."""
-    restantes = list(agenda_detalhada or [])
-    resultado = []
-
-    for sessao in schedule_basico or []:
-        nome = str(sessao.get("event_name") or "").strip().casefold()
-        tipo = str(sessao.get("run_type") or "")
-        indice = next(
-            (
-                i for i, item in enumerate(restantes)
-                if str(item.get("event_name") or "").strip().casefold() == nome
-                and str(item.get("run_type") or "") == tipo
-            ),
-            None,
-        )
-        resultado.append(restantes.pop(indice) if indice is not None else sessao)
-
-    resultado.extend(restantes)
-    return resultado
 
 
 def selecionar_corridas(resposta, series_id):
@@ -196,7 +128,7 @@ def selecionar_corridas(resposta, series_id):
     raise ValueError(f"Feed NASCAR sem lista válida para series_{series_id}")
 
 
-def extrair_temporada(temporada, series_id, resposta, agendas_por_corrida=None):
+def extrair_temporada(temporada, series_id, resposta):
     """Converte a lista de corridas de uma única série em etapas do app."""
     categoria, _ = SERIES[series_id]
     corridas = selecionar_corridas(resposta, series_id)
@@ -211,9 +143,7 @@ def extrair_temporada(temporada, series_id, resposta, agendas_por_corrida=None):
             continue
 
         sessoes = []
-        agenda = (agendas_por_corrida or {}).get(corrida.get("race_id"))
-        if agenda is None:
-            agenda = corrida.get("schedule") or []
+        agenda = corrida.get("schedule") or []
         for item in agenda:
             if not isinstance(item, dict):
                 continue
@@ -303,7 +233,7 @@ def extrair_temporada(temporada, series_id, resposta, agendas_por_corrida=None):
 
 
 def preservar_sessoes_publicadas_sem_agenda(dados, existente, nomes_eventos):
-    """Mantém horários e sessões já publicados quando a agenda detalhada falha."""
+    """Recupera do cache sessões que o feed principal omitiu ou não conseguiu datar."""
     preservadas = 0
     antigos = (existente or {}).get("etapas", [])
     for etapa in dados.get("etapas", []):
@@ -335,14 +265,12 @@ def preservar_sessoes_publicadas_sem_agenda(dados, existente, nomes_eventos):
                 None,
             )
             if indice is not None:
-                antiga = restantes.pop(indice)
-                if antiga.get("horario"):
-                    sessao["horario"] = antiga["horario"]
-                    preservadas += 1
+                restantes.pop(indice)
             sessoes.append(sessao)
 
-        # Uma falha na fonte secundária não é motivo para apagar sessões
-        # já conhecidas, inclusive atividades canceladas ou adiadas.
+        # O feed principal pode omitir sessões já publicadas; não as apagamos
+        # por causa de uma resposta incompleta.
+        preservadas += len(restantes)
         sessoes.extend(restantes)
         # Horários provisórios ("A confirmar"), ausentes ou inválidos não podem
         # interromper a atualização. A ordenação é estável: sessões sem horário
@@ -406,49 +334,17 @@ def atualizar(temporada=None, saida=None, baixar=baixar_json):
 
     for series_id, (categoria, arquivo) in SERIES.items():
         corridas = selecionar_corridas(respostas[series_id], series_id)
-        agendas_por_corrida = {}
-        eventos_com_agenda_incompleta = set()
-        for corrida in corridas:
-            if not isinstance(corrida, dict):
-                continue
-            agenda_basica = corrida.get("schedule") or []
-            agenda_vazia = not agenda_basica
-            precisa_agenda_detalhada = (
-                agenda_vazia
-                or agenda_tem_horarios_duplicados(agenda_basica)
-                or agenda_tem_sessoes_sem_horario(agenda_basica)
-            )
-            if not precisa_agenda_detalhada:
-                continue
+        eventos_com_agenda_incompleta = {
+            str(corrida.get("race_name") or "").strip()
+            for corrida in corridas
+            if isinstance(corrida, dict)
+            and agenda_tem_sessoes_sem_horario(corrida.get("schedule") or [])
+        }
 
-            try:
-                agenda = obter_agenda_corrida(corrida, baixar)
-            except Exception as erro:  # noqa: BLE001
-                if agenda_vazia:
-                    # Sem agenda básica e sem a agenda detalhada, não há base
-                    # segura para descartar esta prova ou publicar um calendário parcial.
-                    raise ValueError(
-                        f"{categoria}: agenda ausente para {corrida.get('race_name')}; "
-                        "atualização cancelada para preservar o calendário anterior"
-                    ) from erro
-                print(
-                    f"{categoria}: mantendo os horários e sessões já publicados "
-                    f"para {corrida.get('race_name')} porque a agenda detalhada falhou ou está incompleta: {erro}"
-                )
-                eventos_com_agenda_incompleta.add(
-                    str(corrida.get("race_name") or "").strip()
-                )
-                continue
-            agenda_mesclada = mesclar_agendas(agenda_basica, agenda)
-            agendas_por_corrida[corrida.get("race_id")] = agenda_mesclada
-            if agenda_tem_sessoes_sem_horario(agenda_mesclada):
-                eventos_com_agenda_incompleta.add(
-                    str(corrida.get("race_name") or "").strip()
-                )
-
-        dados = extrair_temporada(
-            temporada, series_id, respostas[series_id], agendas_por_corrida
-        )
+        # A API principal é a única fonte consultada. Se uma etapa vier sem
+        # qualquer agenda válida, extrair_temporada interrompe a atualização
+        # e os três calendários anteriores permanecem intactos.
+        dados = extrair_temporada(temporada, series_id, respostas[series_id])
         caminho = saida / arquivo
         existente = ler_existente(caminho) or {}
         existente_de_pista = filtrar_sessoes_de_pista(existente)
@@ -457,7 +353,7 @@ def atualizar(temporada=None, saida=None, baixar=baixar_json):
         )
         if sessoes_reaproveitadas:
             print(
-                f"{categoria}: horários anteriores mantidos após falha da agenda detalhada: "
+                f"{categoria}: sessões recuperadas do cache após resposta incompleta do feed principal: "
                 f"{sessoes_reaproveitadas}"
             )
         preservadas_mesma = preservar_sessoes_mesma_temporada(dados, existente_de_pista)
