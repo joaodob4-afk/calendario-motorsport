@@ -15,8 +15,26 @@ import java.io.File
 @Config(sdk = [28])
 class F2F3CachePreservationTest {
 
-    private fun calendarJson(category: String, season: Int, count: Int): String {
+    private fun calendarJson(
+        category: String,
+        season: Int,
+        count: Int,
+        primeiraEtapaSemSessoes: Boolean = false
+    ): String {
         val stages = (1..count).joinToString(",\n") { number ->
+            val sessoes = if (primeiraEtapaSemSessoes && number == 1) {
+                "[]"
+            } else {
+                """
+                [
+                  {
+                    "nome": "Corrida",
+                    "data": "02/05/$season",
+                    "horario": "12:30"
+                  }
+                ]
+                """.trimIndent()
+            }
             """
             {
               "etapa": $number,
@@ -24,13 +42,7 @@ class F2F3CachePreservationTest {
               "pais": "Brasil",
               "inicio": "01/05/$season",
               "fim": "03/05/$season",
-              "sessoes": [
-                {
-                  "nome": "Corrida",
-                  "data": "02/05/$season",
-                  "horario": "12:30"
-                }
-              ]
+              "sessoes": $sessoes
             }
             """.trimIndent()
         }
@@ -52,6 +64,40 @@ class F2F3CachePreservationTest {
         cache.delete()
         backup.delete()
         return cache to backup
+    }
+
+    @Test
+    fun f2AceitaEtapaComDatasOficiaisESemSessoes() {
+        val context = RuntimeEnvironment.getApplication()
+        val (cache, backup) = prepareCache(context, "f2_calendar_cache.json")
+        try {
+            val json = calendarJson("F2", 2027, 3, primeiraEtapaSemSessoes = true)
+            assertTrue(F2CalendarJson.gravarCacheSeguro(context, json))
+
+            val eventos = F2CalendarJson.carregar(context)
+            assertEquals(3, eventos.size)
+            assertTrue(eventos.first().sessoes.isEmpty())
+        } finally {
+            cache.delete()
+            backup.delete()
+        }
+    }
+
+    @Test
+    fun f3AceitaEtapaComDatasOficiaisESemSessoes() {
+        val context = RuntimeEnvironment.getApplication()
+        val (cache, backup) = prepareCache(context, "f3_calendar_cache.json")
+        try {
+            val json = calendarJson("F3", 2027, 3, primeiraEtapaSemSessoes = true)
+            assertTrue(F3CalendarJson.gravarCacheSeguro(context, json))
+
+            val eventos = F3CalendarJson.carregar(context)
+            assertEquals(3, eventos.size)
+            assertTrue(eventos.first().sessoes.isEmpty())
+        } finally {
+            cache.delete()
+            backup.delete()
+        }
     }
 
     @Test
