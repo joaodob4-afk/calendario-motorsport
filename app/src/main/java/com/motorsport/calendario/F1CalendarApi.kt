@@ -332,7 +332,7 @@ object F1CalendarApi {
                     registrarFalha("F1CalendarApi.atualizar.detalhado", e)
                     null
                 }
-                var normalizado = respostaDetalhada?.texto?.let(::normalizarProgramacaoDetalhada)
+                var normalizado = respostaDetalhada?.texto?.let { normalizarProgramacaoDetalhada(it, cacheInicial) }
                 val calendarioParaAvaliar = normalizado ?: cacheInicial?.takeIf {
                     temporadaDoCalendario(it) == ano
                 }
@@ -351,7 +351,7 @@ object F1CalendarApi {
                             "detalhado",
                             proximoAno
                         )
-                        val normalizadoProximo = respostaProxima?.texto?.let(::normalizarProgramacaoDetalhada)
+                        val normalizadoProximo = respostaProxima?.texto?.let { normalizarProgramacaoDetalhada(it, cacheInicial) }
                         when {
                             respostaProxima?.inalterado == true -> {
                                 ano = proximoAno
@@ -709,11 +709,20 @@ object F1CalendarApi {
      * Converte o endpoint alpha (data.events[].schedule[]) para o formato
      * Ergast já consumido pelas telas de calendário e detalhes.
      */
-    internal fun normalizarProgramacaoDetalhada(texto: String): String? {
+    internal fun normalizarProgramacaoDetalhada(texto: String, calendarioAnterior: String? = null): String? {
         return try {
             val raiz = JSONObject(texto).getJSONObject("data")
             val eventos = raiz.getJSONArray("events")
             val corridas = JSONArray()
+            val tabelaAnterior = calendarioAnterior?.let {
+                runCatching {
+                    JSONObject(it).getJSONObject("MRData").getJSONObject("RaceTable")
+                }.getOrNull()
+            }
+            val temporadaAtual = raiz.optInt("year", java.time.LocalDate.now().year).toString()
+            val corridasAnteriores = if (tabelaAnterior?.optString("season") == temporadaAtual) {
+                tabelaAnterior.optJSONArray("Races") ?: JSONArray()
+            } else JSONArray()
 
             for (i in 0 until eventos.length()) {
                 val evento = eventos.getJSONObject(i)
@@ -761,10 +770,23 @@ object F1CalendarApi {
                         sessões.put(campo, JSONObject().put("date", data).put("time", hora))
                     }
                 }
-                // Sem a sessão R, não há como afirmar que a data do primeiro treino
-                // seja a data da corrida. Rejeita a resposta detalhada inteira para que
-                // o fluxo use o calendário básico/cache, sem publicar uma data inventada.
-                if (dataCorrida.isBlank()) return null
+                // Sem R, nunca usa a data do treino. Reaproveita somente a data
+                // já armazenada para a mesma temporada, rodada e circuito.
+                if (dataCorrida.isBlank()) {
+                    val numeroRodada = round.optInt("number", i + 1).toString()
+                    val idCircuito = circuito.optString("id", "round_${i + 1}")
+                    val anteriores = (0 until corridasAnteriores.length()).mapNotNull { indice ->
+                        corridasAnteriores.optJSONObject(indice)?.takeIf { antiga ->
+                            antiga.optString("round") == numeroRodada &&
+                                antiga.optJSONObject("Circuit")?.optString("circuitId") == idCircuito &&
+                                antiga.optString("date").isNotBlank()
+                        }
+                    }
+                    if (anteriores.size != 1) return null
+                    val anterior = anteriores.single()
+                    dataCorrida = anterior.optString("date")
+                    horaCorrida = anterior.optString("time")
+                }
                 val local = JSONObject()
                     .put("locality", circuito.optString("locality", ""))
                     .put("country", circuito.optString("country", ""))

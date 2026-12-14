@@ -63,10 +63,27 @@ class NormalizarTest(unittest.TestCase):
         self.assertNotIn("SecondPractice", corrida)
         self.assertNotIn("ThirdPractice", corrida)
 
+    def test_sem_r_preserva_data_do_cache_da_mesma_temporada(self):
+        sem_r = evento(1, "albert_park", 15)
+        sem_r["schedule"] = sem_r["schedule"][:2]
+        anterior = f1.normalizar(resposta(evento(1, "albert_park", 15)))
+        corrida = f1.normalizar(resposta(sem_r), calendario_anterior=anterior)["MRData"]["RaceTable"]["Races"][0]
+        self.assertEqual(corrida["date"], "2026-03-15")
+        self.assertEqual(corrida["time"], "04:00:00Z")
+        self.assertIn("FirstPractice", corrida)
+        self.assertIn("Qualifying", corrida)
+
+    def test_sem_r_nao_usa_cache_de_outra_temporada(self):
+        sem_r = evento(1, "albert_park", 15)
+        sem_r["schedule"] = [sem_r["schedule"][0]]
+        anterior = f1.normalizar(resposta(evento(1, "outro", 15, ano=2025), ano=2025))
+        with self.assertRaisesRegex(ValueError, "sem data de corrida publicada ou preservável"):
+            f1.normalizar(resposta(sem_r), calendario_anterior=anterior)
+
     def test_sem_sessao_de_corrida_rejeita_data_do_primeiro_treino(self):
         sem_r = evento(1, "x", 15)
         sem_r["schedule"] = [sem_r["schedule"][0]]
-        with self.assertRaisesRegex(ValueError, "sem data de corrida"):
+        with self.assertRaisesRegex(ValueError, "sem data de corrida publicada ou preservável"):
             f1.normalizar(resposta(sem_r))
 
     def test_evento_sem_circuito_e_rejeitado(self):
