@@ -67,7 +67,7 @@ class AtualizadorF2SessoesTest(unittest.TestCase):
         parcial = f'<a href="/en/racing/{temporada}/melbourne">Melbourne</a>'
         completo = parcial + f'<a href="/en/racing/{temporada}/monza">Monza</a>'
         url_final = f"https://www.fiaformula2.com/en/racing/{temporada}"
-        with patch.object(
+        with patch.object(f2, "ler_existente", return_value={}), patch.object(
             f2,
             "baixar_com_url",
             side_effect=[
