@@ -248,3 +248,17 @@ class DescobertaProximaTemporadaF2Test(unittest.TestCase):
             temporada, slugs = f2.descobrir_calendario()
         self.assertEqual(temporada, ano + 1)
         self.assertEqual(slugs, ["melbourne"])
+
+
+class CacheTemporadaFuturaF2Test(unittest.TestCase):
+    def test_nao_regride_para_temporada_corrente_com_cache_futuro_oficial(self):
+        ano = f2.TEMPORADA_ATUAL + 1
+        html = f'<a href="/en/racing/{ano}/melbourne">Melbourne</a>'
+        url_final = f"https://www.fiaformula2.com/en/racing/{ano}"
+        cache = {"temporada": ano, "etapas": []}
+        with patch.object(f2, "ler_existente", return_value=cache), patch.object(
+            f2, "baixar_com_url", side_effect=[(html, url_final), (html, url_final)]
+        ):
+            temporada, slugs = f2.descobrir_calendario()
+        self.assertEqual(temporada, ano)
+        self.assertEqual(slugs, ["melbourne"])
