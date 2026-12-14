@@ -48,7 +48,7 @@ class AtualizadorF2SessoesTest(unittest.TestCase):
         from unittest.mock import patch
         temporada_atual = f2.TEMPORADA_ATUAL
         html_atual = f'<a href="/en/racing/{temporada_atual}/melbourne">Melbourne</a>'
-        with patch.object(
+        with patch.object(f2, "ler_existente", return_value={}), patch.object(
             f2,
             "baixar_com_url",
             side_effect=[
@@ -215,7 +215,7 @@ class DescobertaProximaTemporadaF2Test(unittest.TestCase):
 
         ano = f2.TEMPORADA_ATUAL
         html = f'<a href="/en/racing/{ano + 1}/melbourne">Melbourne</a>'
-        cache = {"temporada": ano, "etapas": [{"inicio": "01/03/2026", "fim": (date.today() - timedelta(days=1)).strftime("%d/%m/%Y")}]}
+        cache = {"temporada": ano, "etapas": [{"inicio": "01/03/2026", "fim": (date.today() - timedelta(days=2)).strftime("%d/%m/%Y")}]}
         url_final = f"https://www.fiaformula2.com/en/racing/{ano + 1}"
         with patch.object(f2, "ler_existente", return_value=cache), patch.object(
             f2, "baixar_com_url", side_effect=[(html, url_final), (html, url_final)]
