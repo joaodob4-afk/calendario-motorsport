@@ -28,5 +28,49 @@ class AtualizadorFormulaETest(unittest.TestCase):
         self.assertEqual(rodada["cidade"], "Brands Hatch")
 
 
+    def test_preserva_horarios_deslocando_datas_apos_mudanca_da_etapa(self):
+        novo = {
+            "temporada": "2027",
+            "etapas": [{
+                "etapa": 1,
+                "circuito": "Sanya",
+                "pais": "China",
+                "inicio": "03/04/2027",
+                "fim": "03/04/2027",
+                "sessoes": [{
+                    "nome": "Corrida (Rodada 5)",
+                    "data": "03/04/2027",
+                    "horario": "A confirmar",
+                }],
+            }],
+        }
+        anterior = {
+            "temporada": "2027",
+            "etapas": [{
+                "etapa": 1,
+                "circuito": "Sanya",
+                "pais": "China",
+                "inicio": "17/04/2027",
+                "fim": "17/04/2027",
+                "sessoes": [
+                    {"nome": "Treino Livre 1", "data": "17/04/2027", "horario": "08:00"},
+                    {"nome": "Corrida (Rodada 5)", "data": "17/04/2027", "horario": "15:00"},
+                ],
+            }],
+        }
+
+        preservadas = fe.preservar_sessoes_mesma_temporada(novo, anterior)
+
+        etapa = novo["etapas"][0]
+        treino = next(s for s in etapa["sessoes"] if s["nome"] == "Treino Livre 1")
+        corrida = next(s for s in etapa["sessoes"] if "Rodada 5" in s["nome"])
+        self.assertEqual(preservadas, 2)
+        self.assertEqual(treino["data"], "03/04/2027")
+        self.assertEqual(corrida["data"], "03/04/2027")
+        self.assertEqual(corrida["horario"], "15:00")
+        self.assertEqual(etapa["inicio"], "03/04/2027")
+        self.assertEqual(etapa["fim"], "03/04/2027")
+
+
 if __name__ == "__main__":
     unittest.main()
