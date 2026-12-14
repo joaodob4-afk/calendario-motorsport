@@ -2,6 +2,7 @@
 # A localização dinâmica deve vir exclusivamente do JSON-LD oficial.
 import importlib.util
 import unittest
+from unittest.mock import patch
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -137,6 +138,27 @@ class AtualizadorF2SessoesTest(unittest.TestCase):
             [nome for nome, _ in f2.traduzir_sessoes(subs)],
             ["Treino Livre", "Pit Lane Walk"],
         )
+
+    def test_etapa_sem_sessoes_usa_intervalo_oficial_da_fia(self):
+        etapa = f2.montar_etapa(
+            "jeddah", "<html></html>", ("2027-03-19", "2027-03-21")
+        )
+        self.assertEqual(etapa["inicio"], "19/03/2027")
+        self.assertEqual(etapa["fim"], "21/03/2027")
+        self.assertEqual(etapa["sessoes"], [])
+
+    def test_pagina_individual_indisponivel_usa_datas_oficiais(self):
+        with patch.object(f2, "obter_leitura_confirmada", side_effect=RuntimeError("HTTP 404")):
+            etapa = f2.obter_etapa_confirmada("jeddah", 2027)
+        self.assertEqual(etapa["inicio"], "19/03/2027")
+        self.assertEqual(etapa["fim"], "21/03/2027")
+        self.assertEqual(etapa["sessoes"], [])
+
+    def test_calendario_oficial_2027_tem_quantidade_e_datas_confirmadas(self):
+        itens = f2.calendario_oficial("F2", 2027)
+        self.assertEqual(len(itens), 14)
+        jeddah = next(item for item in itens if item["slug"] == "jeddah")
+        self.assertEqual((jeddah["inicio"], jeddah["fim"]), ("2027-03-19", "2027-03-21"))
 
     def test_etapa_sem_sessoes_continua_sendo_recusada(self):
         with self.assertRaisesRegex(ValueError, "nenhuma sessão encontrada"):
