@@ -132,7 +132,7 @@ class AtualizadorIndyCarTest(unittest.TestCase):
             ],
         )
 
-    def test_preserva_sessoes_omitidas_na_mesma_temporada(self):
+    def test_remove_sessoes_ausentes_da_fonte_e_preserva_horario_da_sessao_pendente(self):
         anterior = {
             "temporada": 2027,
             "etapas": [{
@@ -162,14 +162,15 @@ class AtualizadorIndyCarTest(unittest.TestCase):
             }],
         }
 
-        total = indycar.preservar_sessoes_mesma_temporada(novo, anterior)
+        total = indycar.preservar_horarios_indycar_mesma_temporada(novo, anterior)
 
-        self.assertEqual(total, 3)
+        self.assertEqual(total, 1)
         self.assertEqual(
             [sessao["nome"] for sessao in novo["etapas"][0]["sessoes"]],
-            ["Treino Livre", "Classificação", "Corrida"],
+            ["Corrida"],
         )
-        self.assertEqual(novo["etapas"][0]["sessoes"][-1]["horario"], "14:00")
+        self.assertEqual(novo["etapas"][0]["sessoes"][0]["horario"], "14:00")
+        self.assertTrue(novo["etapas"][0]["sessoes"][0]["provisorio"])
 
     def test_mantem_temporada_atual_enquanto_houver_etapas_futuras(self):
         cartoes = {
