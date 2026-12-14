@@ -640,6 +640,54 @@ class PreservacaoF1Test(unittest.TestCase):
         )
 
 
+class CoberturaEtapasFuturasTest(unittest.TestCase):
+    def identidade(self, etapa):
+        return (etapa.get("circuito"), etapa.get("pais"))
+
+    def test_recusa_indice_que_omite_etapa_ainda_futura(self):
+        anterior = {
+            "temporada": 2026,
+            "etapas": [
+                {"circuito": "Interlagos", "pais": "Brasil", "fim": "10/12/2026"}
+            ],
+        }
+        novo = {
+            "temporada": 2026,
+            "categoria": "Teste",
+            "etapas": [
+                {"circuito": "Austin", "pais": "Estados Unidos", "fim": "01/11/2026"}
+            ],
+        }
+        with self.assertRaisesRegex(ValueError, "Interlagos"):
+            u.validar_cobertura_etapas_futuras(
+                novo, anterior, date(2026, 11, 1), self.identidade
+            )
+
+    def test_permite_omissao_de_etapa_que_ja_terminou(self):
+        anterior = {
+            "temporada": 2026,
+            "etapas": [
+                {"circuito": "Interlagos", "pais": "Brasil", "fim": "10/10/2026"}
+            ],
+        }
+        novo = {"temporada": 2026, "etapas": []}
+        u.validar_cobertura_etapas_futuras(
+            novo, anterior, date(2026, 11, 1), self.identidade
+        )
+
+    def test_nao_compara_cobertura_entre_temporadas_diferentes(self):
+        anterior = {
+            "temporada": 2026,
+            "etapas": [
+                {"circuito": "Interlagos", "pais": "Brasil", "fim": "10/12/2026"}
+            ],
+        }
+        novo = {"temporada": 2027, "etapas": []}
+        u.validar_cobertura_etapas_futuras(
+            novo, anterior, date(2026, 11, 1), self.identidade
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
 
