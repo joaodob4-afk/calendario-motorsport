@@ -10,7 +10,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from utilitarios import (baixar_json, formatar_data, gravar_se_mudou, ler_existente, preservar_sessoes_mesma_temporada, preservar_sessoes_temporada_anterior)  # noqa: E402
+from utilitarios import (baixar_json, formatar_data, gravar_se_mudou, ler_existente, preservar_sessoes_mesma_temporada, preservar_sessoes_temporada_anterior, temporada_encerrada)  # noqa: E402
 
 BASE = "https://cf.nascar.com/cacher"
 BRASILIA = ZoneInfo("America/Sao_Paulo")
@@ -375,6 +375,36 @@ def atualizar(temporada=None, saida=None, baixar=baixar_json):
     return resultados
 
 
-if __name__ == "__main__":
-    for categoria, resultado in atualizar().items():
+def main():
+    ano_atual = datetime.now(timezone.utc).year
+    pasta = Path("app/src/main/assets")
+    cache_cup = ler_existente(pasta / SERIES[1][1]) or {}
+
+    # Só tentamos o próximo ano depois que todas as etapas salvas terminaram.
+    # Se o feed futuro ainda não estiver publicado/validado, mantemos o atual.
+    if (
+        str(cache_cup.get("temporada") or "") == str(ano_atual)
+        and temporada_encerrada(cache_cup)
+    ):
+        try:
+            resultados = atualizar(ano_atual + 1)
+            print(f"Temporada NASCAR avançada automaticamente para {ano_atual + 1}.")
+        except Exception as erro:  # noqa: BLE001
+            print(
+                f"Calendário NASCAR {ano_atual + 1} ainda não está completo ({erro}); "
+                f"mantendo {ano_atual}."
+            )
+            resultados = atualizar(ano_atual)
+    else:
+        resultados = atualizar(ano_atual)
+
+    for categoria, resultado in resultados.items():
         print(f"{categoria}: {resultado['etapas']} etapas; alterado={resultado['alterado']}")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except Exception as erro:  # noqa: BLE001
+        print("ERRO:", erro)
+        sys.exit(1)
