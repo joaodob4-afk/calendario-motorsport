@@ -7,7 +7,7 @@ Programações parciais são aproveitadas sem descartar sessões ainda pendentes
 import json
 import re
 import sys
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from html.parser import HTMLParser
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -96,35 +96,47 @@ MESES = {
 
 
 class _LeitorTabelas(HTMLParser):
-    """Extrai células de tabelas sem depender de classes CSS do site."""
+    """Extrai cada tabela separadamente, sem misturar linhas entre tabelas."""
 
     def __init__(self):
         super().__init__()
-        self.linhas = []
+        self.tabelas = []
+        self.profundidade_tabela = 0
+        self.tabela_atual = None
         self.linha = None
         self.celula = None
 
     def handle_starttag(self, tag, attrs):
-        if tag == "tr":
+        if tag == "table":
+            if self.profundidade_tabela == 0:
+                self.tabela_atual = []
+            self.profundidade_tabela += 1
+        elif self.profundidade_tabela == 1 and tag == "tr":
             self.linha = []
-        elif tag in ("td", "th") and self.linha is not None:
+        elif self.profundidade_tabela == 1 and tag in ("td", "th") and self.linha is not None:
             self.celula = []
 
     def handle_data(self, data):
-        if self.celula is not None:
+        if self.profundidade_tabela == 1 and self.celula is not None:
             self.celula.append(data)
 
     def handle_endtag(self, tag):
-        if tag in ("td", "th") and self.celula is not None:
+        if self.profundidade_tabela == 1 and tag in ("td", "th") and self.celula is not None:
             self.linha.append(" ".join(" ".join(self.celula).split()))
             self.celula = None
-        elif tag == "tr" and self.linha is not None:
+        elif self.profundidade_tabela == 1 and tag == "tr" and self.linha is not None:
             if self.linha:
-                self.linhas.append(self.linha)
+                self.tabela_atual.append(self.linha)
             self.linha = None
+        elif tag == "table" and self.profundidade_tabela:
+            self.profundidade_tabela -= 1
+            if self.profundidade_tabela == 0:
+                if self.tabela_atual:
+                    self.tabelas.append(self.tabela_atual)
+                self.tabela_atual = None
 
 
-def extrair_sessoes_evento(html, ano, fuso_local, rodadas):
+def extrair_sessoes_evento(html, ano, fuso_local, rodadas, data_inicio=None, data_fim=None):
     """Lê a programação oficial e associa cada corrida à rodada correspondente."""
     if isinstance(rodadas, int):
         rodadas = [rodadas]
@@ -134,19 +146,32 @@ def extrair_sessoes_evento(html, ano, fuso_local, rodadas):
 
     leitor = _LeitorTabelas()
     leitor.feed(html)
-    cabecalho = None
+    tabela_programacao = None
+    for tabela in leitor.tabelas:
+        if any(
+            any("session" in celula.casefold() for celula in linha)
+            and any("date" in celula.casefold() for celula in linha)
+            and any("track time" in celula.casefold() for celula in linha)
+            for linha in tabela
+        ):
+            tabela_programacao = tabela
+            break
+    if tabela_programacao is None:
+        raise ValueError("Tabela oficial de sessões não encontrada")
+
     sessoes = []
     corridas_encontradas = 0
+    encontrou_cabecalho = False
 
-    for linha in leitor.linhas:
+    for linha in tabela_programacao:
         normalizada = [celula.casefold() for celula in linha]
-        if cabecalho is None:
+        if not encontrou_cabecalho:
             if (
                 any("session" in celula for celula in normalizada)
                 and any("date" in celula for celula in normalizada)
                 and any("track time" in celula for celula in normalizada)
             ):
-                cabecalho = True
+                encontrou_cabecalho = True
             continue
 
         if len(linha) < 3:
@@ -166,6 +191,14 @@ def extrair_sessoes_evento(html, ano, fuso_local, rodadas):
         if mes is None:
             continue
         data_local = date(ano, mes, int(data_match.group(1)))
+        if data_inicio is not None and data_local < data_inicio:
+            raise ValueError(
+                f"Sessão fora do intervalo da etapa: {data_local} antes de {data_inicio}"
+            )
+        if data_fim is not None and data_local > data_fim:
+            raise ValueError(
+                f"Sessão fora do intervalo da etapa: {data_local} depois de {data_fim}"
+            )
         hora_local = datetime.strptime(
             f"{hora_match.group(1)}:{hora_match.group(2)}", "%H:%M"
         ).time()
@@ -271,7 +304,20 @@ def preencher_sessoes_etapa(etapa, baixar_html=baixar):
         if not rodadas:
             raise ValueError("Número da rodada não encontrado no calendário")
         ano = datetime.strptime(etapa["inicio"], "%d/%m/%Y").year
-        sessoes = extrair_sessoes_evento(html, ano, fuso, rodadas)
+        datas_rodadas = extrair_datas_rodadas(html, ano)
+        if datas_rodadas:
+            data_inicio = min(datas_rodadas.values()) - timedelta(days=1)
+            data_fim = max(datas_rodadas.values()) + timedelta(days=1)
+        else:
+            inicio_indice = datetime.strptime(etapa["inicio"], "%d/%m/%Y").date()
+            fim_indice = datetime.strptime(etapa["fim"], "%d/%m/%Y").date()
+            # O índice pode diferir por um dia; essa margem é aplicada à data
+            # local da pista, antes da conversão para Brasília.
+            data_inicio = inicio_indice - timedelta(days=1)
+            data_fim = fim_indice + timedelta(days=1)
+        sessoes = extrair_sessoes_evento(
+            html, ano, fuso, rodadas, data_inicio=data_inicio, data_fim=data_fim
+        )
 
         # Mantém como pendentes as corridas da rodada dupla que ainda não
         # aparecem na página oficial, atualizando a data pelo título da rodada.
@@ -280,7 +326,6 @@ def preencher_sessoes_etapa(etapa, baixar_html=baixar):
             for sessao in sessoes
             if (match := re.search(r"Rodada\s+(\d+)", sessao["nome"], re.I))
         }
-        datas_rodadas = extrair_datas_rodadas(html, ano)
         sessoes_existentes = etapa.get("sessoes", [])
         for rodada in rodadas:
             if rodada in rodadas_encontradas:
