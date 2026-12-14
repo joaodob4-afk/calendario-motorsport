@@ -405,6 +405,41 @@ class AtualizadorWecTest(unittest.TestCase):
             wec.coletar(baixar=baixar)
 
 
+    def test_main_nao_deixa_cache_antigo_mascarar_programacao_nova_vazia(self):
+        anterior = {
+            "temporada": 2026,
+            "categoria": "WEC",
+            "etapas": [{
+                "etapa": 1,
+                "circuito": "Imola",
+                "pais": "Itália",
+                "inicio": "10/04/2026",
+                "fim": "12/04/2026",
+                "sessoes": [
+                    {"nome": "Treino Livre 1", "data": "10/04/2026", "horario": "08:30"}
+                ],
+            }],
+        }
+        etapas_novas_sem_programacao = [{
+            "circuito": "Imola",
+            "pais": "Itália",
+            "inicio": "09/04/2027",
+            "fim": "11/04/2027",
+            "sessoes": [],
+        }]
+
+        with tempfile.TemporaryDirectory() as pasta:
+            arquivo = Path(pasta) / "wec_calendar.json"
+            original = json.dumps(anterior)
+            arquivo.write_text(original, encoding="utf-8")
+            with patch.object(wec, "ARQUIVO", arquivo), patch.object(
+                wec, "coletar", return_value={2027: etapas_novas_sem_programacao}
+            ):
+                with self.assertRaisesRegex(ValueError, "sem sessões oficiais"):
+                    wec.main()
+
+            self.assertEqual(arquivo.read_text(encoding="utf-8"), original)
+
     def test_main_preserva_sessoes_da_temporada_anterior(self):
         anterior = {
             "temporada": 2026,
