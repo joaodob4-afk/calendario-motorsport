@@ -146,6 +146,13 @@ class AtualizadorF2SessoesTest(unittest.TestCase):
         self.assertEqual(etapa["fim"], "21/03/2027")
         self.assertEqual(etapa["sessoes"], [])
 
+    def test_pagina_individual_indisponivel_usa_datas_oficiais(self):
+        with patch.object(f2, "obter_leitura_confirmada", side_effect=RuntimeError("HTTP 404")):
+            etapa = f2.obter_etapa_confirmada("jeddah", 2027)
+        self.assertEqual(etapa["inicio"], "19/03/2027")
+        self.assertEqual(etapa["fim"], "21/03/2027")
+        self.assertEqual(etapa["sessoes"], [])
+
     def test_calendario_oficial_2027_tem_quantidade_e_datas_confirmadas(self):
         itens = f2.calendario_oficial("F2", 2027)
         self.assertEqual(len(itens), 14)
