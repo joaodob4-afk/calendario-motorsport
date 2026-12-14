@@ -295,10 +295,6 @@ abstract class CalendarioFormulaJunior(
 
                 val sessoesJson = etapa.getJSONArray("sessoes")
 
-                if (sessoesJson.length() == 0) {
-                    return emptyList()
-                }
-
                 val sessoes = mutableListOf<FormulaJuniorSession>()
 
                 for (j in 0 until sessoesJson.length()) {
