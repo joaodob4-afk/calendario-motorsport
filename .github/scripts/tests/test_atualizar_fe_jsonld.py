@@ -606,7 +606,10 @@ class NomesOficiaisDeCircuitosTest(unittest.TestCase):
                 ],
             }]
         }
-        fe.aplicar_nomes_circuitos(rodadas, {3: "Autódromo Hermanos Rodríguez"}, existente)
+        existente["temporada"] = "2027"
+        fe.aplicar_nomes_circuitos(
+            rodadas, {3: "Autódromo Hermanos Rodríguez"}, existente, "2027"
+        )
         self.assertEqual(
             [r["nome_circuito"] for r in rodadas],
             [
@@ -615,6 +618,19 @@ class NomesOficiaisDeCircuitosTest(unittest.TestCase):
                 "Autódromo Hermanos Rodríguez",
             ],
         )
+
+
+    def test_nao_reaproveita_nome_de_circuito_da_temporada_anterior(self):
+        rodadas = [{"rodada": 1, "cidade": "Nova cidade"}]
+        existente = {
+            "temporada": "2026",
+            "etapas": [{
+                "nome_circuito": "Circuito antigo",
+                "sessoes": [{"nome": "Corrida (Rodada 1)"}],
+            }],
+        }
+        fe.aplicar_nomes_circuitos(rodadas, {}, existente, "2027")
+        self.assertEqual(rodadas[0]["nome_circuito"], "")
 
     def test_montagem_grava_nome_oficial_sem_substituir_cidade(self):
         rodadas = [{
