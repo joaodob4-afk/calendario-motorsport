@@ -410,11 +410,23 @@ def main():
     ano_atual = datetime.now(timezone.utc).year
     pasta = Path("app/src/main/assets")
     cache_cup = ler_existente(pasta / SERIES[1][1]) or {}
+    temporada_cache = int(cache_cup.get("temporada") or 0)
 
-    # Só tentamos o próximo ano depois que todas as etapas salvas terminaram.
-    # Se o feed futuro ainda não estiver publicado/validado, mantemos o atual.
-    if (
-        str(cache_cup.get("temporada") or "") == str(ano_atual)
+    # Um calendário futuro já publicado não pode regredir só porque o feed
+    # dessa temporada está temporariamente incompleto. Tentamos atualizá-lo;
+    # se falhar, atualizar() não publica nenhum dos três arquivos.
+    if temporada_cache > ano_atual:
+        try:
+            resultados = atualizar(temporada_cache)
+            print(f"Calendário NASCAR futuro mantido/atualizado: {temporada_cache}.")
+        except Exception as erro:  # noqa: BLE001
+            print(
+                f"Feed NASCAR {temporada_cache} incompleto ({erro}); "
+                "preservando os calendários futuros existentes."
+            )
+            return
+    elif (
+        temporada_cache == ano_atual
         and temporada_encerrada(cache_cup, datetime.now(timezone.utc).date())
     ):
         try:
