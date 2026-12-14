@@ -252,17 +252,32 @@
       "etapa": 11,
       "circuito": "Madrid",
       "pais": "Espanha",
-      "inicio": "25/06/2027",
-      "fim": "26/06/2027",
+      "inicio": "26/06/2027",
+      "fim": "27/06/2027",
       "sessoes": [
         {
+          "nome": "Treino Livre 1",
+          "data": "26/06/2027",
+          "horario": "04:30"
+        },
+        {
+          "nome": "Classificação",
+          "data": "26/06/2027",
+          "horario": "07:00"
+        },
+        {
           "nome": "Corrida (Rodada 16)",
-          "data": "25/06/2027",
-          "horario": "A confirmar"
+          "data": "26/06/2027",
+          "horario": "12:00"
+        },
+        {
+          "nome": "Treino Livre 2",
+          "data": "27/06/2027",
+          "horario": "04:30"
         },
         {
           "nome": "Corrida (Rodada 17)",
-          "data": "26/06/2027",
+          "data": "27/06/2027",
           "horario": "A confirmar"
         }
       ]
