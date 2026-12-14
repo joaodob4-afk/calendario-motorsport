@@ -72,5 +72,86 @@ class AtualizadorFormulaETest(unittest.TestCase):
         self.assertEqual(etapa["fim"], "03/04/2027")
 
 
+    def test_temporada_nova_preserva_apenas_sessoes_ainda_nao_publicadas(self):
+        novo = {
+            "temporada": "2027",
+            "etapas": [{
+                "circuito": "Sanya",
+                "pais": "China",
+                "inicio": "03/04/2027",
+                "fim": "03/04/2027",
+                "sessoes": [
+                    {"nome": "Treino Livre 1", "data": "03/04/2027", "horario": "10:00"},
+                    {"nome": "Classificação", "data": "03/04/2027", "horario": "A confirmar"},
+                    {"nome": "Corrida", "data": "03/04/2027", "horario": "A confirmar"},
+                ],
+            }],
+        }
+        anterior = {
+            "temporada": "2026",
+            "etapas": [{
+                "circuito": "Sanya",
+                "pais": "China",
+                "inicio": "17/04/2026",
+                "fim": "17/04/2026",
+                "sessoes": [
+                    {"nome": "Treino Livre 1", "data": "17/04/2026", "horario": "08:00"},
+                    {"nome": "Classificação", "data": "17/04/2026", "horario": "11:00"},
+                    {"nome": "Corrida", "data": "17/04/2026", "horario": "15:00"},
+                ],
+            }],
+        }
+
+        preservadas = fe.preservar_sessoes_temporada_anterior(novo, anterior)
+        sessoes = {s["nome"]: s for s in novo["etapas"][0]["sessoes"]}
+
+        self.assertEqual(preservadas, 2)
+        self.assertEqual(sessoes["Treino Livre 1"]["horario"], "10:00")
+        self.assertFalse(sessoes["Treino Livre 1"].get("provisorio", False))
+        self.assertEqual(sessoes["Classificação"]["horario"], "11:00")
+        self.assertTrue(sessoes["Classificação"]["provisorio"])
+        self.assertEqual(sessoes["Corrida"]["horario"], "15:00")
+        self.assertTrue(sessoes["Corrida"]["provisorio"])
+        self.assertEqual(sessoes["Classificação"]["data"], "03/04/2027")
+        self.assertEqual(sessoes["Corrida"]["data"], "03/04/2027")
+
+    def test_horarios_oficiais_publicados_depois_substituem_provisorios(self):
+        novo = {
+            "temporada": "2027",
+            "etapas": [{
+                "circuito": "Sanya",
+                "pais": "China",
+                "inicio": "03/04/2027",
+                "fim": "03/04/2027",
+                "sessoes": [
+                    {"nome": "Classificação", "data": "03/04/2027", "horario": "11:30"},
+                    {"nome": "Corrida", "data": "03/04/2027", "horario": "16:00"},
+                ],
+            }],
+        }
+        anterior = {
+            "temporada": "2026",
+            "etapas": [{
+                "circuito": "Sanya",
+                "pais": "China",
+                "inicio": "17/04/2026",
+                "fim": "17/04/2026",
+                "sessoes": [
+                    {"nome": "Classificação", "data": "17/04/2026", "horario": "11:00"},
+                    {"nome": "Corrida", "data": "17/04/2026", "horario": "15:00"},
+                ],
+            }],
+        }
+
+        preservadas = fe.preservar_sessoes_temporada_anterior(novo, anterior)
+        sessoes = {s["nome"]: s for s in novo["etapas"][0]["sessoes"]}
+
+        self.assertEqual(preservadas, 0)
+        self.assertEqual(sessoes["Classificação"]["horario"], "11:30")
+        self.assertEqual(sessoes["Corrida"]["horario"], "16:00")
+        self.assertFalse(sessoes["Classificação"].get("provisorio", False))
+        self.assertFalse(sessoes["Corrida"].get("provisorio", False))
+
+
 if __name__ == "__main__":
     unittest.main()
