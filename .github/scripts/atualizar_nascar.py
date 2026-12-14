@@ -384,7 +384,7 @@ def main():
     # Se o feed futuro ainda não estiver publicado/validado, mantemos o atual.
     if (
         str(cache_cup.get("temporada") or "") == str(ano_atual)
-        and temporada_encerrada(cache_cup)
+        and temporada_encerrada(cache_cup, datetime.now(timezone.utc).date())
     ):
         try:
             resultados = atualizar(ano_atual + 1)
