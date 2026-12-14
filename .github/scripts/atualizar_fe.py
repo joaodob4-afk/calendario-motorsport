@@ -309,13 +309,24 @@ def preencher_sessoes_etapa(etapa, baixar_html=baixar):
         )
         etapa["sessoes"] = sessoes
 
-        # As datas oficiais das sessões/rodadas substituem datas antigas do índice.
-        dias_sessoes = [
-            datetime.strptime(sessao["data"], "%d/%m/%Y").date()
-            for sessao in sessoes
-        ]
-        etapa["inicio"] = fmt(min(dias_sessoes))
-        etapa["fim"] = fmt(max(dias_sessoes))
+        # Quando a página informa as datas das rodadas, elas prevalecem sobre
+        # datas antigas do índice. Sem esses títulos, mantém a regra anterior:
+        # amplia o intervalo apenas se a conversão de fuso exigir.
+        if all(rodada in datas_rodadas for rodada in rodadas):
+            dias_evento = [datas_rodadas[rodada] for rodada in rodadas]
+            etapa["inicio"] = fmt(min(dias_evento))
+            etapa["fim"] = fmt(max(dias_evento))
+        else:
+            dias_sessoes = [
+                datetime.strptime(sessao["data"], "%d/%m/%Y").date()
+                for sessao in sessoes
+            ]
+            inicio_atual = datetime.strptime(etapa["inicio"], "%d/%m/%Y").date()
+            fim_atual = datetime.strptime(etapa["fim"], "%d/%m/%Y").date()
+            if min(dias_sessoes) < inicio_atual:
+                etapa["inicio"] = fmt(min(dias_sessoes))
+            if max(dias_sessoes) > fim_atual:
+                etapa["fim"] = fmt(max(dias_sessoes))
 
         print(f"Sessões oficiais encontradas para {cidade}: {len(sessoes)}")
         for sessao in sessoes:
