@@ -35,7 +35,7 @@
       "circuito": "Daytona International Speedway",
       "pais": "Estados Unidos",
       "inicio": "21/02/2027",
-      "fim": "21/02/2027",
+      "fim": "25/02/2027",
       "sessoes": [
         {
           "nome": "Practice 1",
@@ -84,7 +84,7 @@
       "circuito": "Circuit of The Americas",
       "pais": "Estados Unidos",
       "inicio": "07/03/2027",
-      "fim": "07/03/2027",
+      "fim": "08/03/2027",
       "sessoes": [
         {
           "nome": "Practice",
@@ -112,7 +112,7 @@
       "circuito": "Phoenix Raceway",
       "pais": "Estados Unidos",
       "inicio": "14/03/2027",
-      "fim": "14/03/2027",
+      "fim": "15/03/2027",
       "sessoes": [
         {
           "nome": "Practice",
@@ -149,7 +149,7 @@
       "circuito": "Darlington Raceway",
       "pais": "Estados Unidos",
       "inicio": "04/04/2027",
-      "fim": "04/04/2027",
+      "fim": "05/04/2027",
       "sessoes": [
         {
           "nome": "Practice",
@@ -177,7 +177,7 @@
       "circuito": "Bristol Motor Speedway",
       "pais": "Estados Unidos",
       "inicio": "11/04/2027",
-      "fim": "11/04/2027",
+      "fim": "12/04/2027",
       "sessoes": [
         {
           "nome": "Practice",
@@ -223,7 +223,7 @@
       "circuito": "Texas Motor Speedway",
       "pais": "Estados Unidos",
       "inicio": "02/05/2027",
-      "fim": "02/05/2027",
+      "fim": "03/05/2027",
       "sessoes": [
         {
           "nome": "Practice",
@@ -260,7 +260,7 @@
       "circuito": "Dover Motor Speedway",
       "pais": "Estados Unidos",
       "inicio": "16/05/2027",
-      "fim": "16/05/2027",
+      "fim": "18/05/2027",
       "sessoes": [
         {
           "nome": "Practice",
@@ -288,7 +288,7 @@
       "circuito": "North Wilkesboro Speedway",
       "pais": "Estados Unidos",
       "inicio": "23/05/2027",
-      "fim": "23/05/2027",
+      "fim": "24/05/2027",
       "sessoes": [
         {
           "nome": "Qualifying (Impound)",
@@ -316,7 +316,7 @@
       "circuito": "Charlotte Motor Speedway",
       "pais": "Estados Unidos",
       "inicio": "30/05/2027",
-      "fim": "30/05/2027",
+      "fim": "31/05/2027",
       "sessoes": [
         {
           "nome": "Practice",
@@ -344,7 +344,7 @@
       "circuito": "Nashville Superspeedway",
       "pais": "Estados Unidos",
       "inicio": "06/06/2027",
-      "fim": "06/06/2027",
+      "fim": "07/06/2027",
       "sessoes": [
         {
           "nome": "Practice",
@@ -372,7 +372,7 @@
       "circuito": "Pocono Raceway",
       "pais": "Estados Unidos",
       "inicio": "13/06/2027",
-      "fim": "13/06/2027",
+      "fim": "14/06/2027",
       "sessoes": [
         {
           "nome": "Practice",
@@ -400,7 +400,7 @@
       "circuito": "Michigan International Speedway",
       "pais": "Estados Unidos",
       "inicio": "20/06/2027",
-      "fim": "20/06/2027",
+      "fim": "21/06/2027",
       "sessoes": [
         {
           "nome": "Practice",
@@ -428,7 +428,7 @@
       "circuito": "Chicagoland Speedway",
       "pais": "Estados Unidos",
       "inicio": "27/06/2027",
-      "fim": "27/06/2027",
+      "fim": "29/06/2027",
       "sessoes": [
         {
           "nome": "Practice",
@@ -456,7 +456,7 @@
       "circuito": "Iowa Speedway",
       "pais": "Estados Unidos",
       "inicio": "04/07/2027",
-      "fim": "04/07/2027",
+      "fim": "05/07/2027",
       "sessoes": [
         {
           "nome": "Practice",
@@ -484,7 +484,7 @@
       "circuito": "Sonoma Raceway",
       "pais": "Estados Unidos",
       "inicio": "11/07/2027",
-      "fim": "11/07/2027",
+      "fim": "12/07/2027",
       "sessoes": [
         {
           "nome": "Practice",
@@ -521,7 +521,7 @@
       "circuito": "Indianapolis Motor Speedway",
       "pais": "Estados Unidos",
       "inicio": "25/07/2027",
-      "fim": "25/07/2027",
+      "fim": "27/07/2027",
       "sessoes": [
         {
           "nome": "Practice",
@@ -549,7 +549,7 @@
       "circuito": "San Diego Street Course",
       "pais": "Estados Unidos",
       "inicio": "01/08/2027",
-      "fim": "01/08/2027",
+      "fim": "03/08/2027",
       "sessoes": [
         {
           "nome": "Practice",
@@ -586,7 +586,7 @@
       "circuito": "World Wide Technology Raceway",
       "pais": "Estados Unidos",
       "inicio": "22/08/2027",
-      "fim": "22/08/2027",
+      "fim": "23/08/2027",
       "sessoes": [
         {
           "nome": "Practice (Impound)",
@@ -614,7 +614,7 @@
       "circuito": "Daytona International Speedway",
       "pais": "Estados Unidos",
       "inicio": "28/08/2027",
-      "fim": "28/08/2027",
+      "fim": "29/08/2027",
       "sessoes": [
         {
           "nome": "Qualifying (Impound)",
@@ -636,7 +636,7 @@
       "circuito": "Darlington Raceway",
       "pais": "Estados Unidos",
       "inicio": "05/09/2027",
-      "fim": "05/09/2027",
+      "fim": "06/09/2027",
       "sessoes": [
         {
           "nome": "Practice (Impound)",
@@ -664,7 +664,7 @@
       "circuito": "Richmond Raceway",
       "pais": "Estados Unidos",
       "inicio": "11/09/2027",
-      "fim": "11/09/2027",
+      "fim": "12/09/2027",
       "sessoes": [
         {
           "nome": "Practice",
@@ -692,7 +692,7 @@
       "circuito": "Watkins Glen International",
       "pais": "Estados Unidos",
       "inicio": "19/09/2027",
-      "fim": "19/09/2027",
+      "fim": "20/09/2027",
       "sessoes": [
         {
           "nome": "Practice",
@@ -720,7 +720,7 @@
       "circuito": "New Hampshire Motor Speedway",
       "pais": "Estados Unidos",
       "inicio": "26/09/2027",
-      "fim": "26/09/2027",
+      "fim": "27/09/2027",
       "sessoes": [
         {
           "nome": "Practice (Impound)",
@@ -748,7 +748,7 @@
       "circuito": "Kansas Speedway",
       "pais": "Estados Unidos",
       "inicio": "03/10/2027",
-      "fim": "03/10/2027",
+      "fim": "04/10/2027",
       "sessoes": [
         {
           "nome": "Practice (Impound)",
@@ -776,7 +776,7 @@
       "circuito": "Las Vegas Motor Speedway",
       "pais": "Estados Unidos",
       "inicio": "10/10/2027",
-      "fim": "10/10/2027",
+      "fim": "11/10/2027",
       "sessoes": [
         {
           "nome": "Practice (Impound)",
@@ -804,7 +804,7 @@
       "circuito": "Charlotte Motor Speedway",
       "pais": "Estados Unidos",
       "inicio": "17/10/2027",
-      "fim": "17/10/2027",
+      "fim": "18/10/2027",
       "sessoes": [
         {
           "nome": "Practice (Impound)",
@@ -859,7 +859,7 @@
       "circuito": "Homestead-Miami Speedway",
       "pais": "Estados Unidos",
       "inicio": "14/11/2027",
-      "fim": "14/11/2027",
+      "fim": "16/11/2027",
       "sessoes": [
         {
           "nome": "Practice",
