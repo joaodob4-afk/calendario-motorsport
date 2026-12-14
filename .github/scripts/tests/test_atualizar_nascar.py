@@ -15,8 +15,11 @@ from atualizar_nascar import (
 )
 
 
-def corrida(nome, pista, sessoes, race_id=1):
-    return {"race_id": race_id, "race_name": nome, "track_name": pista, "schedule": sessoes}
+def corrida(nome, pista, sessoes, race_id=1, date_scheduled=None):
+    resultado = {"race_id": race_id, "race_name": nome, "track_name": pista, "schedule": sessoes}
+    if date_scheduled is not None:
+        resultado["date_scheduled"] = date_scheduled
+    return resultado
 
 
 def sessao(nome, tipo, hora):
@@ -168,10 +171,19 @@ class AtualizarNascarTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             extrair_temporada(2026, 1, [])
 
-    def test_corrida_sem_agenda_nao_e_descartada_silenciosamente(self):
-        sem_agenda = [corrida("Etapa sem agenda", "Pista teste", [])]
-        with self.assertRaisesRegex(ValueError, "Etapa sem agenda"):
-            extrair_temporada(2026, 1, sem_agenda)
+    def test_etapa_com_data_oficial_e_sem_agenda_e_publicada_sem_sessoes(self):
+        sem_agenda = [corrida(
+            "Etapa sem agenda", "Pista teste", [],
+            date_scheduled="2027-03-14T00:00:00"
+        )]
+
+        dados = extrair_temporada(2027, 1, sem_agenda)
+
+        self.assertEqual(len(dados["etapas"]), 1)
+        etapa = dados["etapas"][0]
+        self.assertEqual(etapa["inicio"], "14/03/2027")
+        self.assertEqual(etapa["fim"], "14/03/2027")
+        self.assertEqual(etapa["sessoes"], [])
 
     def test_preserva_sessoes_omitidas_na_mesma_temporada(self):
         cup = [corrida("Daytona 500", "Daytona International Speedway", [
@@ -253,38 +265,47 @@ class AtualizarNascarTest(unittest.TestCase):
                     original,
                 )
 
-    def test_atualizacao_recusa_etapa_nova_sem_corrida_sem_gravar_assets(self):
+    def test_atualizacao_aceita_sessoes_parciais_sem_inventar_corrida(self):
         cup = [corrida("Etapa incompleta", "Pista de teste", [
             sessao("Practice", 1, "2026-05-30T21:40:00Z"),
             sessao("Qualifying", 2, "2026-05-30T22:40:00Z"),
-        ])]
+        ], date_scheduled="2026-05-31T00:00:00")]
         respostas = {
             "https://cf.nascar.com/cacher/2026/1/race_list_basic.json": cup,
             "https://cf.nascar.com/cacher/2026/race_list_basic.json": self.feed_compartilhado,
         }
 
         with tempfile.TemporaryDirectory() as pasta:
-            with self.assertRaisesRegex(ValueError, "sem sessão de corrida"):
-                atualizar(2026, Path(pasta), lambda url: respostas[url])
-            self.assertFalse((Path(pasta) / "nascar_cup_calendar.json").exists())
-            self.assertFalse((Path(pasta) / "nascar_xfinity_calendar.json").exists())
-            self.assertFalse((Path(pasta) / "nascar_truck_calendar.json").exists())
+            resultado = atualizar(2026, Path(pasta), lambda url: respostas[url])
+            salvo = __import__("json").loads(
+                (Path(pasta) / "nascar_cup_calendar.json").read_text(encoding="utf-8")
+            )
 
-    def test_validacao_aceita_corrida_e_recusa_programacao_parcial(self):
+        etapa = salvo["etapas"][0]
+        self.assertEqual([s["nome"] for s in etapa["sessoes"]], ["Practice", "Qualifying"])
+        self.assertNotIn("Corrida", [s["nome"] for s in etapa["sessoes"]])
+        self.assertEqual(resultado["NASCAR Cup Series"]["etapas"], 1)
+
+    def test_validacao_aceita_etapa_sem_sessoes_com_data_oficial(self):
         import atualizar_nascar
         atualizar_nascar.validar_sessoes_de_corrida({
             "categoria": "NASCAR Cup Series",
             "etapas": [{
                 "nomeEvento": "Daytona 500",
-                "sessoes": [{"nome": "Corrida", "data": "15/02/2026", "horario": "15:30"}],
+                "inicio": "21/02/2027",
+                "fim": "21/02/2027",
+                "sessoes": [],
             }],
         })
-        with self.assertRaisesRegex(ValueError, "sem sessão de corrida"):
+
+    def test_validacao_recusa_etapa_sem_data_oficial(self):
+        import atualizar_nascar
+        with self.assertRaisesRegex(ValueError, "sem data oficial válida"):
             atualizar_nascar.validar_sessoes_de_corrida({
                 "categoria": "NASCAR Cup Series",
                 "etapas": [{
-                    "nomeEvento": "Etapa incompleta",
-                    "sessoes": [{"nome": "Practice", "data": "15/02/2026", "horario": "12:00"}],
+                    "nomeEvento": "Etapa sem data",
+                    "sessoes": [],
                 }],
             })
 
