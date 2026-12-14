@@ -294,8 +294,8 @@ def extrair_datas_calendario_visiveis(html):
     leitor.feed(html)
     texto = " ".join(leitor.partes)
     padrao = re.compile(
-        r"\\bR\\s*0*(\\d{1,2})\\s*[·•]\\s*(\\d{1,2})\\s+"
-        r"([A-Za-z]+)\\s+(\\d{4})\\b",
+        r"\bR\s*0*(\d{1,2})\s*[·•]\s*(\d{1,2})\s+"
+        r"([A-Za-z]+)\s+(\d{4})\b",
         re.I,
     )
     datas = {}
