@@ -460,7 +460,9 @@ class AtualizadorWecTest(unittest.TestCase):
             "pais": "Itália",
             "inicio": "09/04/2027",
             "fim": "11/04/2027",
-            "sessoes": [],
+            "sessoes": [
+                {"nome": "Corrida", "data": "11/04/2027", "horario": "11:00"}
+            ],
         }]
 
         with tempfile.TemporaryDirectory() as pasta:
