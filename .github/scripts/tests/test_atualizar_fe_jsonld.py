@@ -181,6 +181,47 @@ class SessoesOficiaisEventoTest(unittest.TestCase):
         self.assertEqual(etapa["fim"], "15/01/2027")
         self.assertTrue(all(s["data"] == "14/01/2027" for s in etapa["sessoes"]))
 
+    def test_sao_paulo_usa_slug_oficial_com_hifen_e_importa_programacao(self):
+        etapa = {
+            "etapa": 4,
+            "circuito": "São Paulo",
+            "pais": "Brasil",
+            "inicio": "12/03/2027",
+            "fim": "12/03/2027",
+            "sessoes": [
+                {"nome": "Corrida (Rodada 4)", "data": "12/03/2027", "horario": "A confirmar"}
+            ],
+        }
+        html = """
+        <table>
+          <tr><th>Session</th><th>Date</th><th>Track time</th></tr>
+          <tr><td>Practice 1</td><td>Fri 12 Mar</td><td>16:15 – 17:00</td></tr>
+          <tr><td>Practice 2</td><td>Sat 13 Mar</td><td>07:30 – 08:15</td></tr>
+          <tr><td>Qualifying</td><td>Sat 13 Mar</td><td>10:00 – 11:10</td></tr>
+          <tr><td>E Prix</td><td>Sat 13 Mar</td><td>15:00 – 16:00</td></tr>
+        </table>
+        """
+        urls = []
+
+        def baixar(url):
+            urls.append(url)
+            return html
+
+        resultado = fe.preencher_sessoes_etapa(etapa, baixar_html=baixar)
+
+        self.assertTrue(resultado)
+        self.assertEqual(urls, ["https://www.fiaformulae.com/en/sao-paulo"])
+        self.assertEqual(
+            etapa["sessoes"],
+            [
+                {"nome": "Treino Livre 1", "data": "12/03/2027", "horario": "16:15"},
+                {"nome": "Treino Livre 2", "data": "13/03/2027", "horario": "07:30"},
+                {"nome": "Classificação", "data": "13/03/2027", "horario": "10:00"},
+                {"nome": "Corrida (Rodada 4)", "data": "13/03/2027", "horario": "15:00"},
+            ],
+        )
+        self.assertEqual(etapa["fim"], "13/03/2027")
+
     def test_preenche_sessoes_apenas_para_o_proximo_evento(self):
         etapas = [
             {
