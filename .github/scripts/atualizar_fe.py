@@ -278,7 +278,7 @@ def preencher_sessoes_etapa(etapa, baixar_html=baixar):
         rodadas_encontradas = {
             int(match.group(1))
             for sessao in sessoes
-            if (match := re.search(r"Rodada\\s+(\\d+)", sessao["nome"], re.I))
+            if (match := re.search(r"Rodada\s+(\d+)", sessao["nome"], re.I))
         }
         datas_rodadas = extrair_datas_rodadas(html, ano)
         sessoes_existentes = etapa.get("sessoes", [])
@@ -288,7 +288,7 @@ def preencher_sessoes_etapa(etapa, baixar_html=baixar):
             pendente = next(
                 (
                     dict(sessao) for sessao in sessoes_existentes
-                    if (match := re.search(r"Rodada\\s+(\\d+)", sessao.get("nome", ""), re.I))
+                    if (match := re.search(r"Rodada\s+(\d+)", sessao.get("nome", ""), re.I))
                     and int(match.group(1)) == rodada
                 ),
                 None,
