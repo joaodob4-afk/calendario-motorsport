@@ -90,7 +90,7 @@ def descobrir_calendario():
     existente = ler_existente(SAIDA) or {}
     cache_da_temporada_atual_terminou = (
         str(existente.get("temporada") or "") == str(TEMPORADA_ATUAL)
-        and temporada_encerrada(existente)
+        and temporada_encerrada(existente, datetime.now(ZoneInfo("America/Sao_Paulo")).date())
     )
     # Só consulta a próxima temporada primeiro depois do fim confirmado da atual.
     # Se a página futura ainda não existir, continua tentando a temporada atual.
