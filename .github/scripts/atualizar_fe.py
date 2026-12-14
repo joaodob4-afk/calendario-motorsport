@@ -1,8 +1,8 @@
 """Atualiza app/src/main/assets/fe_calendar.json a partir do site oficial da
 Formula E (JSON-LD "ItemList" da pagina /en/calendar).
 
-A pagina traz so datas (sem horarios de sessao); as sessoes ficam como
-"A confirmar". Se a validacao falhar, NAO altera o arquivo e sai com erro.
+O índice oficial fornece as datas e as páginas de cada evento fornecem sessões.
+Programações parciais são aproveitadas sem descartar sessões ainda pendentes.
 """
 import json
 import re
@@ -200,15 +200,55 @@ def extrair_sessoes_evento(html, ano, fuso_local, rodadas):
             "horario": instante.strftime("%H:%M"),
         })
 
-    if corridas_encontradas != len(rodadas):
-        raise ValueError(
-            f"Programação incompleta: {corridas_encontradas} corrida(s) para "
-            f"{len(rodadas)} rodada(s)"
-        )
+    if corridas_encontradas == 0:
+        raise ValueError("Nenhuma corrida encontrada na programação oficial")
+    if corridas_encontradas > len(rodadas):
+        raise ValueError("Programação contém mais corridas que rodadas no calendário")
     sessoes.sort(key=lambda sessao: (
         datetime.strptime(sessao["data"] + " " + sessao["horario"], "%d/%m/%Y %H:%M")
     ))
     return sessoes
+
+
+
+class _LeitorTexto(HTMLParser):
+    """Extrai texto visível para localizar as datas oficiais de cada rodada."""
+
+    def __init__(self):
+        super().__init__()
+        self.partes = []
+
+    def handle_data(self, data):
+        texto = " ".join(data.split())
+        if texto:
+            self.partes.append(texto)
+
+
+MESES_COMPLETOS = {
+    "january": 1, "february": 2, "march": 3, "april": 4,
+    "may": 5, "june": 6, "july": 7, "august": 8,
+    "september": 9, "october": 10, "november": 11, "december": 12,
+}
+
+
+def extrair_datas_rodadas(html, ano):
+    """Lê datas dos títulos oficiais 'Round N, DD Month YYYY'."""
+    leitor = _LeitorTexto()
+    leitor.feed(html)
+    texto = " ".join(leitor.partes)
+    datas = {}
+    padrao = re.compile(
+        r"Round\s+(\d+)\s*,?\s+(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})",
+        re.I,
+    )
+    for match in padrao.finditer(texto):
+        rodada, dia, mes_nome, ano_texto = match.groups()
+        mes = MESES_COMPLETOS.get(mes_nome.casefold())
+        ano_data = int(ano_texto)
+        if mes is None or ano_data != ano:
+            continue
+        datas[int(rodada)] = date(ano_data, mes, int(dia))
+    return datas
 
 
 def preencher_sessoes_etapa(etapa, baixar_html=baixar):
@@ -232,21 +272,61 @@ def preencher_sessoes_etapa(etapa, baixar_html=baixar):
             raise ValueError("Número da rodada não encontrado no calendário")
         ano = datetime.strptime(etapa["inicio"], "%d/%m/%Y").year
         sessoes = extrair_sessoes_evento(html, ano, fuso, rodadas)
+
+        # Mantém como pendentes as corridas da rodada dupla que ainda não
+        # aparecem na página oficial, atualizando a data pelo título da rodada.
+        rodadas_encontradas = {
+            int(match.group(1))
+            for sessao in sessoes
+            if (match := re.search(r"Rodada\s+(\d+)", sessao["nome"], re.I))
+        }
+        datas_rodadas = extrair_datas_rodadas(html, ano)
+        sessoes_existentes = etapa.get("sessoes", [])
+        for rodada in rodadas:
+            if rodada in rodadas_encontradas:
+                continue
+            pendente = next(
+                (
+                    dict(sessao) for sessao in sessoes_existentes
+                    if (match := re.search(r"Rodada\s+(\d+)", sessao.get("nome", ""), re.I))
+                    and int(match.group(1)) == rodada
+                ),
+                None,
+            )
+            if pendente is None:
+                pendente = {
+                    "nome": f"Corrida (Rodada {rodada})",
+                    "data": fmt(datas_rodadas[rodada]) if rodada in datas_rodadas else etapa["fim"],
+                    "horario": "A confirmar",
+                }
+            elif rodada in datas_rodadas:
+                pendente["data"] = fmt(datas_rodadas[rodada])
+                pendente["horario"] = "A confirmar"
+            sessoes.append(pendente)
+
+        sessoes.sort(
+            key=lambda sessao: datetime.strptime(sessao["data"], "%d/%m/%Y")
+        )
         etapa["sessoes"] = sessoes
 
-        # A etapa deve abranger todos os dias publicados na programação oficial.
-        dias_sessoes = [
-            datetime.strptime(sessao["data"], "%d/%m/%Y").date()
-            for sessao in sessoes
-        ]
-        primeiro_dia = min(dias_sessoes)
-        ultimo_dia = max(dias_sessoes)
-        inicio_atual = datetime.strptime(etapa["inicio"], "%d/%m/%Y").date()
-        fim_atual = datetime.strptime(etapa["fim"], "%d/%m/%Y").date()
-        if primeiro_dia < inicio_atual:
-            etapa["inicio"] = fmt(primeiro_dia)
-        if ultimo_dia > fim_atual:
-            etapa["fim"] = fmt(ultimo_dia)
+        # Quando a página informa as datas das rodadas, elas prevalecem sobre
+        # datas antigas do índice. Sem esses títulos, mantém a regra anterior:
+        # amplia o intervalo apenas se a conversão de fuso exigir.
+        if all(rodada in datas_rodadas for rodada in rodadas):
+            dias_evento = [datas_rodadas[rodada] for rodada in rodadas]
+            etapa["inicio"] = fmt(min(dias_evento))
+            etapa["fim"] = fmt(max(dias_evento))
+        else:
+            dias_sessoes = [
+                datetime.strptime(sessao["data"], "%d/%m/%Y").date()
+                for sessao in sessoes
+            ]
+            inicio_atual = datetime.strptime(etapa["inicio"], "%d/%m/%Y").date()
+            fim_atual = datetime.strptime(etapa["fim"], "%d/%m/%Y").date()
+            if min(dias_sessoes) < inicio_atual:
+                etapa["inicio"] = fmt(min(dias_sessoes))
+            if max(dias_sessoes) > fim_atual:
+                etapa["fim"] = fmt(max(dias_sessoes))
 
         print(f"Sessões oficiais encontradas para {cidade}: {len(sessoes)}")
         for sessao in sessoes:
