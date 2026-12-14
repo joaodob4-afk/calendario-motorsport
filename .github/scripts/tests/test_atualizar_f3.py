@@ -67,7 +67,7 @@ class AtualizadorF3SessoesTest(unittest.TestCase):
     def test_usa_rota_estavel_quando_pagina_do_ano_nao_tem_etapas(self):
         temporada_atual = f3.TEMPORADAS_PREFERIDAS[0]
         html_atual = f'<a href="/en/racing/{temporada_atual}/melbourne">Melbourne</a>'
-        with patch.object(
+        with patch.object(f3, "ler_existente", return_value={}), patch.object(
             f3, "baixar",
             side_effect=["página sem etapas", html_atual, html_atual],
         ):
@@ -94,7 +94,7 @@ class AtualizadorF3SessoesTest(unittest.TestCase):
         temporada = f3.TEMPORADAS_PREFERIDAS[0]
         parcial = f'<a href="/en/racing/{temporada}/melbourne">Melbourne</a>'
         completo = parcial + f'<a href="/en/racing/{temporada}/monza">Monza</a>'
-        with patch.object(
+        with patch.object(f3, "ler_existente", return_value={}), patch.object(
             f3,
             "baixar",
             side_effect=[parcial, completo, parcial, completo],
