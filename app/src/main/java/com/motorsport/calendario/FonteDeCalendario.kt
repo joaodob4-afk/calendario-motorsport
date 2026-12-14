@@ -168,6 +168,9 @@ internal class FonteDeCalendario<T>(
                 conexao.readTimeout = 10000
                 conexao.requestMethod = "GET"
                 conexao.setRequestProperty("Accept", "application/json")
+                // Evita que intermediários reutilizem uma cópia antiga do JSON publicado.
+                conexao.setRequestProperty("Cache-Control", "no-cache")
+                conexao.setRequestProperty("Pragma", "no-cache")
 
                 if (cacheValido) {
                     preferencias.getString("$chave.etag", null)?.let {
@@ -238,7 +241,7 @@ internal class FonteDeCalendario<T>(
 
     private companion object {
         const val PREFERENCIAS_HTTP = "calendario_revalidacao_http"
-        const val INTERVALO_REVALIDACAO_MS = 15L * 60L * 1000L
+        const val INTERVALO_REVALIDACAO_MS = 5L * 60L * 1000L
     }
 
     /**
