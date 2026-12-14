@@ -454,3 +454,12 @@ class DescobertaTemporadaNascarTest(unittest.TestCase):
             [chamada.args[0] for chamada in atualizar_mock.call_args_list],
             [ano + 1, ano],
         )
+
+    def test_preserva_temporada_futura_quando_feed_futuro_esta_incompleto(self):
+        ano = datetime.now(timezone.utc).year
+        cache = {"temporada": ano + 1, "etapas": []}
+        with patch.object(nascar, "ler_existente", return_value=cache), patch.object(
+            nascar, "atualizar", side_effect=ValueError("feed futuro incompleto")
+        ) as atualizar_mock:
+            nascar.main()
+        atualizar_mock.assert_called_once_with(ano + 1)
