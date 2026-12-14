@@ -145,11 +145,10 @@ def descobrir_calendario():
         if temporada == TEMPORADA_ATUAL and indice_observado:
             print("Índice F2 atual sem confirmação; preservando a temporada já publicada.")
             return None, []
-        if not indice_observado:
-            oficiais = calendario_oficial("F2", temporada)
-            if oficiais:
-                print(f"Usando datas oficiais da FIA para a temporada {temporada} (F2).")
-                return temporada, [etapa["slug"] for etapa in oficiais]
+        oficiais = calendario_oficial("F2", temporada)
+        if oficiais:
+            print(f"Usando datas oficiais da FIA para a temporada {temporada} (F2).")
+            return temporada, [etapa["slug"] for etapa in oficiais]
         print(f"Calendário F2 {temporada} ainda não publicado como página de etapas.")
     return None, []
 
