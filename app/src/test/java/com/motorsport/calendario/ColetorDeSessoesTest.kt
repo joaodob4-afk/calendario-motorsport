@@ -53,10 +53,10 @@ class ColetorDeSessoesTest {
         val context = RuntimeEnvironment.getApplication()
         val arquivo = File(context.filesDir, "teste_assinatura_cache.json")
         try {
-            arquivo.writeText("""{\"temporada\":2026,\"horario\":\"10:00\"}""")
+            arquivo.writeText("""{"temporada":2026,"horario":"10:00"}""")
             val modificacao = arquivo.lastModified()
             val antes = ColetorDeSessoes.assinaturaDosCaches(context)
-            arquivo.writeText("""{\"temporada\":2026,\"horario\":\"11:00\"}""")
+            arquivo.writeText("""{"temporada":2026,"horario":"11:00"}""")
             assertTrue(arquivo.setLastModified(modificacao))
             val depois = ColetorDeSessoes.assinaturaDosCaches(context)
             assertNotEquals(antes, depois)
