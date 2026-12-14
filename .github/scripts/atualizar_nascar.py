@@ -10,7 +10,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from utilitarios import (baixar_json, formatar_data, gravar_se_mudou, ler_existente, preservar_sessoes_mesma_temporada, preservar_sessoes_temporada_anterior, temporada_encerrada)  # noqa: E402
+from utilitarios import (baixar_json, formatar_data, gravar_se_mudou, ler_existente, preservar_sessoes_mesma_temporada, preservar_sessoes_temporada_anterior, temporada_encerrada, validar_cobertura_etapas_futuras)  # noqa: E402
 
 BASE = "https://cf.nascar.com/cacher"
 BRASILIA = ZoneInfo("America/Sao_Paulo")
@@ -347,6 +347,13 @@ def atualizar(temporada=None, saida=None, baixar=baixar_json):
         dados = extrair_temporada(temporada, series_id, respostas[series_id])
         caminho = saida / arquivo
         existente = ler_existente(caminho) or {}
+        validar_cobertura_etapas_futuras(
+            dados, existente, datetime.now(BRASILIA).date(),
+            lambda etapa: (
+                str(etapa.get("nomeEvento") or "").strip().casefold(),
+                str(etapa.get("circuito") or "").strip().casefold(),
+            ),
+        )
         existente_de_pista = filtrar_sessoes_de_pista(existente)
         sessoes_reaproveitadas = preservar_sessoes_publicadas_sem_agenda(
             dados, existente_de_pista, eventos_com_agenda_incompleta
