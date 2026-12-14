@@ -194,7 +194,7 @@ def temporada_encerrada(dados, hoje=None):
     etapas = [etapa for etapa in dados["etapas"] if isinstance(etapa, dict)]
     if not etapas or len(etapas) != len(dados["etapas"]):
         return False
-    finais = [_data_calendario(etapa.get("fim") or etapa.get("inicio")) for etapa in etapas]
+    finais = [_data_calendario(etapa.get("fim")) for etapa in etapas]
     if not all(finais):
         return False
     hoje = hoje or date.today()
