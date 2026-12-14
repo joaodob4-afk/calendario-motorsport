@@ -392,6 +392,36 @@ class SessoesOficiaisEventoTest(unittest.TestCase):
             ],
         )
 
+    def test_ignora_programacao_de_rodada_nao_associada_a_etapa(self):
+        html = """
+        <h3>Round 1, 16 January 2027</h3>
+        <table>
+          <tr><th>Session</th><th>Date</th><th>Track time</th></tr>
+          <tr><td>Practice 1</td><td>Fri 15 Jan</td><td>09:00 – 09:45</td></tr>
+          <tr><td>Race</td><td>Sat 16 Jan</td><td>15:00 – 16:00</td></tr>
+        </table>
+        """
+        etapa = {
+            "etapa": 6,
+            "circuito": "Jeddah",
+            "pais": "Arábia Saudita",
+            "inicio": "16/04/2027",
+            "fim": "16/04/2027",
+            "sessoes": [
+                {"nome": "Corrida (Rodada 6)", "data": "16/04/2027", "horario": "A confirmar"}
+            ],
+        }
+
+        resultado = fe.preencher_sessoes_etapa(etapa, baixar_html=lambda _: html)
+
+        self.assertFalse(resultado)
+        self.assertEqual(etapa["inicio"], "16/04/2027")
+        self.assertEqual(etapa["fim"], "16/04/2027")
+        self.assertEqual(
+            etapa["sessoes"],
+            [{"nome": "Corrida (Rodada 6)", "data": "16/04/2027", "horario": "A confirmar"}],
+        )
+
     def test_nao_mistura_tabelas_de_programacao_separadas(self):
         html = """
         <table>
