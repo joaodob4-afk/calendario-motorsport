@@ -42,6 +42,24 @@ def _chave_data(data):
     return (ano, mes, dia)
 
 
+def data_oficial_evento(corrida):
+    """Lê a data do evento no próprio objeto do feed, mesmo sem sessões."""
+    for campo in ("date_scheduled", "race_date"):
+        valor = corrida.get(campo)
+        if not valor:
+            continue
+        texto = str(valor).strip()
+        if texto.startswith(("0001-01-01", "0000-00-00")):
+            continue
+        try:
+            # A data NASCAR é uma data de calendário da etapa, não um horário
+            # de sessão. Preservamos o dia informado sem conversão de fuso.
+            return datetime.strptime(texto[:10], "%Y-%m-%d").replace(tzinfo=BRASILIA)
+        except ValueError:
+            continue
+    return None
+
+
 def _chave_sessao(sessao):
     return (_chave_data(sessao["data"]), sessao["horario"])
 
@@ -175,12 +193,19 @@ def extrair_temporada(temporada, series_id, resposta):
                 "horario": instante.strftime("%H:%M"),
             })
 
-        if not sessoes:
+        data_evento = data_oficial_evento(corrida)
+        if not sessoes and data_evento is None:
             raise ValueError(
-                f"{categoria}: {nome_evento} ({pista}) veio sem sessões no feed oficial"
+                f"{categoria}: {nome_evento} ({pista}) veio sem sessões e sem data oficial no feed"
             )
         sessoes.sort(key=lambda s: s["_instante"])
-        inicio, fim = sessoes[0]["_instante"], sessoes[-1]["_instante"]
+        if sessoes:
+            inicio = sessoes[0]["_instante"]
+            fim = max(sessoes[-1]["_instante"], data_evento) if data_evento else sessoes[-1]["_instante"]
+        else:
+            # A NASCAR já publicou a etapa, mas ainda não divulgou sessões.
+            # A etapa entra no calendário com a data oficial e lista vazia.
+            inicio = fim = data_evento
 
         pais = "Estados Unidos"
         pista_normalizada = pista.casefold()
@@ -299,22 +324,21 @@ def preservar_sessoes_publicadas_sem_agenda(dados, existente, nomes_eventos):
 
 
 def validar_sessoes_de_corrida(dados):
-    """Impede publicar etapas sem prova, incluindo os Duels classificatórios de Daytona."""
+    """Exige data oficial para cada etapa, mas não exige sessões ainda não publicadas."""
     for etapa in dados.get("etapas", []):
-        sessoes = etapa.get("sessoes") or []
-        # Os Duels de Daytona são provas classificatórias e o feed os identifica
-        # como "Qualifying Race 1/2", não como "Race". Não aceitar "Qualifying"
-        # isoladamente: uma sessão de classificação comum não substitui a corrida.
-        possui_prova = any(
-            str(sessao.get("nome") or "").strip().casefold().startswith(
-                ("corrida", "race", "qualifying race")
-            )
-            for sessao in sessoes
-        )
-        if not possui_prova:
+        data = str(etapa.get("inicio") or etapa.get("fim") or "").strip()
+        try:
+            datetime.strptime(data, "%d/%m/%Y")
+        except ValueError as erro:
             raise ValueError(
-                f"{dados.get('categoria', 'NASCAR')}: {etapa.get('nomeEvento') or etapa.get('circuito')} "
-                "sem sessão de corrida; atualização cancelada para preservar o calendário anterior"
+                f"{dados.get('categoria', 'NASCAR')}: "
+                f"{etapa.get('nomeEvento') or etapa.get('circuito')} sem data oficial válida"
+            ) from erro
+        sessoes = etapa.get("sessoes")
+        if not isinstance(sessoes, list):
+            raise ValueError(
+                f"{dados.get('categoria', 'NASCAR')}: "
+                f"{etapa.get('nomeEvento') or etapa.get('circuito')} com lista de sessões inválida"
             )
 
 
