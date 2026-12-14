@@ -112,18 +112,19 @@ class AtualizadorF1AcademyTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             f1a.montar_etapa("<html><head><title>Round 1: Shanghai 13-15 March 2026</title></head></html>")
 
-    def test_validacao_recusa_etapa_sem_sessao_de_corrida(self):
-        calendario = {
+    def test_validacao_aceita_programacao_parcial_sem_corrida(self):
+        f1a.validar_programacao({
             "etapas": [{
                 "circuito": "Xangai",
-                "sessoes": [
-                    {"nome": "Treino Livre"},
-                    {"nome": "Classificação"},
-                ],
+                "sessoes": [{"nome": "Treino Livre"}],
             }]
-        }
-        with self.assertRaisesRegex(ValueError, "sem sessão de corrida"):
-            f1a.validar_corridas(calendario)
+        })
+
+    def test_validacao_recusa_etapa_sem_sessoes(self):
+        with self.assertRaisesRegex(ValueError, "sem sessões"):
+            f1a.validar_programacao({
+                "etapas": [{"circuito": "Xangai", "sessoes": []}]
+            })
 
     def test_validacao_aceita_corridas_da_f1_academy(self):
         f1a.validar_corridas({
