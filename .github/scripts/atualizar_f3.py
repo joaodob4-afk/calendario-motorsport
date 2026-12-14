@@ -69,7 +69,7 @@ def descobrir_calendario():
     existente = ler_existente(SAIDA) or {}
     cache_da_temporada_atual_terminou = (
         str(existente.get("temporada") or "") == str(TEMPORADAS_PREFERIDAS[0])
-        and temporada_encerrada(existente)
+        and temporada_encerrada(existente, datetime.now(ZoneInfo("America/Sao_Paulo")).date())
     )
     temporadas = (
         (TEMPORADAS_PREFERIDAS[0] + 1, *TEMPORADAS_PREFERIDAS)
