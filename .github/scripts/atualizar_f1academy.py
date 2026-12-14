@@ -230,7 +230,9 @@ def validar_programacao(calendario):
     if not calendario.get("etapas"):
         raise ValueError("calendário sem etapas")
     for etapa in calendario.get("etapas", []):
-        if not etapa.get("inicio") or not etapa.get("fim"):
+        if not etapa.get("sessoes") and (
+            not etapa.get("inicio") or not etapa.get("fim")
+        ):
             raise ValueError(
                 f"{etapa.get('circuito') or 'F1 Academy'}: datas oficiais ausentes"
             )
