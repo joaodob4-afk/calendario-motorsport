@@ -59,7 +59,7 @@ class AtualizadorFormulaETest(unittest.TestCase):
             }],
         }
 
-        preservadas = fe.preservar_sessoes_mesma_temporada(novo, anterior)
+        preservadas = fe.preservar_sessoes_mesma_temporada(novo, anterior, deslocar_datas=True)
 
         etapa = novo["etapas"][0]
         treino = next(s for s in etapa["sessoes"] if s["nome"] == "Treino Livre 1")
