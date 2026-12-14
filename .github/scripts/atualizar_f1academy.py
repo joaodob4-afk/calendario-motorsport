@@ -88,14 +88,14 @@ def obter_etapa_confirmada(raceid, baixar_pagina=baixar):
 def datas_do_titulo(titulo):
     """Extrai o intervalo oficial do fim de semana do título da etapa."""
     faixa = re.search(
-        r"\\b(\\d{1,2})\\s*[-–]\\s*(\\d{1,2})\\s+([A-Za-z]+)\\s+(\\d{4})\\b",
+        r"\b(\d{1,2})\s*[-–]\s*(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})\b",
         titulo,
     )
     if faixa:
         dia_inicio, dia_fim = int(faixa.group(1)), int(faixa.group(2))
         mes, ano = faixa.group(3), int(faixa.group(4))
     else:
-        dia = re.search(r"\\b(\\d{1,2})\\s+([A-Za-z]+)\\s+(\\d{4})\\b", titulo)
+        dia = re.search(r"\b(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})\b", titulo)
         if not dia:
             return None
         dia_inicio = dia_fim = int(dia.group(1))
@@ -112,7 +112,7 @@ def dados_da_pagina(html):
     """(cidade, país, sessões e datas oficiais) extraídos da página da etapa."""
     titulo_match = re.search(r"<title>(.*?)</title>", html, flags=re.S)
     titulo = re.sub(r"<[^>]+>", "", titulo_match.group(1) if titulo_match else "")
-    cidade = re.search(r"Round\\s+\\d+:\\s*(.+?)\\s+\\d{1,2}\\b", titulo)
+    cidade = re.search(r"Round\s+\d+:\s*(.+?)\s+\d{1,2}\b", titulo)
     if not cidade:
         raise ValueError("título da página sem cidade")
     m = re.search(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', html, flags=re.S)
