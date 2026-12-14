@@ -2,6 +2,7 @@ import importlib.util
 import json
 import tempfile
 import unittest
+from datetime import date
 import urllib.error
 from pathlib import Path
 from unittest.mock import MagicMock, patch
@@ -641,3 +642,31 @@ class PreservacaoF1Test(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TemporadaEncerradaTest(unittest.TestCase):
+    def test_temporada_terminada_somente_apos_o_ultimo_fim(self):
+        dados = {
+            "temporada": 2026,
+            "etapas": [
+                {"inicio": "01/03/2026", "fim": "03/03/2026"},
+                {"inicio": "01/12/2026", "fim": "05/12/2026"},
+            ],
+        }
+        self.assertTrue(u.temporada_encerrada(dados, date(2026, 12, 6)))
+        self.assertFalse(u.temporada_encerrada(dados, date(2026, 12, 5)))
+
+    def test_nao_avanca_com_calendario_incompleto_ou_data_ausente(self):
+        self.assertFalse(u.temporada_encerrada({"etapas": []}, date(2026, 12, 20)))
+        self.assertFalse(
+            u.temporada_encerrada(
+                {"etapas": [{"inicio": "01/03/2026", "fim": ""}]},
+                date(2026, 12, 20),
+            )
+        )
+        self.assertFalse(
+            u.temporada_encerrada(
+                {"etapas": [{"inicio": "01/03/2026", "fim": "01/03/2026"}, None]},
+                date(2026, 12, 20),
+            )
+        )
