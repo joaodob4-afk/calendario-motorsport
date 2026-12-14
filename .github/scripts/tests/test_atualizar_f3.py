@@ -269,3 +269,16 @@ class AtualizadorF3SessoesTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class DescobertaProximaTemporadaF3Test(unittest.TestCase):
+    def test_consulta_proxima_temporada_apos_fim_confirmado_da_atual(self):
+        ano = f3.TEMPORADAS_PREFERIDAS[0]
+        html = f'<a href="/en/racing/{ano + 1}/melbourne">Melbourne</a>'
+        cache = {"temporada": ano, "etapas": [{"inicio": "01/03/2026", "fim": "05/12/2026"}]}
+        with patch.object(f3, "ler_existente", return_value=cache), patch.object(
+            f3, "baixar", side_effect=[html, html]
+        ):
+            temporada, slugs = f3.descobrir_calendario()
+        self.assertEqual(temporada, ano + 1)
+        self.assertEqual(slugs, ["melbourne"])
