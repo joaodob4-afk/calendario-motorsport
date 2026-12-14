@@ -12,7 +12,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 from zoneinfo import ZoneInfo
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from utilitarios import (baixar_texto as baixar, gravar_se_mudou, ler_existente, localizar_evento_jsonld, obter_leitura_confirmada, parse_utc, preservar_sessoes_mesma_temporada, preservar_sessoes_temporada_anterior)  # noqa: E402
+from utilitarios import (baixar_texto as baixar, gravar_se_mudou, ler_existente, localizar_evento_jsonld, obter_leitura_confirmada, parse_utc, preservar_sessoes_mesma_temporada, preservar_sessoes_temporada_anterior, temporada_encerrada)  # noqa: E402
 
 BASE = "https://www.fiaformula3.com"
 # Ano atual primeiro; o anterior só serve de reserva no começo do ano, antes de o site publicar
@@ -65,8 +65,18 @@ def listar_slugs(html, temporada=None):
 
 
 def descobrir_calendario():
-    """Descobre somente a temporada atual, usando a rota oficial estável como alternativa."""
-    for temporada in TEMPORADAS_PREFERIDAS:
+    """Descobre a temporada atual ou a próxima já publicada, sem avançar cedo."""
+    existente = ler_existente(SAIDA) or {}
+    cache_da_temporada_atual_terminou = (
+        str(existente.get("temporada") or "") == str(TEMPORADAS_PREFERIDAS[0])
+        and temporada_encerrada(existente)
+    )
+    temporadas = (
+        (TEMPORADAS_PREFERIDAS[0] + 1, *TEMPORADAS_PREFERIDAS)
+        if cache_da_temporada_atual_terminou
+        else TEMPORADAS_PREFERIDAS
+    )
+    for temporada in temporadas:
         indice_observado = False
         urls = (f"{BASE}/en/racing/{temporada}", f"{BASE}/en/racing")
         for url in urls:
