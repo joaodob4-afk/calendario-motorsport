@@ -564,6 +564,92 @@ def obter_rodadas_confirmadas():
     return segunda
 
 
+
+
+def url_artigo_circuitos(rodadas):
+    """Monta o endereço do artigo oficial da temporada para obter a coluna Circuit."""
+    anos = sorted({rodada["data"].year for rodada in rodadas})
+    if not anos:
+        raise ValueError("Não há datas para identificar a temporada dos circuitos")
+    # As temporadas da Fórmula E atravessam dois anos (ex.: 2026/27).
+    # Se o índice omitir temporariamente a etapa de dezembro, inferimos o ano inicial.
+    ano_inicio = anos[0] if len(anos) > 1 else anos[0] - 1
+    ano_fim = anos[-1]
+    numero_temporada = ano_inicio - 2013
+    if numero_temporada < 1:
+        raise ValueError("Ano inválido para identificar a temporada da Fórmula E")
+    sufixo = f"{ano_inicio}{ano_fim % 100:02d}"
+    return (
+        "https://www.fiaformulae.com/en/news/races/"
+        f"season-{numero_temporada}-calendar-where-will-formula-e-be-racing-in-{sufixo}"
+    )
+
+
+def extrair_nomes_circuitos(html):
+    """Extrai a coluna Circuit do quadro oficial e associa cada nome às rodadas."""
+    leitor = _LeitorTabelas()
+    leitor.feed(html)
+    for tabela in leitor.tabelas:
+        cabecalho = next(
+            (
+                [celula.casefold().strip() for celula in linha]
+                for linha in tabela
+                if any("round" in celula.casefold() for celula in linha)
+                and any("circuit" in celula.casefold() for celula in linha)
+            ),
+            None,
+        )
+        if cabecalho is None:
+            continue
+
+        indice_rodadas = next(i for i, valor in enumerate(cabecalho) if "round" in valor)
+        indice_circuito = next(i for i, valor in enumerate(cabecalho) if "circuit" in valor)
+        nomes = {}
+        for linha in tabela:
+            if len(linha) <= max(indice_rodadas, indice_circuito):
+                continue
+            numeros = [int(valor) for valor in re.findall(r"\d+", linha[indice_rodadas])]
+            nome_circuito = linha[indice_circuito].strip()
+            if not numeros or not nome_circuito:
+                continue
+            for numero in numeros:
+                anterior = nomes.get(numero)
+                if anterior and anterior != nome_circuito:
+                    raise ValueError(
+                        f"A fonte oficial apresenta circuitos conflitantes para a rodada {numero}"
+                    )
+                nomes[numero] = nome_circuito
+        if nomes:
+            return nomes
+    raise ValueError("Tabela oficial de circuitos não encontrada")
+
+
+def nomes_circuitos_anteriores(existente):
+    """Recupera nomes já publicados, indexando-os pelas rodadas das sessões."""
+    nomes = {}
+    for etapa in (existente or {}).get("etapas", []):
+        nome = (etapa.get("nome_circuito") or "").strip()
+        if not nome:
+            continue
+        for sessao in etapa.get("sessoes", []):
+            match = re.search(r"Rodada\s+(\d+)", sessao.get("nome", ""), re.I)
+            if match:
+                nomes[int(match.group(1))] = nome
+    return nomes
+
+
+def aplicar_nomes_circuitos(rodadas, nomes_oficiais, existente=None):
+    """Aplica nomes oficiais por rodada e preserva o último nome conhecido se faltar."""
+    anteriores = nomes_circuitos_anteriores(existente)
+    for rodada in rodadas:
+        rodada["nome_circuito"] = (
+            nomes_oficiais.get(rodada["rodada"])
+            or anteriores.get(rodada["rodada"])
+            or ""
+        )
+
+
+
 def agrupar_etapas(rodadas):
     """Rodadas seguidas na mesma cidade (até 3 dias) viram uma etapa."""
     grupos = []
@@ -596,6 +682,9 @@ def montar(grupos):
             {
                 "etapa": n,
                 "circuito": g[0]["cidade"],
+                "nome_circuito": next(
+                    (r["nome_circuito"] for r in g if r.get("nome_circuito")), ""
+                ),
                 "pais": g[0]["pais"],
                 "inicio": fmt(g[0]["data"]),
                 "fim": fmt(g[-1]["data"]),
@@ -630,13 +719,22 @@ def main():
         print("ERRO: a fonte não forneceu nenhuma rodada. Nada foi alterado.")
         return 1
 
+    existente = ler_existente(SAIDA) or {}
+    try:
+        url_circuitos = url_artigo_circuitos(rodadas)
+        nomes_oficiais = extrair_nomes_circuitos(baixar(url_circuitos))
+        aplicar_nomes_circuitos(rodadas, nomes_oficiais, existente)
+        print(f"Nomes oficiais de circuitos encontrados: {len(nomes_oficiais)} rodadas")
+    except Exception as erro:  # noqa: BLE001
+        print(f"Nomes oficiais de circuitos indisponíveis nesta execução: {erro}")
+        aplicar_nomes_circuitos(rodadas, {}, existente)
+
     etapas = montar(agrupar_etapas(rodadas))
     preencher_sessoes_eventos(etapas)
     for e in etapas:
         print(f"  {e['etapa']:>2}  {e['circuito']} ({e['pais']})  {e['inicio']} a {e['fim']}")
 
     novo = {"indice_confirmado": True, "temporada": rotulo_temporada(rodadas), "categoria": "Formula E", "etapas": etapas}
-    existente = ler_existente(SAIDA) or {}
     preservadas_mesma = preservar_sessoes_mesma_temporada(novo, existente, deslocar_datas=True)
     preservadas_anteriores = preservar_sessoes_temporada_anterior(novo, existente)
     print(
