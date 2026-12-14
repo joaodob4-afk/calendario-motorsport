@@ -106,10 +106,13 @@ class AtualizadorF2SessoesTest(unittest.TestCase):
         etapa = f2.montar_etapa("sakhir", html)
         self.assertEqual([s["nome"] for s in etapa["sessoes"]], ["Treino Livre", "Corrida Feature"])
 
-    def test_recusa_etapa_sem_corrida_para_nao_publicar_programacao_parcial(self):
+    def test_aceita_programacao_parcial_sem_corrida_publicada(self):
         html = '<script type="application/ld+json">{"subEvent":[{"name":"Practice","startDate":"2026-03-06T00:00:00Z"},{"name":"Qualifying","startDate":"2026-03-07T00:00:00Z"}]}</script>'
-        with self.assertRaisesRegex(ValueError, "sem sessão de corrida"):
-            f2.montar_etapa("sakhir", html)
+        etapa = f2.montar_etapa("sakhir", html)
+        self.assertEqual(
+            [sessao["nome"] for sessao in etapa["sessoes"]],
+            ["Treino Livre", "Classificação"],
+        )
 
     def test_avisa_sem_recusar_duas_sessoes_no_mesmo_instante(self):
         from datetime import datetime, timezone
