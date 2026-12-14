@@ -667,6 +667,8 @@ class MainActivity : AppCompatActivity() {
                 if (etapas != null) {
                     aplicar(etapas)
                     atualizarDadosEmMemoria()
+                    if (categoriaAtual.isEmpty()) montarChipsDeCategoria()
+                    redesenharListaDepois()
                 }
                 atualizarSessoesDaListaDepois()
             }
@@ -767,9 +769,11 @@ class MainActivity : AppCompatActivity() {
             BarraInferior.montar(this, findViewById(R.id.barraInferior))
             configurarBotaoTopo()
             configurarAtualizacao()
-            montarChipsDeCategoria()
         }
 
+        // A fonte de uma categoria pode atualizar enquanto a tela de calendário está aberta.
+        // Recalcula os chips também ao voltar para a home, mesmo com a árvore já reutilizada.
+        montarChipsDeCategoria()
         atualizarBarraDeFinalizadas()
 
         // Mantém a atualização periódica de status mesmo se a categoria ficou aberta por vários minutos.
