@@ -1,8 +1,8 @@
 """Atualiza app/src/main/assets/fe_calendar.json a partir do site oficial da
 Formula E (JSON-LD "ItemList" da pagina /en/calendar).
 
-A pagina traz so datas (sem horarios de sessao); as sessoes ficam como
-"A confirmar". Se a validacao falhar, NAO altera o arquivo e sai com erro.
+O índice oficial fornece as datas e as páginas de cada evento fornecem sessões.
+Programações parciais são aproveitadas sem descartar sessões ainda pendentes.
 """
 import json
 import re
@@ -238,7 +238,7 @@ def extrair_datas_rodadas(html, ano):
     texto = " ".join(leitor.partes)
     datas = {}
     padrao = re.compile(
-        r"Round\\s+(\\d+)\\s*,?\\s+(\\d{1,2})\\s+([A-Za-z]+)\\s+(\\d{4})",
+        r"Round\s+(\d+)\s*,?\s+(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})",
         re.I,
     )
     for match in padrao.finditer(texto):
@@ -304,10 +304,9 @@ def preencher_sessoes_etapa(etapa, baixar_html=baixar):
                 pendente["horario"] = "A confirmar"
             sessoes.append(pendente)
 
-        sessoes.sort(key=lambda sessao: (
-            datetime.strptime(sessao["data"], "%d/%m/%Y"),
-            sessao["nome"],
-        ))
+        sessoes.sort(
+            key=lambda sessao: datetime.strptime(sessao["data"], "%d/%m/%Y")
+        )
         etapa["sessoes"] = sessoes
 
         # As datas oficiais das sessões/rodadas substituem datas antigas do índice.
