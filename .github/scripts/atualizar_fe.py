@@ -305,9 +305,14 @@ def preencher_sessoes_etapa(etapa, baixar_html=baixar):
             raise ValueError("Número da rodada não encontrado no calendário")
         ano = datetime.strptime(etapa["inicio"], "%d/%m/%Y").year
         datas_rodadas = extrair_datas_rodadas(html, ano)
-        if datas_rodadas:
-            data_inicio = min(datas_rodadas.values()) - timedelta(days=1)
-            data_fim = max(datas_rodadas.values()) + timedelta(days=1)
+        datas_rodadas_etapa = {
+            rodada: datas_rodadas[rodada]
+            for rodada in rodadas
+            if rodada in datas_rodadas
+        }
+        if datas_rodadas_etapa:
+            data_inicio = min(datas_rodadas_etapa.values()) - timedelta(days=1)
+            data_fim = max(datas_rodadas_etapa.values()) + timedelta(days=1)
         else:
             inicio_indice = datetime.strptime(etapa["inicio"], "%d/%m/%Y").date()
             fim_indice = datetime.strptime(etapa["fim"], "%d/%m/%Y").date()
@@ -344,8 +349,8 @@ def preencher_sessoes_etapa(etapa, baixar_html=baixar):
                     "data": fmt(datas_rodadas[rodada]) if rodada in datas_rodadas else etapa["fim"],
                     "horario": "A confirmar",
                 }
-            elif rodada in datas_rodadas:
-                pendente["data"] = fmt(datas_rodadas[rodada])
+            elif rodada in datas_rodadas_etapa:
+                pendente["data"] = fmt(datas_rodadas_etapa[rodada])
                 pendente["horario"] = "A confirmar"
             sessoes.append(pendente)
 
@@ -357,8 +362,8 @@ def preencher_sessoes_etapa(etapa, baixar_html=baixar):
         # Quando a página informa as datas das rodadas, elas prevalecem sobre
         # datas antigas do índice. Sem esses títulos, mantém a regra anterior:
         # amplia o intervalo apenas se a conversão de fuso exigir.
-        if all(rodada in datas_rodadas for rodada in rodadas):
-            dias_evento = [datas_rodadas[rodada] for rodada in rodadas]
+        if all(rodada in datas_rodadas_etapa for rodada in rodadas):
+            dias_evento = [datas_rodadas_etapa[rodada] for rodada in rodadas]
             etapa["inicio"] = fmt(min(dias_evento))
             etapa["fim"] = fmt(max(dias_evento))
         else:
