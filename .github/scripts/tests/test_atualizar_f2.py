@@ -206,3 +206,19 @@ class AtualizadorF2SessoesTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class DescobertaProximaTemporadaF2Test(unittest.TestCase):
+    def test_consulta_proxima_temporada_apos_fim_confirmado_da_atual(self):
+        from unittest.mock import patch
+
+        ano = f2.TEMPORADA_ATUAL
+        html = f'<a href="/en/racing/{ano + 1}/melbourne">Melbourne</a>'
+        cache = {"temporada": ano, "etapas": [{"inicio": "01/03/2026", "fim": "05/12/2026"}]}
+        url_final = f"https://www.fiaformula2.com/en/racing/{ano + 1}"
+        with patch.object(f2, "ler_existente", return_value=cache), patch.object(
+            f2, "baixar_com_url", side_effect=[(html, url_final), (html, url_final)]
+        ):
+            temporada, slugs = f2.descobrir_calendario()
+        self.assertEqual(temporada, ano + 1)
+        self.assertEqual(slugs, ["melbourne"])
