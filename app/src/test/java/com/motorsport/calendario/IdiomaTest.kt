@@ -32,10 +32,11 @@ class IdiomaTest {
 
     @Test
     @Config(qualifiers = "pt-rBR")
-    fun eventoSeguePortuguesNoAparelhoConfiguradoEmPortugues() {
+    fun preservaNomeOficialNoAparelhoConfiguradoEmPortugues() {
         val context = RuntimeEnvironment.getApplication()
-        assertEquals("GP de São Paulo", Idioma.evento(context, "Brazilian Grand Prix"))
-        assertEquals("GP da Austrália", Idioma.evento(context, "Australian Grand Prix"))
+        assertEquals("Brazilian Grand Prix", Idioma.evento(context, "Brazilian Grand Prix"))
+        assertEquals("Australian Grand Prix", Idioma.evento(context, "Australian Grand Prix"))
+        assertEquals("São Paulo Grand Prix", Idioma.evento(context, "GP de São Paulo"))
         assertEquals(
             "Firestone Grand Prix of St. Petersburg",
             Idioma.evento(context, "Firestone Grand Prix of St. Petersburg")
@@ -44,7 +45,7 @@ class IdiomaTest {
 
     @Test
     @Config(qualifiers = "en")
-    fun eventoSegueInglesNoAparelhoConfiguradoEmIngles() {
+    fun preservaNomeOficialNoAparelhoConfiguradoEmIngles() {
         val context = RuntimeEnvironment.getApplication()
         assertEquals("Brazilian Grand Prix", Idioma.evento(context, "GP de São Paulo"))
         assertEquals("Australian Grand Prix", Idioma.evento(context, "GP da Austrália"))
