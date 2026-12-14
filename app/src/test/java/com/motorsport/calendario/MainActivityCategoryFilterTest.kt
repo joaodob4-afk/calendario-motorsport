@@ -43,7 +43,7 @@ class MainActivityCategoryFilterTest {
             .first { it.text.toString() == "F1" }
 
         chipF1.performClick()
-        shadowOf(Looper.getMainLooper()).idleFor(300, TimeUnit.MILLISECONDS)
+        shadowOf(Looper.getMainLooper()).idleFor(120, TimeUnit.MILLISECONDS)
         ExecutoresDoApp.executarCalculo {}.get(5, TimeUnit.SECONDS)
         shadowOf(Looper.getMainLooper()).idle()
 

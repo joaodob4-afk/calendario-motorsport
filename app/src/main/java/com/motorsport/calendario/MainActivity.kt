@@ -855,7 +855,16 @@ class MainActivity : AppCompatActivity() {
 
             handlerRedesenho.removeCallbacks(redesenhoDosFiltros)
 
-            handlerRedesenho.postDelayed(redesenhoDosFiltros, 220)
+            if (categoriaMudou) {
+                // Trocar de categoria é uma ação muito usada e não precisa esperar o debounce
+                // reservado para mudanças compostas do painel. O cálculo é cancelável e continua
+                // fora da thread da interface.
+                listaDesatualizada = false
+                rolarAoTopoPendente = false
+                mostrarEtapas()
+            } else {
+                handlerRedesenho.postDelayed(redesenhoDosFiltros, 80)
+            }
         }
     }
 
