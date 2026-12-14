@@ -1,9 +1,13 @@
 import sys
 import tempfile
 import unittest
+from datetime import date, datetime, timedelta, timezone
+from unittest.mock import patch
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+import atualizar_nascar as nascar
 
 from atualizar_nascar import (
     extrair_temporada, converter_instante, selecionar_corridas, atualizar,
@@ -390,3 +394,38 @@ class AtualizarNascarTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class DescobertaTemporadaNascarTest(unittest.TestCase):
+    def test_tenta_proxima_temporada_somente_apos_o_fim_da_atual(self):
+        ano = datetime.now(timezone.utc).year
+        cache = {
+            "temporada": ano,
+            "etapas": [{
+                "inicio": "01/01/2026",
+                "fim": (date.today() - timedelta(days=2)).strftime("%d/%m/%Y"),
+            }],
+        }
+        with patch.object(nascar, "ler_existente", return_value=cache), patch.object(
+            nascar, "atualizar", return_value={}
+        ) as atualizar_mock:
+            nascar.main()
+        atualizar_mock.assert_called_once_with(ano + 1)
+
+    def test_volta_para_temporada_atual_se_feed_futuro_nao_estiver_pronto(self):
+        ano = datetime.now(timezone.utc).year
+        cache = {
+            "temporada": ano,
+            "etapas": [{
+                "inicio": "01/01/2026",
+                "fim": (date.today() - timedelta(days=2)).strftime("%d/%m/%Y"),
+            }],
+        }
+        with patch.object(nascar, "ler_existente", return_value=cache), patch.object(
+            nascar, "atualizar", side_effect=[ValueError("feed futuro incompleto"), {}]
+        ) as atualizar_mock:
+            nascar.main()
+        self.assertEqual(
+            [chamada.args[0] for chamada in atualizar_mock.call_args_list],
+            [ano + 1, ano],
+        )
