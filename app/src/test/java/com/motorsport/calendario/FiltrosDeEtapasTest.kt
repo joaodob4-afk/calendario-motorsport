@@ -353,4 +353,32 @@ class FiltrosDeEtapasTest {
         assertEquals(0L, ajustada.terminaEmMs)
     }
 
+
+    @Test
+    fun associacaoDeSessoes_semNomeDeEventoExigeCorrespondenciaDoCircuito() {
+        val evento = MainActivity.Etapa(
+            categoria = "F1",
+            pais = "Brasil",
+            circuito = "Interlagos",
+            data = "",
+            dataInicio = "2026-10-20",
+            dataFim = "2026-10-22"
+        )
+        val sessaoDeOutroCircuito = SessaoParaAviso(
+            "F1",
+            "Laguna Seca",
+            "Corrida",
+            ZonedDateTime.parse("2026-10-22T16:00:00-03:00[America/Sao_Paulo]")
+        )
+
+        val resultado = RegrasDeFiltro.aplicarComSessoes(
+            listOf(evento),
+            FiltrosDeEtapas(),
+            hoje,
+            listOf(sessaoDeOutroCircuito)
+        )
+
+        assertFalse(resultado.ultimasSessoes.containsKey(evento))
+    }
+
 }
