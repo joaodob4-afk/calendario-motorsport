@@ -315,6 +315,8 @@ class AtualizarNascarTest(unittest.TestCase):
             "categoria": "NASCAR Cup Series",
             "etapas": [{
                 "nomeEvento": "America 250 Florida Duel at DAYTONA",
+                "inicio": "12/02/2026",
+                "fim": "12/02/2026",
                 "sessoes": [
                     {"nome": "Qualifying Race 1", "data": "12/02/2026", "horario": "21:00"},
                     {"nome": "Qualifying Race 2", "data": "12/02/2026", "horario": "22:45"},
@@ -322,19 +324,20 @@ class AtualizarNascarTest(unittest.TestCase):
             }],
         })
 
-    def test_classificacao_comum_nao_substitui_uma_corrida(self):
+    def test_classificacao_sem_corrida_ainda_e_programacao_parcial_valida(self):
         import atualizar_nascar
-        with self.assertRaisesRegex(ValueError, "sem sessão de corrida"):
-            atualizar_nascar.validar_sessoes_de_corrida({
-                "categoria": "NASCAR Cup Series",
-                "etapas": [{
-                    "nomeEvento": "Etapa incompleta",
-                    "sessoes": [
-                        {"nome": "Practice", "data": "15/02/2026", "horario": "12:00"},
-                        {"nome": "Qualifying", "data": "15/02/2026", "horario": "13:00"},
-                    ],
-                }],
-            })
+        atualizar_nascar.validar_sessoes_de_corrida({
+            "categoria": "NASCAR Cup Series",
+            "etapas": [{
+                "nomeEvento": "Etapa com programação parcial",
+                "inicio": "15/02/2027",
+                "fim": "15/02/2027",
+                "sessoes": [
+                    {"nome": "Practice", "data": "15/02/2027", "horario": "12:00"},
+                    {"nome": "Qualifying", "data": "15/02/2027", "horario": "13:00"},
+                ],
+            }],
+        })
 
     def test_preserva_sessoes_com_mesmo_horario_sem_fonte_secundaria(self):
         cup = [corrida("Etapa", "Pista", [
