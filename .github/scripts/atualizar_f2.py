@@ -13,7 +13,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 from zoneinfo import ZoneInfo
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from utilitarios import (CABECALHOS_PAGINA, gravar_se_mudou, ler_existente, localizar_evento_jsonld, obter_leitura_confirmada, parse_utc, preservar_sessoes_mesma_temporada, preservar_sessoes_temporada_anterior, temporada_encerrada)  # noqa: E402
+from utilitarios import (CABECALHOS_PAGINA, gravar_se_mudou, ler_existente, localizar_evento_jsonld, obter_leitura_confirmada, parse_utc, preservar_sessoes_mesma_temporada, preservar_sessoes_temporada_anterior, temporada_encerrada, validar_cobertura_etapas_futuras)  # noqa: E402
 
 BASE = "https://www.fiaformula2.com"
 TEMPORADA_ATUAL = datetime.now().year
@@ -353,6 +353,13 @@ def main():
 
     novo = {"indice_confirmado": True, "temporada": temporada, "categoria": "F2", "etapas": etapas}
     existente = ler_existente(SAIDA) or {}
+    validar_cobertura_etapas_futuras(
+        novo, existente, datetime.now(ZoneInfo("America/Sao_Paulo")).date(),
+        lambda etapa: (
+            str(etapa.get("circuito") or "").strip().casefold(),
+            str(etapa.get("pais") or "").strip().casefold(),
+        ),
+    )
     preservadas_mesma = preservar_sessoes_mesma_temporada(novo, existente)
     preservadas = preservar_sessoes_temporada_anterior(novo, existente)
     print(f"Sessões preservadas da temporada atual: {preservadas_mesma}")

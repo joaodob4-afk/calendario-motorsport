@@ -688,7 +688,7 @@ class MainActivity : AppCompatActivity() {
         // Releitura periódica ao voltar do segundo plano: atualiza o que mudou nas fontes
         // e recalcula etapas finalizadas sem depender de fechar e abrir o app.
         val ultima = dataDaUltimaLista
-        val passouUmTempo = System.currentTimeMillis() - instanteDaUltimaLista > 10 * 60 * 1000L
+        val passouUmTempo = System.currentTimeMillis() - instanteDaUltimaLista > 5 * 60 * 1000L
         val precisaRecarregar = categoriaAtual.isEmpty() && ultima != null &&
             (ultima != java.time.LocalDate.now() || passouUmTempo)
 
@@ -776,7 +776,7 @@ class MainActivity : AppCompatActivity() {
         val ultimaLista = dataDaUltimaLista
         if (ultimaLista != null &&
             (ultimaLista != java.time.LocalDate.now() ||
-                System.currentTimeMillis() - instanteDaUltimaLista > 10 * 60 * 1000L)
+                System.currentTimeMillis() - instanteDaUltimaLista > 5 * 60 * 1000L)
         ) {
             listaPrincipalPrecisaAtualizar = true
         }
@@ -1892,6 +1892,7 @@ class MainActivity : AppCompatActivity() {
         voltar.setOnClickListener {
             categoriaAtual = ""
             mostrarMenu()
+            carregarCalendarios(baixar = true)
             overridePendingTransition(
                 R.anim.slide_in_left,
                 R.anim.slide_out_right

@@ -4,6 +4,7 @@ import android.content.Context
 import org.json.JSONObject
 import java.io.File
 import java.time.OffsetDateTime
+import java.security.MessageDigest
 
 /**
  * Junta as sessões com horário confirmado de todas as categorias, usando os mesmos dados
@@ -73,7 +74,11 @@ internal object ColetorDeSessoes {
             .orEmpty()
             .filter { it.isFile && it.name.endsWith("_cache.json") }
             .sortedBy { it.name }
-            .joinToString("|") { it.name + ":" + it.length() + ":" + it.lastModified() }
+            .joinToString("|") { arquivo ->
+                val hash = MessageDigest.getInstance("SHA-256").digest(arquivo.readBytes())
+                    .joinToString("") { byte -> "%02x".format(byte) }
+                arquivo.name + ":" + arquivo.length() + ":" + hash
+            }
 
     private fun coletarSemCache(context: Context): ResultadoColeta {
         val categoriasComFalha = mutableSetOf<String>()

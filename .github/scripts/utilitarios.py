@@ -8,7 +8,7 @@ import os
 import tempfile
 import time
 import urllib.request
-from datetime import datetime
+from datetime import date, datetime
 
 CABECALHOS_PAGINA = {"User-Agent": "Mozilla/5.0", "Accept-Language": "en-US,en;q=0.9"}
 CABECALHOS_JSON = {"User-Agent": "Mozilla/5.0", "Accept": "application/json"}
@@ -54,6 +54,38 @@ def obter_leitura_confirmada(obter, assinatura, fonte):
     if assinatura(primeira) != assinatura(segunda):
         raise ValueError(f"{fonte}: a fonte retornou dados diferentes em leituras consecutivas")
     return segunda
+
+
+
+def validar_cobertura_etapas_futuras(novo, existente, hoje, identidade):
+    """Recusa índice da mesma temporada que omite uma etapa ainda não encerrada.
+
+    Não usa quantidade mínima fixa: compara a cobertura com o calendário já
+    publicado e só protege etapas cuja data final ainda não passou.
+    """
+    if str((novo or {}).get("temporada") or "") != str((existente or {}).get("temporada") or ""):
+        return
+
+    atuais = {
+        identidade(etapa)
+        for etapa in (novo or {}).get("etapas", [])
+        if isinstance(etapa, dict)
+    }
+    for etapa in (existente or {}).get("etapas", []):
+        if not isinstance(etapa, dict):
+            continue
+        fim = str(etapa.get("fim") or etapa.get("inicio") or "").strip()
+        try:
+            termina = datetime.strptime(fim, "%d/%m/%Y").date()
+        except ValueError:
+            # Sem data confiável não é possível provar que a etapa já terminou.
+            termina = date.max
+        if termina >= hoje and identidade(etapa) not in atuais:
+            nome = etapa.get("nomeEvento") or etapa.get("circuito") or "etapa"
+            raise ValueError(
+                f"{(novo or {}).get('categoria', 'Calendário')}: índice omitiu "
+                f"{nome}, ainda não encerrada; mantendo o calendário anterior"
+            )
 
 
 def parse_utc(texto):
