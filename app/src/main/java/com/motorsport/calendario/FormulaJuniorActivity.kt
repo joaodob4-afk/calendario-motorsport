@@ -227,7 +227,13 @@ abstract class FormulaJuniorActivity : AppCompatActivity() {
                 bandeiraRes = obterRecursoBandeira(evento.pais),
                 // Sem nome de autódromo mapeado (caso da NASCAR), o circuito já aparece acima:
                 // a linha da bandeira mostra só o país, sem repetir a pista.
-                local = "${Idioma.lugar(this, Autodromos.cidade(evento.circuito))}, ${Idioma.lugar(this, evento.pais)}",
+                local = Autodromos.cidade(evento.circuito)?.let { cidade ->
+                    "${Idioma.lugar(this, cidade)}, ${Idioma.lugar(this, evento.pais)}"
+                } ?: if (nomeAutodromo.isBlank()) {
+                    Idioma.lugar(this, evento.pais)
+                } else {
+                    "${Idioma.lugar(this, evento.circuito)}, ${Idioma.lugar(this, evento.pais)}"
+                },
                 periodo = intervalo.uppercase(idioma),
                 contador = estilo.contador(converterData(evento.inicio), converterData(evento.fim))
             ), margemInferiorDp = 18)
