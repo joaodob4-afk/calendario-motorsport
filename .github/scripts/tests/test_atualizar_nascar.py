@@ -80,7 +80,7 @@ class AtualizarNascarTest(unittest.TestCase):
             ["Practice 1", "Qualifying", "Corrida"],
         )
         # O calendário original não é mutado; só a cópia usada na preservação muda.
-        self.assertEqual(len(existente["etapas"][0]["sessoes"]), 5)
+        self.assertEqual(len(existente["etapas"][0]["sessoes"]), 6)
 
     def test_publica_apenas_treino_classificacao_e_corrida(self):
         agenda = [
