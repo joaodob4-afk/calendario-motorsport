@@ -68,6 +68,7 @@ class AtualizarNascarTest(unittest.TestCase):
                     {"nome": "Drivers Report For Pre-Race", "data": "15/02/2026", "horario": "14:00"},
                     {"nome": "Qualifying", "data": "12/02/2026", "horario": "15:00"},
                     {"nome": "Corrida", "data": "15/02/2026", "horario": "15:30"},
+                    {"nome": "Practice 2", "data": "12/02/2026", "horario": "16:00", "provisorio": True},
                 ],
             }],
         }
@@ -417,6 +418,51 @@ class AtualizarNascarTest(unittest.TestCase):
         self.assertNotIn("Driver Meeting", [item["nome"] for item in sessoes])
 
 
+
+
+    def test_descarta_sessoes_provisorias_que_ja_estao_no_cache_da_mesma_temporada(self):
+        respostas = {
+            "https://cf.nascar.com/cacher/2027/1/race_list_basic.json": [
+                corrida("Daytona 500", "Daytona International Speedway", [],
+                        date_scheduled="2027-02-21T00:00:00")
+            ],
+            "https://cf.nascar.com/cacher/2027/race_list_basic.json": {
+                "series_2": [corrida("United Rentals 300", "Daytona International Speedway", [],
+                                     date_scheduled="2027-02-20T00:00:00")],
+                "series_3": [corrida("Fresh From Florida 250", "Daytona International Speedway", [],
+                                     date_scheduled="2027-02-19T00:00:00")],
+            },
+        }
+        sessao_provisoria = {
+            "nome": "Corrida", "data": "15/02/2027",
+            "horario": "15:30", "provisorio": True,
+        }
+        arquivos = {
+            "nascar_cup_calendar.json": ("NASCAR Cup Series", "Daytona 500"),
+            "nascar_xfinity_calendar.json": ("NASCAR O'Reilly Auto Parts Series", "United Rentals 300"),
+            "nascar_truck_calendar.json": ("NASCAR Craftsman Truck Series", "Fresh From Florida 250"),
+        }
+        with tempfile.TemporaryDirectory() as pasta:
+            diretorio = Path(pasta)
+            for arquivo, (categoria, evento) in arquivos.items():
+                (diretorio / arquivo).write_text(__import__("json").dumps({
+                    "temporada": 2027, "categoria": categoria,
+                    "etapas": [{
+                        "etapa": 1, "nomeEvento": evento,
+                        "circuito": "Daytona International Speedway",
+                        "pais": "Estados Unidos", "inicio": "21/02/2027",
+                        "fim": "21/02/2027", "sessoes": [sessao_provisoria],
+                    }],
+                }), encoding="utf-8")
+
+            atualizar(2027, diretorio, lambda url: respostas[url])
+
+            for arquivo in arquivos:
+                salvo = __import__("json").loads(
+                    (diretorio / arquivo).read_text(encoding="utf-8")
+                )
+                self.assertEqual(salvo["temporada"], 2027)
+                self.assertEqual(salvo["etapas"][0]["sessoes"], [])
 
     def test_nao_reaproveita_sessoes_da_temporada_anterior(self):
         respostas = {
