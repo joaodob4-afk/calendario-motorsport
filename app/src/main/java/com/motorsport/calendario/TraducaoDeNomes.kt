@@ -27,7 +27,6 @@ internal object TraducaoDeNomes {
         "GP da Itália" to "Italian Grand Prix",
         "GP da Espanha" to "Spanish Grand Prix",
         "GP do Azerbaijão" to "Azerbaijan Grand Prix",
-        "GP da Turquia" to "Turkish Grand Prix",
         "GP de Singapura" to "Singapore Grand Prix",
         "GP dos Estados Unidos" to "United States Grand Prix",
         "GP da Cidade do México" to "Mexico City Grand Prix",
