@@ -35,39 +35,8 @@
       "circuito": "Daytona International Speedway",
       "pais": "Estados Unidos",
       "inicio": "21/02/2027",
-      "fim": "25/02/2027",
-      "sessoes": [
-        {
-          "nome": "Practice 1",
-          "data": "21/02/2027",
-          "horario": "12:00",
-          "provisorio": true
-        },
-        {
-          "nome": "Qualifying (Impound)",
-          "data": "21/02/2027",
-          "horario": "22:15",
-          "provisorio": true
-        },
-        {
-          "nome": "Practice 2",
-          "data": "23/02/2027",
-          "horario": "19:35",
-          "provisorio": true
-        },
-        {
-          "nome": "Practice 3",
-          "data": "24/02/2027",
-          "horario": "17:00",
-          "provisorio": true
-        },
-        {
-          "nome": "Corrida",
-          "data": "25/02/2027",
-          "horario": "15:30",
-          "provisorio": true
-        }
-      ]
+      "fim": "21/02/2027",
+      "sessoes": []
     },
     {
       "etapa": 5,
@@ -84,27 +53,8 @@
       "circuito": "Circuit of The Americas",
       "pais": "Estados Unidos",
       "inicio": "07/03/2027",
-      "fim": "08/03/2027",
-      "sessoes": [
-        {
-          "nome": "Practice",
-          "data": "07/03/2027",
-          "horario": "12:00",
-          "provisorio": true
-        },
-        {
-          "nome": "Qualifying (Impound)",
-          "data": "07/03/2027",
-          "horario": "13:10",
-          "provisorio": true
-        },
-        {
-          "nome": "Corrida",
-          "data": "08/03/2027",
-          "horario": "17:30",
-          "provisorio": true
-        }
-      ]
+      "fim": "07/03/2027",
+      "sessoes": []
     },
     {
       "etapa": 7,
@@ -112,27 +62,8 @@
       "circuito": "Phoenix Raceway",
       "pais": "Estados Unidos",
       "inicio": "14/03/2027",
-      "fim": "15/03/2027",
-      "sessoes": [
-        {
-          "nome": "Practice",
-          "data": "14/03/2027",
-          "horario": "14:00",
-          "provisorio": true
-        },
-        {
-          "nome": "Qualifying (Impound)",
-          "data": "14/03/2027",
-          "horario": "15:10",
-          "provisorio": true
-        },
-        {
-          "nome": "Corrida",
-          "data": "15/03/2027",
-          "horario": "16:30",
-          "provisorio": true
-        }
-      ]
+      "fim": "14/03/2027",
+      "sessoes": []
     },
     {
       "etapa": 8,
@@ -149,27 +80,8 @@
       "circuito": "Darlington Raceway",
       "pais": "Estados Unidos",
       "inicio": "04/04/2027",
-      "fim": "05/04/2027",
-      "sessoes": [
-        {
-          "nome": "Practice",
-          "data": "04/04/2027",
-          "horario": "15:30",
-          "provisorio": true
-        },
-        {
-          "nome": "Qualifying (Impound)",
-          "data": "04/04/2027",
-          "horario": "16:40",
-          "provisorio": true
-        },
-        {
-          "nome": "Corrida",
-          "data": "05/04/2027",
-          "horario": "16:00",
-          "provisorio": true
-        }
-      ]
+      "fim": "04/04/2027",
+      "sessoes": []
     },
     {
       "etapa": 10,
@@ -177,27 +89,8 @@
       "circuito": "Bristol Motor Speedway",
       "pais": "Estados Unidos",
       "inicio": "11/04/2027",
-      "fim": "12/04/2027",
-      "sessoes": [
-        {
-          "nome": "Practice",
-          "data": "11/04/2027",
-          "horario": "17:30",
-          "provisorio": true
-        },
-        {
-          "nome": "Qualifying (Impound)",
-          "data": "11/04/2027",
-          "horario": "18:40",
-          "provisorio": true
-        },
-        {
-          "nome": "Corrida",
-          "data": "12/04/2027",
-          "horario": "16:00",
-          "provisorio": true
-        }
-      ]
+      "fim": "11/04/2027",
+      "sessoes": []
     },
     {
       "etapa": 11,
@@ -223,27 +116,8 @@
       "circuito": "Texas Motor Speedway",
       "pais": "Estados Unidos",
       "inicio": "02/05/2027",
-      "fim": "03/05/2027",
-      "sessoes": [
-        {
-          "nome": "Practice",
-          "data": "02/05/2027",
-          "horario": "13:30",
-          "provisorio": true
-        },
-        {
-          "nome": "Qualifying (Impound)",
-          "data": "02/05/2027",
-          "horario": "14:40",
-          "provisorio": true
-        },
-        {
-          "nome": "Corrida",
-          "data": "03/05/2027",
-          "horario": "16:30",
-          "provisorio": true
-        }
-      ]
+      "fim": "02/05/2027",
+      "sessoes": []
     },
     {
       "etapa": 14,
@@ -260,27 +134,8 @@
       "circuito": "Dover Motor Speedway",
       "pais": "Estados Unidos",
       "inicio": "16/05/2027",
-      "fim": "18/05/2027",
-      "sessoes": [
-        {
-          "nome": "Practice",
-          "data": "16/05/2027",
-          "horario": "16:00",
-          "provisorio": true
-        },
-        {
-          "nome": "Qualifying",
-          "data": "17/05/2027",
-          "horario": "13:00",
-          "provisorio": true
-        },
-        {
-          "nome": "Corrida",
-          "data": "18/05/2027",
-          "horario": "14:00",
-          "provisorio": true
-        }
-      ]
+      "fim": "16/05/2027",
+      "sessoes": []
     },
     {
       "etapa": 16,
@@ -288,27 +143,8 @@
       "circuito": "North Wilkesboro Speedway",
       "pais": "Estados Unidos",
       "inicio": "23/05/2027",
-      "fim": "24/05/2027",
-      "sessoes": [
-        {
-          "nome": "Qualifying (Impound)",
-          "data": "23/05/2027",
-          "horario": "19:10",
-          "provisorio": true
-        },
-        {
-          "nome": "Practice",
-          "data": "23/05/2027",
-          "horario": "19:30",
-          "provisorio": true
-        },
-        {
-          "nome": "Corrida",
-          "data": "24/05/2027",
-          "horario": "20:00",
-          "provisorio": true
-        }
-      ]
+      "fim": "23/05/2027",
+      "sessoes": []
     },
     {
       "etapa": 17,
@@ -316,27 +152,8 @@
       "circuito": "Charlotte Motor Speedway",
       "pais": "Estados Unidos",
       "inicio": "30/05/2027",
-      "fim": "31/05/2027",
-      "sessoes": [
-        {
-          "nome": "Practice",
-          "data": "30/05/2027",
-          "horario": "15:30",
-          "provisorio": true
-        },
-        {
-          "nome": "Qualifying (Impound)",
-          "data": "30/05/2027",
-          "horario": "15:40",
-          "provisorio": true
-        },
-        {
-          "nome": "Corrida",
-          "data": "31/05/2027",
-          "horario": "19:00",
-          "provisorio": true
-        }
-      ]
+      "fim": "30/05/2027",
+      "sessoes": []
     },
     {
       "etapa": 18,
@@ -344,27 +161,8 @@
       "circuito": "Nashville Superspeedway",
       "pais": "Estados Unidos",
       "inicio": "06/06/2027",
-      "fim": "07/06/2027",
-      "sessoes": [
-        {
-          "nome": "Practice",
-          "data": "06/06/2027",
-          "horario": "18:40",
-          "provisorio": true
-        },
-        {
-          "nome": "Qualifying (Impound)",
-          "data": "06/06/2027",
-          "horario": "18:40",
-          "provisorio": true
-        },
-        {
-          "nome": "Corrida",
-          "data": "07/06/2027",
-          "horario": "20:00",
-          "provisorio": true
-        }
-      ]
+      "fim": "06/06/2027",
+      "sessoes": []
     },
     {
       "etapa": 19,
@@ -372,27 +170,8 @@
       "circuito": "Pocono Raceway",
       "pais": "Estados Unidos",
       "inicio": "13/06/2027",
-      "fim": "14/06/2027",
-      "sessoes": [
-        {
-          "nome": "Practice",
-          "data": "13/06/2027",
-          "horario": "14:00",
-          "provisorio": true
-        },
-        {
-          "nome": "Qualifying (Impound)",
-          "data": "13/06/2027",
-          "horario": "15:10",
-          "provisorio": true
-        },
-        {
-          "nome": "Corrida",
-          "data": "14/06/2027",
-          "horario": "14:00",
-          "provisorio": true
-        }
-      ]
+      "fim": "13/06/2027",
+      "sessoes": []
     },
     {
       "etapa": 20,
@@ -400,27 +179,8 @@
       "circuito": "Michigan International Speedway",
       "pais": "Estados Unidos",
       "inicio": "20/06/2027",
-      "fim": "21/06/2027",
-      "sessoes": [
-        {
-          "nome": "Practice",
-          "data": "20/06/2027",
-          "horario": "18:00",
-          "provisorio": true
-        },
-        {
-          "nome": "Qualifying (Impound)",
-          "data": "20/06/2027",
-          "horario": "19:10",
-          "provisorio": true
-        },
-        {
-          "nome": "Corrida",
-          "data": "21/06/2027",
-          "horario": "16:00",
-          "provisorio": true
-        }
-      ]
+      "fim": "20/06/2027",
+      "sessoes": []
     },
     {
       "etapa": 21,
@@ -428,27 +188,8 @@
       "circuito": "Chicagoland Speedway",
       "pais": "Estados Unidos",
       "inicio": "27/06/2027",
-      "fim": "29/06/2027",
-      "sessoes": [
-        {
-          "nome": "Practice",
-          "data": "27/06/2027",
-          "horario": "19:00",
-          "provisorio": true
-        },
-        {
-          "nome": "Qualifying (Impound)",
-          "data": "28/06/2027",
-          "horario": "16:00",
-          "provisorio": true
-        },
-        {
-          "nome": "Corrida",
-          "data": "29/06/2027",
-          "horario": "19:00",
-          "provisorio": true
-        }
-      ]
+      "fim": "27/06/2027",
+      "sessoes": []
     },
     {
       "etapa": 22,
@@ -456,27 +197,8 @@
       "circuito": "Iowa Speedway",
       "pais": "Estados Unidos",
       "inicio": "04/07/2027",
-      "fim": "05/07/2027",
-      "sessoes": [
-        {
-          "nome": "Practice",
-          "data": "04/07/2027",
-          "horario": "15:05",
-          "provisorio": true
-        },
-        {
-          "nome": "Qualifying (Impound)",
-          "data": "04/07/2027",
-          "horario": "16:10",
-          "provisorio": true
-        },
-        {
-          "nome": "Corrida",
-          "data": "05/07/2027",
-          "horario": "16:30",
-          "provisorio": true
-        }
-      ]
+      "fim": "04/07/2027",
+      "sessoes": []
     },
     {
       "etapa": 23,
@@ -484,27 +206,8 @@
       "circuito": "Sonoma Raceway",
       "pais": "Estados Unidos",
       "inicio": "11/07/2027",
-      "fim": "12/07/2027",
-      "sessoes": [
-        {
-          "nome": "Practice",
-          "data": "11/07/2027",
-          "horario": "15:00",
-          "provisorio": true
-        },
-        {
-          "nome": "Qualifying (Impound)",
-          "data": "11/07/2027",
-          "horario": "16:10",
-          "provisorio": true
-        },
-        {
-          "nome": "Corrida",
-          "data": "12/07/2027",
-          "horario": "16:30",
-          "provisorio": true
-        }
-      ]
+      "fim": "11/07/2027",
+      "sessoes": []
     },
     {
       "etapa": 24,
@@ -521,27 +224,8 @@
       "circuito": "Indianapolis Motor Speedway",
       "pais": "Estados Unidos",
       "inicio": "25/07/2027",
-      "fim": "27/07/2027",
-      "sessoes": [
-        {
-          "nome": "Practice",
-          "data": "25/07/2027",
-          "horario": "14:00",
-          "provisorio": true
-        },
-        {
-          "nome": "Qualifying (Impound)",
-          "data": "26/07/2027",
-          "horario": "14:30",
-          "provisorio": true
-        },
-        {
-          "nome": "Corrida",
-          "data": "27/07/2027",
-          "horario": "15:00",
-          "provisorio": true
-        }
-      ]
+      "fim": "25/07/2027",
+      "sessoes": []
     },
     {
       "etapa": 26,
@@ -549,27 +233,8 @@
       "circuito": "San Diego Street Course",
       "pais": "Estados Unidos",
       "inicio": "01/08/2027",
-      "fim": "03/08/2027",
-      "sessoes": [
-        {
-          "nome": "Practice",
-          "data": "01/08/2027",
-          "horario": "18:00",
-          "provisorio": true
-        },
-        {
-          "nome": "Qualifying (Impound)",
-          "data": "02/08/2027",
-          "horario": "15:30",
-          "provisorio": true
-        },
-        {
-          "nome": "Corrida",
-          "data": "03/08/2027",
-          "horario": "17:00",
-          "provisorio": true
-        }
-      ]
+      "fim": "01/08/2027",
+      "sessoes": []
     },
     {
       "etapa": 27,
@@ -586,27 +251,8 @@
       "circuito": "World Wide Technology Raceway",
       "pais": "Estados Unidos",
       "inicio": "22/08/2027",
-      "fim": "23/08/2027",
-      "sessoes": [
-        {
-          "nome": "Practice (Impound)",
-          "data": "22/08/2027",
-          "horario": "16:30",
-          "provisorio": true
-        },
-        {
-          "nome": "Qualifying (Impound)",
-          "data": "22/08/2027",
-          "horario": "17:35",
-          "provisorio": true
-        },
-        {
-          "nome": "Corrida",
-          "data": "23/08/2027",
-          "horario": "16:00",
-          "provisorio": true
-        }
-      ]
+      "fim": "22/08/2027",
+      "sessoes": []
     },
     {
       "etapa": 29,
@@ -614,21 +260,8 @@
       "circuito": "Daytona International Speedway",
       "pais": "Estados Unidos",
       "inicio": "28/08/2027",
-      "fim": "29/08/2027",
-      "sessoes": [
-        {
-          "nome": "Qualifying (Impound)",
-          "data": "28/08/2027",
-          "horario": "18:00",
-          "provisorio": true
-        },
-        {
-          "nome": "Corrida",
-          "data": "29/08/2027",
-          "horario": "20:30",
-          "provisorio": true
-        }
-      ]
+      "fim": "28/08/2027",
+      "sessoes": []
     },
     {
       "etapa": 30,
@@ -636,27 +269,8 @@
       "circuito": "Darlington Raceway",
       "pais": "Estados Unidos",
       "inicio": "05/09/2027",
-      "fim": "06/09/2027",
-      "sessoes": [
-        {
-          "nome": "Practice (Impound)",
-          "data": "05/09/2027",
-          "horario": "17:00",
-          "provisorio": true
-        },
-        {
-          "nome": "Qualifying (Impound)",
-          "data": "05/09/2027",
-          "horario": "18:05",
-          "provisorio": true
-        },
-        {
-          "nome": "Corrida",
-          "data": "06/09/2027",
-          "horario": "18:00",
-          "provisorio": true
-        }
-      ]
+      "fim": "05/09/2027",
+      "sessoes": []
     },
     {
       "etapa": 31,
@@ -664,27 +278,8 @@
       "circuito": "Richmond Raceway",
       "pais": "Estados Unidos",
       "inicio": "11/09/2027",
-      "fim": "12/09/2027",
-      "sessoes": [
-        {
-          "nome": "Practice",
-          "data": "11/09/2027",
-          "horario": "16:30",
-          "provisorio": true
-        },
-        {
-          "nome": "Qualifying (Impound)",
-          "data": "11/09/2027",
-          "horario": "17:40",
-          "provisorio": true
-        },
-        {
-          "nome": "Corrida",
-          "data": "12/09/2027",
-          "horario": "20:00",
-          "provisorio": true
-        }
-      ]
+      "fim": "11/09/2027",
+      "sessoes": []
     },
     {
       "etapa": 32,
@@ -692,27 +287,8 @@
       "circuito": "Watkins Glen International",
       "pais": "Estados Unidos",
       "inicio": "19/09/2027",
-      "fim": "20/09/2027",
-      "sessoes": [
-        {
-          "nome": "Practice",
-          "data": "19/09/2027",
-          "horario": "14:00",
-          "provisorio": true
-        },
-        {
-          "nome": "Qualifying (Impound)",
-          "data": "19/09/2027",
-          "horario": "15:10",
-          "provisorio": true
-        },
-        {
-          "nome": "Corrida",
-          "data": "20/09/2027",
-          "horario": "16:00",
-          "provisorio": true
-        }
-      ]
+      "fim": "19/09/2027",
+      "sessoes": []
     },
     {
       "etapa": 33,
@@ -720,27 +296,8 @@
       "circuito": "New Hampshire Motor Speedway",
       "pais": "Estados Unidos",
       "inicio": "26/09/2027",
-      "fim": "27/09/2027",
-      "sessoes": [
-        {
-          "nome": "Practice (Impound)",
-          "data": "26/09/2027",
-          "horario": "11:35",
-          "provisorio": true
-        },
-        {
-          "nome": "Qualifying (Impound)",
-          "data": "26/09/2027",
-          "horario": "12:40",
-          "provisorio": true
-        },
-        {
-          "nome": "Corrida",
-          "data": "27/09/2027",
-          "horario": "15:00",
-          "provisorio": true
-        }
-      ]
+      "fim": "26/09/2027",
+      "sessoes": []
     },
     {
       "etapa": 34,
@@ -748,27 +305,8 @@
       "circuito": "Kansas Speedway",
       "pais": "Estados Unidos",
       "inicio": "03/10/2027",
-      "fim": "04/10/2027",
-      "sessoes": [
-        {
-          "nome": "Practice (Impound)",
-          "data": "03/10/2027",
-          "horario": "11:00",
-          "provisorio": true
-        },
-        {
-          "nome": "Qualifying (Impound)",
-          "data": "03/10/2027",
-          "horario": "12:05",
-          "provisorio": true
-        },
-        {
-          "nome": "Corrida",
-          "data": "04/10/2027",
-          "horario": "16:00",
-          "provisorio": true
-        }
-      ]
+      "fim": "03/10/2027",
+      "sessoes": []
     },
     {
       "etapa": 35,
@@ -776,27 +314,8 @@
       "circuito": "Las Vegas Motor Speedway",
       "pais": "Estados Unidos",
       "inicio": "10/10/2027",
-      "fim": "11/10/2027",
-      "sessoes": [
-        {
-          "nome": "Practice (Impound)",
-          "data": "10/10/2027",
-          "horario": "17:30",
-          "provisorio": true
-        },
-        {
-          "nome": "Qualifying (Impound)",
-          "data": "10/10/2027",
-          "horario": "18:35",
-          "provisorio": true
-        },
-        {
-          "nome": "Corrida",
-          "data": "11/10/2027",
-          "horario": "18:30",
-          "provisorio": true
-        }
-      ]
+      "fim": "10/10/2027",
+      "sessoes": []
     },
     {
       "etapa": 36,
@@ -804,27 +323,8 @@
       "circuito": "Charlotte Motor Speedway",
       "pais": "Estados Unidos",
       "inicio": "17/10/2027",
-      "fim": "18/10/2027",
-      "sessoes": [
-        {
-          "nome": "Practice (Impound)",
-          "data": "17/10/2027",
-          "horario": "12:00",
-          "provisorio": true
-        },
-        {
-          "nome": "Qualifying (Impound)",
-          "data": "17/10/2027",
-          "horario": "13:05",
-          "provisorio": true
-        },
-        {
-          "nome": "Corrida",
-          "data": "18/10/2027",
-          "horario": "16:00",
-          "provisorio": true
-        }
-      ]
+      "fim": "17/10/2027",
+      "sessoes": []
     },
     {
       "etapa": 37,
@@ -859,27 +359,8 @@
       "circuito": "Homestead-Miami Speedway",
       "pais": "Estados Unidos",
       "inicio": "14/11/2027",
-      "fim": "16/11/2027",
-      "sessoes": [
-        {
-          "nome": "Practice",
-          "data": "14/11/2027",
-          "horario": "19:30",
-          "provisorio": true
-        },
-        {
-          "nome": "Qualifying (Impound)",
-          "data": "15/11/2027",
-          "horario": "16:30",
-          "provisorio": true
-        },
-        {
-          "nome": "Corrida",
-          "data": "16/11/2027",
-          "horario": "17:00",
-          "provisorio": true
-        }
-      ]
+      "fim": "14/11/2027",
+      "sessoes": []
     }
   ]
 }

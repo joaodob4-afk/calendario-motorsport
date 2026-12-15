@@ -100,7 +100,11 @@ def eh_sessao_de_pista(nome):
 
 
 def filtrar_sessoes_de_pista(dados):
-    """Copia o calendário existente sem atividades que não são sessões de pista."""
+    """Copia apenas sessões de pista confirmadas do cache NASCAR.
+
+    Horários provisórios podem ter sido transportados de outra temporada por
+    versões antigas do atualizador. Eles não devem sobreviver à limpeza do cache.
+    """
     from copy import deepcopy
 
     filtrado = deepcopy(dados or {})
@@ -109,7 +113,9 @@ def filtrar_sessoes_de_pista(dados):
             continue
         etapa["sessoes"] = [
             sessao for sessao in etapa.get("sessoes", [])
-            if isinstance(sessao, dict) and eh_sessao_de_pista(sessao.get("nome"))
+            if isinstance(sessao, dict)
+            and eh_sessao_de_pista(sessao.get("nome"))
+            and not sessao.get("provisorio")
         ]
     return filtrado
 
