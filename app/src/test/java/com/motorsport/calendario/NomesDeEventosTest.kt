@@ -33,6 +33,16 @@ class NomesDeEventosTest {
     }
 
     @Test
+    fun f2EF3ReconhecemTurquiaEMexicoPelosNomesDosCircuitos() {
+        assertEquals("Turkish Grand Prix", NomesDeEventos.nome("F2", "Istanbul Park"))
+        assertEquals("Turkish Grand Prix", NomesDeEventos.nome("F3", "Istanbul Park"))
+        assertEquals("Mexico City Grand Prix", NomesDeEventos.nome("F2", "Autódromo Hermanos Rodríguez"))
+        assertEquals("Istanbul Park", Autodromos.nome("Istanbul Park"))
+        assertEquals("Autódromo Hermanos Rodríguez", Autodromos.nome("Autódromo Hermanos Rodríguez"))
+        assertEquals("Istanbul", Autodromos.cidade("Istanbul Park"))
+        assertEquals("Cidade do México", Autodromos.cidade("Autódromo Hermanos Rodríguez"))
+    }
+    @Test
     fun formulaEMontaEPrixComAPreposicaoCerta() {
         assertEquals("E-Prix de Berlim", NomesDeEventos.nome("Formula E", "Berlim"))
         assertEquals(

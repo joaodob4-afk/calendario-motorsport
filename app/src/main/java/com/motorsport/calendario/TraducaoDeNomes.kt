@@ -82,6 +82,8 @@ internal object TraducaoDeNomes {
         "Japão" to "Japan",
         "Malásia" to "Malaysia",
         "México" to "Mexico",
+        "Türkiye" to "Turkey",
+        "Turquia" to "Turkey",
         "Mônaco" to "Monaco",
         "Reino Unido" to "United Kingdom",
         "República Tcheca" to "Czech Republic",

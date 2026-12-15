@@ -12,6 +12,9 @@ class BandeirasTest {
         assertEquals("flag_ae", Bandeiras.arquivo("Emirados Árabes Unidos"))
         assertEquals("flag_ae", Bandeiras.arquivo("Abu Dhabi"))
         assertEquals("flag_gb", Bandeiras.arquivo("UK"))
+        assertEquals("flag_tr", Bandeiras.arquivo("Türkiye"))
+        assertEquals("flag_tr", Bandeiras.arquivo("Turkiye"))
+        assertEquals("flag_tr", Bandeiras.arquivo("Turquia"))
     }
 
     @Test

@@ -10,6 +10,9 @@ object Autodromos {
         "melbourne" to "Albert Park Circuit",
         "miami" to "Miami International Autodrome",
         "montreal" to "Circuit Gilles-Villeneuve",
+        "istanbul park" to "Istanbul Park",
+        "autodromo hermanos rodriguez" to "Autódromo Hermanos Rodríguez",
+        "autódromo hermanos rodríguez" to "Autódromo Hermanos Rodríguez",
         "monte carlo" to "Circuit de Monaco",
         "monaco" to "Circuit de Monaco",
         "barcelona" to "Circuit de Barcelona-Catalunya",
@@ -51,6 +54,14 @@ object Autodromos {
         "fuji" to "Fuji Speedway",
         "circuit de la sarthe" to "Circuit de la Sarthe"
     )
+
+    private val CIDADES = mapOf(
+        "istanbul park" to "Istanbul",
+        "autodromo hermanos rodriguez" to "Cidade do México",
+        "autódromo hermanos rodríguez" to "Cidade do México"
+    )
+
+    fun cidade(circuito: String): String? = CIDADES[circuito.trim().lowercase()]
 
     fun nome(circuito: String): String {
         return NOMES[circuito.trim().lowercase()] ?: ""
