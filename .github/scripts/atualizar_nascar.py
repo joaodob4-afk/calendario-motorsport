@@ -10,7 +10,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from utilitarios import (baixar_json, formatar_data, gravar_se_mudou, ler_existente, preservar_sessoes_mesma_temporada, preservar_sessoes_temporada_anterior, temporada_encerrada, validar_cobertura_etapas_futuras)  # noqa: E402
+from utilitarios import (baixar_json, formatar_data, gravar_se_mudou, ler_existente, preservar_sessoes_mesma_temporada, temporada_encerrada, validar_cobertura_etapas_futuras)  # noqa: E402
 
 BASE = "https://cf.nascar.com/cacher"
 BRASILIA = ZoneInfo("America/Sao_Paulo")
@@ -388,8 +388,10 @@ def atualizar(temporada=None, saida=None, baixar=baixar_json):
                 f"{sessoes_reaproveitadas}"
             )
         preservadas_mesma = preservar_sessoes_mesma_temporada(dados, existente_de_pista)
-        preservadas = preservar_sessoes_temporada_anterior(dados, existente_de_pista)
-        # Só valida depois de reaproveitar sessões do cache atual e da temporada anterior.
+        # NASCAR não transporta sessões entre temporadas: calendários e horários
+        # da nova temporada devem vir do feed oficial daquela própria temporada.
+        preservadas = 0
+        # Só valida depois de reaproveitar sessões publicadas da mesma temporada.
         validar_sessoes_de_corrida(dados)
         print(
             f"{categoria}: sessões preservadas da temporada atual: {preservadas_mesma}; "
