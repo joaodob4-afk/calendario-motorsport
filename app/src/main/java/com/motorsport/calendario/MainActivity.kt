@@ -1315,7 +1315,9 @@ class MainActivity : AppCompatActivity() {
     private fun localDaEtapa(etapa: Etapa, nomeEvento: String): String {
         if (nomeEvento.isBlank()) return lugarExibido(etapa.circuito)
 
-        val cidade = etapa.local.ifBlank { etapa.circuito }
+        val cidade = etapa.local.ifBlank {
+            Autodromos.cidade(etapa.circuito) ?: etapa.circuito
+        }
         return "${lugarExibido(cidade)}, ${lugarExibido(etapa.pais)}"
     }
 
