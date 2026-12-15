@@ -54,7 +54,9 @@ internal object Idioma {
 
     /** País ou cidade no idioma do app. */
     fun lugar(context: Context, nome: String): String =
-        if (ingles(context)) TraducaoDeNomes.lugar(nome) else nome
+        if (ingles(context)) TraducaoDeNomes.lugar(nome)
+        else if (nome.equals("Türkiye", ignoreCase = true) || nome.equals("Turkiye", ignoreCase = true)) "Turquia"
+        else nome
 
     /**
      * Data dos calendários (dd/MM/yyyy ou yyyy-MM-dd) no formato escolhido nas configurações
