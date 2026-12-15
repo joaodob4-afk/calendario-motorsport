@@ -14,7 +14,7 @@ CALENDARIOS = {
 
 
 class NascarAssetsTest(unittest.TestCase):
-    def test_calendarios_nascar_2027_incluem_etapas_com_e_sem_sessoes(self):
+    def test_calendarios_nascar_2027_mantem_etapas_sem_horarios_nao_confirmados(self):
         for arquivo, categoria in CALENDARIOS.items():
             with self.subTest(categoria=categoria):
                 caminho = ASSETS / arquivo
@@ -29,12 +29,16 @@ class NascarAssetsTest(unittest.TestCase):
                     f"{categoria} contém uma lista de sessões inválida",
                 )
                 self.assertTrue(
-                    any(etapa["sessoes"] for etapa in etapas),
-                    f"{categoria} não contém nenhuma sessão publicada",
-                )
-                self.assertTrue(
                     any(not etapa["sessoes"] for etapa in etapas),
                     f"{categoria} deveria manter etapas oficiais ainda sem sessões",
+                )
+                self.assertTrue(
+                    all(
+                        not sessao.get("provisorio")
+                        for etapa in etapas
+                        for sessao in etapa["sessoes"]
+                    ),
+                    f"{categoria} contém horários provisórios no calendário publicado",
                 )
 
     def test_nashville_2027_permanece_no_calendario_cup(self):
