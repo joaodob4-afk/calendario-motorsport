@@ -61,7 +61,7 @@ object Autodromos {
         "autódromo hermanos rodríguez" to "Cidade do México"
     )
 
-    fun cidade(circuito: String): String = CIDADES[circuito.trim().lowercase()] ?: circuito
+    fun cidade(circuito: String): String? = CIDADES[circuito.trim().lowercase()]
 
     fun nome(circuito: String): String {
         return NOMES[circuito.trim().lowercase()] ?: ""
