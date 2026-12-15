@@ -57,8 +57,8 @@ object Autodromos {
 
     private val CIDADES = mapOf(
         "istanbul park" to "Istanbul",
-        "autodromo hermanos rodriguez" to "Mexico City",
-        "autódromo hermanos rodríguez" to "Mexico City"
+        "autodromo hermanos rodriguez" to "Cidade do México",
+        "autódromo hermanos rodríguez" to "Cidade do México"
     )
 
     fun cidade(circuito: String): String = CIDADES[circuito.trim().lowercase()] ?: circuito
