@@ -36,38 +36,7 @@
       "pais": "Estados Unidos",
       "inicio": "21/02/2027",
       "fim": "25/02/2027",
-      "sessoes": [
-        {
-          "nome": "Practice 1",
-          "data": "21/02/2027",
-          "horario": "12:00",
-          "provisorio": true
-        },
-        {
-          "nome": "Qualifying (Impound)",
-          "data": "21/02/2027",
-          "horario": "22:15",
-          "provisorio": true
-        },
-        {
-          "nome": "Practice 2",
-          "data": "23/02/2027",
-          "horario": "19:35",
-          "provisorio": true
-        },
-        {
-          "nome": "Practice 3",
-          "data": "24/02/2027",
-          "horario": "17:00",
-          "provisorio": true
-        },
-        {
-          "nome": "Corrida",
-          "data": "25/02/2027",
-          "horario": "15:30",
-          "provisorio": true
-        }
-      ]
+      "sessoes": []
     },
     {
       "etapa": 5,
@@ -85,26 +54,7 @@
       "pais": "Estados Unidos",
       "inicio": "07/03/2027",
       "fim": "08/03/2027",
-      "sessoes": [
-        {
-          "nome": "Practice",
-          "data": "07/03/2027",
-          "horario": "12:00",
-          "provisorio": true
-        },
-        {
-          "nome": "Qualifying (Impound)",
-          "data": "07/03/2027",
-          "horario": "13:10",
-          "provisorio": true
-        },
-        {
-          "nome": "Corrida",
-          "data": "08/03/2027",
-          "horario": "17:30",
-          "provisorio": true
-        }
-      ]
+      "sessoes": []
     },
     {
       "etapa": 7,
@@ -113,26 +63,7 @@
       "pais": "Estados Unidos",
       "inicio": "14/03/2027",
       "fim": "15/03/2027",
-      "sessoes": [
-        {
-          "nome": "Practice",
-          "data": "14/03/2027",
-          "horario": "14:00",
-          "provisorio": true
-        },
-        {
-          "nome": "Qualifying (Impound)",
-          "data": "14/03/2027",
-          "horario": "15:10",
-          "provisorio": true
-        },
-        {
-          "nome": "Corrida",
-          "data": "15/03/2027",
-          "horario": "16:30",
-          "provisorio": true
-        }
-      ]
+      "sessoes": []
     },
     {
       "etapa": 8,
@@ -150,26 +81,7 @@
       "pais": "Estados Unidos",
       "inicio": "04/04/2027",
       "fim": "05/04/2027",
-      "sessoes": [
-        {
-          "nome": "Practice",
-          "data": "04/04/2027",
-          "horario": "15:30",
-          "provisorio": true
-        },
-        {
-          "nome": "Qualifying (Impound)",
-          "data": "04/04/2027",
-          "horario": "16:40",
-          "provisorio": true
-        },
-        {
-          "nome": "Corrida",
-          "data": "05/04/2027",
-          "horario": "16:00",
-          "provisorio": true
-        }
-      ]
+      "sessoes": []
     },
     {
       "etapa": 10,
@@ -178,26 +90,7 @@
       "pais": "Estados Unidos",
       "inicio": "11/04/2027",
       "fim": "12/04/2027",
-      "sessoes": [
-        {
-          "nome": "Practice",
-          "data": "11/04/2027",
-          "horario": "17:30",
-          "provisorio": true
-        },
-        {
-          "nome": "Qualifying (Impound)",
-          "data": "11/04/2027",
-          "horario": "18:40",
-          "provisorio": true
-        },
-        {
-          "nome": "Corrida",
-          "data": "12/04/2027",
-          "horario": "16:00",
-          "provisorio": true
-        }
-      ]
+      "sessoes": []
     },
     {
       "etapa": 11,
@@ -224,26 +117,7 @@
       "pais": "Estados Unidos",
       "inicio": "02/05/2027",
       "fim": "03/05/2027",
-      "sessoes": [
-        {
-          "nome": "Practice",
-          "data": "02/05/2027",
-          "horario": "13:30",
-          "provisorio": true
-        },
-        {
-          "nome": "Qualifying (Impound)",
-          "data": "02/05/2027",
-          "horario": "14:40",
-          "provisorio": true
-        },
-        {
-          "nome": "Corrida",
-          "data": "03/05/2027",
-          "horario": "16:30",
-          "provisorio": true
-        }
-      ]
+      "sessoes": []
     },
     {
       "etapa": 14,
@@ -261,26 +135,7 @@
       "pais": "Estados Unidos",
       "inicio": "16/05/2027",
       "fim": "18/05/2027",
-      "sessoes": [
-        {
-          "nome": "Practice",
-          "data": "16/05/2027",
-          "horario": "16:00",
-          "provisorio": true
-        },
-        {
-          "nome": "Qualifying",
-          "data": "17/05/2027",
-          "horario": "13:00",
-          "provisorio": true
-        },
-        {
-          "nome": "Corrida",
-          "data": "18/05/2027",
-          "horario": "14:00",
-          "provisorio": true
-        }
-      ]
+      "sessoes": []
     },
     {
       "etapa": 16,
@@ -289,26 +144,7 @@
       "pais": "Estados Unidos",
       "inicio": "23/05/2027",
       "fim": "24/05/2027",
-      "sessoes": [
-        {
-          "nome": "Qualifying (Impound)",
-          "data": "23/05/2027",
-          "horario": "19:10",
-          "provisorio": true
-        },
-        {
-          "nome": "Practice",
-          "data": "23/05/2027",
-          "horario": "19:30",
-          "provisorio": true
-        },
-        {
-          "nome": "Corrida",
-          "data": "24/05/2027",
-          "horario": "20:00",
-          "provisorio": true
-        }
-      ]
+      "sessoes": []
     },
     {
       "etapa": 17,
@@ -317,26 +153,7 @@
       "pais": "Estados Unidos",
       "inicio": "30/05/2027",
       "fim": "31/05/2027",
-      "sessoes": [
-        {
-          "nome": "Practice",
-          "data": "30/05/2027",
-          "horario": "15:30",
-          "provisorio": true
-        },
-        {
-          "nome": "Qualifying (Impound)",
-          "data": "30/05/2027",
-          "horario": "15:40",
-          "provisorio": true
-        },
-        {
-          "nome": "Corrida",
-          "data": "31/05/2027",
-          "horario": "19:00",
-          "provisorio": true
-        }
-      ]
+      "sessoes": []
     },
     {
       "etapa": 18,
@@ -345,26 +162,7 @@
       "pais": "Estados Unidos",
       "inicio": "06/06/2027",
       "fim": "07/06/2027",
-      "sessoes": [
-        {
-          "nome": "Practice",
-          "data": "06/06/2027",
-          "horario": "18:40",
-          "provisorio": true
-        },
-        {
-          "nome": "Qualifying (Impound)",
-          "data": "06/06/2027",
-          "horario": "18:40",
-          "provisorio": true
-        },
-        {
-          "nome": "Corrida",
-          "data": "07/06/2027",
-          "horario": "20:00",
-          "provisorio": true
-        }
-      ]
+      "sessoes": []
     },
     {
       "etapa": 19,
@@ -373,26 +171,7 @@
       "pais": "Estados Unidos",
       "inicio": "13/06/2027",
       "fim": "14/06/2027",
-      "sessoes": [
-        {
-          "nome": "Practice",
-          "data": "13/06/2027",
-          "horario": "14:00",
-          "provisorio": true
-        },
-        {
-          "nome": "Qualifying (Impound)",
-          "data": "13/06/2027",
-          "horario": "15:10",
-          "provisorio": true
-        },
-        {
-          "nome": "Corrida",
-          "data": "14/06/2027",
-          "horario": "14:00",
-          "provisorio": true
-        }
-      ]
+      "sessoes": []
     },
     {
       "etapa": 20,
@@ -401,26 +180,7 @@
       "pais": "Estados Unidos",
       "inicio": "20/06/2027",
       "fim": "21/06/2027",
-      "sessoes": [
-        {
-          "nome": "Practice",
-          "data": "20/06/2027",
-          "horario": "18:00",
-          "provisorio": true
-        },
-        {
-          "nome": "Qualifying (Impound)",
-          "data": "20/06/2027",
-          "horario": "19:10",
-          "provisorio": true
-        },
-        {
-          "nome": "Corrida",
-          "data": "21/06/2027",
-          "horario": "16:00",
-          "provisorio": true
-        }
-      ]
+      "sessoes": []
     },
     {
       "etapa": 21,
@@ -429,26 +189,7 @@
       "pais": "Estados Unidos",
       "inicio": "27/06/2027",
       "fim": "29/06/2027",
-      "sessoes": [
-        {
-          "nome": "Practice",
-          "data": "27/06/2027",
-          "horario": "19:00",
-          "provisorio": true
-        },
-        {
-          "nome": "Qualifying (Impound)",
-          "data": "28/06/2027",
-          "horario": "16:00",
-          "provisorio": true
-        },
-        {
-          "nome": "Corrida",
-          "data": "29/06/2027",
-          "horario": "19:00",
-          "provisorio": true
-        }
-      ]
+      "sessoes": []
     },
     {
       "etapa": 22,
@@ -457,26 +198,7 @@
       "pais": "Estados Unidos",
       "inicio": "04/07/2027",
       "fim": "05/07/2027",
-      "sessoes": [
-        {
-          "nome": "Practice",
-          "data": "04/07/2027",
-          "horario": "15:05",
-          "provisorio": true
-        },
-        {
-          "nome": "Qualifying (Impound)",
-          "data": "04/07/2027",
-          "horario": "16:10",
-          "provisorio": true
-        },
-        {
-          "nome": "Corrida",
-          "data": "05/07/2027",
-          "horario": "16:30",
-          "provisorio": true
-        }
-      ]
+      "sessoes": []
     },
     {
       "etapa": 23,
@@ -485,26 +207,7 @@
       "pais": "Estados Unidos",
       "inicio": "11/07/2027",
       "fim": "12/07/2027",
-      "sessoes": [
-        {
-          "nome": "Practice",
-          "data": "11/07/2027",
-          "horario": "15:00",
-          "provisorio": true
-        },
-        {
-          "nome": "Qualifying (Impound)",
-          "data": "11/07/2027",
-          "horario": "16:10",
-          "provisorio": true
-        },
-        {
-          "nome": "Corrida",
-          "data": "12/07/2027",
-          "horario": "16:30",
-          "provisorio": true
-        }
-      ]
+      "sessoes": []
     },
     {
       "etapa": 24,
@@ -522,26 +225,7 @@
       "pais": "Estados Unidos",
       "inicio": "25/07/2027",
       "fim": "27/07/2027",
-      "sessoes": [
-        {
-          "nome": "Practice",
-          "data": "25/07/2027",
-          "horario": "14:00",
-          "provisorio": true
-        },
-        {
-          "nome": "Qualifying (Impound)",
-          "data": "26/07/2027",
-          "horario": "14:30",
-          "provisorio": true
-        },
-        {
-          "nome": "Corrida",
-          "data": "27/07/2027",
-          "horario": "15:00",
-          "provisorio": true
-        }
-      ]
+      "sessoes": []
     },
     {
       "etapa": 26,
@@ -550,26 +234,7 @@
       "pais": "Estados Unidos",
       "inicio": "01/08/2027",
       "fim": "03/08/2027",
-      "sessoes": [
-        {
-          "nome": "Practice",
-          "data": "01/08/2027",
-          "horario": "18:00",
-          "provisorio": true
-        },
-        {
-          "nome": "Qualifying (Impound)",
-          "data": "02/08/2027",
-          "horario": "15:30",
-          "provisorio": true
-        },
-        {
-          "nome": "Corrida",
-          "data": "03/08/2027",
-          "horario": "17:00",
-          "provisorio": true
-        }
-      ]
+      "sessoes": []
     },
     {
       "etapa": 27,
@@ -587,26 +252,7 @@
       "pais": "Estados Unidos",
       "inicio": "22/08/2027",
       "fim": "23/08/2027",
-      "sessoes": [
-        {
-          "nome": "Practice (Impound)",
-          "data": "22/08/2027",
-          "horario": "16:30",
-          "provisorio": true
-        },
-        {
-          "nome": "Qualifying (Impound)",
-          "data": "22/08/2027",
-          "horario": "17:35",
-          "provisorio": true
-        },
-        {
-          "nome": "Corrida",
-          "data": "23/08/2027",
-          "horario": "16:00",
-          "provisorio": true
-        }
-      ]
+      "sessoes": []
     },
     {
       "etapa": 29,
@@ -615,20 +261,7 @@
       "pais": "Estados Unidos",
       "inicio": "28/08/2027",
       "fim": "29/08/2027",
-      "sessoes": [
-        {
-          "nome": "Qualifying (Impound)",
-          "data": "28/08/2027",
-          "horario": "18:00",
-          "provisorio": true
-        },
-        {
-          "nome": "Corrida",
-          "data": "29/08/2027",
-          "horario": "20:30",
-          "provisorio": true
-        }
-      ]
+      "sessoes": []
     },
     {
       "etapa": 30,
@@ -637,26 +270,7 @@
       "pais": "Estados Unidos",
       "inicio": "05/09/2027",
       "fim": "06/09/2027",
-      "sessoes": [
-        {
-          "nome": "Practice (Impound)",
-          "data": "05/09/2027",
-          "horario": "17:00",
-          "provisorio": true
-        },
-        {
-          "nome": "Qualifying (Impound)",
-          "data": "05/09/2027",
-          "horario": "18:05",
-          "provisorio": true
-        },
-        {
-          "nome": "Corrida",
-          "data": "06/09/2027",
-          "horario": "18:00",
-          "provisorio": true
-        }
-      ]
+      "sessoes": []
     },
     {
       "etapa": 31,
@@ -665,26 +279,7 @@
       "pais": "Estados Unidos",
       "inicio": "11/09/2027",
       "fim": "12/09/2027",
-      "sessoes": [
-        {
-          "nome": "Practice",
-          "data": "11/09/2027",
-          "horario": "16:30",
-          "provisorio": true
-        },
-        {
-          "nome": "Qualifying (Impound)",
-          "data": "11/09/2027",
-          "horario": "17:40",
-          "provisorio": true
-        },
-        {
-          "nome": "Corrida",
-          "data": "12/09/2027",
-          "horario": "20:00",
-          "provisorio": true
-        }
-      ]
+      "sessoes": []
     },
     {
       "etapa": 32,
@@ -693,26 +288,7 @@
       "pais": "Estados Unidos",
       "inicio": "19/09/2027",
       "fim": "20/09/2027",
-      "sessoes": [
-        {
-          "nome": "Practice",
-          "data": "19/09/2027",
-          "horario": "14:00",
-          "provisorio": true
-        },
-        {
-          "nome": "Qualifying (Impound)",
-          "data": "19/09/2027",
-          "horario": "15:10",
-          "provisorio": true
-        },
-        {
-          "nome": "Corrida",
-          "data": "20/09/2027",
-          "horario": "16:00",
-          "provisorio": true
-        }
-      ]
+      "sessoes": []
     },
     {
       "etapa": 33,
@@ -721,26 +297,7 @@
       "pais": "Estados Unidos",
       "inicio": "26/09/2027",
       "fim": "27/09/2027",
-      "sessoes": [
-        {
-          "nome": "Practice (Impound)",
-          "data": "26/09/2027",
-          "horario": "11:35",
-          "provisorio": true
-        },
-        {
-          "nome": "Qualifying (Impound)",
-          "data": "26/09/2027",
-          "horario": "12:40",
-          "provisorio": true
-        },
-        {
-          "nome": "Corrida",
-          "data": "27/09/2027",
-          "horario": "15:00",
-          "provisorio": true
-        }
-      ]
+      "sessoes": []
     },
     {
       "etapa": 34,
@@ -749,26 +306,7 @@
       "pais": "Estados Unidos",
       "inicio": "03/10/2027",
       "fim": "04/10/2027",
-      "sessoes": [
-        {
-          "nome": "Practice (Impound)",
-          "data": "03/10/2027",
-          "horario": "11:00",
-          "provisorio": true
-        },
-        {
-          "nome": "Qualifying (Impound)",
-          "data": "03/10/2027",
-          "horario": "12:05",
-          "provisorio": true
-        },
-        {
-          "nome": "Corrida",
-          "data": "04/10/2027",
-          "horario": "16:00",
-          "provisorio": true
-        }
-      ]
+      "sessoes": []
     },
     {
       "etapa": 35,
@@ -777,26 +315,7 @@
       "pais": "Estados Unidos",
       "inicio": "10/10/2027",
       "fim": "11/10/2027",
-      "sessoes": [
-        {
-          "nome": "Practice (Impound)",
-          "data": "10/10/2027",
-          "horario": "17:30",
-          "provisorio": true
-        },
-        {
-          "nome": "Qualifying (Impound)",
-          "data": "10/10/2027",
-          "horario": "18:35",
-          "provisorio": true
-        },
-        {
-          "nome": "Corrida",
-          "data": "11/10/2027",
-          "horario": "18:30",
-          "provisorio": true
-        }
-      ]
+      "sessoes": []
     },
     {
       "etapa": 36,
@@ -805,26 +324,7 @@
       "pais": "Estados Unidos",
       "inicio": "17/10/2027",
       "fim": "18/10/2027",
-      "sessoes": [
-        {
-          "nome": "Practice (Impound)",
-          "data": "17/10/2027",
-          "horario": "12:00",
-          "provisorio": true
-        },
-        {
-          "nome": "Qualifying (Impound)",
-          "data": "17/10/2027",
-          "horario": "13:05",
-          "provisorio": true
-        },
-        {
-          "nome": "Corrida",
-          "data": "18/10/2027",
-          "horario": "16:00",
-          "provisorio": true
-        }
-      ]
+      "sessoes": []
     },
     {
       "etapa": 37,
@@ -860,26 +360,7 @@
       "pais": "Estados Unidos",
       "inicio": "14/11/2027",
       "fim": "16/11/2027",
-      "sessoes": [
-        {
-          "nome": "Practice",
-          "data": "14/11/2027",
-          "horario": "19:30",
-          "provisorio": true
-        },
-        {
-          "nome": "Qualifying (Impound)",
-          "data": "15/11/2027",
-          "horario": "16:30",
-          "provisorio": true
-        },
-        {
-          "nome": "Corrida",
-          "data": "16/11/2027",
-          "horario": "17:00",
-          "provisorio": true
-        }
-      ]
+      "sessoes": []
     }
   ]
 }
