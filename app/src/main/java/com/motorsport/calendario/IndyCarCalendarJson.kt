@@ -14,7 +14,8 @@ import java.util.Locale
 data class IndyCarSession(
     val nome: String,
     val data: String,
-    val horario: String
+    val horario: String,
+    val provisorio: Boolean = false
 )
 
 data class IndyCarEvent(
@@ -419,7 +420,8 @@ object IndyCarCalendarJson {
                     IndyCarSession(
                         nome = nomeSessao,
                         data = dataSessaoTexto,
-                        horario = horario
+                        horario = horario,
+                        provisorio = sessaoJson.optBoolean("provisorio", false)
                     )
                 )
             }
