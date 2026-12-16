@@ -28,6 +28,7 @@ internal enum class TipoCalendario {
     FORMULA_E,
     INDYCAR,
     MOTO,
+    WEC,
     NASCAR
 }
 
@@ -72,7 +73,7 @@ internal object Categorias {
         CategoriaInfo(CategoriaId.MOTOGP, "MotoGP", "#FFCC00", 6, TipoCalendario.MOTO),
         CategoriaInfo(CategoriaId.MOTO2, "Moto2", "#FF5FA2", 7, TipoCalendario.MOTO),
         CategoriaInfo(CategoriaId.MOTO3, "Moto3", "#41D99C", 8, TipoCalendario.MOTO),
-        CategoriaInfo(CategoriaId.WEC, "WEC", "#CBD5E1", 9, TipoCalendario.MOTO),
+        CategoriaInfo(CategoriaId.WEC, "WEC", "#CBD5E1", 9, TipoCalendario.WEC),
         // NASCAR: família de verdes (cores livres), longe das demais categorias e distintas entre si
         CategoriaInfo(CategoriaId.NASCAR_CUP, "NASCAR Cup Series", "#81BF43", 10, TipoCalendario.NASCAR, "NASCAR CUP"),
         CategoriaInfo(CategoriaId.NASCAR_OREILLY, "NASCAR O'Reilly Auto Parts Series", "#DBFABB", 11, TipoCalendario.NASCAR, "NASCAR O'REILLY"),
