@@ -244,10 +244,6 @@ class MainActivity : AppCompatActivity() {
     private var cacheDeTodasEtapas: List<Etapa>? = null
     private var origemDoCache: List<Any?> = emptyList()
 
-    /** Categorias presentes na lista, recalculadas apenas quando a lista de etapas muda. */
-    private var origemCategoriasPresentes: List<Any?>? = null
-    private var categoriasPresentes: Set<CategoriaId> = emptySet()
-
     /** Identidades das fontes usadas para invalidar o cache de etapas ajustadas por sessão. */
     private fun origemDasEtapas(): List<Any?> = listOf(
         etapasF1Dinamicas, etapasF2Dinamicas, etapasF3Dinamicas, etapasF1AcademyDinamicas,
@@ -860,22 +856,15 @@ class MainActivity : AppCompatActivity() {
     }
 
     /**
-     * Chips de categoria na faixa azul: "Todas" e uma por categoria com etapas.
+     * Chips de categoria na faixa azul: "Todas" e todas as categorias cadastradas.
+     * A disponibilidade das etapas não controla a visibilidade dos filtros.
      * Tocar filtra a lista por ela; tocar de novo na mesma volta a "Todas".
      */
     private fun montarChipsDeCategoria() {
         val container = findViewById<LinearLayout>(R.id.containerChips) ?: return
         val faixa = findViewById<View>(R.id.chipsCategorias)
 
-        val origem = origemDasEtapas()
-        if (origemCategoriasPresentes?.let { mesmaOrigem(origem, it) } != true) {
-            categoriasPresentes = etapasSemFim()
-                .asSequence()
-                .mapNotNull { Categorias.id(it.categoria) }
-                .toSet()
-            origemCategoriasPresentes = origem
-        }
-        val disponiveis = Categorias.visiveisNosFiltros(categoriasPresentes)
+        val disponiveis = Categorias.visiveisNosFiltros()
 
         container.removeAllViews()
         faixa?.visibility = if (disponiveis.size > 1) View.VISIBLE else View.GONE
