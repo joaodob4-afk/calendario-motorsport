@@ -54,6 +54,7 @@ private fun jsonComEtapas(
 
     return """
         {
+          "indice_confirmado": true,
           "temporada": $temporada,
           "categoria": "IndyCar",
           "etapas": [
@@ -70,6 +71,7 @@ private fun jsonComDuasCorridasMilwaukee(
     horarioCorrida2: String
 ): String = """
     {
+      "indice_confirmado": true,
       "temporada": 2027,
       "categoria": "IndyCar",
       "etapas": [
@@ -281,7 +283,7 @@ fun recuperaCacheValidoAposGravacaoInterrompida() {
 }
 
 @Test
-fun sessaoOmitidaNaMesmaTemporadaContinuaNoCache() {
+fun sessaoOmitidaNaFonteConfirmadaNaoVoltaDoCache() {
     val context = RuntimeEnvironment.getApplication()
     val (arquivoCache, arquivoBackup) = prepararArquivos(context)
 
@@ -298,7 +300,7 @@ fun sessaoOmitidaNaMesmaTemporadaContinuaNoCache() {
 
         val eventos = IndyCarCalendarJson.carregar(context)
         assertEquals(18, eventos.size)
-        assertTrue(eventos.all { evento -> evento.sessoes.any { it.nome == "Treino" } })
+        assertTrue(eventos.all { evento -> evento.sessoes.size == 1 && evento.sessoes.single().nome == "Corrida" })
     } finally {
         arquivoCache.delete()
         arquivoBackup.delete()
@@ -306,7 +308,7 @@ fun sessaoOmitidaNaMesmaTemporadaContinuaNoCache() {
 }
 
 @Test
-fun horarioPendenteNaoApagaHorarioAnterior() {
+fun horarioPendenteDaFonteConfirmadaNaoRecebeHorarioAntigo() {
     val context = RuntimeEnvironment.getApplication()
     val (arquivoCache, arquivoBackup) = prepararArquivos(context)
 
@@ -322,7 +324,7 @@ fun horarioPendenteNaoApagaHorarioAnterior() {
         )
 
         val eventos = IndyCarCalendarJson.carregar(context)
-        assertEquals("12:30", eventos.first().sessoes.first { it.nome == "Corrida" }.horario)
+        assertEquals("A confirmar", eventos.first().sessoes.first { it.nome == "Corrida" }.horario)
     } finally {
         arquivoCache.delete()
         arquivoBackup.delete()
@@ -363,7 +365,7 @@ fun temporadaNovaPodeTerQuantidadeDiferenteDeEtapas() {
 }
 
 @Test
-fun etapasOmitidasNaMesmaTemporadaContinuamNoCache() {
+fun etapasOmitidasNaFonteConfirmadaNaoVoltamDoCache() {
     val context = RuntimeEnvironment.getApplication()
     val (arquivoCache, arquivoBackup) = prepararArquivos(context)
 
@@ -373,13 +375,13 @@ fun etapasOmitidasNaMesmaTemporadaContinuamNoCache() {
             jsonComEtapas(18)
         )
 
-        // Uma resposta parcial da mesma temporada não apaga etapas já conhecidas.
+        // O índice confirmado representa a lista oficial completa; etapas ausentes não voltam do cache.
         gravarCacheAtualizado(
             context,
             jsonComEtapas(9)
         )
 
-        assertEquals(18, IndyCarCalendarJson.carregar(context).size)
+        assertEquals(9, IndyCarCalendarJson.carregar(context).size)
     } finally {
         arquivoCache.delete()
         arquivoBackup.delete()
@@ -387,7 +389,7 @@ fun etapasOmitidasNaMesmaTemporadaContinuamNoCache() {
 }
 
 @Test
-fun preservaHorariosAnterioresNasDuasCorridasDeMilwaukee() {
+fun horariosPendentesDasCorridasNaoRecebemHorariosAntigos() {
     val context = RuntimeEnvironment.getApplication()
     val (arquivoCache, arquivoBackup) = prepararArquivos(context)
 
@@ -405,12 +407,12 @@ fun preservaHorariosAnterioresNasDuasCorridasDeMilwaukee() {
         val eventos = IndyCarCalendarJson.carregar(context)
         assertEquals(2, eventos.size)
         assertEquals(
-            "19:00",
+            "A confirmar",
             eventos.first { it.nome == "Snap-on Makers and Fixers 250" }
                 .sessoes.first { it.nome == "Corrida 1" }.horario
         )
         assertEquals(
-            "14:00",
+            "A confirmar",
             eventos.first { it.nome == "Snap-on Milwaukee Mile 250" }
                 .sessoes.first { it.nome == "Corrida 2" }.horario
         )
