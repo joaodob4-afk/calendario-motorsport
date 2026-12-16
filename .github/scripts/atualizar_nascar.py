@@ -422,6 +422,22 @@ def atualizar(temporada=None, saida=None, baixar=baixar_json):
             if isinstance(etapa.get("sessoes"), list) and etapa["sessoes"]
         )
         dados = remover_etapas_sem_sessoes(dados)
+        # Não troca um calendário completo da temporada atual por um calendário
+        # futuro sem nenhuma sessão confirmada. Isso evita que a publicação
+        # antecipada das datas da próxima temporada apague todas as etapas
+        # concluídas antes de a programação nova estar disponível.
+        temporada_existente = str(existente.get("temporada") or "")
+        temporada_nova = str(dados.get("temporada") or "")
+        if (
+            not dados["etapas"]
+            and existente.get("etapas")
+            and temporada_existente
+            and temporada_existente != temporada_nova
+        ):
+            raise ValueError(
+                f"{categoria}: temporada {temporada_nova} ainda não possui "
+                f"sessões confirmadas; mantendo o calendário {temporada_existente}"
+            )
         validar_sessoes_de_corrida(dados)
         print(
             f"{categoria}: sessões preservadas da temporada atual: {preservadas_mesma}; "
