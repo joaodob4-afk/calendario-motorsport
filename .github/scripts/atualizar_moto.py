@@ -16,7 +16,6 @@ from utilitarios import (  # noqa: E402
     ler_existente,
     obter_leitura_confirmada,
     preservar_sessoes_mesma_temporada,
-    preservar_sessoes_temporada_anterior,
     total_de_sessoes,
 )
 
@@ -377,12 +376,11 @@ def main():
         existente = ler_existente(caminho) or {}
         invalidadas_circuito = invalidar_sessoes_de_circuitos_alterados(dados, existente)
         preservadas_mesma = preservar_sessoes_mesma_temporada(dados, existente)
-        preservadas_anteriores = preservar_sessoes_temporada_anterior(dados, existente)
         removidas_2027 = filtrar_sessoes_2027(dados)
         print(
             f"{dados.get('categoria')}: cache invalidado por mudança de circuito: "
             f"{invalidadas_circuito}; sessões preservadas da temporada atual: "
-            f"{preservadas_mesma}; provisórias da anterior: {preservadas_anteriores}; "
+            f"{preservadas_mesma}; "
             f"sessões incompatíveis removidas em 2027: {removidas_2027}"
         )
         if not gravar_se_mudou(caminho, dados):
