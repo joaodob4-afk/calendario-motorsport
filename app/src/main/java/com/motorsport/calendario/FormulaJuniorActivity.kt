@@ -353,6 +353,7 @@ abstract class FormulaJuniorActivity : AppCompatActivity() {
         adicionarItem(margemInferiorDp = 6) { estilo.criarSessao(nomeExibido,
             horario,
             corridaPrincipal,
+            provisorio = sessao.provisorio,
             selecionadaAviso = selecionada) }
         if (selecionada) posicaoSessaoAvisada = posicao
     }
