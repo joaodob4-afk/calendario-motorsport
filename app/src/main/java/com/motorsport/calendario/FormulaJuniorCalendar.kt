@@ -4,7 +4,8 @@ package com.motorsport.calendario
 data class FormulaJuniorSession(
     val nome: String,
     val data: String,
-    val horario: String
+    val horario: String,
+    val provisorio: Boolean = false
 )
 
 data class FormulaJuniorEvent(
