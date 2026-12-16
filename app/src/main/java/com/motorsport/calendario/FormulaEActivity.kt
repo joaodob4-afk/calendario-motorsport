@@ -42,7 +42,8 @@ class FormulaEActivity : AppCompatActivity() {
         val data: LocalDate,
         val horario: String?,
         val corrida: Boolean,
-        val nomeOriginal: String
+        val nomeOriginal: String,
+        val provisorio: Boolean
     )
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -285,7 +286,8 @@ class FormulaEActivity : AppCompatActivity() {
                     data = data,
                     horario = horario,
                     corrida = FormulaECalendarJson.ehCorrida(sessao.nome),
-                    nomeOriginal = sessao.nome
+                    nomeOriginal = sessao.nome,
+                    provisorio = sessao.provisorio
                 )
             )
         }
@@ -313,7 +315,13 @@ class FormulaEActivity : AppCompatActivity() {
         )
         val posicao = itensDetalhe.size
         adicionarItem(margemInferiorDp = 6) {
-            estilo.criarSessao(sessao.nome, horario, sessao.corrida, selecionadaAviso = selecionada)
+            estilo.criarSessao(
+                sessao.nome,
+                horario,
+                sessao.corrida,
+                provisorio = sessao.provisorio,
+                selecionadaAviso = selecionada
+            )
         }
         if (selecionada) posicaoSessaoAvisada = posicao
     }
