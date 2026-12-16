@@ -61,20 +61,15 @@ class CategoriasTest {
     }
 
     @Test
-    fun filtrosNASCARContinuamVisiveisQuandoCalendariosEstaoVazios() {
-        val visiveis = Categorias.visiveisNosFiltros(emptySet()).map { it.id }
-        assertTrue(visiveis.contains(CategoriaId.NASCAR_CUP))
-        assertTrue(visiveis.contains(CategoriaId.NASCAR_OREILLY))
-        assertTrue(visiveis.contains(CategoriaId.NASCAR_TRUCK))
+    fun nenhumaCategoriaApareceAntesDeTerEtapasCarregadas() {
+        assertTrue(Categorias.visiveisNosFiltros(emptySet()).isEmpty())
     }
 
     @Test
-    fun categoriasSemEtapasNaoFixadasContinuamOcultas() {
-        val visiveis = Categorias.visiveisNosFiltros(emptySet()).map { it.id }
-        assertEquals(
-            setOf(CategoriaId.NASCAR_CUP, CategoriaId.NASCAR_OREILLY, CategoriaId.NASCAR_TRUCK),
-            visiveis.toSet()
-        )
+    fun filtrosExibemSomenteCategoriasPresentesNosDadosCarregados() {
+        val presentes = setOf(CategoriaId.NASCAR_CUP, CategoriaId.F1)
+        val visiveis = Categorias.visiveisNosFiltros(presentes).map { it.id }.toSet()
+        assertEquals(presentes, visiveis)
     }
 
     @Test
