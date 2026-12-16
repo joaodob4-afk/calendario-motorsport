@@ -1,0 +1,23 @@
+name: Testes do atualizador IndyCar
+
+on:
+  pull_request:
+    paths:
+      - ".github/scripts/atualizar_indycar.py"
+      - ".github/scripts/tests/test_atualizar_indycar.py"
+      - ".github/workflows/testar_indycar.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.x"
+      - name: Executar testes do atualizador IndyCar
+        run: python .github/scripts/tests/test_atualizar_indycar.py
