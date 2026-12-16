@@ -39,6 +39,45 @@ class CategoriasTest {
         assertEquals("STOCK CAR BRASIL", Categorias.rotuloDoSelo("Stock Car Brasil"))
     }
 
+
+    @Test
+    fun idsSaoUnicosEMapeiamTodasAsCategorias() {
+        val ids = Categorias.todas.map { it.id }
+        assertEquals("Há identificadores repetidos", ids.size, ids.toSet().size)
+        assertEquals(CategoriaId.F1, Categorias.id("F1"))
+        assertEquals(CategoriaId.FORMULA_E, Categorias.id("formula e"))
+        assertEquals(CategoriaId.NASCAR_CUP, Categorias.id("NASCAR Cup Series"))
+        assertEquals(CategoriaId.NASCAR_OREILLY, Categorias.id("NASCAR O'Reilly Auto Parts Series"))
+        assertEquals(CategoriaId.NASCAR_TRUCK, Categorias.id("NASCAR Craftsman Truck Series"))
+    }
+
+    @Test
+    fun tiposDeCalendarioEstaoDeclaradosCorretamente() {
+        assertEquals(TipoCalendario.F1, Categorias.porId(CategoriaId.F1).tipoCalendario)
+        assertEquals(TipoCalendario.FORMULA_JUNIOR, Categorias.porId(CategoriaId.F2).tipoCalendario)
+        assertEquals(TipoCalendario.FORMULA_JUNIOR, Categorias.porId(CategoriaId.F3).tipoCalendario)
+        assertEquals(TipoCalendario.WEC, Categorias.porId(CategoriaId.WEC).tipoCalendario)
+        assertEquals(TipoCalendario.NASCAR, Categorias.porId(CategoriaId.NASCAR_CUP).tipoCalendario)
+    }
+
+    @Test
+    fun todasAsCategoriasContinuamVisiveisAntesDoCarregamento() {
+        assertEquals(Categorias.todas, Categorias.visiveisNosFiltros())
+    }
+
+    @Test
+    fun visibilidadeDosFiltrosNaoDependeDasEtapasCarregadas() {
+        val visiveis = Categorias.visiveisNosFiltros().map { it.id }
+        assertEquals(Categorias.todas.map { it.id }, visiveis)
+        assertTrue(visiveis.contains(CategoriaId.FORMULA_E))
+        assertTrue(visiveis.contains(CategoriaId.NASCAR_TRUCK))
+    }
+
+    @Test
+    fun ordemDeclaradaCorrespondeALista() {
+        assertEquals(Categorias.todas.indices.toList(), Categorias.todas.map { it.ordem })
+    }
+
     // ---------- proteções contra erro ao adicionar categorias no futuro ----------
 
     @Test

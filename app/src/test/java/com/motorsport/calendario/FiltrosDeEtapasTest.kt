@@ -86,6 +86,24 @@ class FiltrosDeEtapasTest {
     }
 
     @Test
+    fun categoriaConhecida_resolveIdentificadorCentral() {
+        val filtros = FiltrosDeEtapas(categoria = "f1")
+
+        assertEquals(CategoriaId.F1, filtros.categoriaId)
+        assertTrue(filtros.correspondeCategoria("F1"))
+        assertFalse(filtros.correspondeCategoria("F2"))
+    }
+
+    @Test
+    fun categoriaDesconhecida_preservaComparacaoLegada() {
+        val filtros = FiltrosDeEtapas(categoria = "Categoria antiga")
+
+        assertEquals(null, filtros.categoriaId)
+        assertTrue(filtros.correspondeCategoria("CATEGORIA ANTIGA"))
+        assertFalse(filtros.correspondeCategoria("Outra categoria"))
+    }
+
+    @Test
     fun categoria_semFinalizadasMostraSoAsProximas() {
         val lista = RegrasDeFiltro.aplicar(todas, FiltrosDeEtapas(categoria = "F1"), hoje)
 

@@ -244,10 +244,6 @@ class MainActivity : AppCompatActivity() {
     private var cacheDeTodasEtapas: List<Etapa>? = null
     private var origemDoCache: List<Any?> = emptyList()
 
-    /** Categorias presentes na lista, recalculadas apenas quando a lista de etapas muda. */
-    private var origemCategoriasPresentes: List<Any?>? = null
-    private var categoriasPresentes: Set<String> = emptySet()
-
     /** Identidades das fontes usadas para invalidar o cache de etapas ajustadas por sessão. */
     private fun origemDasEtapas(): List<Any?> = listOf(
         etapasF1Dinamicas, etapasF2Dinamicas, etapasF3Dinamicas, etapasF1AcademyDinamicas,
@@ -860,30 +856,21 @@ class MainActivity : AppCompatActivity() {
     }
 
     /**
-     * Chips de categoria na faixa azul: "Todas" e uma por categoria com etapas.
+     * Chips de categoria na faixa azul: "Todas" e todas as categorias cadastradas.
+     * A disponibilidade das etapas não controla a visibilidade dos filtros.
      * Tocar filtra a lista por ela; tocar de novo na mesma volta a "Todas".
      */
     private fun montarChipsDeCategoria() {
         val container = findViewById<LinearLayout>(R.id.containerChips) ?: return
         val faixa = findViewById<View>(R.id.chipsCategorias)
 
-        val origem = origemDasEtapas()
-        if (origemCategoriasPresentes?.let { mesmaOrigem(origem, it) } != true) {
-            categoriasPresentes = etapasSemFim()
-                .asSequence()
-                .map { Formatacao.normalizar(it.categoria) }
-                .toSet()
-            origemCategoriasPresentes = origem
-        }
-        val disponiveis = Categorias.todas.filter { info ->
-            Formatacao.normalizar(info.nome) in categoriasPresentes
-        }
+        val disponiveis = Categorias.visiveisNosFiltros()
 
         container.removeAllViews()
         faixa?.visibility = if (disponiveis.size > 1) View.VISIBLE else View.GONE
         if (disponiveis.size <= 1) return
 
-        val atual = Formatacao.normalizar(filtros.categoria)
+        val atual = filtros.categoriaId
         val escuro = android.graphics.Color.parseColor("#0B2046")
         val claro = android.graphics.Color.parseColor("#DCE6FA")
 
@@ -929,12 +916,12 @@ class MainActivity : AppCompatActivity() {
             container.addView(chip)
         }
 
-        chip(getString(R.string.chip_todas), null, atual.isEmpty()) {
+        chip(getString(R.string.chip_todas), null, atual == null) {
             aplicarFiltros(filtros.copy(categoria = ""))
         }
 
         for (info in disponiveis) {
-            val selecionada = Formatacao.normalizar(info.nome) == atual
+            val selecionada = atual == info.id
             chip(
                 Categorias.rotuloDoSelo(info.nome),
                 android.graphics.Color.parseColor(info.cor),
@@ -1069,17 +1056,22 @@ class MainActivity : AppCompatActivity() {
         nomeSessao: String? = null,
         inicioMs: Long = 0L
     ) {
-        when (etapa.categoria) {
-            "F1" -> abrirEventoF1PelaEtapa(etapa, nomeSessao, inicioMs)
-            "F2" -> abrirEventoF2PelaEtapa(etapa, nomeSessao, inicioMs)
-            "F3" -> abrirEventoF3PelaEtapa(etapa, nomeSessao, inicioMs)
-            "F1 Academy" -> abrirEventoF1AcademyPelaEtapa(etapa, nomeSessao, inicioMs)
-            "Formula E" -> abrirEventoFormulaEPelaEtapa(etapa, nomeSessao, inicioMs)
-            "IndyCar" -> abrirEventoIndyCarPelaEtapa(etapa, nomeSessao, inicioMs)
-            "MotoGP", "Moto2", "Moto3", "WEC" -> abrirEventoMotoPelaEtapa(etapa, nomeSessao, inicioMs)
-            "NASCAR Cup Series" -> abrirEventoNascarPelaEtapa(etapa, NascarCupCalendarJson, NascarCupActivity::class.java, nomeSessao, inicioMs)
-            "NASCAR O'Reilly Auto Parts Series" -> abrirEventoNascarPelaEtapa(etapa, NascarXfinityCalendarJson, NascarXfinityActivity::class.java, nomeSessao, inicioMs)
-            "NASCAR Craftsman Truck Series" -> abrirEventoNascarPelaEtapa(etapa, NascarTruckCalendarJson, NascarTruckActivity::class.java, nomeSessao, inicioMs)
+        when (Categorias.id(etapa.categoria)) {
+            CategoriaId.F1 -> abrirEventoF1PelaEtapa(etapa, nomeSessao, inicioMs)
+            CategoriaId.F2 -> abrirEventoF2PelaEtapa(etapa, nomeSessao, inicioMs)
+            CategoriaId.F3 -> abrirEventoF3PelaEtapa(etapa, nomeSessao, inicioMs)
+            CategoriaId.F1_ACADEMY -> abrirEventoF1AcademyPelaEtapa(etapa, nomeSessao, inicioMs)
+            CategoriaId.FORMULA_E -> abrirEventoFormulaEPelaEtapa(etapa, nomeSessao, inicioMs)
+            CategoriaId.INDYCAR -> abrirEventoIndyCarPelaEtapa(etapa, nomeSessao, inicioMs)
+            CategoriaId.MOTOGP, CategoriaId.MOTO2, CategoriaId.MOTO3, CategoriaId.WEC ->
+                abrirEventoMotoPelaEtapa(etapa, nomeSessao, inicioMs)
+            CategoriaId.NASCAR_CUP ->
+                abrirEventoNascarPelaEtapa(etapa, NascarCupCalendarJson, NascarCupActivity::class.java, nomeSessao, inicioMs)
+            CategoriaId.NASCAR_OREILLY ->
+                abrirEventoNascarPelaEtapa(etapa, NascarXfinityCalendarJson, NascarXfinityActivity::class.java, nomeSessao, inicioMs)
+            CategoriaId.NASCAR_TRUCK ->
+                abrirEventoNascarPelaEtapa(etapa, NascarTruckCalendarJson, NascarTruckActivity::class.java, nomeSessao, inicioMs)
+            null -> abrirCategoria(etapa.categoria)
         }
     }
 
@@ -1452,9 +1444,8 @@ class MainActivity : AppCompatActivity() {
         filtros: FiltrosDeEtapas,
         hoje: java.time.LocalDate
     ): List<Etapa> {
-        val categoria = Formatacao.normalizar(filtros.categoria)
         return etapas.filter { etapa ->
-            (categoria.isEmpty() || Formatacao.normalizar(etapa.categoria) == categoria) &&
+            filtros.correspondeCategoria(etapa.categoria) &&
                 (filtros.mostrarFinalizadas || !RegrasDeFiltro.finalizada(etapa, hoje)) &&
                 (filtros.paises.isEmpty() || etapa.pais in filtros.paises) &&
                 (filtros.meses.isEmpty() || RegrasDeFiltro.mesesDaEtapa(etapa).any { it in filtros.meses })
@@ -1827,25 +1818,25 @@ class MainActivity : AppCompatActivity() {
         val rotuloCategoria = findViewById<TextView>(R.id.categoryEyebrow)
         val tituloCalendario = findViewById<TextView>(R.id.calendarSectionTitle)
 
-        titulo.text = when (categoria) {
-            "F1" -> getString(R.string.formula_1)
-            "F2" -> getString(R.string.formula_2)
-            "F3" -> getString(R.string.formula_3)
-            "F1 Academy" -> getString(R.string.f1_academy)
-            "IndyCar" -> "INDYCAR"
-            "MotoGP" -> "MOTOGP"
-            "Moto2" -> "MOTO2"
-            "Moto3" -> "MOTO3"
-            "WEC" -> "WEC"
-            "NASCAR Cup Series" -> getString(R.string.nascar_cup)
-            "NASCAR O'Reilly Auto Parts Series" -> getString(R.string.nascar_xfinity)
-            "NASCAR Craftsman Truck Series" -> getString(R.string.nascar_truck)
+        titulo.text = when (Categorias.id(categoria)) {
+            CategoriaId.F1 -> getString(R.string.formula_1)
+            CategoriaId.F2 -> getString(R.string.formula_2)
+            CategoriaId.F3 -> getString(R.string.formula_3)
+            CategoriaId.F1_ACADEMY -> getString(R.string.f1_academy)
+            CategoriaId.INDYCAR -> "INDYCAR"
+            CategoriaId.MOTOGP -> "MOTOGP"
+            CategoriaId.MOTO2 -> "MOTO2"
+            CategoriaId.MOTO3 -> "MOTO3"
+            CategoriaId.WEC -> "WEC"
+            CategoriaId.NASCAR_CUP -> getString(R.string.nascar_cup)
+            CategoriaId.NASCAR_OREILLY -> getString(R.string.nascar_xfinity)
+            CategoriaId.NASCAR_TRUCK -> getString(R.string.nascar_truck)
             else -> getString(R.string.formula_e)
         }
 
         val rotuloTemporada = findViewById<TextView>(R.id.categorySeasonLabel)
         val anosTemporada = etapasSemFim()
-            .filter { it.categoria == categoria }
+            .filter { FiltrosDeEtapas(categoria = categoria).correspondeCategoria(it.categoria) }
             .mapNotNull { parseDataSegura(it.dataInicio)?.year }
             .distinct()
             .sorted()
@@ -1902,45 +1893,29 @@ class MainActivity : AppCompatActivity() {
         }
 
         calendario.setOnClickListener {
-            when (categoriaAtual) {
-                "F1" -> {
+            when (Categorias.id(categoriaAtual)) {
+                CategoriaId.F1 ->
                     NavegacaoInterna.abrir(this, Intent(this, F1CalendarActivity::class.java))
-                }
-
-                "F2" -> {
+                CategoriaId.F2 ->
                     NavegacaoInterna.abrir(this, Intent(this, F2CalendarActivity::class.java))
-                }
-
-                "F3" -> {
+                CategoriaId.F3 ->
                     NavegacaoInterna.abrir(this, Intent(this, F3CalendarActivity::class.java))
-                }
-
-                "F1 Academy" -> {
+                CategoriaId.F1_ACADEMY ->
                     NavegacaoInterna.abrir(this, Intent(this, F1AcademyCalendarActivity::class.java))
-                }
-
-                "Formula E" -> {
+                CategoriaId.FORMULA_E ->
                     NavegacaoInterna.abrir(this, Intent(this, FormulaECalendarActivity::class.java))
-                }
-
-                "IndyCar" -> {
+                CategoriaId.INDYCAR ->
                     NavegacaoInterna.abrir(this, Intent(this, IndyCarCalendarActivity::class.java))
-                }
-
-                "MotoGP", "Moto2", "Moto3", "WEC" -> {
-                    NavegacaoInterna.abrir(this, 
+                CategoriaId.MOTOGP, CategoriaId.MOTO2, CategoriaId.MOTO3, CategoriaId.WEC ->
+                    NavegacaoInterna.abrir(
+                        this,
                         Intent(this, MotoCalendarActivity::class.java)
                             .putExtra(ClasseMoto.EXTRA, categoriaAtual)
                     )
-                }
-
-                "NASCAR Cup Series" -> abrirCalendarioNascar(NascarCupCalendarActivity::class.java)
-                "NASCAR O'Reilly Auto Parts Series" -> abrirCalendarioNascar(NascarXfinityCalendarActivity::class.java)
-                "NASCAR Craftsman Truck Series" -> abrirCalendarioNascar(NascarTruckCalendarActivity::class.java)
-
-                else -> {
-                    // Categoria sem calendário.
-                }
+                CategoriaId.NASCAR_CUP -> abrirCalendarioNascar(NascarCupCalendarActivity::class.java)
+                CategoriaId.NASCAR_OREILLY -> abrirCalendarioNascar(NascarXfinityCalendarActivity::class.java)
+                CategoriaId.NASCAR_TRUCK -> abrirCalendarioNascar(NascarTruckCalendarActivity::class.java)
+                null -> Unit // Categoria sem calendário.
             }
         }
     }
