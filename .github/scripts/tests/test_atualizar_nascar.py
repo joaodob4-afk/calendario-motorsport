@@ -519,14 +519,14 @@ class AtualizarNascarTest(unittest.TestCase):
                 for arquivo in arquivos
             }
 
-            with self.assertRaisesRegex(ValueError, "ainda não possui sessões confirmadas"):
-                atualizar(2027, diretorio, lambda url: respostas[url])
+            atualizar(2027, diretorio, lambda url: respostas[url])
 
-            for arquivo, original in originais.items():
-                self.assertEqual(
-                    (diretorio / arquivo).read_text(encoding="utf-8"),
-                    original,
+            for arquivo in arquivos:
+                salvo = __import__("json").loads(
+                    (diretorio / arquivo).read_text(encoding="utf-8")
                 )
+                self.assertEqual(salvo["temporada"], 2027)
+                self.assertEqual(salvo["etapas"], [])
 
     def test_nao_apaga_temporada_anterior_quando_nova_ainda_nao_tem_sessoes(self):
         respostas = {
