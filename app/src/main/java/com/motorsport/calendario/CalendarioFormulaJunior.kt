@@ -17,11 +17,14 @@ abstract class CalendarioFormulaJunior(
     arquivoAsset: String,
     arquivoCache: String,
     exigirIndiceConfirmado: Boolean = false,
-    private val filtrarSessao: ((String) -> Boolean)? = null
+    private val filtrarSessao: ((String) -> Boolean)? = null,
+    private val permitirCalendarioVazio: Boolean = false,
+    private val mesclarCacheDaMesmaTemporada: Boolean = true
 ) {
 
-    // O calendário pode legitimamente ter menos etapas após uma alteração oficial.
-    private val minimoEtapasValidas = 1
+    // Algumas categorias, como NASCAR, podem ter um calendário oficial publicado
+    // antes da divulgação de qualquer sessão de pista.
+    private val minimoEtapasValidas = if (permitirCalendarioVazio) 0 else 1
 
     private val formatoData = DateTimeFormatter
         .ofPattern("dd/MM/uuuu")
@@ -35,7 +38,18 @@ abstract class CalendarioFormulaJunior(
         validarIndiceConfirmado = { texto ->
             !exigirIndiceConfirmado || JSONObject(texto).optBoolean("indice_confirmado", false)
         },
-        mesclarCacheDaMesmaTemporada = ::mesclarCacheDaMesmaTemporada
+        mesclarCacheDaMesmaTemporada = if (mesclarCacheDaMesmaTemporada) {
+            ::mesclarCacheDaMesmaTemporada
+        } else {
+            { novo, _ -> novo }
+        },
+        aceitarCalendarioVazio = { texto ->
+            permitirCalendarioVazio && runCatching {
+                val raiz = JSONObject(texto)
+                raiz.optString("categoria").trim().equals(categoria, ignoreCase = true) &&
+                    raiz.optJSONArray("etapas")?.length() == 0
+            }.getOrDefault(false)
+        }
     ) { interpretar(it) }
 
     /**
