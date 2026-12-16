@@ -84,9 +84,8 @@ internal object Categorias {
 
     fun porId(id: CategoriaId): CategoriaInfo = requireNotNull(porId[id])
 
-    /** Exibe somente categorias que já possuem etapas carregadas, sem exceções por categoria. */
-    fun visiveisNosFiltros(idsPresentes: Set<CategoriaId>): List<CategoriaInfo> =
-        todas.filter { it.id in idsPresentes }
+    /** Todos os filtros cadastrados ficam visíveis, mesmo antes do carregamento dos calendários. */
+    fun visiveisNosFiltros(): List<CategoriaInfo> = todas
 
     fun info(nome: String): CategoriaInfo? =
         todas.firstOrNull { Formatacao.normalizar(it.nome) == Formatacao.normalizar(nome) }
