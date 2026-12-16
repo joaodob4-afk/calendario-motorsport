@@ -21,6 +21,24 @@ internal data class FiltrosDeEtapas(
     val paises: Set<String> = emptySet(),
     val meses: Set<String> = emptySet()
 ) {
+    /** Identificador estável resolvido para a categoria selecionada, se ela for conhecida. */
+    val categoriaId: CategoriaId?
+        get() = categoria.takeIf { it.isNotBlank() }?.let(Categorias::id)
+
+    /**
+     * Compara pela identidade central quando a categoria é conhecida. Mantém a comparação
+     * normalizada antiga para valores legados/desconhecidos, sem quebrar filtros salvos.
+     */
+    fun correspondeCategoria(nome: String): Boolean {
+        if (categoria.isBlank()) return true
+        val id = categoriaId
+        return if (id != null) {
+            Categorias.id(nome) == id
+        } else {
+            Formatacao.normalizar(nome) == Formatacao.normalizar(categoria)
+        }
+    }
+
     /** Quantos filtros do painel (sem contar a categoria) estão ligados. */
     val quantosAtivos: Int
         get() = (if (mostrarFinalizadas) 1 else 0) + paises.size + meses.size
@@ -129,13 +147,12 @@ internal object RegrasDeFiltro {
         hoje: LocalDate
     ): List<MainActivity.Etapa> {
         verificarInterrupcao()
-        val alvo = Formatacao.normalizar(filtros.categoria)
         val resultado = ArrayList<MainActivity.Etapa>()
 
         for (etapa in etapas) {
             verificarInterrupcao()
             if (
-                (alvo.isEmpty() || Formatacao.normalizar(etapa.categoria) == alvo) &&
+                filtros.correspondeCategoria(etapa.categoria) &&
                 (filtros.mostrarFinalizadas || !finalizada(etapa, hoje))
             ) {
                 resultado += etapa
@@ -401,7 +418,6 @@ internal object RegrasDeFiltro {
         filtros: FiltrosDeEtapas,
         hoje: LocalDate
     ): FiltrosDeEtapas {
-        val alvo = Formatacao.normalizar(filtros.categoria)
         val paisesDisponiveis = HashSet<String>()
         val mesesDisponiveis = HashSet<String>()
 
@@ -410,7 +426,7 @@ internal object RegrasDeFiltro {
         for (etapa in etapas) {
             verificarInterrupcao()
             if (
-                (alvo.isNotEmpty() && Formatacao.normalizar(etapa.categoria) != alvo) ||
+                !filtros.correspondeCategoria(etapa.categoria) ||
                 (!filtros.mostrarFinalizadas && finalizada(etapa, hoje))
             ) continue
 
