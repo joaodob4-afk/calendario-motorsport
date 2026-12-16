@@ -323,7 +323,7 @@ class MotoActivity : AppCompatActivity() {
         adicionarItem(margemInferiorDp = 6) { estilo.criarSessao(nomeExibido,
             horario,
             corridaPrincipal,
-            sessao.provisorio,
+            false,
             selecionada) }
         if (selecionada) posicaoSessaoAvisada = posicao
     }
