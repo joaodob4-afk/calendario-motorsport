@@ -1849,7 +1849,7 @@ class MainActivity : AppCompatActivity() {
 
         val rotuloTemporada = findViewById<TextView>(R.id.categorySeasonLabel)
         val anosTemporada = etapasSemFim()
-            .filter { Categorias.id(it.categoria) == Categorias.id(categoria) }
+            .filter { FiltrosDeEtapas(categoria = categoria).correspondeCategoria(it.categoria) }
             .mapNotNull { parseDataSegura(it.dataInicio)?.year }
             .distinct()
             .sorted()
