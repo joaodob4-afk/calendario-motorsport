@@ -563,14 +563,19 @@ class AtualizarNascarTest(unittest.TestCase):
                     }],
                 }), encoding="utf-8")
 
-            atualizar(2027, diretorio, lambda url: respostas[url])
+            originais = {
+                arquivo: (diretorio / arquivo).read_text(encoding="utf-8")
+                for arquivo in arquivos
+            }
 
-            for arquivo in arquivos:
-                salvo = __import__("json").loads(
-                    (diretorio / arquivo).read_text(encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "ainda não possui sessões confirmadas"):
+                atualizar(2027, diretorio, lambda url: respostas[url])
+
+            for arquivo, original in originais.items():
+                self.assertEqual(
+                    (diretorio / arquivo).read_text(encoding="utf-8"),
+                    original,
                 )
-                self.assertEqual(salvo["temporada"], 2027)
-                self.assertEqual(salvo["etapas"], [])
 
 if __name__ == "__main__":
     unittest.main()
