@@ -26,8 +26,8 @@ internal class FonteDeCalendario<T>(
     private val arquivoCache: String,
     private val validarIndiceConfirmado: (String) -> Boolean = { true },
     private val mesclarCacheDaMesmaTemporada: ((String, String) -> String)? = null,
-    private val interpretar: (String) -> List<T>,
-    private val aceitarCalendarioVazio: (String) -> Boolean = { false }
+    private val aceitarCalendarioVazio: (String) -> Boolean = { false },
+    private val interpretar: (String) -> List<T>
 ) {
     private val trava = Any()
 
