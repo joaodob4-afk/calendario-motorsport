@@ -14,15 +14,17 @@ CALENDARIOS = {
 
 
 class NascarAssetsTest(unittest.TestCase):
-    def test_calendarios_nascar_2027_nao_publicam_etapas_sem_sessoes(self):
+    def test_calendarios_nascar_mantem_temporada_2026_ate_nova_confirmada(self):
         for arquivo, categoria in CALENDARIOS.items():
             with self.subTest(categoria=categoria):
                 caminho = ASSETS / arquivo
                 self.assertTrue(caminho.is_file(), f"Arquivo ausente: {arquivo}")
                 dados = json.loads(caminho.read_text(encoding="utf-8"))
                 self.assertEqual(dados.get("categoria"), categoria)
-                self.assertEqual(dados.get("temporada"), 2027)
+                self.assertEqual(dados.get("temporada"), 2026)
                 etapas = dados.get("etapas", [])
+                esperadas = {"nascar_cup_calendar.json": 39, "nascar_xfinity_calendar.json": 33, "nascar_truck_calendar.json": 25}
+                self.assertEqual(len(etapas), esperadas[arquivo])
                 self.assertIsInstance(etapas, list)
                 self.assertTrue(
                     all(isinstance(etapa.get("sessoes"), list) for etapa in etapas),
