@@ -47,8 +47,6 @@ internal data class CategoriaInfo(
     val tipoCalendario: TipoCalendario,
     /** Texto curto para o selo dos cards (opcional), útil para nomes muito longos. */
     val abreviacao: String? = null,
-    /** Mantém o filtro disponível mesmo quando a fonte ainda não publicou etapas. */
-    val exibirFiltroSemEtapas: Boolean = false
 ) {
     /** Nome apresentado atualmente ao usuário; mantido igual ao nome dos dados nesta etapa. */
     val nomeExibicao: String
@@ -77,18 +75,18 @@ internal object Categorias {
         CategoriaInfo(CategoriaId.MOTO3, "Moto3", "#41D99C", 8, TipoCalendario.MOTO),
         CategoriaInfo(CategoriaId.WEC, "WEC", "#CBD5E1", 9, TipoCalendario.WEC),
         // NASCAR: família de verdes (cores livres), longe das demais categorias e distintas entre si
-        CategoriaInfo(CategoriaId.NASCAR_CUP, "NASCAR Cup Series", "#81BF43", 10, TipoCalendario.NASCAR, "NASCAR CUP", true),
-        CategoriaInfo(CategoriaId.NASCAR_OREILLY, "NASCAR O'Reilly Auto Parts Series", "#DBFABB", 11, TipoCalendario.NASCAR, "NASCAR O'REILLY", true),
-        CategoriaInfo(CategoriaId.NASCAR_TRUCK, "NASCAR Craftsman Truck Series", "#2FEB2F", 12, TipoCalendario.NASCAR, "NASCAR TRUCK", true)
+        CategoriaInfo(CategoriaId.NASCAR_CUP, "NASCAR Cup Series", "#81BF43", 10, TipoCalendario.NASCAR, "NASCAR CUP"),
+        CategoriaInfo(CategoriaId.NASCAR_OREILLY, "NASCAR O'Reilly Auto Parts Series", "#DBFABB", 11, TipoCalendario.NASCAR, "NASCAR O'REILLY"),
+        CategoriaInfo(CategoriaId.NASCAR_TRUCK, "NASCAR Craftsman Truck Series", "#2FEB2F", 12, TipoCalendario.NASCAR, "NASCAR TRUCK")
     )
 
     private val porId: Map<CategoriaId, CategoriaInfo> = todas.associateBy { it.id }
 
     fun porId(id: CategoriaId): CategoriaInfo = requireNotNull(porId[id])
 
-    /** Categorias com etapas, mais as que optaram por manter o filtro visível sem dados. */
+    /** Exibe somente categorias que já possuem etapas carregadas, sem exceções por categoria. */
     fun visiveisNosFiltros(idsPresentes: Set<CategoriaId>): List<CategoriaInfo> =
-        todas.filter { it.id in idsPresentes || it.exibirFiltroSemEtapas }
+        todas.filter { it.id in idsPresentes }
 
     fun info(nome: String): CategoriaInfo? =
         todas.firstOrNull { Formatacao.normalizar(it.nome) == Formatacao.normalizar(nome) }
