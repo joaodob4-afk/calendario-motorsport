@@ -54,4 +54,15 @@ class DeduplicadorDeAvisosTest {
         assertTrue(DeduplicadorDeAvisos.registrar(context, "F1|Interlagos|Corrida|1000", 10_000L))
         assertFalse(DeduplicadorDeAvisos.registrar(context, "F1|Interlagos|Corrida|1000", 9_500L))
     }
+
+    @Test
+    fun tresAlarmesDaMesmaSessaoLiberadosJuntosAposAvancoDoRelogioGeramUmAviso() {
+        val chave = "Formula E|São Paulo|Corrida|1_800_000"
+        val instanteAposAvanco = 2_000_000L
+
+        assertTrue(DeduplicadorDeAvisos.registrar(context, chave, instanteAposAvanco))
+        assertFalse(DeduplicadorDeAvisos.registrar(context, chave, instanteAposAvanco + 5_000L))
+        assertFalse(DeduplicadorDeAvisos.registrar(context, chave, instanteAposAvanco + 15_000L))
+    }
+
 }
