@@ -246,7 +246,7 @@ class MainActivity : AppCompatActivity() {
 
     /** Categorias presentes na lista, recalculadas apenas quando a lista de etapas muda. */
     private var origemCategoriasPresentes: List<Any?>? = null
-    private var categoriasPresentes: Set<String> = emptySet()
+    private var categoriasPresentes: Set<CategoriaId> = emptySet()
 
     /** Identidades das fontes usadas para invalidar o cache de etapas ajustadas por sessão. */
     private fun origemDasEtapas(): List<Any?> = listOf(
@@ -871,19 +871,19 @@ class MainActivity : AppCompatActivity() {
         if (origemCategoriasPresentes?.let { mesmaOrigem(origem, it) } != true) {
             categoriasPresentes = etapasSemFim()
                 .asSequence()
-                .map { Formatacao.normalizar(it.categoria) }
+                .mapNotNull { Categorias.id(it.categoria) }
                 .toSet()
             origemCategoriasPresentes = origem
         }
         val disponiveis = Categorias.todas.filter { info ->
-            Formatacao.normalizar(info.nome) in categoriasPresentes
+            info.id in categoriasPresentes
         }
 
         container.removeAllViews()
         faixa?.visibility = if (disponiveis.size > 1) View.VISIBLE else View.GONE
         if (disponiveis.size <= 1) return
 
-        val atual = Formatacao.normalizar(filtros.categoria)
+        val atual = filtros.categoriaId
         val escuro = android.graphics.Color.parseColor("#0B2046")
         val claro = android.graphics.Color.parseColor("#DCE6FA")
 
@@ -929,12 +929,12 @@ class MainActivity : AppCompatActivity() {
             container.addView(chip)
         }
 
-        chip(getString(R.string.chip_todas), null, atual.isEmpty()) {
+        chip(getString(R.string.chip_todas), null, atual == null) {
             aplicarFiltros(filtros.copy(categoria = ""))
         }
 
         for (info in disponiveis) {
-            val selecionada = Formatacao.normalizar(info.nome) == atual
+            val selecionada = atual == info.id
             chip(
                 Categorias.rotuloDoSelo(info.nome),
                 android.graphics.Color.parseColor(info.cor),
@@ -1457,9 +1457,8 @@ class MainActivity : AppCompatActivity() {
         filtros: FiltrosDeEtapas,
         hoje: java.time.LocalDate
     ): List<Etapa> {
-        val categoria = Formatacao.normalizar(filtros.categoria)
         return etapas.filter { etapa ->
-            (categoria.isEmpty() || Formatacao.normalizar(etapa.categoria) == categoria) &&
+            filtros.correspondeCategoria(etapa.categoria) &&
                 (filtros.mostrarFinalizadas || !RegrasDeFiltro.finalizada(etapa, hoje)) &&
                 (filtros.paises.isEmpty() || etapa.pais in filtros.paises) &&
                 (filtros.meses.isEmpty() || RegrasDeFiltro.mesesDaEtapa(etapa).any { it in filtros.meses })
@@ -1850,7 +1849,7 @@ class MainActivity : AppCompatActivity() {
 
         val rotuloTemporada = findViewById<TextView>(R.id.categorySeasonLabel)
         val anosTemporada = etapasSemFim()
-            .filter { it.categoria == categoria }
+            .filter { Categorias.id(it.categoria) == Categorias.id(categoria) }
             .mapNotNull { parseDataSegura(it.dataInicio)?.year }
             .distinct()
             .sorted()
