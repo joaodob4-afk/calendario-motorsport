@@ -331,7 +331,8 @@ abstract class CalendarioFormulaJunior(
                             FormulaJuniorSession(
                                 nome = nome,
                                 data = data,
-                                horario = horario
+                                horario = horario,
+                                provisorio = sessao.optBoolean("provisorio", false)
                             )
                         )
                     }
