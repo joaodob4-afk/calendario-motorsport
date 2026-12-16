@@ -422,4 +422,22 @@ fun horariosPendentesDasCorridasNaoRecebemHorariosAntigos() {
     }
 }
 
+
+
+@Test
+fun parserPreservaMarcacaoDeSessaoProvisoria() {
+    val context = RuntimeEnvironment.getApplication()
+    val (arquivoCache, arquivoBackup) = prepararArquivos(context)
+    try {
+        val json = jsonComEtapas(1)
+            .replace("\"horario\": \"12:30\"", "\"horario\": \"12:30\", \"provisorio\": true")
+        IndyCarCalendarJson.gravarCacheSeValido(context, json)
+        assertTrue(IndyCarCalendarJson.carregar(context).single().sessoes.single().provisorio)
+    } finally {
+        arquivoCache.delete()
+        arquivoBackup.delete()
+    }
+}
+
+
 }
