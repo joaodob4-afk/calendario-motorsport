@@ -61,6 +61,23 @@ class CategoriasTest {
     }
 
     @Test
+    fun filtrosNASCARContinuamVisiveisQuandoCalendariosEstaoVazios() {
+        val visiveis = Categorias.visiveisNosFiltros(emptySet()).map { it.id }
+        assertTrue(visiveis.contains(CategoriaId.NASCAR_CUP))
+        assertTrue(visiveis.contains(CategoriaId.NASCAR_OREILLY))
+        assertTrue(visiveis.contains(CategoriaId.NASCAR_TRUCK))
+    }
+
+    @Test
+    fun categoriasSemEtapasNaoFixadasContinuamOcultas() {
+        val visiveis = Categorias.visiveisNosFiltros(emptySet()).map { it.id }
+        assertEquals(
+            setOf(CategoriaId.NASCAR_CUP, CategoriaId.NASCAR_OREILLY, CategoriaId.NASCAR_TRUCK),
+            visiveis.toSet()
+        )
+    }
+
+    @Test
     fun ordemDeclaradaCorrespondeALista() {
         assertEquals(Categorias.todas.indices.toList(), Categorias.todas.map { it.ordem })
     }
