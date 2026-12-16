@@ -869,22 +869,13 @@ class MainActivity : AppCompatActivity() {
 
         val origem = origemDasEtapas()
         if (origemCategoriasPresentes?.let { mesmaOrigem(origem, it) } != true) {
-            // A identidade das NASCAR vem também da fonte que carregou cada calendário.
-            // Isso evita perder os chips caso algum JSON/cache legado traga um rótulo diferente.
             categoriasPresentes = etapasSemFim()
                 .asSequence()
                 .mapNotNull { Categorias.id(it.categoria) }
-                .toMutableSet()
-                .apply {
-                    if (!etapasNascarCupDinamicas.isNullOrEmpty()) add(CategoriaId.NASCAR_CUP)
-                    if (!etapasNascarXfinityDinamicas.isNullOrEmpty()) add(CategoriaId.NASCAR_OREILLY)
-                    if (!etapasNascarTruckDinamicas.isNullOrEmpty()) add(CategoriaId.NASCAR_TRUCK)
-                }
+                .toSet()
             origemCategoriasPresentes = origem
         }
-        val disponiveis = Categorias.todas.filter { info ->
-            info.id in categoriasPresentes
-        }
+        val disponiveis = Categorias.visiveisNosFiltros(categoriasPresentes)
 
         container.removeAllViews()
         faixa?.visibility = if (disponiveis.size > 1) View.VISIBLE else View.GONE
