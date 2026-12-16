@@ -39,6 +39,30 @@ class CategoriasTest {
         assertEquals("STOCK CAR BRASIL", Categorias.rotuloDoSelo("Stock Car Brasil"))
     }
 
+
+    @Test
+    fun idsSaoUnicosEMapeiamTodasAsCategorias() {
+        val ids = Categorias.todas.map { it.id }
+        assertEquals("Há identificadores repetidos", ids.size, ids.toSet().size)
+        assertEquals(CategoriaId.F1, Categorias.id("F1"))
+        assertEquals(CategoriaId.FORMULA_E, Categorias.id("formula e"))
+        assertEquals(CategoriaId.NASCAR_OREILLY, Categorias.id("NASCAR O'Reilly Auto Parts Series"))
+    }
+
+    @Test
+    fun tiposDeCalendarioEstaoDeclaradosCorretamente() {
+        assertEquals(TipoCalendario.F1, Categorias.porId(CategoriaId.F1).tipoCalendario)
+        assertEquals(TipoCalendario.FORMULA_JUNIOR, Categorias.porId(CategoriaId.F2).tipoCalendario)
+        assertEquals(TipoCalendario.FORMULA_JUNIOR, Categorias.porId(CategoriaId.F3).tipoCalendario)
+        assertEquals(TipoCalendario.MOTO, Categorias.porId(CategoriaId.WEC).tipoCalendario)
+        assertEquals(TipoCalendario.NASCAR, Categorias.porId(CategoriaId.NASCAR_CUP).tipoCalendario)
+    }
+
+    @Test
+    fun ordemDeclaradaCorrespondeALista() {
+        assertEquals(Categorias.todas.indices.toList(), Categorias.todas.map { it.ordem })
+    }
+
     // ---------- proteções contra erro ao adicionar categorias no futuro ----------
 
     @Test
