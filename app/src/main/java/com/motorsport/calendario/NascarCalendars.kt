@@ -8,7 +8,7 @@ object NascarCupCalendarJson : CalendarioFormulaJunior(
     arquivoCache = "nascar_cup_calendar_cache.json",
     filtrarSessao = NascarSessoes::deveExibir,
     permitirCalendarioVazio = true,
-    mesclarCacheDaMesmaTemporada = false
+    preservarCacheDaMesmaTemporada = false
 )
 
 object NascarXfinityCalendarJson : CalendarioFormulaJunior(
@@ -18,7 +18,7 @@ object NascarXfinityCalendarJson : CalendarioFormulaJunior(
     arquivoCache = "nascar_xfinity_calendar_cache.json",
     filtrarSessao = NascarSessoes::deveExibir,
     permitirCalendarioVazio = true,
-    mesclarCacheDaMesmaTemporada = false
+    preservarCacheDaMesmaTemporada = false
 )
 
 object NascarTruckCalendarJson : CalendarioFormulaJunior(
@@ -28,5 +28,5 @@ object NascarTruckCalendarJson : CalendarioFormulaJunior(
     arquivoCache = "nascar_truck_calendar_cache.json",
     filtrarSessao = NascarSessoes::deveExibir,
     permitirCalendarioVazio = true,
-    mesclarCacheDaMesmaTemporada = false
+    preservarCacheDaMesmaTemporada = false
 )
