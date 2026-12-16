@@ -16,7 +16,6 @@ from utilitarios import (  # noqa: E402
     ler_existente,
     obter_leitura_confirmada,
     preservar_horarios_f1_mesma_temporada,
-    preservar_horarios_f1_temporada_anterior,
 )
 
 URL = "https://api.jolpi.ca/f1/alpha/schedules/{ano}/"
@@ -236,9 +235,7 @@ def main():
     print(f"Temporada selecionada: {ano}")
     print("Corridas:", len(_corridas(novo)), "| sessões:", _total_de_sessoes(novo))
     preservados_mesma = preservar_horarios_f1_mesma_temporada(novo, existente)
-    preservados = preservar_horarios_f1_temporada_anterior(novo, existente)
     print(f"Horários preservados da temporada atual: {preservados_mesma}")
-    print(f"Horários provisórios recuperados da temporada anterior: {preservados}")
     if not gravar_se_mudou(SAIDA, novo):
         print("Sem mudanças no calendário.")
         return 0
