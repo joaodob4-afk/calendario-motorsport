@@ -1069,17 +1069,22 @@ class MainActivity : AppCompatActivity() {
         nomeSessao: String? = null,
         inicioMs: Long = 0L
     ) {
-        when (etapa.categoria) {
-            "F1" -> abrirEventoF1PelaEtapa(etapa, nomeSessao, inicioMs)
-            "F2" -> abrirEventoF2PelaEtapa(etapa, nomeSessao, inicioMs)
-            "F3" -> abrirEventoF3PelaEtapa(etapa, nomeSessao, inicioMs)
-            "F1 Academy" -> abrirEventoF1AcademyPelaEtapa(etapa, nomeSessao, inicioMs)
-            "Formula E" -> abrirEventoFormulaEPelaEtapa(etapa, nomeSessao, inicioMs)
-            "IndyCar" -> abrirEventoIndyCarPelaEtapa(etapa, nomeSessao, inicioMs)
-            "MotoGP", "Moto2", "Moto3", "WEC" -> abrirEventoMotoPelaEtapa(etapa, nomeSessao, inicioMs)
-            "NASCAR Cup Series" -> abrirEventoNascarPelaEtapa(etapa, NascarCupCalendarJson, NascarCupActivity::class.java, nomeSessao, inicioMs)
-            "NASCAR O'Reilly Auto Parts Series" -> abrirEventoNascarPelaEtapa(etapa, NascarXfinityCalendarJson, NascarXfinityActivity::class.java, nomeSessao, inicioMs)
-            "NASCAR Craftsman Truck Series" -> abrirEventoNascarPelaEtapa(etapa, NascarTruckCalendarJson, NascarTruckActivity::class.java, nomeSessao, inicioMs)
+        when (Categorias.id(etapa.categoria)) {
+            CategoriaId.F1 -> abrirEventoF1PelaEtapa(etapa, nomeSessao, inicioMs)
+            CategoriaId.F2 -> abrirEventoF2PelaEtapa(etapa, nomeSessao, inicioMs)
+            CategoriaId.F3 -> abrirEventoF3PelaEtapa(etapa, nomeSessao, inicioMs)
+            CategoriaId.F1_ACADEMY -> abrirEventoF1AcademyPelaEtapa(etapa, nomeSessao, inicioMs)
+            CategoriaId.FORMULA_E -> abrirEventoFormulaEPelaEtapa(etapa, nomeSessao, inicioMs)
+            CategoriaId.INDYCAR -> abrirEventoIndyCarPelaEtapa(etapa, nomeSessao, inicioMs)
+            CategoriaId.MOTOGP, CategoriaId.MOTO2, CategoriaId.MOTO3, CategoriaId.WEC ->
+                abrirEventoMotoPelaEtapa(etapa, nomeSessao, inicioMs)
+            CategoriaId.NASCAR_CUP ->
+                abrirEventoNascarPelaEtapa(etapa, NascarCupCalendarJson, NascarCupActivity::class.java, nomeSessao, inicioMs)
+            CategoriaId.NASCAR_OREILLY ->
+                abrirEventoNascarPelaEtapa(etapa, NascarXfinityCalendarJson, NascarXfinityActivity::class.java, nomeSessao, inicioMs)
+            CategoriaId.NASCAR_TRUCK ->
+                abrirEventoNascarPelaEtapa(etapa, NascarTruckCalendarJson, NascarTruckActivity::class.java, nomeSessao, inicioMs)
+            null -> abrirCategoria(etapa.categoria)
         }
     }
 
@@ -1827,19 +1832,19 @@ class MainActivity : AppCompatActivity() {
         val rotuloCategoria = findViewById<TextView>(R.id.categoryEyebrow)
         val tituloCalendario = findViewById<TextView>(R.id.calendarSectionTitle)
 
-        titulo.text = when (categoria) {
-            "F1" -> getString(R.string.formula_1)
-            "F2" -> getString(R.string.formula_2)
-            "F3" -> getString(R.string.formula_3)
-            "F1 Academy" -> getString(R.string.f1_academy)
-            "IndyCar" -> "INDYCAR"
-            "MotoGP" -> "MOTOGP"
-            "Moto2" -> "MOTO2"
-            "Moto3" -> "MOTO3"
-            "WEC" -> "WEC"
-            "NASCAR Cup Series" -> getString(R.string.nascar_cup)
-            "NASCAR O'Reilly Auto Parts Series" -> getString(R.string.nascar_xfinity)
-            "NASCAR Craftsman Truck Series" -> getString(R.string.nascar_truck)
+        titulo.text = when (Categorias.id(categoria)) {
+            CategoriaId.F1 -> getString(R.string.formula_1)
+            CategoriaId.F2 -> getString(R.string.formula_2)
+            CategoriaId.F3 -> getString(R.string.formula_3)
+            CategoriaId.F1_ACADEMY -> getString(R.string.f1_academy)
+            CategoriaId.INDYCAR -> "INDYCAR"
+            CategoriaId.MOTOGP -> "MOTOGP"
+            CategoriaId.MOTO2 -> "MOTO2"
+            CategoriaId.MOTO3 -> "MOTO3"
+            CategoriaId.WEC -> "WEC"
+            CategoriaId.NASCAR_CUP -> getString(R.string.nascar_cup)
+            CategoriaId.NASCAR_OREILLY -> getString(R.string.nascar_xfinity)
+            CategoriaId.NASCAR_TRUCK -> getString(R.string.nascar_truck)
             else -> getString(R.string.formula_e)
         }
 
@@ -1902,45 +1907,29 @@ class MainActivity : AppCompatActivity() {
         }
 
         calendario.setOnClickListener {
-            when (categoriaAtual) {
-                "F1" -> {
+            when (Categorias.id(categoriaAtual)) {
+                CategoriaId.F1 ->
                     NavegacaoInterna.abrir(this, Intent(this, F1CalendarActivity::class.java))
-                }
-
-                "F2" -> {
+                CategoriaId.F2 ->
                     NavegacaoInterna.abrir(this, Intent(this, F2CalendarActivity::class.java))
-                }
-
-                "F3" -> {
+                CategoriaId.F3 ->
                     NavegacaoInterna.abrir(this, Intent(this, F3CalendarActivity::class.java))
-                }
-
-                "F1 Academy" -> {
+                CategoriaId.F1_ACADEMY ->
                     NavegacaoInterna.abrir(this, Intent(this, F1AcademyCalendarActivity::class.java))
-                }
-
-                "Formula E" -> {
+                CategoriaId.FORMULA_E ->
                     NavegacaoInterna.abrir(this, Intent(this, FormulaECalendarActivity::class.java))
-                }
-
-                "IndyCar" -> {
+                CategoriaId.INDYCAR ->
                     NavegacaoInterna.abrir(this, Intent(this, IndyCarCalendarActivity::class.java))
-                }
-
-                "MotoGP", "Moto2", "Moto3", "WEC" -> {
-                    NavegacaoInterna.abrir(this, 
+                CategoriaId.MOTOGP, CategoriaId.MOTO2, CategoriaId.MOTO3, CategoriaId.WEC ->
+                    NavegacaoInterna.abrir(
+                        this,
                         Intent(this, MotoCalendarActivity::class.java)
                             .putExtra(ClasseMoto.EXTRA, categoriaAtual)
                     )
-                }
-
-                "NASCAR Cup Series" -> abrirCalendarioNascar(NascarCupCalendarActivity::class.java)
-                "NASCAR O'Reilly Auto Parts Series" -> abrirCalendarioNascar(NascarXfinityCalendarActivity::class.java)
-                "NASCAR Craftsman Truck Series" -> abrirCalendarioNascar(NascarTruckCalendarActivity::class.java)
-
-                else -> {
-                    // Categoria sem calendário.
-                }
+                CategoriaId.NASCAR_CUP -> abrirCalendarioNascar(NascarCupCalendarActivity::class.java)
+                CategoriaId.NASCAR_OREILLY -> abrirCalendarioNascar(NascarXfinityCalendarActivity::class.java)
+                CategoriaId.NASCAR_TRUCK -> abrirCalendarioNascar(NascarTruckCalendarActivity::class.java)
+                null -> Unit // Categoria sem calendário.
             }
         }
     }
