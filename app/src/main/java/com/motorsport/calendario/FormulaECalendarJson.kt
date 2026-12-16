@@ -9,7 +9,8 @@ import java.time.format.ResolverStyle
 data class FormulaESession(
     val nome: String,
     val data: String,
-    val horario: String
+    val horario: String,
+    val provisorio: Boolean = false
 )
 
 data class FormulaEEvent(
@@ -202,7 +203,8 @@ object FormulaECalendarJson {
                     FormulaESession(
                         nome = nome,
                         data = data,
-                        horario = horario
+                        horario = horario,
+                        provisorio = sessao.optBoolean("provisorio", false)
                     )
                 )
             }
