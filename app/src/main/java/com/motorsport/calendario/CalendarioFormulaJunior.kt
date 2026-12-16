@@ -19,7 +19,7 @@ abstract class CalendarioFormulaJunior(
     exigirIndiceConfirmado: Boolean = false,
     private val filtrarSessao: ((String) -> Boolean)? = null,
     private val permitirCalendarioVazio: Boolean = false,
-    private val mesclarCacheDaMesmaTemporada: Boolean = true
+    private val preservarCacheDaMesmaTemporada: Boolean = true
 ) {
 
     // Algumas categorias, como NASCAR, podem ter um calendário oficial publicado
@@ -38,7 +38,7 @@ abstract class CalendarioFormulaJunior(
         validarIndiceConfirmado = { texto ->
             !exigirIndiceConfirmado || JSONObject(texto).optBoolean("indice_confirmado", false)
         },
-        mesclarCacheDaMesmaTemporada = if (mesclarCacheDaMesmaTemporada) {
+        mesclarCacheDaMesmaTemporada = if (preservarCacheDaMesmaTemporada) {
             ::mesclarCacheDaMesmaTemporada
         } else {
             { novo, _ -> novo }
