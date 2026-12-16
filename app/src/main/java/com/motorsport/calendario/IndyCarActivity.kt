@@ -42,7 +42,8 @@ class IndyCarActivity : AppCompatActivity() {
         val data: LocalDate,
         val horario: String?,
         val corrida: Boolean,
-        val nomeOriginal: String
+        val nomeOriginal: String,
+        val provisorio: Boolean
     )
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -286,7 +287,8 @@ IndyCarCalendarJson.atualizar(this) {
                     data = data,
                     horario = horario,
                     corrida = sessao.nome.contains("corrida", ignoreCase = true),
-                    nomeOriginal = sessao.nome
+                    nomeOriginal = sessao.nome,
+                    provisorio = sessao.provisorio
                 )
             )
         }
@@ -314,7 +316,13 @@ IndyCarCalendarJson.atualizar(this) {
         )
         val posicao = itensDetalhe.size
         adicionarItem(margemInferiorDp = 6) {
-            estilo.criarSessao(sessao.nome, horario, sessao.corrida, selecionadaAviso = selecionada)
+            estilo.criarSessao(
+                sessao.nome,
+                horario,
+                sessao.corrida,
+                provisorio = sessao.provisorio,
+                selecionadaAviso = selecionada
+            )
         }
         if (selecionada) posicaoSessaoAvisada = posicao
     }
