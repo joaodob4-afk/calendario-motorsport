@@ -46,7 +46,9 @@ class CategoriasTest {
         assertEquals("Há identificadores repetidos", ids.size, ids.toSet().size)
         assertEquals(CategoriaId.F1, Categorias.id("F1"))
         assertEquals(CategoriaId.FORMULA_E, Categorias.id("formula e"))
+        assertEquals(CategoriaId.NASCAR_CUP, Categorias.id("NASCAR Cup Series"))
         assertEquals(CategoriaId.NASCAR_OREILLY, Categorias.id("NASCAR O'Reilly Auto Parts Series"))
+        assertEquals(CategoriaId.NASCAR_TRUCK, Categorias.id("NASCAR Craftsman Truck Series"))
     }
 
     @Test
