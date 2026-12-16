@@ -514,16 +514,21 @@ class AtualizarNascarTest(unittest.TestCase):
                     }],
                 }), encoding="utf-8")
 
-            atualizar(2027, diretorio, lambda url: respostas[url])
+            originais = {
+                arquivo: (diretorio / arquivo).read_text(encoding="utf-8")
+                for arquivo in arquivos
+            }
 
-            for arquivo in arquivos:
-                salvo = __import__("json").loads(
-                    (diretorio / arquivo).read_text(encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "ainda não possui sessões confirmadas"):
+                atualizar(2027, diretorio, lambda url: respostas[url])
+
+            for arquivo, original in originais.items():
+                self.assertEqual(
+                    (diretorio / arquivo).read_text(encoding="utf-8"),
+                    original,
                 )
-                self.assertEqual(salvo["temporada"], 2027)
-                self.assertEqual(salvo["etapas"], [])
 
-    def test_nao_reaproveita_sessoes_da_temporada_anterior(self):
+    def test_nao_apaga_temporada_anterior_quando_nova_ainda_nao_tem_sessoes(self):
         respostas = {
             "https://cf.nascar.com/cacher/2027/1/race_list_basic.json": [
                 corrida("Daytona 500", "Daytona International Speedway", [],
