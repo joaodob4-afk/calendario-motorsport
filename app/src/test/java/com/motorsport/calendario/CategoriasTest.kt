@@ -54,7 +54,7 @@ class CategoriasTest {
         assertEquals(TipoCalendario.F1, Categorias.porId(CategoriaId.F1).tipoCalendario)
         assertEquals(TipoCalendario.FORMULA_JUNIOR, Categorias.porId(CategoriaId.F2).tipoCalendario)
         assertEquals(TipoCalendario.FORMULA_JUNIOR, Categorias.porId(CategoriaId.F3).tipoCalendario)
-        assertEquals(TipoCalendario.MOTO, Categorias.porId(CategoriaId.WEC).tipoCalendario)
+        assertEquals(TipoCalendario.WEC, Categorias.porId(CategoriaId.WEC).tipoCalendario)
         assertEquals(TipoCalendario.NASCAR, Categorias.porId(CategoriaId.NASCAR_CUP).tipoCalendario)
     }
 
