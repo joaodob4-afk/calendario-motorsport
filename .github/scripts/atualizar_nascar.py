@@ -120,6 +120,23 @@ def filtrar_sessoes_de_pista(dados):
     return filtrado
 
 
+def remover_etapas_sem_sessoes(dados):
+    """Remove etapas sem sessões válidas antes de publicar o calendário."""
+    from copy import deepcopy
+
+    filtrado = deepcopy(dados or {})
+    etapas = [
+        etapa for etapa in filtrado.get("etapas", [])
+        if isinstance(etapa, dict)
+        and isinstance(etapa.get("sessoes"), list)
+        and len(etapa["sessoes"]) > 0
+    ]
+    for indice, etapa in enumerate(etapas, 1):
+        etapa["etapa"] = indice
+    filtrado["etapas"] = etapas
+    return filtrado
+
+
 def agenda_tem_sessoes_sem_horario(agenda):
     """Identifica sessões do feed principal que ainda não têm horário."""
     for item in agenda or []:
@@ -397,11 +414,18 @@ def atualizar(temporada=None, saida=None, baixar=baixar_json):
         # NASCAR não transporta sessões entre temporadas: calendários e horários
         # da nova temporada devem vir do feed oficial daquela própria temporada.
         preservadas = 0
-        # Só valida depois de reaproveitar sessões publicadas da mesma temporada.
+        # Só publica etapas com ao menos uma sessão de pista válida.
+        # Datas de etapas sem programação continuam sendo validadas acima,
+        # mas não aparecem no aplicativo até a fonte disponibilizar sessões.
+        etapas_sem_sessoes = len(dados.get("etapas", [])) - sum(
+            1 for etapa in dados.get("etapas", [])
+            if isinstance(etapa.get("sessoes"), list) and etapa["sessoes"]
+        )
+        dados = remover_etapas_sem_sessoes(dados)
         validar_sessoes_de_corrida(dados)
         print(
             f"{categoria}: sessões preservadas da temporada atual: {preservadas_mesma}; "
-            f"provisórias da anterior: {preservadas}"
+            f"etapas sem sessões ocultadas: {etapas_sem_sessoes}"
         )
         atualizacoes_pendentes.append((caminho, dados))
         resultados[categoria] = {"etapas": len(dados["etapas"])}
