@@ -231,17 +231,20 @@
         {
           "nome": "Treino Livre 1",
           "data": "29/05/2027",
-          "horario": "03:30"
+          "horario": "03:30",
+          "provisorio": true
         },
         {
           "nome": "Classificação",
           "data": "29/05/2027",
-          "horario": "06:00"
+          "horario": "06:00",
+          "provisorio": true
         },
         {
           "nome": "Corrida (Rodada 12)",
           "data": "29/05/2027",
-          "horario": "11:00"
+          "horario": "11:00",
+          "provisorio": true
         },
         {
           "nome": "Treino Livre 1",
