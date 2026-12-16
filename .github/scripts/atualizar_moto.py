@@ -44,6 +44,8 @@ NOMES_SESSAO = {
     "FP1": "Treino Livre 1",
     "PR": "Treino",
     "FP2": "Treino Livre 2",
+    "FP3": "Treino Livre 3",
+    "SPQ": "Classificação da Sprint",
     "Q1": "Classificação 1",
     "Q2": "Classificação 2",
     "SPR": "Corrida Sprint",
@@ -54,6 +56,11 @@ NOMES_SESSAO = {
 TIPOS_DE_SESSAO = {"PRACTICE", "QUALIFYING", "RACE", "WARM_UP"}
 
 # Sigla do Grande Prêmio na API -> (nome do circuito no app, país)
+ETAPAS_2027 = {
+    "ARG": ("Buenos Aires", "Argentina"),
+    "AUS": ("Adelaide", "Austrália"),
+}
+
 ETAPAS = {
     "THA": ("Buriram", "Tailândia"),
     "BRA": ("Goiânia", "Brasil"),
@@ -208,8 +215,10 @@ def periodo_do_evento(evento):
     return inicio, fim
 
 
-def local_da_etapa(evento):
+def local_da_etapa(evento, ano=None):
     sigla = evento.get("shortname")
+    if ano is not None and ano >= 2027 and sigla in ETAPAS_2027:
+        return ETAPAS_2027[sigla]
     if sigla in ETAPAS:
         return ETAPAS[sigla]
 
@@ -231,7 +240,7 @@ def montar(eventos, sigla, rotulo, ano):
     etapas = []
     for numero, evento in enumerate(gps, start=1):
         inicio, fim = periodo_do_evento(evento)
-        circuito, pais = local_da_etapa(evento)
+        circuito, pais = local_da_etapa(evento, ano)
 
         sessoes = []
         vistos = set()
@@ -274,6 +283,84 @@ def validar(novo):
 
 
 
+def filtrar_sessoes_2027(dados):
+    """Remove do calendário 2027 sessões herdadas do formato anterior.
+
+    O payload oficial de 2027 já confirma o conjunto de sessões por classe.
+    A lista também evita ressuscitar PR/Warm-up e nomes antigos em inglês
+    durante a preservação do cache.
+    """
+    if int(dados.get("temporada") or 0) < 2027:
+        return 0
+
+    permitidas = {
+        "MotoGP": {
+            "Treino Livre 1", "Treino Livre 2", "Treino Livre 3",
+            "Classificação da Sprint", "Classificação 1", "Classificação 2",
+            "Corrida Sprint", "Corrida",
+        },
+        "Moto2": {
+            "Treino Livre 1", "Treino Livre 2", "Treino Livre 3",
+            "Classificação 1", "Classificação 2", "Corrida",
+        },
+        "Moto3": {
+            "Treino Livre 1", "Treino Livre 2", "Treino Livre 3",
+            "Classificação 1", "Classificação 2", "Corrida",
+        },
+    }
+    nomes_validos = permitidas.get(dados.get("categoria"))
+    if nomes_validos is None:
+        return 0
+
+    removidas = 0
+    for etapa in dados.get("etapas") or []:
+        sessoes = etapa.get("sessoes")
+        if not isinstance(sessoes, list):
+            continue
+        mantidas = [
+            sessao for sessao in sessoes
+            if isinstance(sessao, dict) and sessao.get("nome") in nomes_validos
+        ]
+        removidas += len(sessoes) - len(mantidas)
+        etapa["sessoes"] = mantidas
+    return removidas
+
+
+def invalidar_sessoes_de_circuitos_alterados(novo, existente):
+    """Não reutiliza horários de uma etapa quando o mesmo GP mudou de circuito."""
+    novas = novo.get("etapas") if isinstance(novo, dict) else None
+    antigas = existente.get("etapas") if isinstance(existente, dict) else None
+    if not isinstance(novas, list) or not isinstance(antigas, list):
+        return 0
+
+    def chave_nome_pais(etapa):
+        nome = str(etapa.get("nomeEvento") or etapa.get("nome") or "").strip().casefold()
+        pais = str(etapa.get("pais") or "").strip().casefold()
+        return nome, pais
+
+    invalidadas = 0
+    for etapa_nova in novas:
+        chave = chave_nome_pais(etapa_nova)
+        if not all(chave):
+            continue
+        candidatas = [
+            etapa_antiga for etapa_antiga in antigas
+            if isinstance(etapa_antiga, dict)
+            and chave_nome_pais(etapa_antiga) == chave
+        ]
+        if len(candidatas) != 1:
+            continue
+        antiga = candidatas[0]
+        circuito_novo = str(etapa_nova.get("circuito") or "").strip().casefold()
+        circuito_antigo = str(antiga.get("circuito") or "").strip().casefold()
+        if circuito_novo and circuito_antigo and circuito_novo != circuito_antigo:
+            sessoes = antiga.get("sessoes")
+            if isinstance(sessoes, list):
+                invalidadas += len(sessoes)
+                antiga["sessoes"] = []
+    return invalidadas
+
+
 def main():
     ano_atual = datetime.now(BRASILIA).year
     ano, eventos = escolher_temporada(ano_atual)
@@ -288,11 +375,15 @@ def main():
     for arquivo, dados in saidas.items():
         caminho = PASTA / arquivo
         existente = ler_existente(caminho) or {}
+        invalidadas_circuito = invalidar_sessoes_de_circuitos_alterados(dados, existente)
         preservadas_mesma = preservar_sessoes_mesma_temporada(dados, existente)
         preservadas_anteriores = preservar_sessoes_temporada_anterior(dados, existente)
+        removidas_2027 = filtrar_sessoes_2027(dados)
         print(
-            f"{dados.get('categoria')}: sessões preservadas da temporada atual: "
-            f"{preservadas_mesma}; provisórias da anterior: {preservadas_anteriores}"
+            f"{dados.get('categoria')}: cache invalidado por mudança de circuito: "
+            f"{invalidadas_circuito}; sessões preservadas da temporada atual: "
+            f"{preservadas_mesma}; provisórias da anterior: {preservadas_anteriores}; "
+            f"sessões incompatíveis removidas em 2027: {removidas_2027}"
         )
         if not gravar_se_mudou(caminho, dados):
             print(f"{arquivo}: sem mudanças")
