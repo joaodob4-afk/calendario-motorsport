@@ -600,6 +600,8 @@ class PreservacaoF1Test(unittest.TestCase):
         self.assertTrue(jeddah["FirstPractice"]["provisorio"])
         self.assertGreater(total, 0)
 
+
+class CoberturaEtapasFuturasTest(unittest.TestCase):
     def identidade(self, etapa):
         return (etapa.get("circuito"), etapa.get("pais"))
 
