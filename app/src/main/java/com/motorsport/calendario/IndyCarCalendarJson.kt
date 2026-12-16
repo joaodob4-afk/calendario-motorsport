@@ -55,6 +55,9 @@ object IndyCarCalendarJson {
     ): String {
         return try {
             val novo = JSONObject(novoTexto)
+            // O índice oficial confirmado é a fonte completa: não ressuscitar sessões
+            // ou etapas que foram removidas/omitidas no calendário publicado.
+            if (novo.optBoolean("indice_confirmado", false)) return novoTexto
             val anterior = JSONObject(anteriorTexto)
             val temporadaNova = novo.optInt("temporada", 0)
             if (temporadaNova <= 0 || temporadaNova != anterior.optInt("temporada", 0)) {
