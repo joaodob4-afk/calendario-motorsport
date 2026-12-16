@@ -16,18 +16,12 @@
           "horario": "00:15"
         },
         {
-          "nome": "Treino",
-          "data": "05/03/2027",
-          "horario": "03:15",
-          "provisorio": true
-        },
-        {
           "nome": "Treino Livre 2",
           "data": "05/03/2027",
           "horario": "03:30"
         },
         {
-          "nome": "Free Practice 3",
+          "nome": "Treino Livre 3",
           "data": "06/03/2027",
           "horario": "00:00"
         },
@@ -60,12 +54,6 @@
           "nome": "Treino Livre 1",
           "data": "12/03/2027",
           "horario": "07:00",
-          "provisorio": true
-        },
-        {
-          "nome": "Treino",
-          "data": "12/03/2027",
-          "horario": "11:15",
           "provisorio": true
         },
         {
@@ -109,12 +97,6 @@
           "provisorio": true
         },
         {
-          "nome": "Treino",
-          "data": "02/04/2027",
-          "horario": "14:15",
-          "provisorio": true
-        },
-        {
           "nome": "Treino Livre 2",
           "data": "03/04/2027",
           "horario": "08:40",
@@ -143,7 +125,7 @@
     {
       "etapa": 4,
       "nome": "GRAND PRIX OF ARGENTINA",
-      "circuito": "CABA",
+      "circuito": "Buenos Aires",
       "pais": "Argentina",
       "inicio": "09/04/2027",
       "fim": "11/04/2027",
@@ -161,12 +143,6 @@
           "nome": "Treino Livre 1",
           "data": "23/04/2027",
           "horario": "11:00",
-          "provisorio": true
-        },
-        {
-          "nome": "Treino",
-          "data": "23/04/2027",
-          "horario": "15:15",
           "provisorio": true
         },
         {
@@ -210,12 +186,6 @@
           "provisorio": true
         },
         {
-          "nome": "Treino",
-          "data": "07/05/2027",
-          "horario": "08:15",
-          "provisorio": true
-        },
-        {
           "nome": "Treino Livre 2",
           "data": "08/05/2027",
           "horario": "03:40",
@@ -253,12 +223,6 @@
           "nome": "Treino Livre 1",
           "data": "14/05/2027",
           "horario": "04:00",
-          "provisorio": true
-        },
-        {
-          "nome": "Treino",
-          "data": "14/05/2027",
-          "horario": "08:15",
           "provisorio": true
         },
         {
@@ -302,12 +266,6 @@
           "provisorio": true
         },
         {
-          "nome": "Treino",
-          "data": "28/05/2027",
-          "horario": "08:15",
-          "provisorio": true
-        },
-        {
           "nome": "Treino Livre 2",
           "data": "29/05/2027",
           "horario": "03:40",
@@ -345,12 +303,6 @@
           "nome": "Treino Livre 1",
           "data": "11/06/2027",
           "horario": "04:00",
-          "provisorio": true
-        },
-        {
-          "nome": "Treino",
-          "data": "11/06/2027",
-          "horario": "08:15",
           "provisorio": true
         },
         {
@@ -394,12 +346,6 @@
           "provisorio": true
         },
         {
-          "nome": "Treino",
-          "data": "25/06/2027",
-          "horario": "08:20",
-          "provisorio": true
-        },
-        {
           "nome": "Treino Livre 2",
           "data": "26/06/2027",
           "horario": "03:40",
@@ -437,12 +383,6 @@
           "nome": "Treino Livre 1",
           "data": "09/07/2027",
           "horario": "04:00",
-          "provisorio": true
-        },
-        {
-          "nome": "Treino",
-          "data": "09/07/2027",
-          "horario": "08:15",
           "provisorio": true
         },
         {
@@ -486,12 +426,6 @@
           "provisorio": true
         },
         {
-          "nome": "Treino",
-          "data": "16/07/2027",
-          "horario": "08:15",
-          "provisorio": true
-        },
-        {
           "nome": "Treino Livre 2",
           "data": "17/07/2027",
           "horario": "03:40",
@@ -529,12 +463,6 @@
           "nome": "Treino Livre 1",
           "data": "13/08/2027",
           "horario": "06:00",
-          "provisorio": true
-        },
-        {
-          "nome": "Treino",
-          "data": "13/08/2027",
-          "horario": "10:15",
           "provisorio": true
         },
         {
@@ -578,12 +506,6 @@
           "provisorio": true
         },
         {
-          "nome": "Treino",
-          "data": "27/08/2027",
-          "horario": "08:15",
-          "provisorio": true
-        },
-        {
           "nome": "Treino Livre 2",
           "data": "28/08/2027",
           "horario": "03:40",
@@ -621,12 +543,6 @@
           "nome": "Treino Livre 1",
           "data": "10/09/2027",
           "horario": "04:00",
-          "provisorio": true
-        },
-        {
-          "nome": "Treino",
-          "data": "10/09/2027",
-          "horario": "08:15",
           "provisorio": true
         },
         {
@@ -670,12 +586,6 @@
           "provisorio": true
         },
         {
-          "nome": "Treino",
-          "data": "17/09/2027",
-          "horario": "08:15",
-          "provisorio": true
-        },
-        {
           "nome": "Treino Livre 2",
           "data": "18/09/2027",
           "horario": "03:40",
@@ -713,12 +623,6 @@
           "nome": "Treino Livre 1",
           "data": "01/10/2027",
           "horario": "06:00",
-          "provisorio": true
-        },
-        {
-          "nome": "Treino",
-          "data": "01/10/2027",
-          "horario": "10:15",
           "provisorio": true
         },
         {
@@ -762,12 +666,6 @@
           "provisorio": true
         },
         {
-          "nome": "Treino",
-          "data": "15/10/2027",
-          "horario": "01:15",
-          "provisorio": true
-        },
-        {
           "nome": "Treino Livre 2",
           "data": "15/10/2027",
           "horario": "20:40",
@@ -805,12 +703,6 @@
           "nome": "Treino Livre 1",
           "data": "21/10/2027",
           "horario": "22:00",
-          "provisorio": true
-        },
-        {
-          "nome": "Treino",
-          "data": "22/10/2027",
-          "horario": "02:15",
           "provisorio": true
         },
         {
@@ -854,12 +746,6 @@
           "provisorio": true
         },
         {
-          "nome": "Treino",
-          "data": "29/10/2027",
-          "horario": "02:15",
-          "provisorio": true
-        },
-        {
           "nome": "Treino Livre 2",
           "data": "29/10/2027",
           "horario": "21:40",
@@ -888,48 +774,11 @@
     {
       "etapa": 21,
       "nome": "GRAND PRIX OF AUSTRALIA",
-      "circuito": "Phillip Island",
+      "circuito": "Adelaide",
       "pais": "Austrália",
-      "inicio": "11/11/2027",
+      "inicio": "12/11/2027",
       "fim": "14/11/2027",
-      "sessoes": [
-        {
-          "nome": "Treino Livre 1",
-          "data": "11/11/2027",
-          "horario": "19:00",
-          "provisorio": true
-        },
-        {
-          "nome": "Treino",
-          "data": "11/11/2027",
-          "horario": "23:15",
-          "provisorio": true
-        },
-        {
-          "nome": "Treino Livre 2",
-          "data": "12/11/2027",
-          "horario": "18:40",
-          "provisorio": true
-        },
-        {
-          "nome": "Classificação 1",
-          "data": "12/11/2027",
-          "horario": "22:45",
-          "provisorio": true
-        },
-        {
-          "nome": "Classificação 2",
-          "data": "12/11/2027",
-          "horario": "23:10",
-          "provisorio": true
-        },
-        {
-          "nome": "Corrida",
-          "data": "13/11/2027",
-          "horario": "21:00",
-          "provisorio": true
-        }
-      ]
+      "sessoes": []
     },
     {
       "etapa": 22,
@@ -943,12 +792,6 @@
           "nome": "Treino Livre 1",
           "data": "26/11/2027",
           "horario": "05:00",
-          "provisorio": true
-        },
-        {
-          "nome": "Treino",
-          "data": "26/11/2027",
-          "horario": "09:15",
           "provisorio": true
         },
         {
