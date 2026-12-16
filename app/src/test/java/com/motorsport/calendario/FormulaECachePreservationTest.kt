@@ -151,4 +151,21 @@ class FormulaECachePreservationTest {
             limpar(context)
         }
     }
+
+
+    @Test
+    fun parserPreservaMarcacaoDeSessaoProvisoria() {
+        val context = RuntimeEnvironment.getApplication()
+        limpar(context)
+        try {
+            val json = jsonComEtapas(1, horario = "19:30")
+                .replace("\"horario\":\"19:30\"", "\"horario\":\"19:30\",\"provisorio\":true")
+            assertTrue(FormulaECalendarJson.gravarCacheSeValido(context, json))
+            assertTrue(FormulaECalendarJson.carregar(context).single().sessoes.single().provisorio)
+        } finally {
+            limpar(context)
+        }
+    }
+
+
 }
