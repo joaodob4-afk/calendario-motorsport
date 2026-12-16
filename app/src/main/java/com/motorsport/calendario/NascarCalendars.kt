@@ -6,7 +6,9 @@ object NascarCupCalendarJson : CalendarioFormulaJunior(
     urlJson = "https://raw.githubusercontent.com/joaodob4-afk/calendario-motorsport/main/app/src/main/assets/nascar_cup_calendar.json",
     arquivoAsset = "nascar_cup_calendar.json",
     arquivoCache = "nascar_cup_calendar_cache.json",
-    filtrarSessao = NascarSessoes::deveExibir
+    filtrarSessao = NascarSessoes::deveExibir,
+    permitirCalendarioVazio = true,
+    preservarCacheDaMesmaTemporada = false
 )
 
 object NascarXfinityCalendarJson : CalendarioFormulaJunior(
@@ -14,7 +16,9 @@ object NascarXfinityCalendarJson : CalendarioFormulaJunior(
     urlJson = "https://raw.githubusercontent.com/joaodob4-afk/calendario-motorsport/main/app/src/main/assets/nascar_xfinity_calendar.json",
     arquivoAsset = "nascar_xfinity_calendar.json",
     arquivoCache = "nascar_xfinity_calendar_cache.json",
-    filtrarSessao = NascarSessoes::deveExibir
+    filtrarSessao = NascarSessoes::deveExibir,
+    permitirCalendarioVazio = true,
+    preservarCacheDaMesmaTemporada = false
 )
 
 object NascarTruckCalendarJson : CalendarioFormulaJunior(
@@ -22,5 +26,7 @@ object NascarTruckCalendarJson : CalendarioFormulaJunior(
     urlJson = "https://raw.githubusercontent.com/joaodob4-afk/calendario-motorsport/main/app/src/main/assets/nascar_truck_calendar.json",
     arquivoAsset = "nascar_truck_calendar.json",
     arquivoCache = "nascar_truck_calendar_cache.json",
-    filtrarSessao = NascarSessoes::deveExibir
+    filtrarSessao = NascarSessoes::deveExibir,
+    permitirCalendarioVazio = true,
+    preservarCacheDaMesmaTemporada = false
 )

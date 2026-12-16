@@ -186,6 +186,65 @@ class AtualizarNascarTest(unittest.TestCase):
         self.assertEqual(etapa["fim"], "14/03/2027")
         self.assertEqual(etapa["sessoes"], [])
 
+    def test_atualizador_remove_etapas_sem_sessoes_e_reenumera_as_demais(self):
+        cup = [
+            corrida("Etapa sem agenda", "Pista A", [],
+                    date_scheduled="2027-02-07T00:00:00"),
+            corrida("Etapa com treino", "Pista B", [
+                sessao("Practice", 1, "2027-02-13T15:00:00Z"),
+            ], date_scheduled="2027-02-13T00:00:00"),
+            corrida("Etapa sem sessões válidas", "Pista C", [
+                sessao("Garage Hours", 0, "2027-02-14T10:00:00Z"),
+            ], date_scheduled="2027-02-14T00:00:00"),
+        ]
+        respostas = {
+            "https://cf.nascar.com/cacher/2027/1/race_list_basic.json": cup,
+            "https://cf.nascar.com/cacher/2027/race_list_basic.json": {
+                "series_2": self.xfinity,
+                "series_3": self.truck,
+            },
+        }
+
+        with tempfile.TemporaryDirectory() as pasta:
+            atualizar(2027, Path(pasta), lambda url: respostas[url])
+            salvo = __import__("json").loads(
+                (Path(pasta) / "nascar_cup_calendar.json").read_text(encoding="utf-8")
+            )
+
+        self.assertEqual([e["nomeEvento"] for e in salvo["etapas"]], ["Etapa com treino"])
+        self.assertEqual(salvo["etapas"][0]["etapa"], 1)
+        self.assertEqual([s["nome"] for s in salvo["etapas"][0]["sessoes"]], ["Practice"])
+
+    def test_todas_as_etapas_sem_sessoes_publicam_calendario_vazio(self):
+        respostas = {
+            "https://cf.nascar.com/cacher/2027/1/race_list_basic.json": [
+                corrida("Daytona 500", "Daytona International Speedway", [],
+                        date_scheduled="2027-02-21T00:00:00"),
+            ],
+            "https://cf.nascar.com/cacher/2027/race_list_basic.json": {
+                "series_2": [corrida("O'Reilly Daytona", "Daytona International Speedway", [],
+                                     date_scheduled="2027-02-20T00:00:00")],
+                "series_3": [corrida("Truck Daytona", "Daytona International Speedway", [],
+                                     date_scheduled="2027-02-19T00:00:00")],
+            },
+        }
+
+        with tempfile.TemporaryDirectory() as pasta:
+            resultado = atualizar(2027, Path(pasta), lambda url: respostas[url])
+            for arquivo in (
+                "nascar_cup_calendar.json",
+                "nascar_xfinity_calendar.json",
+                "nascar_truck_calendar.json",
+            ):
+                salvo = __import__("json").loads(
+                    (Path(pasta) / arquivo).read_text(encoding="utf-8")
+                )
+                self.assertEqual(salvo["etapas"], [])
+            self.assertEqual(
+                [item["etapas"] for item in resultado.values()],
+                [0, 0, 0],
+            )
+
     def test_preserva_sessoes_omitidas_na_mesma_temporada(self):
         cup = [corrida("Daytona 500", "Daytona International Speedway", [
             sessao("Race", 3, "2026-02-15T18:30:00Z"),
@@ -462,7 +521,7 @@ class AtualizarNascarTest(unittest.TestCase):
                     (diretorio / arquivo).read_text(encoding="utf-8")
                 )
                 self.assertEqual(salvo["temporada"], 2027)
-                self.assertEqual(salvo["etapas"][0]["sessoes"], [])
+                self.assertEqual(salvo["etapas"], [])
 
     def test_nao_reaproveita_sessoes_da_temporada_anterior(self):
         respostas = {
@@ -506,7 +565,7 @@ class AtualizarNascarTest(unittest.TestCase):
                     (diretorio / arquivo).read_text(encoding="utf-8")
                 )
                 self.assertEqual(salvo["temporada"], 2027)
-                self.assertEqual(salvo["etapas"][0]["sessoes"], [])
+                self.assertEqual(salvo["etapas"], [])
 
 if __name__ == "__main__":
     unittest.main()
