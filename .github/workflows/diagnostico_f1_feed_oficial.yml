@@ -35,7 +35,7 @@ jobs:
     env:
       TARGET_YEAR: "${{ inputs.year || '2027' }}"
       CONTROL_YEAR: "${{ inputs.control_year || '2026' }}"
-      CHECK_PAGES: "${{ inputs.check_official_pages != false }}"
+      CHECK_PAGES: "${{ github.event_name == 'push' || inputs.check_official_pages }}"
     steps:
       - uses: actions/checkout@v7
         with:
