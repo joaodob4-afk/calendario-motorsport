@@ -8,12 +8,13 @@ from __future__ import annotations
 
 import argparse
 import html
+from html.parser import HTMLParser
 import json
 import re
 import sys
 import time
 import unicodedata
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
@@ -42,6 +43,53 @@ ISO_RE = re.compile(
     r"\b20\d{2}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})\b"
 )
 SESSION_WORDS = tuple(SESSION_ALIASES)
+PAGE_SESSION_RE = re.compile(
+    r"\\b(\\d{1,2}\\s+[A-Za-z]{3})\\s+"
+    r"(Practice 1|Practice 2|Practice 3|Sprint Qualifying|Sprint Shootout|Sprint|Qualifying|Race)\\s+"
+    r"(\\d{1,2}:\\d{2})(?:\\s*-\\s*(\\d{1,2}:\\d{2}))?\\b",
+    re.IGNORECASE,
+)
+
+
+class _VisibleText(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.parts = []
+        self.hidden_depth = 0
+
+    def handle_starttag(self, tag, attrs):
+        if tag.lower() in ("script", "style", "noscript"):
+            self.hidden_depth += 1
+
+    def handle_endtag(self, tag):
+        if tag.lower() in ("script", "style", "noscript") and self.hidden_depth:
+            self.hidden_depth -= 1
+
+    def handle_data(self, data):
+        if not self.hidden_depth and data.strip():
+            self.parts.append(data.strip())
+
+
+def extract_page_sessions(body):
+    parser = _VisibleText()
+    parser.feed(body)
+    visible = " ".join(" ".join(parser.parts).split())
+    found = []
+    seen = set()
+    for match in PAGE_SESSION_RE.finditer(visible):
+        date, name, start, end = match.groups()
+        key = (date, session_key(name), start, end)
+        if key in seen:
+            continue
+        seen.add(key)
+        found.append({
+            "date": date,
+            "name": name,
+            "key": session_key(name),
+            "start_time": start,
+            "end_time": end,
+        })
+    return found
 
 
 def get_path(obj, *paths):
@@ -173,10 +221,15 @@ def fetch_page_probe(url):
             lowered = normalize_text(html.unescape(body))
             sessions = [word for word in SESSION_WORDS if word in lowered]
             timestamps = sorted(set(ISO_RE.findall(body)))
+            visible_sessions = extract_page_sessions(body)
+            title_match = re.search(r"<title[^>]*>(.*?)</title>", body, re.IGNORECASE | re.DOTALL)
+            page_title = re.sub(r"\\s+", " ", html.unescape(title_match.group(1))).strip() if title_match else ""
             return {
                 "status": response.status,
                 "bytes": len(body),
+                "page_title": page_title,
                 "session_labels_found": sessions,
+                "parsed_schedule_sessions": visible_sessions,
                 "iso_timestamps_found": timestamps,
                 "url": url,
             }
@@ -241,9 +294,14 @@ def build_report(year, control_year, circuit_payload, schedule_payload, pages_en
     pages = []
     if pages_enabled and year == 2027:
         for index, slug in enumerate(GP_SLUGS_2027, start=1):
-            pages.append(fetch_page_probe(F1_PAGE.format(year=year, slug=slug)))
+            page = fetch_page_probe(F1_PAGE.format(year=year, slug=slug))
+            page["meeting_number"] = index
+            page["slug"] = slug
+            pages.append(page)
 
     all_checks = [check for item in comparisons for check in item.get("checks", [])]
+    control_checks = [check for item in control_comparisons for check in item.get("checks", [])]
+    parsed_page_sessions = sum(len(p.get("parsed_schedule_sessions", [])) for p in pages)
     summary = {
         "target_year": year,
         "control_year": control_year,
@@ -252,6 +310,11 @@ def build_report(year, control_year, circuit_payload, schedule_payload, pages_en
         "schedule_feed_rows": len(schedule_rows),
         "target_year_schedule_meetings": len(target_schedule),
         "control_year_schedule_meetings": len(control_schedule),
+        "control_year_session_comparisons": len(control_checks),
+        "control_year_same_start": sum(c["status"] == "same_start" for c in control_checks),
+        "control_year_start_mismatch": sum(c["status"] == "start_mismatch" for c in control_checks),
+        "control_year_missing_from_circuit_feed": sum(c["status"] == "missing_from_circuit_feed" for c in control_checks),
+        "control_year_timestamp_missing": sum(c["status"] == "timestamp_missing" for c in control_checks),
         "target_year_session_comparisons": len(all_checks),
         "same_start": sum(c["status"] == "same_start" for c in all_checks),
         "start_mismatch": sum(c["status"] == "start_mismatch" for c in all_checks),
@@ -260,6 +323,8 @@ def build_report(year, control_year, circuit_payload, schedule_payload, pages_en
         "official_pages_checked": len(pages),
         "official_pages_http_ok": sum(p.get("status") == 200 for p in pages),
         "official_pages_with_session_labels": sum(bool(p.get("session_labels_found")) for p in pages),
+        "official_page_sessions_parsed": parsed_page_sessions,
+        "official_pages_with_parsed_schedule": sum(bool(p.get("parsed_schedule_sessions")) for p in pages),
         "note": (
             "O feed de circuitos pode não informar a temporada explicitamente; "
             "o feed de schedule é filtrado pelo campo Season. Páginas HTML são "
@@ -286,13 +351,18 @@ def markdown_report(report):
         f"- Registros no feed schedule: {s['schedule_feed_rows']}",
         f"- Etapas no ano-alvo: {s['target_year_schedule_meetings']}",
         f"- Etapas no ano de controle ({s['control_year']}): {s['control_year_schedule_meetings']}",
-        f"- Comparações de sessões: {s['target_year_session_comparisons']}",
+        f"- Comparações no ano de controle: {s['control_year_session_comparisons']}",
+        f"- Horários idênticos no controle: {s['control_year_same_start']}",
+        f"- Divergências no controle: {s['control_year_start_mismatch']}",
+        f"- Comparações de sessões do ano-alvo: {s['target_year_session_comparisons']}",
         f"- Horários idênticos: {s['same_start']}",
         f"- Divergências: {s['start_mismatch']}",
         f"- Sessões ausentes no feed de circuitos: {s['missing_from_circuit_feed']}",
         f"- Horários ausentes: {s['timestamp_missing']}",
         f"- Páginas oficiais acessíveis: {s['official_pages_http_ok']}/{s['official_pages_checked']}",
         f"- Páginas com rótulos de sessão detectáveis: {s['official_pages_with_session_labels']}/{s['official_pages_checked']}",
+        f"- Páginas com programação extraída: {s['official_pages_with_parsed_schedule']}/{s['official_pages_checked']}",
+        f"- Sessões extraídas das páginas oficiais: {s['official_page_sessions_parsed']}",
         "",
         "## Comparação por etapa",
         "",
@@ -311,12 +381,14 @@ def markdown_report(report):
     lines.extend([
         "## Páginas oficiais",
         "",
-        "A sondagem verifica HTTP, rótulos de sessão e timestamps ISO que estejam presentes no HTML. "
-        "Ela não considera a ausência de timestamps ISO uma falha: o site pode renderizar horários localizados.",
+        "A sondagem extrai as linhas visíveis de programação (data, sessão e hora) do HTML, "
+        "além de registrar rótulos e timestamps ISO. Os horários de página podem estar em My Time; "
+        "não são comparados como UTC sem confirmar o fuso de exibição.",
         "",
     ])
     for page in report["official_pages"]:
         lines.append(f"- {page['url']}: HTTP {page.get('status') or 'falhou'}; "
+                     f"programação extraída={len(page.get('parsed_schedule_sessions', []))}; "
                      f"rótulos={len(page.get('session_labels_found', []))}; "
                      f"timestamps ISO={len(page.get('iso_timestamps_found', []))}"
                      + (f"; erro={page['error']}" if page.get("error") else ""))
