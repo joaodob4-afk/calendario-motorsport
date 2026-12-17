@@ -65,7 +65,7 @@ class AtualizadorMotoTest(unittest.TestCase):
         sessoes = dados["etapas"][0]["sessoes"]
 
         self.assertEqual(
-            [s["nome"] for s in sessoes], ["Treino Livre 1", "Corrida Sprint", "Corrida"]
+            [s["nome"] for s in sessoes], ["Treino Livre 1", "Tissot Sprint", "Corrida"]
         )
         # 10:45 em Bangcoc (UTC+7) são 00:45 em Brasília (UTC-3), no mesmo dia.
         self.assertEqual(sessoes[0]["data"], "27/02/2026")
