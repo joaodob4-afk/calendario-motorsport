@@ -27,7 +27,7 @@ GP_SLUGS_2027 = [
     "bahrain", "saudi-arabia", "australia", "japan", "china", "miami",
     "canada", "monaco", "portugal", "austria", "great-britain", "belgium",
     "hungary", "spain", "italy", "azerbaijan", "turkey", "singapore",
-    "united-states", "mexico", "brazil", "las-vegas", "qatar", "abu-dhabi",
+    "united-states", "mexico", "brazil", "las-vegas", "qatar", "united-arab-emirates",
 ]
 
 SESSION_ALIASES = {
