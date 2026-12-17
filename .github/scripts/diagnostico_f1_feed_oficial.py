@@ -1,0 +1,375 @@
+#!/usr/bin/env python3
+"""Diagnostico não destrutivo dos feeds públicos oficiais da F1.
+
+Não altera o calendário do aplicativo. Baixa os feeds públicos do F1 Fantasy,
+compara as sessões em comum e registra evidências das páginas oficiais dos GPs.
+"""
+from __future__ import annotations
+
+import argparse
+import html
+import json
+import re
+import sys
+import time
+import unicodedata
+from datetime import datetime
+from pathlib import Path
+from urllib.error import HTTPError, URLError
+from urllib.request import Request, urlopen
+
+CIRCUITS_URL = "https://fantasy.formula1.com/feeds/circuit/configurations_en.json"
+SCHEDULE_URL = "https://fantasy.formula1.com/feeds/schedule/raceday_en.json"
+F1_PAGE = "https://www.formula1.com/en/racing/{year}/{slug}"
+
+# Slugs da navegação oficial; usados apenas para verificar se as páginas respondem.
+GP_SLUGS_2027 = [
+    "bahrain", "saudi-arabia", "australia", "japan", "china", "miami",
+    "canada", "monaco", "portugal", "austria", "great-britain", "belgium",
+    "hungary", "spain", "italy", "azerbaijan", "turkey", "singapore",
+    "united-states", "mexico", "brazil", "las-vegas", "qatar", "abu-dhabi",
+]
+
+SESSION_ALIASES = {
+    "practice 1": "fp1", "first practice": "fp1", "fp1": "fp1",
+    "practice 2": "fp2", "second practice": "fp2", "fp2": "fp2",
+    "practice 3": "fp3", "third practice": "fp3", "fp3": "fp3",
+    "sprint qualifying": "sprint_qualifying", "sprint shootout": "sprint_qualifying",
+    "sprint": "sprint", "qualifying": "qualifying", "race": "race",
+    "grand prix": "race",
+}
+ISO_RE = re.compile(
+    r"\b20\d{2}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})\b"
+)
+SESSION_WORDS = tuple(SESSION_ALIASES)
+
+
+def get_path(obj, *paths):
+    for path in paths:
+        value = obj
+        for key in path.split("."):
+            if not isinstance(value, dict) or key not in value:
+                value = None
+                break
+            value = value[key]
+        if value is not None:
+            return value
+    return None
+
+
+def rows_from_feed(payload):
+    rows = get_path(payload, "Data.Value", "data.Data.Value", "data.data.Data.Value")
+    if not isinstance(rows, list):
+        raise ValueError("Estrutura inesperada: não encontrei Data.Value como lista")
+    return rows
+
+
+def normalize_text(value):
+    value = unicodedata.normalize("NFKD", str(value or "").casefold())
+    return " ".join("".join(c for c in value if not unicodedata.combining(c)).split())
+
+
+def session_key(value):
+    text = normalize_text(value)
+    return SESSION_ALIASES.get(text, text.replace(" ", "_"))
+
+
+def parse_iso(value):
+    if not isinstance(value, str) or not value.strip():
+        return None
+    candidate = value.strip().replace("Z", "+00:00")
+    try:
+        parsed = datetime.fromisoformat(candidate)
+        if parsed.tzinfo is None:
+            return None
+        return parsed
+    except ValueError:
+        return None
+
+
+def meeting_number(row):
+    value = get_path(row, "MeetingNumber", "meetingNumber", "MeetingNo")
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return None
+
+
+def circuit_sessions(row):
+    sessions = get_path(row, "MeetingSessions", "meetingSessions")
+    result = {}
+    if not isinstance(sessions, list):
+        return result
+    for session in sessions:
+        if not isinstance(session, dict):
+            continue
+        name = get_path(session, "sessionName", "SessionName", "name")
+        start = get_path(
+            session, "sessionStartDateIso8601", "SessionStartDateISO8601",
+            "SessionStartDate", "startDate", "start"
+        )
+        end = get_path(
+            session, "sessionEndDateIso8601", "SessionEndDateISO8601",
+            "SessionEndDate", "endDate", "end"
+        )
+        key = session_key(name)
+        if name:
+            result[key] = {
+                "name": str(name),
+                "start": parse_iso(start),
+                "end": parse_iso(end),
+                "raw_start": start,
+                "raw_end": end,
+            }
+    return result
+
+
+def schedule_sessions(rows, year):
+    result = {}
+    for row in rows:
+        if not isinstance(row, dict):
+            continue
+        season = get_path(row, "Season", "season", "Year", "year")
+        if str(season or "") != str(year):
+            continue
+        number = meeting_number(row)
+        name = get_path(row, "SessionName", "sessionName", "name")
+        if number is None or not name:
+            continue
+        start = get_path(
+            row, "SessionStartDateISO8601", "SessionStartDateIso8601",
+            "SessionStartDate", "sessionStartDate", "StartDate"
+        )
+        end = get_path(
+            row, "SessionEndDateISO8601", "SessionEndDateIso8601",
+            "SessionEndDate", "sessionEndDate", "EndDate"
+        )
+        result.setdefault(number, {})[session_key(name)] = {
+            "name": str(name), "start": parse_iso(start), "end": parse_iso(end),
+            "raw_start": start, "raw_end": end,
+        }
+    return result
+
+
+def fetch_json(url):
+    request = Request(url, headers={
+        "User-Agent": "CalendarioMotorsport-F1-Feed-Diagnostic/1.0",
+        "Accept": "application/json",
+    })
+    with urlopen(request, timeout=25) as response:
+        raw = response.read()
+        charset = response.headers.get_content_charset() or "utf-8"
+        return json.loads(raw.decode(charset)), response.status
+
+
+def fetch_page_probe(url):
+    request = Request(url, headers={
+        "User-Agent": "Mozilla/5.0 (compatible; CalendarioMotorsport-F1-Diagnostic/1.0)",
+        "Accept": "text/html,application/xhtml+xml",
+    })
+    try:
+        with urlopen(request, timeout=20) as response:
+            body = response.read().decode("utf-8", errors="replace")
+            lowered = normalize_text(html.unescape(body))
+            sessions = [word for word in SESSION_WORDS if word in lowered]
+            timestamps = sorted(set(ISO_RE.findall(body)))
+            return {
+                "status": response.status,
+                "bytes": len(body),
+                "session_labels_found": sessions,
+                "iso_timestamps_found": timestamps,
+                "url": url,
+            }
+    except (HTTPError, URLError, TimeoutError, OSError) as exc:
+        return {"status": None, "error": str(exc), "url": url}
+
+
+def compare_feeds(circuit_rows, schedule_rows, year):
+    circuit_by_number = {}
+    for row in circuit_rows:
+        number = meeting_number(row)
+        if number is not None:
+            circuit_by_number[number] = row
+
+    schedule_by_number = schedule_sessions(schedule_rows, year)
+    comparisons = []
+    for number, scheduled in sorted(schedule_by_number.items()):
+        circuit = circuit_by_number.get(number)
+        if not circuit:
+            comparisons.append({
+                "meeting_number": number, "status": "missing_from_circuit_feed",
+                "schedule_sessions": sorted(scheduled),
+            })
+            continue
+        detailed = circuit_sessions(circuit)
+        checks = []
+        for key, session in sorted(scheduled.items()):
+            other = detailed.get(key)
+            if other is None:
+                checks.append({"session": key, "status": "missing_from_circuit_feed"})
+            elif session["start"] and other["start"]:
+                checks.append({
+                    "session": key,
+                    "status": "same_start" if session["start"] == other["start"] else "start_mismatch",
+                    "schedule_start": session["raw_start"],
+                    "circuit_start": other["raw_start"],
+                })
+            else:
+                checks.append({"session": key, "status": "timestamp_missing",
+                               "schedule_start": session["raw_start"],
+                               "circuit_start": other["raw_start"]})
+        comparisons.append({
+            "meeting_number": number,
+            "meeting_name": get_path(circuit, "MeetingName", "MeetingOfficialName"),
+            "circuit": get_path(circuit, "CircuitOfficialName", "CircuitShortName"),
+            "checks": checks,
+        })
+    return comparisons, schedule_by_number
+
+
+def build_report(year, control_year, circuit_payload, schedule_payload, pages_enabled):
+    circuit_rows = rows_from_feed(circuit_payload)
+    schedule_rows = rows_from_feed(schedule_payload)
+    seasons = sorted({
+        str(get_path(row, "Season", "season", "Year", "year"))
+        for row in schedule_rows
+        if get_path(row, "Season", "season", "Year", "year") is not None
+    })
+    comparisons, target_schedule = compare_feeds(circuit_rows, schedule_rows, year)
+    control_comparisons, control_schedule = compare_feeds(circuit_rows, schedule_rows, control_year)
+
+    pages = []
+    if pages_enabled and year == 2027:
+        for index, slug in enumerate(GP_SLUGS_2027, start=1):
+            pages.append(fetch_page_probe(F1_PAGE.format(year=year, slug=slug)))
+
+    all_checks = [check for item in comparisons for check in item.get("checks", [])]
+    summary = {
+        "target_year": year,
+        "control_year": control_year,
+        "feed_seasons_found": seasons,
+        "circuit_feed_rows": len(circuit_rows),
+        "schedule_feed_rows": len(schedule_rows),
+        "target_year_schedule_meetings": len(target_schedule),
+        "control_year_schedule_meetings": len(control_schedule),
+        "target_year_session_comparisons": len(all_checks),
+        "same_start": sum(c["status"] == "same_start" for c in all_checks),
+        "start_mismatch": sum(c["status"] == "start_mismatch" for c in all_checks),
+        "missing_from_circuit_feed": sum(c["status"] == "missing_from_circuit_feed" for c in all_checks),
+        "timestamp_missing": sum(c["status"] == "timestamp_missing" for c in all_checks),
+        "official_pages_checked": len(pages),
+        "official_pages_http_ok": sum(p.get("status") == 200 for p in pages),
+        "official_pages_with_session_labels": sum(bool(p.get("session_labels_found")) for p in pages),
+        "note": (
+            "O feed de circuitos pode não informar a temporada explicitamente; "
+            "o feed de schedule é filtrado pelo campo Season. Páginas HTML são "
+            "sondadas como evidência, não usadas para sobrescrever horários."
+        ),
+    }
+    return {
+        "summary": summary,
+        "circuit_feed": {"url": CIRCUITS_URL, "rows": len(circuit_rows)},
+        "schedule_feed": {"url": SCHEDULE_URL, "seasons": seasons},
+        "target_year_comparisons": comparisons,
+        "control_year_comparisons": control_comparisons,
+        "official_pages": pages,
+    }
+
+
+def markdown_report(report):
+    s = report["summary"]
+    lines = [
+        f"# Diagnóstico dos feeds oficiais da F1 — {s['target_year']}",
+        "",
+        f"- Temporadas encontradas no feed schedule: {', '.join(s['feed_seasons_found']) or 'nenhuma'}",
+        f"- Registros no feed de circuitos: {s['circuit_feed_rows']}",
+        f"- Registros no feed schedule: {s['schedule_feed_rows']}",
+        f"- Etapas no ano-alvo: {s['target_year_schedule_meetings']}",
+        f"- Etapas no ano de controle ({s['control_year']}): {s['control_year_schedule_meetings']}",
+        f"- Comparações de sessões: {s['target_year_session_comparisons']}",
+        f"- Horários idênticos: {s['same_start']}",
+        f"- Divergências: {s['start_mismatch']}",
+        f"- Sessões ausentes no feed de circuitos: {s['missing_from_circuit_feed']}",
+        f"- Horários ausentes: {s['timestamp_missing']}",
+        f"- Páginas oficiais acessíveis: {s['official_pages_http_ok']}/{s['official_pages_checked']}",
+        f"- Páginas com rótulos de sessão detectáveis: {s['official_pages_with_session_labels']}/{s['official_pages_checked']}",
+        "",
+        "## Comparação por etapa",
+        "",
+    ]
+    for meeting in report["target_year_comparisons"]:
+        lines.append(f"### Rodada {meeting['meeting_number']} — {meeting.get('meeting_name') or 'nome não informado'}")
+        if "checks" not in meeting:
+            lines.append(f"- {meeting['status']}")
+        else:
+            for check in meeting["checks"]:
+                detail = ""
+                if check.get("status") == "start_mismatch":
+                    detail = f" (schedule: {check.get('schedule_start')}; circuit: {check.get('circuit_start')})"
+                lines.append(f"- {check['session']}: **{check['status']}**{detail}")
+        lines.append("")
+    lines.extend([
+        "## Páginas oficiais",
+        "",
+        "A sondagem verifica HTTP, rótulos de sessão e timestamps ISO que estejam presentes no HTML. "
+        "Ela não considera a ausência de timestamps ISO uma falha: o site pode renderizar horários localizados.",
+        "",
+    ])
+    for page in report["official_pages"]:
+        lines.append(f"- {page['url']}: HTTP {page.get('status') or 'falhou'}; "
+                     f"rótulos={len(page.get('session_labels_found', []))}; "
+                     f"timestamps ISO={len(page.get('iso_timestamps_found', []))}"
+                     + (f"; erro={page['error']}" if page.get("error") else ""))
+    lines.extend(["", f"> {s['note']}", ""])
+    return "\n".join(lines)
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--year", type=int, default=2027)
+    parser.add_argument("--control-year", type=int, default=2026)
+    parser.add_argument("--output-dir", default="diagnostico-f1-oficial")
+    parser.add_argument("--skip-pages", action="store_true")
+    args = parser.parse_args()
+
+    out = Path(args.output_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    errors = []
+    payloads = {}
+    for label, url in (("circuits", CIRCUITS_URL), ("schedule", SCHEDULE_URL)):
+        try:
+            payload, status = fetch_json(url)
+            payloads[label] = payload
+            print(f"{label}: HTTP {status}")
+        except Exception as exc:  # diagnóstico deve registrar falhas de fonte
+            errors.append(f"{label}: {type(exc).__name__}: {exc}")
+            print(errors[-1], file=sys.stderr)
+
+    if errors:
+        (out / "erros.txt").write_text("\n".join(errors) + "\n", encoding="utf-8")
+        return 2
+
+    try:
+        report = build_report(
+            args.year, args.control_year, payloads["circuits"], payloads["schedule"],
+            not args.skip_pages,
+        )
+    except Exception as exc:
+        (out / "erro_estrutura.txt").write_text(
+            f"{type(exc).__name__}: {exc}\n", encoding="utf-8"
+        )
+        print(f"Resposta inesperada dos feeds: {exc}", file=sys.stderr)
+        return 3
+
+    (out / "relatorio.json").write_text(
+        json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+    (out / "relatorio.md").write_text(markdown_report(report), encoding="utf-8")
+    print(markdown_report(report))
+    # Um feed sem a temporada solicitada é um resultado diagnóstico válido,
+    # não uma falha do workflow. Falhas HTTP/JSON/estrutura retornam erro acima.
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
