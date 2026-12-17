@@ -192,7 +192,14 @@ def schedule_sessions(rows, year):
             row, "SessionEndDateISO8601", "SessionEndDateIso8601",
             "SessionEndDate", "sessionEndDate", "EndDate"
         )
-        result.setdefault(number, {})[session_key(name)] = {
+        meeting = result.setdefault(number, {
+            "__meeting__": {
+                "meeting_id": get_path(row, "MeetingId", "meetingId"),
+                "meeting_name": get_path(row, "MeetingName", "MeetingOfficialName", "EventName"),
+                "circuit_name": get_path(row, "CircuitOfficialName", "CircuitShortName"),
+            }
+        })
+        meeting[session_key(name)] = {
             "name": str(name), "start": parse_iso(start), "end": parse_iso(end),
             "raw_start": start, "raw_end": end,
         }
@@ -239,24 +246,45 @@ def fetch_page_probe(url):
 
 def compare_feeds(circuit_rows, schedule_rows, year):
     circuit_by_number = {}
+    circuit_by_id = {}
+    circuit_by_name = {}
     for row in circuit_rows:
         number = meeting_number(row)
         if number is not None:
             circuit_by_number[number] = row
+        meeting_id = get_path(row, "MeetingId", "meetingId")
+        if meeting_id is not None:
+            circuit_by_id[str(meeting_id)] = row
+        name = get_path(row, "MeetingName", "MeetingOfficialName", "EventName")
+        if name:
+            circuit_by_name[normalize_text(name)] = row
 
     schedule_by_number = schedule_sessions(schedule_rows, year)
     comparisons = []
     for number, scheduled in sorted(schedule_by_number.items()):
-        circuit = circuit_by_number.get(number)
+        metadata = scheduled.get("__meeting__", {})
+        meeting_id = metadata.get("meeting_id")
+        meeting_name = metadata.get("meeting_name")
+        circuit = circuit_by_id.get(str(meeting_id)) if meeting_id is not None else None
+        if circuit is None and meeting_name:
+            circuit = circuit_by_name.get(normalize_text(meeting_name))
+        # O número da rodada é o último recurso: algumas versões dos feeds
+        # publicam ordens/numerações diferentes entre os dois arquivos.
+        if circuit is None:
+            circuit = circuit_by_number.get(number)
         if not circuit:
             comparisons.append({
-                "meeting_number": number, "status": "missing_from_circuit_feed",
-                "schedule_sessions": sorted(scheduled),
+                "meeting_number": number, "meeting_name": meeting_name,
+                "status": "missing_from_circuit_feed",
+                "schedule_sessions": sorted(key for key in scheduled if key != "__meeting__"),
             })
             continue
+        matched_number = meeting_number(circuit)
         detailed = circuit_sessions(circuit)
         checks = []
         for key, session in sorted(scheduled.items()):
+            if key == "__meeting__":
+                continue
             other = detailed.get(key)
             if other is None:
                 checks.append({"session": key, "status": "missing_from_circuit_feed"})
@@ -273,6 +301,7 @@ def compare_feeds(circuit_rows, schedule_rows, year):
                                "circuit_start": other["raw_start"]})
         comparisons.append({
             "meeting_number": number,
+            "matched_circuit_meeting_number": matched_number,
             "meeting_name": get_path(circuit, "MeetingName", "MeetingOfficialName"),
             "circuit": get_path(circuit, "CircuitOfficialName", "CircuitShortName"),
             "checks": checks,
