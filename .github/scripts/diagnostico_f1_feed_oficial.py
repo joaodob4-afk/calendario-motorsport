@@ -219,20 +219,128 @@ def fetch_json(url):
         return json.loads(raw.decode(charset)), response.status
 
 
-def extract_embedded_api_key(body):
-    """Localiza a chave pública do site no HTML sem retorná-la ao relatório."""
+def extract_embedded_api_keys(body):
+    """Extrai candidatos sem registrá-los ou exibi-los."""
     patterns = (
-        r"NEXT_PUBLIC_GLOBAL_EVENTTRACKER_APIKEY\s*[:=]\s*[\"']([^\"']+)[\"']",
-        r"[\"']NEXT_PUBLIC_GLOBAL_EVENTTRACKER_APIKEY[\"']\s*:\s*[\"']([^\"']+)[\"']",
-        r"[\"']apiKey[\"']\s*:\s*[\"']([^\"']+)[\"']",
-        r"\bapiKey\s*[:=]\s*[\"']([^\"']+)[\"']",
-        r"[\"']apikey[\"']\s*:\s*[\"']([^\"']+)[\"']",
+        ("named_global", r"NEXT_PUBLIC_GLOBAL_EVENTTRACKER_APIKEY\s*[:=]\s*[\"']([^\"']+)[\"']"),
+        ("named_global", r"[\"']NEXT_PUBLIC_GLOBAL_EVENTTRACKER_APIKEY[\"']\s*:\s*[\"']([^\"']+)[\"']"),
+        ("api_key_property", r"[\"']apiKey[\"']\s*:\s*[\"']([^\"']+)[\"']"),
+        ("api_key_assignment", r"\bapiKey\s*[:=]\s*[\"']([^\"']+)[\"']"),
+        ("apikey_property", r"[\"']apikey[\"']\s*:\s*[\"']([^\"']+)[\"']"),
     )
-    for pattern in patterns:
-        match = re.search(pattern, body, re.IGNORECASE)
-        if match and len(match.group(1)) >= 12:
-            return match.group(1)
-    return None
+    found = []
+    for kind, pattern in patterns:
+        for match in re.finditer(pattern, body, re.IGNORECASE):
+            value = match.group(1)
+            if len(value) >= 12 and value not in [item[0] for item in found]:
+                found.append((value, kind))
+    return found
+
+
+def _fetch_html(url):
+    request = Request(url, headers={
+        "User-Agent": "Mozilla/5.0 (compatible; CalendarioMotorsport-F1-Diagnostic/1.0)",
+        "Accept": "text/html,application/xhtml+xml",
+    })
+    with urlopen(request, timeout=15) as response:
+        return response.read().decode("utf-8", errors="replace")
+
+
+def discover_site_api_keys(year):
+    """Procura candidatos no SSR e nos bundles, priorizando a chave pública do F1."""
+    page_urls = [
+        "https://www.formula1.com/en/results/2026/races",
+        "https://www.formula1.com/en/results/2026/awards",
+        F1_PAGE.format(year=year, slug="brazil"),
+    ]
+    sources = []
+    script_urls = []
+    for page_url in page_urls:
+        try:
+            body = _fetch_html(page_url)
+            sources.append((page_url, body))
+            for src in re.findall(r'<script\b[^>]*\bsrc=["\']([^"\']+)["\']', body, re.IGNORECASE):
+                full_url = urljoin(page_url, html.unescape(src))
+                if full_url not in script_urls:
+                    script_urls.append(full_url)
+        except (HTTPError, URLError, TimeoutError, OSError):
+            continue
+
+    def inspect_script(url):
+        try:
+            request = Request(url, headers={
+                "User-Agent": "Mozilla/5.0 (compatible; CalendarioMotorsport-F1-Diagnostic/1.0)",
+                "Accept": "application/javascript,*/*",
+            })
+            with urlopen(request, timeout=10) as response:
+                body = response.read().decode("utf-8", errors="replace")
+            return url, body
+        except (HTTPError, URLError, TimeoutError, OSError):
+            return url, ""
+
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        sources.extend(pool.map(inspect_script, script_urls[:24]))
+
+    candidates = []
+    for source, body in sources:
+        for value, kind in extract_embedded_api_keys(body):
+            if value not in [item["value"] for item in candidates]:
+                candidates.append({"value": value, "kind": kind, "source": source})
+    candidates.sort(key=lambda item: 0 if item["kind"] == "named_global" else 1)
+    return candidates[:8], {
+        "key_candidates_found": len(candidates),
+        "key_source_types": sorted({item["kind"] for item in candidates}),
+        "scripts_discovered": len(script_urls),
+        "scripts_checked": min(len(script_urls), 24),
+        "pages_checked": len(page_urls),
+    }
+
+
+def probe_race_assembly_api(year, slug, api_key, meeting=None):
+    """Consulta o JSON interno da F1; nunca grava nem imprime a chave."""
+    if meeting is not None:
+        url = f"https://api.formula1.com/v1/editorial-assemblies/races?meeting={meeting}"
+    else:
+        url = (
+            "https://api.formula1.com/v1/editorial-assemblies/races"
+            f"?season={year}&identifier={slug}"
+        )
+    request = Request(url, headers={
+        "User-Agent": "Mozilla/5.0 (compatible; CalendarioMotorsport-F1-Diagnostic/1.0)",
+        "Accept": "application/json",
+        "apikey": api_key,
+        "x-api-key": api_key,
+        "apiKey": api_key,
+        "locale": "en",
+    })
+    try:
+        with urlopen(request, timeout=20) as response:
+            payload = json.loads(response.read().decode("utf-8", errors="replace"))
+            race = payload.get("race", {}) if isinstance(payload, dict) else {}
+            sessions = race.get("meetingSessions", []) if isinstance(race, dict) else []
+            return {
+                "status": response.status,
+                "season": payload.get("season"),
+                "identifier": payload.get("identifier"),
+                "meeting_name": race.get("meetingOfficialName"),
+                "sessions": [
+                    {
+                        "session": item.get("session"),
+                        "name": item.get("description") or item.get("shortName"),
+                        "start": item.get("startTime"),
+                        "end": item.get("endTime"),
+                    }
+                    for item in sessions if isinstance(item, dict)
+                ],
+            }
+    except HTTPError as exc:
+        detail = exc.read(300).decode("utf-8", errors="replace")
+        return {"status": exc.code, "error": detail[:200]}
+    except (URLError, TimeoutError, OSError, ValueError) as exc:
+        return {"status": None, "error": type(exc).__name__}
+
+
+
 
 def _fetch_html(url):
     request = Request(url, headers={
@@ -441,20 +549,26 @@ def build_report(year, control_year, circuit_payload, schedule_payload, pages_en
 
     race_assembly_probe = {"status": "not_checked"}
     if pages_enabled and year == 2027:
-        api_key, key_discovery = discover_site_api_key(year)
-        if api_key:
-            control_probe = probe_race_assembly_api(2026, "brazil", api_key)
-            target_probe = probe_race_assembly_api(year, "brazil", api_key)
-            race_assembly_probe = {
-                "control_2026": control_probe,
-                "target_2027": target_probe,
-                "key_discovery": key_discovery,
-            }
+        candidates, key_discovery = discover_site_api_keys(year)
+        control_probe = {"status": "no_candidate_key"}
+        selected_key = None
+        for candidate in candidates:
+            attempt = probe_race_assembly_api(2026, "brazil", candidate["value"], meeting=1299)
+            if attempt.get("status") == 200:
+                control_probe = attempt
+                selected_key = candidate["value"]
+                key_discovery["working_key_kind"] = candidate["kind"]
+                break
+            control_probe = attempt
+        if selected_key:
+            target_probe = probe_race_assembly_api(year, "brazil", selected_key)
         else:
-            race_assembly_probe = {
-                "status": "key_not_found",
-                "key_discovery": key_discovery,
-            }
+            target_probe = {"status": "not_tested_without_valid_control_key"}
+        race_assembly_probe = {
+            "control_2026": control_probe,
+            "target_2027": target_probe,
+            "key_discovery": key_discovery,
+        }
 
     pages = []
     if pages_enabled and year == 2027:
