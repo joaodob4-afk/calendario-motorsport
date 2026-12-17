@@ -406,44 +406,6 @@ def discover_site_api_key(year):
     }
 
 
-def probe_race_assembly_api(year, slug, api_key):
-    """Consulta o JSON interno da F1; nunca grava nem imprime a chave."""
-    url = (
-        "https://api.formula1.com/v1/editorial-assemblies/races"
-        f"?season={year}&identifier={slug}"
-    )
-    request = Request(url, headers={
-        "User-Agent": "Mozilla/5.0 (compatible; CalendarioMotorsport-F1-Diagnostic/1.0)",
-        "Accept": "application/json",
-        "apikey": api_key,
-        "locale": "en",
-    })
-    try:
-        with urlopen(request, timeout=20) as response:
-            payload = json.loads(response.read().decode("utf-8", errors="replace"))
-            race = payload.get("race", {}) if isinstance(payload, dict) else {}
-            sessions = race.get("meetingSessions", []) if isinstance(race, dict) else []
-            return {
-                "status": response.status,
-                "season": payload.get("season"),
-                "identifier": payload.get("identifier"),
-                "meeting_name": race.get("meetingOfficialName"),
-                "sessions": [
-                    {
-                        "session": item.get("session"),
-                        "name": item.get("description") or item.get("shortName"),
-                        "start": item.get("startTime"),
-                        "end": item.get("endTime"),
-                    }
-                    for item in sessions if isinstance(item, dict)
-                ],
-            }
-    except HTTPError as exc:
-        return {"status": exc.code, "error": "HTTP error"}
-    except (URLError, TimeoutError, OSError, ValueError) as exc:
-        return {"status": None, "error": type(exc).__name__}
-
-
 def fetch_page_probe(url):
     request = Request(url, headers={
         "User-Agent": "Mozilla/5.0 (compatible; CalendarioMotorsport-F1-Diagnostic/1.0)",
