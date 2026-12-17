@@ -44,7 +44,7 @@ ISO_RE = re.compile(
 )
 SESSION_WORDS = tuple(SESSION_ALIASES)
 PAGE_SESSION_RE = re.compile(
-    r"\b(\d{1,2}\s+[A-Za-z]{3})\s+"
+    r"\b(\d{1,2}\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep(?:t)?|Oct|Nov|Dec))\s+"
     r"(Practice 1|Practice 2|Practice 3|Sprint Qualifying|Sprint Shootout|Sprint|Qualifying|Race)\s+"
     r"(\d{1,2}:\d{2})(?:\s*-\s*(\d{1,2}:\d{2}))?\b",
     re.IGNORECASE,
