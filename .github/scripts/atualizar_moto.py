@@ -56,8 +56,8 @@ TIPOS_DE_SESSAO = {"PRACTICE", "QUALIFYING", "RACE", "WARM_UP"}
 
 # Sigla do Grande Prêmio na API -> (nome do circuito no app, país)
 ETAPAS_2027 = {
-    "ARG": ("Buenos Aires", "Argentina"),
-    "AUS": ("Adelaide", "Austrália"),
+    "ARG": ("Autódromo Oscar y Juan Gálvez", "Argentina"),
+    "AUS": ("Adelaide Street Circuit", "Austrália"),
 }
 
 ETAPAS = {
