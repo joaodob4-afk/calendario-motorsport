@@ -361,12 +361,21 @@ def parse_gmt_offset(value):
     return sign * timedelta(hours=hours, minutes=minutes, seconds=seconds)
 
 
+TIMEZONE_ALIASES = {
+    "US/Central": "America/Chicago",
+}
+
+
+def get_event_zone(timezone_id):
+    return ZoneInfo(TIMEZONE_ALIASES.get(timezone_id, timezone_id))
+
+
 def add_event_timezone(value, timezone_id):
     """Converte o horário local do circuito usando a zona IANA e regras de DST."""
     if not isinstance(value, str) or not isinstance(timezone_id, str) or not timezone_id:
         return None, None
     try:
-        zone = ZoneInfo(timezone_id)
+        zone = get_event_zone(timezone_id)
         parsed = datetime.fromisoformat(value.strip().replace("Z", "+00:00"))
     except (ValueError, ZoneInfoNotFoundError):
         return None, None
@@ -763,7 +772,7 @@ def compare_api_sessions_to_pages(race_probe, pages, year):
             inferred_offset = int((local_time - page_time).total_seconds() // 60)
             timezone_id = meeting.get("meeting_timezone")
             try:
-                zone = ZoneInfo(timezone_id) if timezone_id else None
+                zone = get_event_zone(timezone_id) if timezone_id else None
                 timezone_offset = local_time.replace(tzinfo=zone).utcoffset() if zone else None
             except (ValueError, ZoneInfoNotFoundError):
                 timezone_offset = None
