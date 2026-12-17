@@ -75,7 +75,7 @@ def urls(ano):
       ("Jolpica Ergast races",f"{JOLPICA}/ergast/f1/{ano}/races/?{limit}"),
       ("Jolpica Ergast JSON",f"{JOLPICA}/ergast/f1/{ano}.json?{limit}"),
       ("Jolpica Core seasons",f"{JOLPICA}/f1/alpha/core/seasons/"),
-      ("Jolpica Core sessions",f"{JOLPICA}/f1/alpha/core/sessions/?{urllib.parse.urlencode({'year':ano,'limit':100})}"),
+      ("Jolpica Core sessions",f"{JOLPICA}/f1/alpha/core/sessions/?{urllib.parse.urlencode({'year':ano})}"),
       ("OpenF1 meetings",f"{OPENF1}/meetings?year={ano}"),
       ("OpenF1 sessions",f"{OPENF1}/sessions?year={ano}"),
     ]
