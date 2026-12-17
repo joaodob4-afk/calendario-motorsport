@@ -27,10 +27,17 @@ class FeedOfficialTests(unittest.TestCase):
         self.assertEqual(MODULE.parse_gmt_offset("+05:30").total_seconds(), 19800)
         self.assertIsNone(MODULE.parse_gmt_offset("unknown"))
 
-    def test_converts_local_session_time_to_offset_and_utc(self):
-        local, utc = MODULE.add_event_offset("2027-11-05T11:30:00", "-03:00")
-        self.assertEqual(local, "2027-11-05T11:30:00-03:00")
-        self.assertEqual(utc, "2027-11-05T14:30:00Z")
+    def test_iana_timezone_applies_daylight_saving_transitions(self):
+        before_dst_end, before_utc = MODULE.add_event_timezone(
+            "2027-04-02T12:30:00", "Australia/Melbourne"
+        )
+        after_dst_end, after_utc = MODULE.add_event_timezone(
+            "2027-04-04T15:00:00", "Australia/Melbourne"
+        )
+        self.assertEqual(before_dst_end, "2027-04-02T12:30:00+11:00")
+        self.assertEqual(before_utc, "2027-04-02T01:30:00Z")
+        self.assertEqual(after_dst_end, "2027-04-04T15:00:00+10:00")
+        self.assertEqual(after_utc, "2027-04-04T05:00:00Z")
 
     def test_official_2027_page_order_matches_calendar_rounds(self):
         self.assertEqual(MODULE.GP_SLUGS_2027[13:16], ["italy", "spain", "azerbaijan"])
