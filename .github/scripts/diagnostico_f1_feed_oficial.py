@@ -27,7 +27,7 @@ F1_PAGE = "https://www.formula1.com/en/racing/{year}/{slug}"
 GP_SLUGS_2027 = [
     "bahrain", "saudi-arabia", "australia", "japan", "china", "miami",
     "canada", "monaco", "portugal", "austria", "great-britain", "belgium",
-    "hungary", "spain", "italy", "azerbaijan", "turkey", "singapore",
+    "hungary", "italy", "spain", "azerbaijan", "turkey", "singapore",
     "united-states", "mexico", "brazil", "las-vegas", "qatar", "united-arab-emirates",
 ]
 
