@@ -141,8 +141,8 @@ class AtualizadorMotoTest(unittest.TestCase):
         argentina = gp(4, "ARG", "2027-04-09", "2027-04-11")
         australia = gp(21, "AUS", "2027-11-12", "2027-11-14")
 
-        self.assertEqual(moto.local_da_etapa(argentina, 2027), ("Buenos Aires", "Argentina"))
-        self.assertEqual(moto.local_da_etapa(australia, 2027), ("Adelaide", "Austrália"))
+        self.assertEqual(moto.local_da_etapa(argentina, 2027), ("Autódromo Oscar y Juan Gálvez", "Argentina"))
+        self.assertEqual(moto.local_da_etapa(australia, 2027), ("Adelaide Street Circuit", "Austrália"))
         self.assertEqual(moto.local_da_etapa(gp(1, "AUS", "2026-10-16", "2026-10-18"), 2026),
                          ("Phillip Island", "Austrália"))
 
