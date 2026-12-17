@@ -9,6 +9,9 @@ SPEC.loader.exec_module(MODULE)
 
 
 class FeedOfficialTests(unittest.TestCase):
+    def test_official_2027_page_order_matches_calendar_rounds(self):
+        self.assertEqual(MODULE.GP_SLUGS_2027[13:16], ["italy", "spain", "azerbaijan"])
+
     def test_extracts_circuit_and_schedule_rows(self):
         payload = {"Data": {"Value": [{"MeetingNumber": 1, "MeetingSessions": []}]}}
         self.assertEqual(len(MODULE.rows_from_feed(payload)), 1)
