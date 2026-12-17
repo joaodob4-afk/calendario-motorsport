@@ -134,7 +134,7 @@ class AtualizadorMotoTest(unittest.TestCase):
 
         self.assertEqual(
             [sessao["nome"] for sessao in sessoes],
-            ["Classificação da Sprint", "Treino Livre 3", "Corrida Sprint"],
+            ["Classificação da Sprint", "Treino Livre 3", "Tissot Sprint"],
         )
 
     def test_circuitos_novos_de_2027_sao_identificados_sem_alterar_2026(self):
@@ -159,7 +159,7 @@ class AtualizadorMotoTest(unittest.TestCase):
                     {"nome": "Free Practice 3"},
                     {"nome": "Treino Livre 3"},
                     {"nome": "Warm-up"},
-                    {"nome": "Corrida Sprint"},
+                    {"nome": "Corrida Sprint"},\n                    {"nome": "Tissot Sprint"},
                     {"nome": "Corrida"},
                 ]
             }],
@@ -167,11 +167,11 @@ class AtualizadorMotoTest(unittest.TestCase):
 
         removidas = moto.filtrar_sessoes_2027(dados)
 
-        self.assertEqual(removidas, 4)
+        self.assertEqual(removidas, 5)
         self.assertEqual(
             [sessao["nome"] for sessao in dados["etapas"][0]["sessoes"]],
             ["Treino Livre 1", "Classificação da Sprint", "Treino Livre 3",
-             "Corrida Sprint", "Corrida"],
+             "Tissot Sprint", "Corrida"],
         )
 
     def test_nao_reaproveita_horarios_quando_circuito_muda(self):
