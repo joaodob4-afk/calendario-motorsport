@@ -32,6 +32,10 @@ jobs:
   diagnostico:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      TARGET_YEAR: "${{ inputs.year || '2027' }}"
+      CONTROL_YEAR: "${{ inputs.control_year || '2026' }}"
+      CHECK_PAGES: "${{ inputs.check_official_pages || 'true' }}"
     steps:
       - uses: actions/checkout@v7
         with:
@@ -47,8 +51,8 @@ jobs:
       - name: Consultar feeds oficiais e comparar sessões
         shell: bash
         run: |
-          args=(--year "${{ inputs.year }}" --control-year "${{ inputs.control_year }}")
-          if [[ "${{ inputs.check_official_pages }}" != "true" ]]; then
+          args=(--year "$TARGET_YEAR" --control-year "$CONTROL_YEAR")
+          if [[ "$CHECK_PAGES" != "true" ]]; then
             args+=(--skip-pages)
           fi
           python .github/scripts/diagnostico_f1_feed_oficial.py "${args[@]}"
@@ -57,7 +61,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v6
         with:
-          name: diagnostico-f1-oficial-${{ inputs.year }}
+          name: diagnostico-f1-oficial-${{ inputs.year || '2027' }}
           path: diagnostico-f1-oficial/
           if-no-files-found: warn
           retention-days: 14
