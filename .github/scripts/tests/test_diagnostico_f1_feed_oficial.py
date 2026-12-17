@@ -69,5 +69,21 @@ class FeedOfficialTests(unittest.TestCase):
         self.assertEqual(a, b)
 
 
+    def test_extracts_visible_official_schedule_rows(self):
+        html = (
+            "<html><body><h2>Schedule</h2>"
+            "<p>05 Nov Practice 1 14:30 - 15:30</p>"
+            "<p>06 Nov Sprint 14:00 - 15:00</p>"
+            "<p>07 Nov Race 17:00</p>"
+            "<script>08 Nov Race 00:00</script>"
+            "</body></html>"
+        )
+        sessions = MODULE.extract_page_sessions(html)
+        self.assertEqual(len(sessions), 3)
+        self.assertEqual(sessions[0]["key"], "fp1")
+        self.assertEqual(sessions[1]["key"], "sprint")
+        self.assertEqual(sessions[2]["start_time"], "17:00")
+
+
 if __name__ == "__main__":
     unittest.main()
