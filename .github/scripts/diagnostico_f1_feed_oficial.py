@@ -379,6 +379,21 @@ def markdown_report(report):
                 lines.append(f"- {check['session']}: **{check['status']}**{detail}")
         lines.append("")
     lines.extend([
+        "## Controle entre feeds — " + str(s["control_year"]),
+        "",
+    ])
+    for meeting in report["control_year_comparisons"]:
+        lines.append(f"### Rodada {meeting['meeting_number']} — {meeting.get('meeting_name') or 'nome não informado'}")
+        if "checks" not in meeting:
+            lines.append(f"- {meeting['status']}")
+        else:
+            for check in meeting["checks"]:
+                detail = ""
+                if check.get("status") == "start_mismatch":
+                    detail = f" (schedule: {check.get('schedule_start')}; circuit: {check.get('circuit_start')})"
+                lines.append(f"- {check['session']}: **{check['status']}**{detail}")
+        lines.append("")
+    lines.extend([
         "## Páginas oficiais",
         "",
         "A sondagem extrai as linhas visíveis de programação (data, sessão e hora) do HTML, "
