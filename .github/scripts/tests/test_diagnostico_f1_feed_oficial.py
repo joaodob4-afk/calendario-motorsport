@@ -1,0 +1,73 @@
+import importlib.util
+import unittest
+from pathlib import Path
+
+SCRIPT = Path(__file__).resolve().parents[1] / "diagnostico_f1_feed_oficial.py"
+SPEC = importlib.util.spec_from_file_location("diagnostico_f1_feed_oficial", SCRIPT)
+MODULE = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(MODULE)
+
+
+class FeedOfficialTests(unittest.TestCase):
+    def test_extracts_circuit_and_schedule_rows(self):
+        payload = {"Data": {"Value": [{"MeetingNumber": 1, "MeetingSessions": []}]}}
+        self.assertEqual(len(MODULE.rows_from_feed(payload)), 1)
+
+    def test_compares_matching_session_start_times(self):
+        circuits = [{
+            "MeetingNumber": 1,
+            "MeetingName": "Australian Grand Prix",
+            "MeetingSessions": [{
+                "sessionName": "Qualifying",
+                "sessionStartDateIso8601": "2027-04-03T05:00:00Z",
+                "sessionEndDateIso8601": "2027-04-03T06:00:00Z",
+            }],
+        }]
+        schedule = [{
+            "Season": "2027",
+            "MeetingNumber": 1,
+            "SessionName": "Qualifying",
+            "SessionStartDateISO8601": "2027-04-03T05:00:00+00:00",
+            "SessionEndDateISO8601": "2027-04-03T06:00:00+00:00",
+        }]
+        comparisons, meetings = MODULE.compare_feeds(circuits, schedule, 2027)
+        self.assertEqual(len(meetings), 1)
+        self.assertEqual(comparisons[0]["checks"][0]["status"], "same_start")
+
+    def test_detects_time_mismatch(self):
+        circuits = [{
+            "MeetingNumber": 1,
+            "MeetingSessions": [{
+                "sessionName": "Race",
+                "sessionStartDateIso8601": "2027-04-04T05:00:00Z",
+            }],
+        }]
+        schedule = [{
+            "Season": "2027", "MeetingNumber": 1, "SessionName": "Race",
+            "SessionStartDateISO8601": "2027-04-04T06:00:00Z",
+        }]
+        comparisons, _ = MODULE.compare_feeds(circuits, schedule, 2027)
+        self.assertEqual(comparisons[0]["checks"][0]["status"], "start_mismatch")
+
+    def test_ignores_other_seasons(self):
+        rows = [
+            {"Season": "2026", "MeetingNumber": 1, "SessionName": "Race",
+             "SessionStartDateISO8601": "2026-03-01T15:00:00Z"},
+            {"Season": "2027", "MeetingNumber": 1, "SessionName": "Race",
+             "SessionStartDateISO8601": "2027-04-04T15:00:00Z"},
+        ]
+        result = MODULE.schedule_sessions(rows, 2027)
+        self.assertEqual(list(result), [1])
+        self.assertEqual(result[1]["race"]["raw_start"], "2027-04-04T15:00:00Z")
+
+    def test_rejects_timezone_less_timestamp(self):
+        self.assertIsNone(MODULE.parse_iso("2027-04-04T15:00:00"))
+
+    def test_accepts_timezone_offsets_as_same_instant(self):
+        a = MODULE.parse_iso("2027-04-04T15:00:00Z")
+        b = MODULE.parse_iso("2027-04-04T17:00:00+02:00")
+        self.assertEqual(a, b)
+
+
+if __name__ == "__main__":
+    unittest.main()
