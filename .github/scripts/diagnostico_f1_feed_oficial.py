@@ -44,9 +44,9 @@ ISO_RE = re.compile(
 )
 SESSION_WORDS = tuple(SESSION_ALIASES)
 PAGE_SESSION_RE = re.compile(
-    r"\\b(\\d{1,2}\\s+[A-Za-z]{3})\\s+"
-    r"(Practice 1|Practice 2|Practice 3|Sprint Qualifying|Sprint Shootout|Sprint|Qualifying|Race)\\s+"
-    r"(\\d{1,2}:\\d{2})(?:\\s*-\\s*(\\d{1,2}:\\d{2}))?\\b",
+    r"\b(\d{1,2}\s+[A-Za-z]{3})\s+"
+    r"(Practice 1|Practice 2|Practice 3|Sprint Qualifying|Sprint Shootout|Sprint|Qualifying|Race)\s+"
+    r"(\d{1,2}:\d{2})(?:\s*-\s*(\d{1,2}:\d{2}))?\b",
     re.IGNORECASE,
 )
 
@@ -223,7 +223,7 @@ def fetch_page_probe(url):
             timestamps = sorted(set(ISO_RE.findall(body)))
             visible_sessions = extract_page_sessions(body)
             title_match = re.search(r"<title[^>]*>(.*?)</title>", body, re.IGNORECASE | re.DOTALL)
-            page_title = re.sub(r"\\s+", " ", html.unescape(title_match.group(1))).strip() if title_match else ""
+            page_title = re.sub(r"\s+", " ", html.unescape(title_match.group(1))).strip() if title_match else ""
             return {
                 "status": response.status,
                 "bytes": len(body),
