@@ -764,7 +764,7 @@ def compare_api_sessions_to_pages(race_probe, pages, year):
             timezone_id = meeting.get("meeting_timezone")
             try:
                 zone = ZoneInfo(timezone_id) if timezone_id else None
-                timezone_offset = zone.utcoffset(local_time) if zone else None
+                timezone_offset = local_time.replace(tzinfo=zone).utcoffset() if zone else None
             except (ValueError, ZoneInfoNotFoundError):
                 timezone_offset = None
             timezone_minutes = int(timezone_offset.total_seconds() // 60) if timezone_offset is not None else None
