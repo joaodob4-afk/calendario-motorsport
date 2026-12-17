@@ -27,6 +27,11 @@ class FeedOfficialTests(unittest.TestCase):
         self.assertEqual(MODULE.parse_gmt_offset("+05:30").total_seconds(), 19800)
         self.assertIsNone(MODULE.parse_gmt_offset("unknown"))
 
+    def test_legacy_us_central_timezone_alias_is_supported(self):
+        local, utc = MODULE.add_event_timezone("2027-10-22T12:30:00", "US/Central")
+        self.assertEqual(local, "2027-10-22T12:30:00-05:00")
+        self.assertEqual(utc, "2027-10-22T17:30:00Z")
+
     def test_iana_timezone_applies_daylight_saving_transitions(self):
         before_dst_end, before_utc = MODULE.add_event_timezone(
             "2027-04-02T12:30:00", "Australia/Melbourne"
