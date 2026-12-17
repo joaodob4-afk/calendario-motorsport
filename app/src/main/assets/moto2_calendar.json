@@ -63,7 +63,7 @@
     {
       "etapa": 4,
       "nome": "GRAND PRIX OF ARGENTINA",
-      "circuito": "Buenos Aires",
+      "circuito": "Autódromo Oscar y Juan Gálvez",
       "pais": "Argentina",
       "inicio": "09/04/2027",
       "fim": "11/04/2027",
@@ -216,7 +216,7 @@
     {
       "etapa": 21,
       "nome": "GRAND PRIX OF AUSTRALIA",
-      "circuito": "Adelaide",
+      "circuito": "Adelaide Street Circuit",
       "pais": "Austrália",
       "inicio": "12/11/2027",
       "fim": "14/11/2027",
