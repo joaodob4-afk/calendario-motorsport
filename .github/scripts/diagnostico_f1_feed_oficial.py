@@ -466,7 +466,7 @@ def markdown_report(report):
         f"- Páginas com rótulos de sessão detectáveis: {s['official_pages_with_session_labels']}/{s['official_pages_checked']}",
         f"- Páginas com programação extraída: {s['official_pages_with_parsed_schedule']}/{s['official_pages_checked']}",
         f"- Sessões extraídas das páginas oficiais: {s['official_page_sessions_parsed']}",
-        f"- Endpoint JSON interno da F1 (Brasil {year}): {report['race_assembly_api_probe'].get('status')}",
+        f"- Endpoint JSON interno da F1 (Brasil {s['target_year']}): {report['race_assembly_api_probe'].get('status')}",
         "",
         "## Comparação por etapa",
         "",
