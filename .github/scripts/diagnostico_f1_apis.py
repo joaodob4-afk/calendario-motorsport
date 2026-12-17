@@ -65,7 +65,7 @@ def resumir(nome,r,ano):
     elif nome.startswith("OpenF1"):
         items=lista(d); names=Counter(str(x.get("session_name") or x.get("meeting_name") or "SEM_NOME") for x in items if isinstance(x,dict))
         dates=sum(bool(x.get("date_start")) for x in items if isinstance(x,dict))
-        s.update(registros=len(items),registros_com_data=dates,nomes=dict(names),amostras=items[:5])
+        s.update(registros=len(items),registros_com_data=dates,nomes=dict(names),gp=sum("grand prix" in str(x.get("meeting_name") or "").lower() for x in items),testes=sum("testing" in str(x.get("meeting_name") or "").lower() for x in items),amostras=items[:5])
     return s
 
 def urls(ano):
@@ -74,7 +74,7 @@ def urls(ano):
       ("Jolpica Alpha schedule",f"{JOLPICA}/f1/alpha/schedules/{ano}/"),
       ("Jolpica Ergast races",f"{JOLPICA}/ergast/f1/{ano}/races/?{limit}"),
       ("Jolpica Ergast JSON",f"{JOLPICA}/ergast/f1/{ano}.json?{limit}"),
-      ("Jolpica Core seasons",f"{JOLPICA}/f1/alpha/core/seasons/?{limit}"),
+      ("Jolpica Core seasons",f"{JOLPICA}/f1/alpha/core/seasons/"),
       ("Jolpica Core sessions",f"{JOLPICA}/f1/alpha/core/sessions/?{urllib.parse.urlencode({'year':ano,'limit':100})}"),
       ("OpenF1 meetings",f"{OPENF1}/meetings?year={ano}"),
       ("OpenF1 sessions",f"{OPENF1}/sessions?year={ano}"),
@@ -83,14 +83,40 @@ def urls(ano):
 def executar(anos):
     report={"gerado_em_utc":datetime.now(timezone.utc).isoformat(),"temporadas":{}}
     for ano in anos:
-        print(f"\\n===== F1 {ano} ====="); results=[]
+        print(f"\n===== F1 {ano} ====="); results=[]; responses={}
         for name,url in urls(ano):
-            response=consultar(url); summary=resumir(name,response,ano); summary["url"]=url
+            response=consultar(url); responses[name]=response
+            summary=resumir(name,response,ano); summary["url"]=url
             results.append({"resumo":summary,"resposta":response})
             print(json.dumps(summary,ensure_ascii=False,separators=(",",":")))
+        # Cruza OpenF1 meetings e sessions para exibir a programação de cada GP.
+        meetings=responses.get("OpenF1 meetings",{}).get("dados",[])
+        sessions=responses.get("OpenF1 sessions",{}).get("dados",[])
+        if isinstance(meetings,list) and isinstance(sessions,list):
+            by_meeting={}
+            for session in sessions:
+                if isinstance(session,dict):
+                    by_meeting.setdefault(session.get("meeting_key"),[]).append(session)
+            por_etapa=[]
+            for meeting in meetings:
+                if not isinstance(meeting,dict): continue
+                items=sorted(by_meeting.get(meeting.get("meeting_key"),[]),key=lambda x:x.get("date_start") or "")
+                por_etapa.append({
+                    "meeting":meeting.get("meeting_name"),
+                    "local":meeting.get("location"),
+                    "circuito":meeting.get("circuit_short_name"),
+                    "inicio":meeting.get("date_start"),
+                    "fim":meeting.get("date_end"),
+                    "cancelado":meeting.get("is_cancelled"),
+                    "sessoes":[{"nome":x.get("session_name"),"tipo":x.get("session_type"),"inicio":x.get("date_start"),"fim":x.get("date_end")} for x in items],
+                })
+            for item in results:
+                if item["resumo"]["fonte"]=="OpenF1 sessions":
+                    item["resumo"]["por_etapa"]=por_etapa
+                    item["resumo"]["etapas_com_sessoes"]=sum(bool(x["sessoes"]) for x in por_etapa)
         report["temporadas"][str(ano)]=results
     OUT.write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
-    print(f"\\nRelatório salvo: {OUT}"); print("Somente leitura: nenhum calendário do app foi alterado.")
+    print(f"\nRelatório salvo: {OUT}"); print("Somente leitura: nenhum calendário do app foi alterado.")
     return 0
 
 if __name__=="__main__":
