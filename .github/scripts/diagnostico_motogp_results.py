@@ -72,23 +72,49 @@ def inspecionar_results_api():
     season_id = temporada.get("id")
     print("Season UUID:", season_id)
 
-    eventos = as_list(get(
+    eventos_sem_filtro = as_list(get(
         "/results/events?" + urllib.parse.urlencode({"seasonUuid": season_id})
     ))
-    print("Eventos Results API:", len(eventos))
+    eventos_futuros = as_list(get(
+        "/results/events?" + urllib.parse.urlencode({
+            "seasonUuid": season_id, "isFinished": "false"
+        })
+    ))
+    eventos_passados = as_list(get(
+        "/results/events?" + urllib.parse.urlencode({
+            "seasonUuid": season_id, "isFinished": "true"
+        })
+    ))
+    print(
+        "Eventos Results API | sem filtro:", len(eventos_sem_filtro),
+        "| isFinished=false:", len(eventos_futuros),
+        "| isFinished=true:", len(eventos_passados),
+    )
+    for rotulo, lista in (
+        ("sem filtro", eventos_sem_filtro),
+        ("futuros", eventos_futuros),
+        ("passados", eventos_passados),
+    ):
+        print("LISTA", rotulo, [
+            (e.get("id"), e.get("sponsored_name") or e.get("name"),
+             e.get("date_start"), e.get("date_end"))
+            for e in lista
+        ])
+
+    eventos = eventos_futuros or eventos_sem_filtro
     if not eventos:
         return
 
-    categorias = as_list(get(
+    categorias_temporada = as_list(get(
         "/results/categories?" + urllib.parse.urlencode({"seasonUuid": season_id})
     ))
-    categorias = [
-        c for c in categorias
+    categorias_temporada = [
+        c for c in categorias_temporada
         if str(c.get("legacy_id") or "") in {"1", "2", "3"}
         or str(c.get("name") or "").lower().replace("™", "") in {"motogp", "moto2", "moto3"}
     ]
-    print("Categorias:", [
-        (c.get("name"), c.get("legacy_id"), c.get("id")) for c in categorias
+    print("Categorias da temporada:", [
+        (c.get("name"), c.get("legacy_id"), c.get("id")) for c in categorias_temporada
     ])
 
     total = Counter()
