@@ -14,7 +14,7 @@ import re
 import sys
 import time
 import unicodedata
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
@@ -309,34 +309,106 @@ def probe_editorial_events_api(year, api_key):
     try:
         with urlopen(request, timeout=20) as response:
             payload = json.loads(response.read().decode("utf-8", errors="replace"))
-            events = payload.get("events", []) if isinstance(payload, dict) else []
-            selected = []
-            for event in events:
+            raw_events = payload.get("events", []) if isinstance(payload, dict) else []
+            events = []
+            for event in raw_events:
                 if not isinstance(event, dict):
                     continue
-                location = str(event.get("meetingLocation") or "").casefold()
-                name = str(event.get("meetingName") or "").casefold()
-                country = str(event.get("meetingCountryCode") or "").casefold()
-                if "brazil" in location or "brazil" in name or country == "bra":
-                    selected.append({
-                        "meeting_key": event.get("meetingKey"),
-                        "meeting_name": event.get("meetingName"),
-                        "meeting_location": event.get("meetingLocation"),
-                        "circuit": event.get("circuitShortName"),
-                        "gmt_offset": event.get("gmtOffset"),
-                        "meeting_start": event.get("meetingStartDate"),
-                    })
+                events.append({
+                    "meeting_key": str(event.get("meetingKey") or ""),
+                    "meeting_name": event.get("meetingName"),
+                    "meeting_location": event.get("meetingLocation"),
+                    "country_code": event.get("meetingCountryCode"),
+                    "circuit": event.get("circuitShortName"),
+                    "circuit_official_name": event.get("circuitOfficialName"),
+                    "gmt_offset": event.get("gmtOffset"),
+                    "meeting_start": event.get("meetingStartDate"),
+                    "is_test_event": event.get("isTestEvent"),
+                })
+            brazil = [
+                event for event in events
+                if "brazil" in str(event.get("meeting_name") or "").casefold()
+                or "sao paulo" in str(event.get("meeting_location") or "").casefold()
+                or str(event.get("country_code") or "").casefold() == "bra"
+            ]
             return {
                 "status": response.status,
                 "season": payload.get("seasonFromEventListing"),
                 "event_count": len(events),
-                "brazil_events": selected,
+                "events": events,
+                "brazil_events": brazil,
             }
     except HTTPError as exc:
         detail = exc.read(300).decode("utf-8", errors="replace")
         return {"status": exc.code, "error": detail[:200]}
     except (URLError, TimeoutError, OSError, ValueError) as exc:
         return {"status": None, "error": type(exc).__name__}
+
+
+def parse_gmt_offset(value):
+    """Parse F1's ±HH:MM or ±HH:MM:SS event offset."""
+    match = re.fullmatch(r"([+-])?(\d{1,2}):(\d{2})(?::(\d{2}))?", str(value or "").strip())
+    if not match:
+        return None
+    sign = -1 if match.group(1) == "-" else 1
+    hours, minutes, seconds = int(match.group(2)), int(match.group(3)), int(match.group(4) or 0)
+    return sign * timedelta(hours=hours, minutes=minutes, seconds=seconds)
+
+
+def add_event_offset(value, offset_text):
+    parsed = parse_iso(value)
+    offset = parse_gmt_offset(offset_text)
+    if parsed is None or offset is None:
+        return None, None
+    local = parsed.replace(tzinfo=timezone(offset))
+    return local.isoformat(), local.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
+
+
+def probe_all_race_assemblies(year, api_key, events_payload):
+    """Consulta as 24 páginas JSON e associa cada sessão ao GMT offset do evento."""
+    events = events_payload.get("events", []) if isinstance(events_payload, dict) else []
+    by_key = {str(item.get("meeting_key")): item for item in events if item.get("meeting_key")}
+
+    def inspect_meeting(slug):
+        result = probe_race_assembly_api(year, slug, api_key)
+        if result.get("status") != 200:
+            return {"slug": slug, "status": result.get("status"), "error": result.get("error")}
+        event = by_key.get(str(result.get("fom_race_id")), {})
+        offset = event.get("gmt_offset")
+        sessions = []
+        for session in result.get("sessions", []):
+            start_offset, start_utc = add_event_offset(session.get("start"), offset)
+            end_offset, end_utc = add_event_offset(session.get("end"), offset)
+            sessions.append({
+                **session,
+                "start_with_offset": start_offset,
+                "end_with_offset": end_offset,
+                "start_utc": start_utc,
+                "end_utc": end_utc,
+            })
+        return {
+            "slug": slug,
+            "status": result.get("status"),
+            "meeting_id": result.get("fom_race_id"),
+            "meeting_name": result.get("meeting_name"),
+            "gmt_offset": offset,
+            "event_metadata_matched": bool(event),
+            "session_count": len(sessions),
+            "sessions": sessions,
+        }
+
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        meetings = list(pool.map(inspect_meeting, GP_SLUGS_2027))
+    return {
+        "meeting_count": len(meetings),
+        "http_ok": sum(item.get("status") == 200 for item in meetings),
+        "event_metadata_matched": sum(item.get("event_metadata_matched", False) for item in meetings),
+        "sessions_total": sum(item.get("session_count", 0) for item in meetings),
+        "meetings_with_five_sessions": sum(item.get("session_count") == 5 for item in meetings),
+        "meetings": meetings,
+    }
+
+
 
 
 def probe_race_assembly_api(year, slug, api_key, meeting=None):
@@ -568,15 +640,18 @@ def build_report(year, control_year, circuit_payload, schedule_payload, pages_en
             target_probe = probe_race_assembly_api(year, "brazil", selected_key)
             target_events = probe_editorial_events_api(year, selected_key)
             control_events = probe_editorial_events_api(2026, selected_key)
+            all_meetings = probe_all_race_assemblies(year, selected_key, target_events)
         else:
             target_probe = {"status": "not_tested_without_valid_control_key"}
             target_events = {"status": "not_tested_without_valid_control_key"}
             control_events = {"status": "not_tested_without_valid_control_key"}
+            all_meetings = {"meeting_count": 0, "http_ok": 0, "meetings": []}
         race_assembly_probe = {
             "control_2026": control_probe,
             "target_2027": target_probe,
             "control_editorial_events_2026": control_events,
             "target_editorial_events_2027": target_events,
+            "all_2027_meetings": all_meetings,
             "key_discovery": key_discovery,
         }
 
@@ -655,6 +730,9 @@ def markdown_report(report):
         f"- Sessões extraídas das páginas oficiais: {s['official_page_sessions_parsed']}",
         f"- Endpoint JSON interno da F1 (Brasil 2026): {report['race_assembly_api_probe'].get('control_2026', {}).get('status', report['race_assembly_api_probe'].get('status'))}",
         f"- Endpoint JSON interno da F1 (Brasil {s['target_year']}): {report['race_assembly_api_probe'].get('target_2027', {}).get('status', report['race_assembly_api_probe'].get('status'))}",
+        f"- GPs com JSON disponível em {s['target_year']}: {report['race_assembly_api_probe'].get('all_2027_meetings', {}).get('http_ok', 0)}/24",
+        f"- Sessões retornadas pelo JSON: {report['race_assembly_api_probe'].get('all_2027_meetings', {}).get('sessions_total', 0)}",
+        f"- Etapas com GMT offset associado: {report['race_assembly_api_probe'].get('all_2027_meetings', {}).get('event_metadata_matched', 0)}/24",
         "",
         "## Comparação por etapa",
         "",
