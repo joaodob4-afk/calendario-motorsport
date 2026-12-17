@@ -9,12 +9,13 @@ SPEC.loader.exec_module(MODULE)
 
 
 class FeedOfficialTests(unittest.TestCase):
-    def test_extracts_embedded_api_key_without_exposing_it(self):
-        html = '<script>window.config = {"apiKey":"public-key-example-12345"}</script>'
-        self.assertEqual(MODULE.extract_embedded_api_key(html), "public-key-example-12345")
+    def test_extracts_named_f1_api_key_candidate(self):
+        html = '<script>window.env = {"NEXT_PUBLIC_GLOBAL_EVENTTRACKER_APIKEY":"public-key-example-12345"}</script>'
+        found = MODULE.extract_embedded_api_keys(html)
+        self.assertEqual(found[0], ("public-key-example-12345", "named_global"))
 
-    def test_returns_none_when_no_embedded_api_key_exists(self):
-        self.assertIsNone(MODULE.extract_embedded_api_key("<html>no key here</html>"))
+    def test_returns_empty_candidates_when_no_embedded_api_key_exists(self):
+        self.assertEqual(MODULE.extract_embedded_api_keys("<html>no key here</html>"), [])
 
     def test_official_2027_page_order_matches_calendar_rounds(self):
         self.assertEqual(MODULE.GP_SLUGS_2027[13:16], ["italy", "spain", "azerbaijan"])
