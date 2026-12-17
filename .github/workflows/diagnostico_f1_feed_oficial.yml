@@ -1,0 +1,57 @@
+name: Diagnostico feeds oficiais F1
+
+on:
+  workflow_dispatch:
+    inputs:
+      year:
+        description: Temporada a investigar
+        required: true
+        default: "2027"
+        type: string
+      control_year:
+        description: Temporada de controle já disputada
+        required: true
+        default: "2026"
+        type: string
+      check_official_pages:
+        description: Verificar as páginas individuais dos 24 GPs de 2027
+        required: true
+        default: true
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  diagnostico:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: teste-feed-oficial-f1
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.x"
+
+      - name: Testes offline
+        run: python -m unittest .github/scripts/tests/test_diagnostico_f1_feed_oficial.py -v
+
+      - name: Consultar feeds oficiais e comparar sessões
+        shell: bash
+        run: |
+          args=(--year "\${{ inputs.year }}" --control-year "\${{ inputs.control_year }}")
+          if [[ "\${{ inputs.check_official_pages }}" != "true" ]]; then
+            args+=(--skip-pages)
+          fi
+          python .github/scripts/diagnostico_f1_feed_oficial.py "\${args[@]}"
+
+      - name: Publicar relatório
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: diagnostico-f1-oficial-\${{ inputs.year }}
+          path: diagnostico-f1-oficial/
+          if-no-files-found: warn
+          retention-days: 14
