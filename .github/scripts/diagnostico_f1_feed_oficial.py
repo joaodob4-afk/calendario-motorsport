@@ -217,6 +217,58 @@ def fetch_json(url):
         return json.loads(raw.decode(charset)), response.status
 
 
+def extract_embedded_api_key(body):
+    """Localiza a chave pública do site no HTML sem retorná-la ao relatório."""
+    patterns = (
+        r'["\\']apiKey["\\']\\s*:\\s*["\\']([^"\\']+)["\\']',
+        r'\\bapiKey\\s*[:=]\\s*["\\']([^"\\']+)["\\']',
+        r'["\\']apikey["\\']\\s*:\\s*["\\']([^"\\']+)["\\']',
+    )
+    for pattern in patterns:
+        match = re.search(pattern, body, re.IGNORECASE)
+        if match and len(match.group(1)) >= 12:
+            return match.group(1)
+    return None
+
+
+def probe_race_assembly_api(year, slug, api_key):
+    """Consulta o JSON interno da F1; nunca grava nem imprime a chave."""
+    url = (
+        "https://api.formula1.com/v1/editorial-assemblies/races"
+        f"?season={year}&identifier={slug}"
+    )
+    request = Request(url, headers={
+        "User-Agent": "Mozilla/5.0 (compatible; CalendarioMotorsport-F1-Diagnostic/1.0)",
+        "Accept": "application/json",
+        "apikey": api_key,
+        "locale": "en",
+    })
+    try:
+        with urlopen(request, timeout=20) as response:
+            payload = json.loads(response.read().decode("utf-8", errors="replace"))
+            race = payload.get("race", {}) if isinstance(payload, dict) else {}
+            sessions = race.get("meetingSessions", []) if isinstance(race, dict) else []
+            return {
+                "status": response.status,
+                "season": payload.get("season"),
+                "identifier": payload.get("identifier"),
+                "meeting_name": race.get("meetingOfficialName"),
+                "sessions": [
+                    {
+                        "session": item.get("session"),
+                        "name": item.get("description") or item.get("shortName"),
+                        "start": item.get("startTime"),
+                        "end": item.get("endTime"),
+                    }
+                    for item in sessions if isinstance(item, dict)
+                ],
+            }
+    except HTTPError as exc:
+        return {"status": exc.code, "error": "HTTP error"}
+    except (URLError, TimeoutError, OSError, ValueError) as exc:
+        return {"status": None, "error": type(exc).__name__}
+
+
 def fetch_page_probe(url):
     request = Request(url, headers={
         "User-Agent": "Mozilla/5.0 (compatible; CalendarioMotorsport-F1-Diagnostic/1.0)",
@@ -320,6 +372,28 @@ def build_report(year, control_year, circuit_payload, schedule_payload, pages_en
     comparisons, target_schedule = compare_feeds(circuit_rows, schedule_rows, year)
     control_comparisons, control_schedule = compare_feeds(circuit_rows, schedule_rows, control_year)
 
+    race_assembly_probe = {"status": "not_checked"}
+    if pages_enabled and year == 2027:
+        try:
+            results_html = fetch_page_probe("https://www.formula1.com/en/results/2026/races")
+            # A página é buscada separadamente para inspecionar a configuração SSR.
+            request = Request("https://www.formula1.com/en/results/2026/races", headers={
+                "User-Agent": "Mozilla/5.0 (compatible; CalendarioMotorsport-F1-Diagnostic/1.0)",
+                "Accept": "text/html,application/xhtml+xml",
+            })
+            with urlopen(request, timeout=20) as response:
+                results_body = response.read().decode("utf-8", errors="replace")
+            api_key = extract_embedded_api_key(results_body)
+            if api_key:
+                race_assembly_probe = probe_race_assembly_api(year, "brazil", api_key)
+            else:
+                race_assembly_probe = {
+                    "status": "key_not_found_in_results_html",
+                    "results_page_http": results_html.get("status"),
+                }
+        except (HTTPError, URLError, TimeoutError, OSError) as exc:
+            race_assembly_probe = {"status": "probe_failed", "error": type(exc).__name__}
+
     pages = []
     if pages_enabled and year == 2027:
         for index, slug in enumerate(GP_SLUGS_2027, start=1):
@@ -366,6 +440,7 @@ def build_report(year, control_year, circuit_payload, schedule_payload, pages_en
         "schedule_feed": {"url": SCHEDULE_URL, "seasons": seasons},
         "target_year_comparisons": comparisons,
         "control_year_comparisons": control_comparisons,
+        "race_assembly_api_probe": race_assembly_probe,
         "official_pages": pages,
     }
 
@@ -392,6 +467,7 @@ def markdown_report(report):
         f"- Páginas com rótulos de sessão detectáveis: {s['official_pages_with_session_labels']}/{s['official_pages_checked']}",
         f"- Páginas com programação extraída: {s['official_pages_with_parsed_schedule']}/{s['official_pages_checked']}",
         f"- Sessões extraídas das páginas oficiais: {s['official_page_sessions_parsed']}",
+        f"- Endpoint JSON interno da F1 (Brasil {year}): {report['race_assembly_api_probe'].get('status')}",
         "",
         "## Comparação por etapa",
         "",
