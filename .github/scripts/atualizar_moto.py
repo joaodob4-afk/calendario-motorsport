@@ -47,7 +47,7 @@ NOMES_SESSAO = {
     "SPQ": "Classificação da Sprint",
     "Q1": "Classificação 1",
     "Q2": "Classificação 2",
-    "SPR": "Corrida Sprint",
+    "SPR": "Tissot Sprint",
     "WUP": "Warm-up",
     "RAC": "Corrida",
     "RAC2": "Corrida",
@@ -296,7 +296,7 @@ def filtrar_sessoes_2027(dados):
         "MotoGP": {
             "Treino Livre 1", "Treino Livre 2", "Treino Livre 3",
             "Classificação da Sprint", "Classificação 1", "Classificação 2",
-            "Corrida Sprint", "Corrida",
+            "Tissot Sprint", "Corrida",
         },
         "Moto2": {
             "Treino Livre 1", "Treino Livre 2", "Treino Livre 3",
