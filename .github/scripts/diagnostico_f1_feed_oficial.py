@@ -356,11 +356,14 @@ def parse_gmt_offset(value):
 
 
 def add_event_offset(value, offset_text):
-    parsed = parse_iso(value)
     offset = parse_gmt_offset(offset_text)
-    if parsed is None or offset is None:
+    if not isinstance(value, str) or offset is None:
         return None, None
-    local = parsed.replace(tzinfo=timezone(offset))
+    try:
+        parsed = datetime.fromisoformat(value.strip().replace("Z", "+00:00"))
+    except ValueError:
+        return None, None
+    local = parsed.replace(tzinfo=timezone(offset)) if parsed.tzinfo is None else parsed
     return local.isoformat(), local.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
 
 
