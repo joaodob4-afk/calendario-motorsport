@@ -2,6 +2,17 @@ name: Diagnostico MotoGP
 
 on:
   workflow_dispatch:
+    inputs:
+      ano:
+        description: "Temporada a investigar"
+        required: true
+        default: "2027"
+        type: string
+  push:
+    paths:
+      - ".github/workflows/diagnostico_motogp.yml"
+      - ".github/scripts/diagnostico_motogp.py"
+      - ".github/scripts/diagnostico_motogp_results.py"
 
 permissions:
   contents: read
@@ -9,20 +20,25 @@ permissions:
 jobs:
   diagnostico:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
 
       - uses: actions/setup-python@v7
         with:
-          python-version: '3.x'
+          python-version: "3.x"
 
-      - name: Rodar diagnóstico MotoGP
-        run: python .github/scripts/diagnostico_motogp.py 2026
+      - name: Diagnosticar eventos e broadcasts
+        run: python .github/scripts/diagnostico_motogp.py "${{ inputs.ano || '2027' }}"
 
-      - name: Guardar JSON baixado
+      - name: Investigar schedule e Results API
+        run: python .github/scripts/diagnostico_motogp_results.py
+
+      - name: Guardar JSON bruto e logs
         uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: motogp-eventos
+          name: motogp-eventos-${{ inputs.ano || '2027' }}
           path: motogp_events_*.json
           if-no-files-found: ignore
+          retention-days: 14

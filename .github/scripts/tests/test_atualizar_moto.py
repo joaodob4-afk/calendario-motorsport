@@ -65,7 +65,7 @@ class AtualizadorMotoTest(unittest.TestCase):
         sessoes = dados["etapas"][0]["sessoes"]
 
         self.assertEqual(
-            [s["nome"] for s in sessoes], ["Treino Livre 1", "Corrida Sprint", "Corrida"]
+            [s["nome"] for s in sessoes], ["Treino Livre 1", "Tissot Sprint", "Corrida"]
         )
         # 10:45 em Bangcoc (UTC+7) são 00:45 em Brasília (UTC-3), no mesmo dia.
         self.assertEqual(sessoes[0]["data"], "27/02/2026")
@@ -121,6 +121,82 @@ class AtualizadorMotoTest(unittest.TestCase):
 
         self.assertEqual([e["etapa"] for e in etapas], [1, 2])
         self.assertEqual([e["circuito"] for e in etapas], ["Buriram", "Goiânia"])
+
+    def test_sessoes_novas_de_2027_sao_traduzidas(self):
+        evento = gp(1, "THA", "2027-03-05", "2027-03-07")
+        evento["broadcasts"] = [
+            sessao("MGP", "SPQ", "QUALIFYING", "2027-03-05T16:00:00+0700", "Sprint Qualifying"),
+            sessao("MGP", "FP3", "PRACTICE", "2027-03-06T11:30:00+0700", "Free Practice 3"),
+            sessao("MGP", "SPR", "RACE", "2027-03-06T16:00:00+0700", "Tissot Sprint"),
+        ]
+
+        sessoes = moto.montar([evento], "MGP", "MotoGP", 2027)["etapas"][0]["sessoes"]
+
+        self.assertEqual(
+            [sessao["nome"] for sessao in sessoes],
+            ["Classificação da Sprint", "Treino Livre 3", "Tissot Sprint"],
+        )
+
+    def test_circuitos_novos_de_2027_sao_identificados_sem_alterar_2026(self):
+        argentina = gp(4, "ARG", "2027-04-09", "2027-04-11")
+        australia = gp(21, "AUS", "2027-11-12", "2027-11-14")
+
+        self.assertEqual(moto.local_da_etapa(argentina, 2027), ("Autódromo Oscar y Juan Gálvez", "Argentina"))
+        self.assertEqual(moto.local_da_etapa(australia, 2027), ("Adelaide Street Circuit", "Austrália"))
+        self.assertEqual(moto.local_da_etapa(gp(1, "AUS", "2026-10-16", "2026-10-18"), 2026),
+                         ("Phillip Island", "Austrália"))
+
+    def test_filtra_sessoes_incompativeis_com_formato_2027(self):
+        dados = {
+            "temporada": 2027,
+            "categoria": "MotoGP",
+            "etapas": [{
+                "sessoes": [
+                    {"nome": "Treino Livre 1"},
+                    {"nome": "Treino"},
+                    {"nome": "Sprint Qualifying"},
+                    {"nome": "Classificação da Sprint"},
+                    {"nome": "Free Practice 3"},
+                    {"nome": "Treino Livre 3"},
+                    {"nome": "Warm-up"},
+                    {"nome": "Corrida Sprint"},
+                    {"nome": "Tissot Sprint"},
+                    {"nome": "Corrida"},
+                ]
+            }],
+        }
+
+        removidas = moto.filtrar_sessoes_2027(dados)
+
+        self.assertEqual(removidas, 5)
+        self.assertEqual(
+            [sessao["nome"] for sessao in dados["etapas"][0]["sessoes"]],
+            ["Treino Livre 1", "Classificação da Sprint", "Treino Livre 3",
+             "Tissot Sprint", "Corrida"],
+        )
+
+    def test_nao_reaproveita_horarios_quando_circuito_muda(self):
+        novo = {
+            "etapas": [{
+                "nome": "GRAND PRIX OF AUSTRALIA",
+                "circuito": "Adelaide",
+                "pais": "Austrália",
+                "sessoes": [],
+            }]
+        }
+        existente = {
+            "etapas": [{
+                "nome": "GRAND PRIX OF AUSTRALIA",
+                "circuito": "Phillip Island",
+                "pais": "Austrália",
+                "sessoes": [{"nome": "Corrida", "horario": "02:00"}],
+            }]
+        }
+
+        invalidadas = moto.invalidar_sessoes_de_circuitos_alterados(novo, existente)
+
+        self.assertEqual(invalidadas, 1)
+        self.assertEqual(existente["etapas"][0]["sessoes"], [])
 
     def test_etapa_desconhecida_usa_dados_da_api(self):
         evento = gp(1, "XYZ", "2027-03-05", "2027-03-07")
