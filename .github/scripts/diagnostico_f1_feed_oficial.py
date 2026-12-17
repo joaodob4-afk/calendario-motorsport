@@ -324,6 +324,10 @@ def probe_editorial_events_api(year, api_key):
                     "gmt_offset": event.get("gmtOffset"),
                     "meeting_start": event.get("meetingStartDate"),
                     "is_test_event": event.get("isTestEvent"),
+                    "time_fields": {
+                        key: value for key, value in event.items()
+                        if any(token in key.casefold() for token in ("time", "offset", "zone"))
+                    },
                 })
             brazil = [
                 event for event in events
@@ -440,6 +444,10 @@ def probe_race_assembly_api(year, slug, api_key, meeting=None):
                 "identifier": payload.get("identifier"),
                 "fom_race_id": payload.get("fomRaceId"),
                 "meeting_name": race.get("meetingOfficialName"),
+                "time_fields": {
+                    key: value for key, value in {**payload, **race}.items()
+                    if any(token in key.casefold() for token in ("time", "offset", "zone"))
+                },
                 "sessions": [
                     {
                         "session": item.get("session"),
@@ -666,6 +674,9 @@ def build_report(year, control_year, circuit_payload, schedule_payload, pages_en
             page["slug"] = slug
             pages.append(page)
 
+    race_assembly_probe["page_time_validation"] = compare_api_sessions_to_pages(
+        race_assembly_probe, pages, year
+    )
     all_checks = [check for item in comparisons for check in item.get("checks", [])]
     control_checks = [check for item in control_comparisons for check in item.get("checks", [])]
     parsed_page_sessions = sum(len(p.get("parsed_schedule_sessions", [])) for p in pages)
@@ -709,6 +720,61 @@ def build_report(year, control_year, circuit_payload, schedule_payload, pages_en
     }
 
 
+def compare_api_sessions_to_pages(race_probe, pages, year):
+    """Compara o UTC calculado com o My Time renderizado nas páginas oficiais."""
+    page_by_slug = {page.get("slug"): page for page in pages}
+    all_meetings = race_probe.get("all_2027_meetings", {}).get("meetings", [])
+    checked = matched_utc = 0
+    offset_mismatches = []
+    runner_offset = datetime.now().astimezone().utcoffset()
+    runner_offset_minutes = int(runner_offset.total_seconds() // 60) if runner_offset else 0
+
+    for meeting in all_meetings:
+        page = page_by_slug.get(meeting.get("slug"), {})
+        page_rows = {
+            (row.get("name") or "").casefold(): row
+            for row in page.get("parsed_schedule_sessions", [])
+        }
+        for session in meeting.get("sessions", []):
+            row = page_rows.get((session.get("name") or "").casefold())
+            if not row:
+                continue
+            date_text = re.sub(r"\bSept\b", "Sep", row.get("date", ""))
+            try:
+                page_time = datetime.strptime(
+                    f"{date_text} {year} {row['start_time']}", "%d %b %Y %H:%M"
+                )
+                local_time = datetime.fromisoformat(session["start"])
+            except (KeyError, TypeError, ValueError):
+                continue
+            checked += 1
+            calculated_utc = session.get("start_utc")
+            if calculated_utc:
+                utc_time = datetime.fromisoformat(calculated_utc.replace("Z", "+00:00")).replace(tzinfo=None)
+                if page_time == utc_time:
+                    matched_utc += 1
+            inferred_offset = int((local_time - page_time).total_seconds() // 60)
+            declared_offset = parse_gmt_offset(meeting.get("gmt_offset"))
+            declared_minutes = int(declared_offset.total_seconds() // 60) if declared_offset is not None else None
+            if declared_minutes != inferred_offset:
+                offset_mismatches.append({
+                    "slug": meeting.get("slug"),
+                    "session": session.get("name"),
+                    "session_date": session.get("start"),
+                    "declared_gmt_offset_minutes": declared_minutes,
+                    "offset_inferred_from_official_page_minutes": inferred_offset,
+                })
+
+    return {
+        "runner_local_utc_offset_minutes": runner_offset_minutes,
+        "page_session_comparisons": checked,
+        "page_times_matching_converted_api_utc": matched_utc,
+        "page_time_mismatches": checked - matched_utc,
+        "declared_event_offset_mismatches": len(offset_mismatches),
+        "offset_mismatches": offset_mismatches,
+    }
+
+
 def markdown_report(report):
     s = report["summary"]
     lines = [
@@ -736,6 +802,9 @@ def markdown_report(report):
         f"- GPs com JSON disponível em {s['target_year']}: {report['race_assembly_api_probe'].get('all_2027_meetings', {}).get('http_ok', 0)}/24",
         f"- Sessões retornadas pelo JSON: {report['race_assembly_api_probe'].get('all_2027_meetings', {}).get('sessions_total', 0)}",
         f"- Etapas com GMT offset associado: {report['race_assembly_api_probe'].get('all_2027_meetings', {}).get('event_metadata_matched', 0)}/24",
+        f"- Sessões comparadas com horários My Time: {report['race_assembly_api_probe'].get('page_time_validation', {}).get('page_session_comparisons', 0)}",
+        f"- Horários My Time coincidentes com UTC calculado: {report['race_assembly_api_probe'].get('page_time_validation', {}).get('page_times_matching_converted_api_utc', 0)}",
+        f"- Divergências do GMT offset declarado: {report['race_assembly_api_probe'].get('page_time_validation', {}).get('declared_event_offset_mismatches', 0)}",
         "",
         "## Comparação por etapa",
         "",
