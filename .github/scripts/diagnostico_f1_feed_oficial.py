@@ -222,6 +222,8 @@ def fetch_json(url):
 def extract_embedded_api_key(body):
     """Localiza a chave pública do site no HTML sem retorná-la ao relatório."""
     patterns = (
+        r"NEXT_PUBLIC_GLOBAL_EVENTTRACKER_APIKEY\s*[:=]\s*[\"']([^\"']+)[\"']",
+        r"[\"']NEXT_PUBLIC_GLOBAL_EVENTTRACKER_APIKEY[\"']\s*:\s*[\"']([^\"']+)[\"']",
         r"[\"']apiKey[\"']\s*:\s*[\"']([^\"']+)[\"']",
         r"\bapiKey\s*[:=]\s*[\"']([^\"']+)[\"']",
         r"[\"']apikey[\"']\s*:\s*[\"']([^\"']+)[\"']",
@@ -441,8 +443,13 @@ def build_report(year, control_year, circuit_payload, schedule_payload, pages_en
     if pages_enabled and year == 2027:
         api_key, key_discovery = discover_site_api_key(year)
         if api_key:
-            race_assembly_probe = probe_race_assembly_api(year, "brazil", api_key)
-            race_assembly_probe["key_discovery"] = key_discovery
+            control_probe = probe_race_assembly_api(2026, "brazil", api_key)
+            target_probe = probe_race_assembly_api(year, "brazil", api_key)
+            race_assembly_probe = {
+                "control_2026": control_probe,
+                "target_2027": target_probe,
+                "key_discovery": key_discovery,
+            }
         else:
             race_assembly_probe = {
                 "status": "key_not_found",
@@ -522,7 +529,8 @@ def markdown_report(report):
         f"- Páginas com rótulos de sessão detectáveis: {s['official_pages_with_session_labels']}/{s['official_pages_checked']}",
         f"- Páginas com programação extraída: {s['official_pages_with_parsed_schedule']}/{s['official_pages_checked']}",
         f"- Sessões extraídas das páginas oficiais: {s['official_page_sessions_parsed']}",
-        f"- Endpoint JSON interno da F1 (Brasil {s['target_year']}): {report['race_assembly_api_probe'].get('status')}",
+        f"- Endpoint JSON interno da F1 (Brasil 2026): {report['race_assembly_api_probe'].get('control_2026', {}).get('status', report['race_assembly_api_probe'].get('status'))}",
+        f"- Endpoint JSON interno da F1 (Brasil {s['target_year']}): {report['race_assembly_api_probe'].get('target_2027', {}).get('status', report['race_assembly_api_probe'].get('status'))}",
         "",
         "## Comparação por etapa",
         "",
