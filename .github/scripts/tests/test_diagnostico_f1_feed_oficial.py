@@ -85,5 +85,28 @@ class FeedOfficialTests(unittest.TestCase):
         self.assertEqual(sessions[2]["start_time"], "17:00")
 
 
+    def test_matches_feeds_by_meeting_id_before_round_number(self):
+        circuits = [{
+            "MeetingId": 9001,
+            "MeetingNumber": 17,
+            "MeetingName": "Singapore Grand Prix",
+            "MeetingSessions": [{
+                "sessionName": "Race",
+                "sessionStartDateIso8601": "2026-10-11T12:00:00Z",
+            }],
+        }]
+        schedule = [{
+            "MeetingId": 9001,
+            "MeetingNumber": 16,
+            "MeetingName": "Singapore Grand Prix",
+            "Season": "2026",
+            "SessionName": "Race",
+            "SessionStartDateISO8601": "2026-10-11T12:00:00+00:00",
+        }]
+        comparisons, _ = MODULE.compare_feeds(circuits, schedule, 2026)
+        self.assertEqual(comparisons[0]["matched_circuit_meeting_number"], 17)
+        self.assertEqual(comparisons[0]["checks"][0]["status"], "same_start")
+
+
 if __name__ == "__main__":
     unittest.main()
