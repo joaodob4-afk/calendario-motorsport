@@ -22,6 +22,16 @@ class FeedOfficialTests(unittest.TestCase):
     def test_returns_empty_candidates_when_no_embedded_api_key_exists(self):
         self.assertEqual(MODULE.extract_embedded_api_keys("<html>no key here</html>"), [])
 
+    def test_parses_negative_and_positive_gmt_offsets(self):
+        self.assertEqual(MODULE.parse_gmt_offset("-03:00").total_seconds(), -10800)
+        self.assertEqual(MODULE.parse_gmt_offset("+05:30").total_seconds(), 19800)
+        self.assertIsNone(MODULE.parse_gmt_offset("unknown"))
+
+    def test_converts_local_session_time_to_offset_and_utc(self):
+        local, utc = MODULE.add_event_offset("2027-11-05T11:30:00", "-03:00")
+        self.assertEqual(local, "2027-11-05T11:30:00-03:00")
+        self.assertEqual(utc, "2027-11-05T14:30:00Z")
+
     def test_official_2027_page_order_matches_calendar_rounds(self):
         self.assertEqual(MODULE.GP_SLUGS_2027[13:16], ["italy", "spain", "azerbaijan"])
 
