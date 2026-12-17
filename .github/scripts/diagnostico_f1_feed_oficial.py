@@ -220,9 +220,9 @@ def fetch_json(url):
 def extract_embedded_api_key(body):
     """Localiza a chave pública do site no HTML sem retorná-la ao relatório."""
     patterns = (
-        r'["\\']apiKey["\\']\\s*:\\s*["\\']([^"\\']+)["\\']',
-        r'\\bapiKey\\s*[:=]\\s*["\\']([^"\\']+)["\\']',
-        r'["\\']apikey["\\']\\s*:\\s*["\\']([^"\\']+)["\\']',
+        r"""["']apiKey["']\\s*:\\s*["']([^"']+)["']""",
+        r"""\\bapiKey\\s*[:=]\\s*["']([^"']+)["']""",
+        r"""["']apikey["']\\s*:\\s*["']([^"']+)["']""",
     )
     for pattern in patterns:
         match = re.search(pattern, body, re.IGNORECASE)
