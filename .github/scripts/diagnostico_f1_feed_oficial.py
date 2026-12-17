@@ -297,6 +297,48 @@ def discover_site_api_keys(year):
     }
 
 
+def probe_editorial_events_api(year, api_key):
+    """Consulta metadados oficiais da temporada, incluindo GMT offset por etapa."""
+    url = f"https://api.formula1.com/v1/editorial-eventlisting/events?season={year}"
+    request = Request(url, headers={
+        "User-Agent": "Mozilla/5.0 (compatible; CalendarioMotorsport-F1-Diagnostic/1.0)",
+        "Accept": "application/json",
+        "apikey": api_key,
+        "locale": "en",
+    })
+    try:
+        with urlopen(request, timeout=20) as response:
+            payload = json.loads(response.read().decode("utf-8", errors="replace"))
+            events = payload.get("events", []) if isinstance(payload, dict) else []
+            selected = []
+            for event in events:
+                if not isinstance(event, dict):
+                    continue
+                location = str(event.get("meetingLocation") or "").casefold()
+                name = str(event.get("meetingName") or "").casefold()
+                country = str(event.get("meetingCountryCode") or "").casefold()
+                if "brazil" in location or "brazil" in name or country == "bra":
+                    selected.append({
+                        "meeting_key": event.get("meetingKey"),
+                        "meeting_name": event.get("meetingName"),
+                        "meeting_location": event.get("meetingLocation"),
+                        "circuit": event.get("circuitShortName"),
+                        "gmt_offset": event.get("gmtOffset"),
+                        "meeting_start": event.get("meetingStartDate"),
+                    })
+            return {
+                "status": response.status,
+                "season": payload.get("seasonFromEventListing"),
+                "event_count": len(events),
+                "brazil_events": selected,
+            }
+    except HTTPError as exc:
+        detail = exc.read(300).decode("utf-8", errors="replace")
+        return {"status": exc.code, "error": detail[:200]}
+    except (URLError, TimeoutError, OSError, ValueError) as exc:
+        return {"status": None, "error": type(exc).__name__}
+
+
 def probe_race_assembly_api(year, slug, api_key, meeting=None):
     """Consulta o JSON interno da F1; nunca grava nem imprime a chave."""
     if meeting is not None:
@@ -321,6 +363,7 @@ def probe_race_assembly_api(year, slug, api_key, meeting=None):
                 "status": response.status,
                 "season": payload.get("season"),
                 "identifier": payload.get("identifier"),
+                "fom_race_id": payload.get("fomRaceId"),
                 "meeting_name": race.get("meetingOfficialName"),
                 "sessions": [
                     {
@@ -523,11 +566,17 @@ def build_report(year, control_year, circuit_payload, schedule_payload, pages_en
             control_probe = attempt
         if selected_key:
             target_probe = probe_race_assembly_api(year, "brazil", selected_key)
+            target_events = probe_editorial_events_api(year, selected_key)
+            control_events = probe_editorial_events_api(2026, selected_key)
         else:
             target_probe = {"status": "not_tested_without_valid_control_key"}
+            target_events = {"status": "not_tested_without_valid_control_key"}
+            control_events = {"status": "not_tested_without_valid_control_key"}
         race_assembly_probe = {
             "control_2026": control_probe,
             "target_2027": target_probe,
+            "control_editorial_events_2026": control_events,
+            "target_editorial_events_2027": target_events,
             "key_discovery": key_discovery,
         }
 
