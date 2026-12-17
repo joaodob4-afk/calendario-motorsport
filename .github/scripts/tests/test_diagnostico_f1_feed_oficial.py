@@ -14,6 +14,11 @@ class FeedOfficialTests(unittest.TestCase):
         found = MODULE.extract_embedded_api_keys(html)
         self.assertEqual(found[0], ("public-key-example-12345", "named_global"))
 
+    def test_extracts_escaped_official_apigee_environment_key(self):
+        html = r'NEXT_PUBLIC_GLOBAL_EVENTTRACKER_APIKEY\":\"public-key-abc_12345'
+        found = MODULE.extract_embedded_api_keys(html)
+        self.assertEqual(found[0], ("public-key-abc_12345", "named_global"))
+
     def test_returns_empty_candidates_when_no_embedded_api_key_exists(self):
         self.assertEqual(MODULE.extract_embedded_api_keys("<html>no key here</html>"), [])
 
