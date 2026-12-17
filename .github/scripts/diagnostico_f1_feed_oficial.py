@@ -20,6 +20,7 @@ from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 from urllib.parse import urljoin
 from concurrent.futures import ThreadPoolExecutor
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 CIRCUITS_URL = "https://fantasy.formula1.com/feeds/circuit/configurations_en.json"
 SCHEDULE_URL = "https://fantasy.formula1.com/feeds/schedule/raceday_en.json"
@@ -322,6 +323,7 @@ def probe_editorial_events_api(year, api_key):
                     "circuit": event.get("circuitShortName"),
                     "circuit_official_name": event.get("circuitOfficialName"),
                     "gmt_offset": event.get("gmtOffset"),
+                    "meeting_timezone": event.get("meetingTimezone"),
                     "meeting_start": event.get("meetingStartDate"),
                     "is_test_event": event.get("isTestEvent"),
                     "time_fields": {
@@ -359,15 +361,16 @@ def parse_gmt_offset(value):
     return sign * timedelta(hours=hours, minutes=minutes, seconds=seconds)
 
 
-def add_event_offset(value, offset_text):
-    offset = parse_gmt_offset(offset_text)
-    if not isinstance(value, str) or offset is None:
+def add_event_timezone(value, timezone_id):
+    """Converte o horário local do circuito usando a zona IANA e regras de DST."""
+    if not isinstance(value, str) or not isinstance(timezone_id, str) or not timezone_id:
         return None, None
     try:
+        zone = ZoneInfo(timezone_id)
         parsed = datetime.fromisoformat(value.strip().replace("Z", "+00:00"))
-    except ValueError:
+    except (ValueError, ZoneInfoNotFoundError):
         return None, None
-    local = parsed.replace(tzinfo=timezone(offset)) if parsed.tzinfo is None else parsed
+    local = parsed.replace(tzinfo=zone) if parsed.tzinfo is None else parsed.astimezone(zone)
     return local.isoformat(), local.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
 
 
@@ -382,14 +385,15 @@ def probe_all_race_assemblies(year, api_key, events_payload):
             return {"slug": slug, "status": result.get("status"), "error": result.get("error")}
         event = by_key.get(str(result.get("fom_race_id")), {})
         offset = event.get("gmt_offset")
+        timezone_id = event.get("meeting_timezone") or event.get("time_fields", {}).get("meetingTimezone")
         sessions = []
         for session in result.get("sessions", []):
-            start_offset, start_utc = add_event_offset(session.get("start"), offset)
-            end_offset, end_utc = add_event_offset(session.get("end"), offset)
+            start_local, start_utc = add_event_timezone(session.get("start"), timezone_id)
+            end_local, end_utc = add_event_timezone(session.get("end"), timezone_id)
             sessions.append({
                 **session,
-                "start_with_offset": start_offset,
-                "end_with_offset": end_offset,
+                "start_with_timezone": start_local,
+                "end_with_timezone": end_local,
                 "start_utc": start_utc,
                 "end_utc": end_utc,
             })
@@ -399,7 +403,9 @@ def probe_all_race_assemblies(year, api_key, events_payload):
             "meeting_id": result.get("fom_race_id"),
             "meeting_name": result.get("meeting_name"),
             "gmt_offset": offset,
+            "meeting_timezone": timezone_id,
             "event_metadata_matched": bool(event),
+            "timezone_id_matched": bool(timezone_id),
             "session_count": len(sessions),
             "sessions": sessions,
         }
@@ -410,6 +416,7 @@ def probe_all_race_assemblies(year, api_key, events_payload):
         "meeting_count": len(meetings),
         "http_ok": sum(item.get("status") == 200 for item in meetings),
         "event_metadata_matched": sum(item.get("event_metadata_matched", False) for item in meetings),
+        "timezone_id_matched": sum(item.get("timezone_id_matched", False) for item in meetings),
         "sessions_total": sum(item.get("session_count", 0) for item in meetings),
         "meetings_with_five_sessions": sum(item.get("session_count") == 5 for item in meetings),
         "meetings": meetings,
@@ -754,14 +761,20 @@ def compare_api_sessions_to_pages(race_probe, pages, year):
                 if page_time == utc_time:
                     matched_utc += 1
             inferred_offset = int((local_time - page_time).total_seconds() // 60)
-            declared_offset = parse_gmt_offset(meeting.get("gmt_offset"))
-            declared_minutes = int(declared_offset.total_seconds() // 60) if declared_offset is not None else None
-            if declared_minutes != inferred_offset:
+            timezone_id = meeting.get("meeting_timezone")
+            try:
+                zone = ZoneInfo(timezone_id) if timezone_id else None
+                timezone_offset = zone.utcoffset(local_time) if zone else None
+            except (ValueError, ZoneInfoNotFoundError):
+                timezone_offset = None
+            timezone_minutes = int(timezone_offset.total_seconds() // 60) if timezone_offset is not None else None
+            if timezone_minutes != inferred_offset:
                 offset_mismatches.append({
                     "slug": meeting.get("slug"),
                     "session": session.get("name"),
                     "session_date": session.get("start"),
-                    "declared_gmt_offset_minutes": declared_minutes,
+                    "meeting_timezone": timezone_id,
+                    "timezone_offset_minutes": timezone_minutes,
                     "offset_inferred_from_official_page_minutes": inferred_offset,
                 })
 
@@ -770,8 +783,8 @@ def compare_api_sessions_to_pages(race_probe, pages, year):
         "page_session_comparisons": checked,
         "page_times_matching_converted_api_utc": matched_utc,
         "page_time_mismatches": checked - matched_utc,
-        "declared_event_offset_mismatches": len(offset_mismatches),
-        "offset_mismatches": offset_mismatches,
+        "iana_timezone_offset_mismatches": len(offset_mismatches),
+        "timezone_offset_mismatches": offset_mismatches,
     }
 
 
@@ -801,10 +814,10 @@ def markdown_report(report):
         f"- Endpoint JSON interno da F1 (Brasil {s['target_year']}): {report['race_assembly_api_probe'].get('target_2027', {}).get('status', report['race_assembly_api_probe'].get('status'))}",
         f"- GPs com JSON disponível em {s['target_year']}: {report['race_assembly_api_probe'].get('all_2027_meetings', {}).get('http_ok', 0)}/24",
         f"- Sessões retornadas pelo JSON: {report['race_assembly_api_probe'].get('all_2027_meetings', {}).get('sessions_total', 0)}",
-        f"- Etapas com GMT offset associado: {report['race_assembly_api_probe'].get('all_2027_meetings', {}).get('event_metadata_matched', 0)}/24",
+        f"- Etapas com fuso IANA associado: {report['race_assembly_api_probe'].get('all_2027_meetings', {}).get('timezone_id_matched', 0)}/24",
         f"- Sessões comparadas com horários My Time: {report['race_assembly_api_probe'].get('page_time_validation', {}).get('page_session_comparisons', 0)}",
         f"- Horários My Time coincidentes com UTC calculado: {report['race_assembly_api_probe'].get('page_time_validation', {}).get('page_times_matching_converted_api_utc', 0)}",
-        f"- Divergências do GMT offset declarado: {report['race_assembly_api_probe'].get('page_time_validation', {}).get('declared_event_offset_mismatches', 0)}",
+        f"- Divergências após aplicar fuso IANA/DST: {report['race_assembly_api_probe'].get('page_time_validation', {}).get('iana_timezone_offset_mismatches', 0)}",
         "",
         "## Comparação por etapa",
         "",
