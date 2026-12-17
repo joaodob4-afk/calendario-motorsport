@@ -36,13 +36,13 @@ jobs:
       - name: Comparar APIs Jolpica e OpenF1
         run: |
           python .github/scripts/diagnostico_f1_apis.py \
-            "\${{ inputs.ano_alvo || '2027' }}" \
-            "\${{ inputs.ano_controle || '2026' }}"
+            "${{ inputs.ano_alvo || '2027' }}" \
+            "${{ inputs.ano_controle || '2026' }}"
       - name: Publicar relatório completo
         uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: diagnostico-f1-apis-\${{ inputs.ano_alvo || '2027' }}
+          name: diagnostico-f1-apis-${{ inputs.ano_alvo || '2027' }}
           path: diagnostico_f1_apis.json
           if-no-files-found: warn
           retention-days: 14
