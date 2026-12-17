@@ -159,7 +159,8 @@ class AtualizadorMotoTest(unittest.TestCase):
                     {"nome": "Free Practice 3"},
                     {"nome": "Treino Livre 3"},
                     {"nome": "Warm-up"},
-                    {"nome": "Corrida Sprint"},\n                    {"nome": "Tissot Sprint"},
+                    {"nome": "Corrida Sprint"},
+                    {"nome": "Tissot Sprint"},
                     {"nome": "Corrida"},
                 ]
             }],
