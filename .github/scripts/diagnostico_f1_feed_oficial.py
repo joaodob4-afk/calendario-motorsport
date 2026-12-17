@@ -18,6 +18,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
+from urllib.parse import urljoin
+from concurrent.futures import ThreadPoolExecutor
 
 CIRCUITS_URL = "https://fantasy.formula1.com/feeds/circuit/configurations_en.json"
 SCHEDULE_URL = "https://fantasy.formula1.com/feeds/schedule/raceday_en.json"
@@ -230,6 +232,70 @@ def extract_embedded_api_key(body):
             return match.group(1)
     return None
 
+def _fetch_html(url):
+    request = Request(url, headers={
+        "User-Agent": "Mozilla/5.0 (compatible; CalendarioMotorsport-F1-Diagnostic/1.0)",
+        "Accept": "text/html,application/xhtml+xml",
+    })
+    with urlopen(request, timeout=15) as response:
+        return response.read().decode("utf-8", errors="replace")
+
+
+def discover_site_api_key(year):
+    """Procura a chave pública apenas em HTML e bundles carregados pelo próprio site."""
+    page_urls = [
+        "https://www.formula1.com/en/results/2026/races",
+        F1_PAGE.format(year=year, slug="brazil"),
+    ]
+    bodies = []
+    script_urls = []
+    for page_url in page_urls:
+        try:
+            body = _fetch_html(page_url)
+            bodies.append((page_url, body))
+            for src in re.findall(r'<script\b[^>]*\bsrc=["\']([^"\']+)["\']', body, re.IGNORECASE):
+                full_url = urljoin(page_url, html.unescape(src))
+                if full_url not in script_urls:
+                    script_urls.append(full_url)
+            key = extract_embedded_api_key(body)
+            if key:
+                return key, {"key_found": True, "key_source": "page_html", "scripts_discovered": len(script_urls), "scripts_checked": 0}
+        except (HTTPError, URLError, TimeoutError, OSError):
+            continue
+
+    def inspect_script(url):
+        try:
+            request = Request(url, headers={
+                "User-Agent": "Mozilla/5.0 (compatible; CalendarioMotorsport-F1-Diagnostic/1.0)",
+                "Accept": "application/javascript,*/*",
+            })
+            with urlopen(request, timeout=10) as response:
+                body = response.read().decode("utf-8", errors="replace")
+            key = extract_embedded_api_key(body)
+            return url, key
+        except (HTTPError, URLError, TimeoutError, OSError):
+            return url, None
+
+    checked = 0
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        for url, key in pool.map(inspect_script, script_urls[:24]):
+            checked += 1
+            if key:
+                return key, {
+                    "key_found": True,
+                    "key_source": "javascript_bundle",
+                    "scripts_discovered": len(script_urls),
+                    "scripts_checked": checked,
+                }
+    return None, {
+        "key_found": False,
+        "key_source": None,
+        "scripts_discovered": len(script_urls),
+        "scripts_checked": checked,
+        "page_html_checked": len(bodies),
+    }
+
+
 def probe_race_assembly_api(year, slug, api_key):
     """Consulta o JSON interno da F1; nunca grava nem imprime a chave."""
     url = (
@@ -373,25 +439,15 @@ def build_report(year, control_year, circuit_payload, schedule_payload, pages_en
 
     race_assembly_probe = {"status": "not_checked"}
     if pages_enabled and year == 2027:
-        try:
-            results_html = fetch_page_probe("https://www.formula1.com/en/results/2026/races")
-            # A página é buscada separadamente para inspecionar a configuração SSR.
-            request = Request("https://www.formula1.com/en/results/2026/races", headers={
-                "User-Agent": "Mozilla/5.0 (compatible; CalendarioMotorsport-F1-Diagnostic/1.0)",
-                "Accept": "text/html,application/xhtml+xml",
-            })
-            with urlopen(request, timeout=20) as response:
-                results_body = response.read().decode("utf-8", errors="replace")
-            api_key = extract_embedded_api_key(results_body)
-            if api_key:
-                race_assembly_probe = probe_race_assembly_api(year, "brazil", api_key)
-            else:
-                race_assembly_probe = {
-                    "status": "key_not_found_in_results_html",
-                    "results_page_http": results_html.get("status"),
-                }
-        except (HTTPError, URLError, TimeoutError, OSError) as exc:
-            race_assembly_probe = {"status": "probe_failed", "error": type(exc).__name__}
+        api_key, key_discovery = discover_site_api_key(year)
+        if api_key:
+            race_assembly_probe = probe_race_assembly_api(year, "brazil", api_key)
+            race_assembly_probe["key_discovery"] = key_discovery
+        else:
+            race_assembly_probe = {
+                "status": "key_not_found",
+                "key_discovery": key_discovery,
+            }
 
     pages = []
     if pages_enabled and year == 2027:
