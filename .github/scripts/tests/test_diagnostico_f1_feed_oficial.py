@@ -107,6 +107,19 @@ class FeedOfficialTests(unittest.TestCase):
         self.assertEqual(comparisons[0]["matched_circuit_meeting_number"], 17)
         self.assertEqual(comparisons[0]["checks"][0]["status"], "same_start")
 
+    def test_extracts_september_with_three_or_four_letter_month(self):
+        html = (
+            "<html><body>"
+            "<p>03 Sep Practice 1 12:30 - 13:30</p>"
+            "<p>10 Sept Qualifying 14:00 - 15:00</p>"
+            "<p>24 Sept Race 15:00</p>"
+            "</body></html>"
+        )
+        sessions = MODULE.extract_page_sessions(html)
+        self.assertEqual(len(sessions), 3)
+        self.assertEqual([item["date"] for item in sessions], ["03 Sep", "10 Sept", "24 Sept"])
+        self.assertEqual([item["key"] for item in sessions], ["fp1", "qualifying", "race"])
+
 
 if __name__ == "__main__":
     unittest.main()
