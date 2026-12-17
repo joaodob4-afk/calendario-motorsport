@@ -222,6 +222,7 @@ def fetch_json(url):
 def extract_embedded_api_keys(body):
     """Extrai candidatos sem registrá-los ou exibi-los."""
     patterns = (
+        ("named_global", r'NEXT_PUBLIC_GLOBAL_EVENTTRACKER_APIKEY\\":\\"([A-Za-z0-9\-_]+)'),
         ("named_global", r"NEXT_PUBLIC_GLOBAL_EVENTTRACKER_APIKEY\s*[:=]\s*[\"']([^\"']+)[\"']"),
         ("named_global", r"[\"']NEXT_PUBLIC_GLOBAL_EVENTTRACKER_APIKEY[\"']\s*:\s*[\"']([^\"']+)[\"']"),
         ("api_key_property", r"[\"']apiKey[\"']\s*:\s*[\"']([^\"']+)[\"']"),
@@ -250,7 +251,7 @@ def discover_site_api_keys(year):
     """Procura candidatos no SSR e nos bundles, priorizando a chave pública do F1."""
     page_urls = [
         "https://www.formula1.com/en/results/2026/races",
-        "https://www.formula1.com/en/results/2026/awards",
+        "https://www.formula1.com/en/results/2026/awards/driver-of-the-day",
         F1_PAGE.format(year=year, slug="brazil"),
     ]
     sources = []
@@ -309,8 +310,6 @@ def probe_race_assembly_api(year, slug, api_key, meeting=None):
         "User-Agent": "Mozilla/5.0 (compatible; CalendarioMotorsport-F1-Diagnostic/1.0)",
         "Accept": "application/json",
         "apikey": api_key,
-        "x-api-key": api_key,
-        "apiKey": api_key,
         "locale": "en",
     })
     try:
