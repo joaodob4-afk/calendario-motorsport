@@ -32,7 +32,7 @@ jobs:
         with:
           python-version: "3.x"
       - name: Validar estrutura do diagnóstico
-        run: python -m unittest .github/scripts/tests/test_diagnostico_f1_apis.py -v
+        run: python .github/scripts/tests/test_diagnostico_f1_apis.py -v
       - name: Comparar APIs Jolpica e OpenF1
         run: |
           python .github/scripts/diagnostico_f1_apis.py \
