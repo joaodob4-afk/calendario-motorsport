@@ -124,7 +124,7 @@ def inspecionar_results_api():
             continue
         nome = evento.get("sponsored_name") or evento.get("name") or event_id
         por_categoria = {}
-        for categoria in categorias:
+        for categoria in categorias_temporada:
             category_id = categoria.get("id")
             if not category_id:
                 continue
