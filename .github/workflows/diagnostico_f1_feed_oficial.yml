@@ -1,6 +1,12 @@
 name: Diagnostico feeds oficiais F1
 
 on:
+  push:
+    branches: [teste-feed-oficial-f1]
+    paths:
+      - ".github/scripts/diagnostico_f1_feed_oficial.py"
+      - ".github/scripts/tests/test_diagnostico_f1_feed_oficial.py"
+      - ".github/workflows/diagnostico_f1_feed_oficial.yml"
   workflow_dispatch:
     inputs:
       year:
@@ -36,22 +42,22 @@ jobs:
           python-version: "3.x"
 
       - name: Testes offline
-        run: python -m unittest .github/scripts/tests/test_diagnostico_f1_feed_oficial.py -v
+        run: python .github/scripts/tests/test_diagnostico_f1_feed_oficial.py -v
 
       - name: Consultar feeds oficiais e comparar sessões
         shell: bash
         run: |
-          args=(--year "\${{ inputs.year }}" --control-year "\${{ inputs.control_year }}")
-          if [[ "\${{ inputs.check_official_pages }}" != "true" ]]; then
+          args=(--year "${{ inputs.year }}" --control-year "${{ inputs.control_year }}")
+          if [[ "${{ inputs.check_official_pages }}" != "true" ]]; then
             args+=(--skip-pages)
           fi
-          python .github/scripts/diagnostico_f1_feed_oficial.py "\${args[@]}"
+          python .github/scripts/diagnostico_f1_feed_oficial.py "${args[@]}"
 
       - name: Publicar relatório
         if: always()
         uses: actions/upload-artifact@v6
         with:
-          name: diagnostico-f1-oficial-\${{ inputs.year }}
+          name: diagnostico-f1-oficial-${{ inputs.year }}
           path: diagnostico-f1-oficial/
           if-no-files-found: warn
           retention-days: 14
