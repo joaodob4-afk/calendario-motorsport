@@ -43,8 +43,15 @@ abstract class FormulaJuniorCalendarActivity : AppCompatActivity() {
 
         // A lista também precisa buscar a temporada mais recente. Sem isso, uma instalação
         // com o JSON antigo do APK continua mostrando a temporada anterior até abrir detalhes.
-        calendario.atualizar(this) {
-            if (!isFinishing && !isDestroyed) carregarCalendario()
+        val categoriaId = Categorias.id(calendario.categoria)
+        if (categoriaId != null) {
+            GerenciadorAtualizacaoCalendarios.atualizar(this, categoriaId) { resultado ->
+                if (resultado == ResultadoAtualizacaoCalendario.ATUALIZADO &&
+                    !isFinishing && !isDestroyed
+                ) {
+                    carregarCalendario()
+                }
+            }
         }
     }
 
