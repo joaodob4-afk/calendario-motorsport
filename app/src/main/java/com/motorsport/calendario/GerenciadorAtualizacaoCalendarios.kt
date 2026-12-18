@@ -62,6 +62,12 @@ internal object GerenciadorAtualizacaoCalendarios {
     internal val categoriasRegistradas: List<CategoriaId>
         get() = fontes.map { it.categoria }
 
+    private val resultados = mutableMapOf<CategoriaId, ResultadoAtualizacaoCalendario>()
+
+    /** Cópia dos últimos resultados recebidos, disponível para diagnóstico e testes. */
+    internal fun resultadosDaUltimaExecucao(): Map<CategoriaId, ResultadoAtualizacaoCalendario> =
+        synchronized(resultados) { resultados.toMap() }
+
     /**
      * Dispara todas as fontes independentes e devolve o desfecho individual de cada uma.
      * Uma fonte não bloqueia nem altera o resultado das demais.
@@ -71,8 +77,12 @@ internal object GerenciadorAtualizacaoCalendarios {
         aoConcluir: (CategoriaId, ResultadoAtualizacaoCalendario) -> Unit
     ) {
         val app = context.applicationContext
+        synchronized(resultados) { resultados.clear() }
         fontes.forEach { fonte ->
             fonte.atualizar(app) { resultado ->
+                synchronized(resultados) {
+                    resultados[fonte.categoria] = resultado
+                }
                 aoConcluir(fonte.categoria, resultado)
             }
         }
