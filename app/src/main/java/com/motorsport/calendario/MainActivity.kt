@@ -604,7 +604,12 @@ class MainActivity : AppCompatActivity() {
      * o resultado à lista correspondente, mantendo cada calendário independente.
      */
     private fun baixarCalendariosNovos() {
-        GerenciadorAtualizacaoCalendarios.atualizarTodas(applicationContext) { categoria ->
+        GerenciadorAtualizacaoCalendarios.atualizarTodas(applicationContext) { categoria, resultado ->
+            // Só relê a lista quando houve gravação. 304, intervalo e falha não causam
+            // trabalho de disco nem redesenho desnecessário.
+            if (resultado != ResultadoAtualizacaoCalendario.ATUALIZADO) {
+                return@atualizarTodas
+            }
             when (categoria) {
                 CategoriaId.F1 -> recarregar(
                     { F1CalendarApi.carregarCache(applicationContext) }
