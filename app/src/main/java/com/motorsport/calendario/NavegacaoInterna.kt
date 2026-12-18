@@ -4,19 +4,25 @@ import android.app.Activity
 import android.content.Intent
 
 /**
- * Ponto único para abrir telas internas a partir da navegação principal.
- *
- * Mantém as Activities existentes e padroniza a transição de entrada.
- * Os dados específicos de cada destino continuam no Intent, sem alterar
- * o contrato usado pelas telas ou pelas notificações.
+ * Abre a etapa seguinte/anterior sem acumular Activities de detalhes na pilha.
+ * A direção da transição acompanha a direção do gesto do usuário.
  */
 internal object NavegacaoInterna {
 
-    fun abrir(activity: Activity, destino: Intent) {
+    fun abrir(activity: Activity, destino: Intent, avancando: Boolean) {
         activity.startActivity(destino)
-        activity.overridePendingTransition(
-            R.anim.slide_in_right,
-            R.anim.slide_out_left
-        )
+        if (avancando) {
+            activity.overridePendingTransition(
+                R.anim.slide_in_right,
+                R.anim.slide_out_left
+            )
+        } else {
+            activity.overridePendingTransition(
+                R.anim.slide_in_left,
+                R.anim.slide_out_right
+            )
+        }
+        // Mantém apenas a tela de detalhes atual acima da página principal.
+        activity.finish()
     }
 }
