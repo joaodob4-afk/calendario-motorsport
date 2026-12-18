@@ -58,31 +58,84 @@ internal object GerenciadorAtualizacaoCalendarios {
         }
     )
 
+    private val fontesPorCategoria = fontes.associateBy { it.categoria }
+
     /** Identificadores cobertos pelo registro central, expostos para testes de integridade. */
     internal val categoriasRegistradas: List<CategoriaId>
         get() = fontes.map { it.categoria }
 
+    private val trava = Any()
+    private val atualizacoesEmAndamento =
+        mutableMapOf<CategoriaId, MutableList<(ResultadoAtualizacaoCalendario) -> Unit>>()
     private val resultados = mutableMapOf<CategoriaId, ResultadoAtualizacaoCalendario>()
 
     /** Cópia dos últimos resultados recebidos, disponível para diagnóstico e testes. */
     internal fun resultadosDaUltimaExecucao(): Map<CategoriaId, ResultadoAtualizacaoCalendario> =
-        synchronized(resultados) { resultados.toMap() }
+        synchronized(trava) { resultados.toMap() }
+
+    /**
+     * Atualiza uma categoria. Chamadas simultâneas para a mesma categoria compartilham
+     * uma única requisição; todos os solicitantes recebem o mesmo resultado.
+     */
+    fun atualizar(
+        context: Context,
+        categoria: CategoriaId,
+        aoConcluir: (ResultadoAtualizacaoCalendario) -> Unit
+    ) {
+        val fonte = fontesPorCategoria[categoria]
+        if (fonte == null) {
+            aoConcluir(ResultadoAtualizacaoCalendario.FALHOU)
+            return
+        }
+
+        val iniciar = synchronized(trava) {
+            val callbacks = atualizacoesEmAndamento[categoria]
+            if (callbacks != null) {
+                callbacks.add(aoConcluir)
+                false
+            } else {
+                atualizacoesEmAndamento[categoria] = mutableListOf(aoConcluir)
+                true
+            }
+        }
+        if (!iniciar) return
+
+        try {
+            fonte.atualizar(context.applicationContext) { resultado ->
+                val callbacks = synchronized(trava) {
+                    resultados[categoria] = resultado
+                    atualizacoesEmAndamento.remove(categoria).orEmpty().toList()
+                }
+                callbacks.forEach { callback ->
+                    runCatching { callback(resultado) }
+                        .onFailure { registrarFalha("GerenciadorAtualizacaoCalendarios.callback.$categoria", it) }
+                }
+            }
+        } catch (e: Exception) {
+            registrarFalha("GerenciadorAtualizacaoCalendarios.atualizar.$categoria", e)
+            val callbacks = synchronized(trava) {
+                resultados[categoria] = ResultadoAtualizacaoCalendario.FALHOU
+                atualizacoesEmAndamento.remove(categoria).orEmpty().toList()
+            }
+            callbacks.forEach { callback ->
+                runCatching { callback(ResultadoAtualizacaoCalendario.FALHOU) }
+                    .onFailure { registrarFalha("GerenciadorAtualizacaoCalendarios.callback.$categoria", it) }
+            }
+        }
+    }
 
     /**
      * Dispara todas as fontes independentes e devolve o desfecho individual de cada uma.
-     * Uma fonte não bloqueia nem altera o resultado das demais.
+     * Uma fonte não bloqueia nem altera o resultado das demais. Categorias já em andamento
+     * são reutilizadas em vez de iniciar uma segunda requisição.
      */
     fun atualizarTodas(
         context: Context,
         aoConcluir: (CategoriaId, ResultadoAtualizacaoCalendario) -> Unit
     ) {
-        val app = context.applicationContext
-        synchronized(resultados) { resultados.clear() }
+        synchronized(trava) { resultados.clear() }
         fontes.forEach { fonte ->
-            fonte.atualizar(app) { resultado ->
-                synchronized(resultados) {
-                    resultados[fonte.categoria] = resultado
-                }
+            atualizar(context, fonte.categoria) { resultado ->
                 aoConcluir(fonte.categoria, resultado)
             }
         }

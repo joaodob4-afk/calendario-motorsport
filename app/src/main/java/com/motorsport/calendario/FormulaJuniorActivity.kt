@@ -58,9 +58,14 @@ abstract class FormulaJuniorActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
 
         // Atualiza os detalhes assim que o calendário novo for salvo.
-        calendario.atualizar(this) {
-            if (!isFinishing && !isDestroyed) {
-                carregarEvento()
+        val categoriaId = Categorias.id(categoria)
+        if (categoriaId != null) {
+            GerenciadorAtualizacaoCalendarios.atualizar(this, categoriaId) { resultado ->
+                if (resultado == ResultadoAtualizacaoCalendario.ATUALIZADO &&
+                    !isFinishing && !isDestroyed
+                ) {
+                    carregarEvento()
+                }
             }
         }
 

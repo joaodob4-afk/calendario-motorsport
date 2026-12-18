@@ -62,8 +62,10 @@ class IndyCarActivity : AppCompatActivity() {
         montarTela()
 
         // Baixa o calendário e atualiza a tela quando salvar com sucesso.
-IndyCarCalendarJson.atualizar(this) {
-    if (!isFinishing && !isDestroyed) {
+GerenciadorAtualizacaoCalendarios.atualizar(this, CategoriaId.INDYCAR) { resultado ->
+    if (resultado == ResultadoAtualizacaoCalendario.ATUALIZADO &&
+        !isFinishing && !isDestroyed
+    ) {
         carregarEvento()
     }
 }

@@ -12,7 +12,7 @@ import java.time.format.ResolverStyle
  * Cada categoria só informa a origem dos dados: ver F2CalendarJson e F3CalendarJson.
  */
 abstract class CalendarioFormulaJunior(
-    private val categoria: String,
+    internal val categoria: String,
     urlJson: String,
     arquivoAsset: String,
     arquivoCache: String,

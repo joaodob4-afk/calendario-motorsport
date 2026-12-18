@@ -54,8 +54,16 @@ class MotoActivity : AppCompatActivity() {
         classe = ClasseMoto.doIntent(intent)
 
         // Atualiza os detalhes assim que o calendário novo for salvo.
-        MotoCalendarJson.atualizar(this, classe) {
-            if (!isFinishing && !isDestroyed) {
+        val categoriaId = when (classe) {
+            ClasseMoto.MOTOGP -> CategoriaId.MOTOGP
+            ClasseMoto.MOTO2 -> CategoriaId.MOTO2
+            ClasseMoto.MOTO3 -> CategoriaId.MOTO3
+            ClasseMoto.WEC -> CategoriaId.WEC
+        }
+        GerenciadorAtualizacaoCalendarios.atualizar(this, categoriaId) { resultado ->
+            if (resultado == ResultadoAtualizacaoCalendario.ATUALIZADO &&
+                !isFinishing && !isDestroyed
+            ) {
                 carregarEvento()
             }
         }
