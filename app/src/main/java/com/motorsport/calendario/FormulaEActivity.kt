@@ -62,8 +62,12 @@ class FormulaEActivity : AppCompatActivity() {
         montarTela()
 
         // Exibe o cache/asset imediatamente e redesenha quando o download terminar.
-        FormulaECalendarJson.atualizar(this) {
-            carregarEvento()
+        GerenciadorAtualizacaoCalendarios.atualizar(this, CategoriaId.FORMULA_E) { resultado ->
+            if (resultado == ResultadoAtualizacaoCalendario.ATUALIZADO &&
+                !isFinishing && !isDestroyed
+            ) {
+                carregarEvento()
+            }
         }
 
         carregarEvento()
