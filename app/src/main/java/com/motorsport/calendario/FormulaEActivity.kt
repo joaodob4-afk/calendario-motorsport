@@ -167,7 +167,7 @@ class FormulaEActivity : AppCompatActivity() {
             return
         }
         SwipeEtapas.anexar(listaDetalhes, eventos.map { it.etapa }, evento.etapa) { proxima, avancando ->
-            NavegacaoInterna.abrir(
+            NavegacaoInterna.substituir(
                 this,
                 android.content.Intent(this, FormulaEActivity::class.java).putExtra("ETAPA", proxima),
                 avancando
