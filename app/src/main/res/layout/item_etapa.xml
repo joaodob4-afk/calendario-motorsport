@@ -2,11 +2,13 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="10dp"
+    android:layout_marginBottom="12dp"
+    android:minHeight="112dp"
     android:orientation="horizontal"
-    android:background="@drawable/card_destaque">
+    android:background="@drawable/card_destaque"
+    android:elevation="2dp">
 
-    <!-- A faixa da categoria é desenhada no fundo do card (FundoDeCard); esta view não ocupa espaço -->
+    <!-- A faixa da categoria é desenhada no fundo do card (FundoDeCard). -->
     <View
         android:id="@+id/itemAcento"
         android:layout_width="0dp"
@@ -18,56 +20,58 @@
         android:layout_height="wrap_content"
         android:layout_weight="1"
         android:orientation="horizontal"
+        android:gravity="center_vertical"
         android:paddingStart="18dp"
-        android:paddingEnd="14dp"
-        android:paddingTop="14dp"
-        android:paddingBottom="14dp">
+        android:paddingEnd="16dp"
+        android:paddingTop="16dp"
+        android:paddingBottom="16dp">
 
-        <!-- Esquerda: categoria, nome da etapa, cidade e país, e data com dia da semana e horário -->
+        <!-- Informações principais da etapa. -->
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:orientation="vertical">
 
-            <!-- Selo da categoria: preenchido na cor dela pelo Kotlin -->
             <TextView
                 android:id="@+id/itemCategoria"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:paddingStart="8dp"
-                android:paddingEnd="8dp"
-                android:paddingTop="2dp"
-                android:paddingBottom="2dp"
+                android:paddingStart="9dp"
+                android:paddingEnd="9dp"
+                android:paddingTop="4dp"
+                android:paddingBottom="4dp"
                 android:text="F1"
                 android:textColor="#0B0D0F"
                 android:textSize="10sp"
                 android:textStyle="bold"
-                android:letterSpacing="0.08"
+                android:letterSpacing="0.10"
                 android:fontFamily="sans-serif" />
 
             <TextView
                 android:id="@+id/itemPais"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
+                android:layout_marginTop="8dp"
+                android:maxLines="2"
+                android:ellipsize="end"
                 android:text="Brasil"
                 android:textColor="@color/texto_principal"
-                android:textSize="15sp"
+                android:textSize="16sp"
                 android:textStyle="bold"
                 android:fontFamily="sans-serif" />
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="3dp"
-                android:orientation="horizontal">
+                android:layout_marginTop="4dp"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
 
                 <ImageView
                     android:layout_width="13dp"
                     android:layout_height="13dp"
-                    android:layout_marginTop="1dp"
-                    android:layout_marginEnd="4dp"
+                    android:layout_marginEnd="5dp"
                     android:src="@drawable/ic_pin"
                     android:tint="@color/texto_suave"
                     android:importantForAccessibility="no" />
@@ -77,6 +81,8 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
+                    android:maxLines="2"
+                    android:ellipsize="end"
                     android:text="Interlagos"
                     android:textColor="@color/texto_suave"
                     android:textSize="12sp"
@@ -87,7 +93,7 @@
                 android:id="@+id/itemData"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="3dp"
+                android:layout_marginTop="7dp"
                 android:text="Sex, 30/10 · 15:30"
                 android:textColor="@color/texto_medio"
                 android:textSize="12sp"
@@ -98,7 +104,7 @@
                 android:id="@+id/itemDataFim"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="1dp"
+                android:layout_marginTop="2dp"
                 android:text="Dom, 01/11 · 14:00"
                 android:textColor="@color/texto_medio"
                 android:textSize="12sp"
@@ -106,28 +112,29 @@
                 android:fontFamily="sans-serif" />
         </LinearLayout>
 
-        <!-- Direita: quanto falta, ou a situação da etapa -->
+        <!-- Situação da etapa ou contagem regressiva. -->
         <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="10dp"
-            android:gravity="end"
+            android:layout_marginStart="12dp"
+            android:gravity="center"
             android:orientation="vertical">
 
             <TextView
                 android:id="@+id/itemStatus"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:paddingStart="10dp"
-                android:paddingEnd="10dp"
-                android:paddingTop="4dp"
-                android:paddingBottom="4dp"
+                android:minWidth="68dp"
+                android:paddingStart="11dp"
+                android:paddingEnd="11dp"
+                android:paddingTop="6dp"
+                android:paddingBottom="6dp"
                 android:gravity="center"
                 android:text="1 DIA"
                 android:textColor="@color/status_azul"
                 android:textSize="10sp"
                 android:textStyle="bold"
-                android:letterSpacing="0.04"
+                android:letterSpacing="0.05"
                 android:fontFamily="sans-serif" />
         </LinearLayout>
     </LinearLayout>
