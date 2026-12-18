@@ -169,6 +169,12 @@ IndyCarCalendarJson.atualizar(this) {
             mostrarErro(getString(R.string.temporada_terminou, getString(R.string.nome_indycar)))
             return
         }
+        SwipeEtapas.anexar(listaDetalhes, eventos.map { it.etapa }, evento.etapa) { proxima ->
+            NavegacaoInterna.abrir(
+                this,
+                android.content.Intent(this, IndyCarActivity::class.java).putExtra("ETAPA", proxima)
+            )
+        }
         mostrarEvento(evento, evento == proximo)
     }
 
