@@ -1936,19 +1936,19 @@ class MainActivity : AppCompatActivity() {
         calendario.setOnClickListener {
             when (Categorias.id(categoriaAtual)) {
                 CategoriaId.F1 ->
-                    NavegacaoInterna.abrirSemFinalizar(this, Intent(this, F1CalendarActivity::class.java))
+                    NavegacaoInterna.abrir(this, Intent(this, F1CalendarActivity::class.java))
                 CategoriaId.F2 ->
-                    NavegacaoInterna.abrirSemFinalizar(this, Intent(this, F2CalendarActivity::class.java))
+                    NavegacaoInterna.abrir(this, Intent(this, F2CalendarActivity::class.java))
                 CategoriaId.F3 ->
-                    NavegacaoInterna.abrirSemFinalizar(this, Intent(this, F3CalendarActivity::class.java))
+                    NavegacaoInterna.abrir(this, Intent(this, F3CalendarActivity::class.java))
                 CategoriaId.F1_ACADEMY ->
-                    NavegacaoInterna.abrirSemFinalizar(this, Intent(this, F1AcademyCalendarActivity::class.java))
+                    NavegacaoInterna.abrir(this, Intent(this, F1AcademyCalendarActivity::class.java))
                 CategoriaId.FORMULA_E ->
-                    NavegacaoInterna.abrirSemFinalizar(this, Intent(this, FormulaECalendarActivity::class.java))
+                    NavegacaoInterna.abrir(this, Intent(this, FormulaECalendarActivity::class.java))
                 CategoriaId.INDYCAR ->
-                    NavegacaoInterna.abrirSemFinalizar(this, Intent(this, IndyCarCalendarActivity::class.java))
+                    NavegacaoInterna.abrir(this, Intent(this, IndyCarCalendarActivity::class.java))
                 CategoriaId.MOTOGP, CategoriaId.MOTO2, CategoriaId.MOTO3, CategoriaId.WEC ->
-                    NavegacaoInterna.abrirSemFinalizar(
+                    NavegacaoInterna.abrir(
                         this,
                         Intent(this, MotoCalendarActivity::class.java)
                             .putExtra(ClasseMoto.EXTRA, categoriaAtual)
@@ -1962,7 +1962,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun abrirCalendarioNascar(tela: Class<out android.app.Activity>) {
-        NavegacaoInterna.abrirSemFinalizar(this, Intent(this, tela))
+        NavegacaoInterna.abrir(this, Intent(this, tela))
     }
 
     private fun abrirEventoNascarPelaEtapa(
@@ -1980,7 +1980,7 @@ class MainActivity : AppCompatActivity() {
             if (evento == null) {
                 abrirCategoria(etapa.categoria)
             } else {
-                NavegacaoInterna.abrirSemFinalizar(
+                NavegacaoInterna.abrir(
                     this,
                     Intent(this, tela)
                         .putExtra("ETAPA", evento.etapa)
@@ -2012,7 +2012,7 @@ class MainActivity : AppCompatActivity() {
         intent.putExtra("CIRCUIT_ID_F1", etapa.circuitId)
         intent.putExtra("RACE", corrida.toString())
         intent.comAvisoSessao(nomeSessao, inicioMs)
-        NavegacaoInterna.abrirSemFinalizar(this, intent)
+        NavegacaoInterna.abrir(this, intent)
     }
 
     /** O início do evento (dd/MM/yyyy) é o mesmo da etapa (yyyy-MM-dd)? Desempata circuitos repetidos. */
@@ -2039,7 +2039,7 @@ class MainActivity : AppCompatActivity() {
         val intent = Intent(this, F2Activity::class.java)
         intent.putExtra("ETAPA", evento.etapa)
         intent.comAvisoSessao(nomeSessao, inicioMs)
-        NavegacaoInterna.abrirSemFinalizar(this, intent)
+        NavegacaoInterna.abrir(this, intent)
     }
 
     private fun abrirEventoMotoPelaEtapa(etapa: Etapa, nomeSessao: String?, inicioMs: Long) {
@@ -2055,7 +2055,7 @@ class MainActivity : AppCompatActivity() {
                 intent.putExtra(ClasseMoto.EXTRA, classe.rotulo)
                 intent.putExtra("ETAPA", encontrado.etapa)
                 intent.comAvisoSessao(nomeSessao, inicioMs)
-                NavegacaoInterna.abrirSemFinalizar(this, intent)
+                NavegacaoInterna.abrir(this, intent)
             } else {
                 abrirCategoria(classe.rotulo)
             }
@@ -2086,7 +2086,7 @@ class MainActivity : AppCompatActivity() {
                 val intent = Intent(this, F1AcademyActivity::class.java)
                 intent.putExtra("ETAPA", encontrado.etapa)
                 intent.comAvisoSessao(nomeSessao, inicioMs)
-                NavegacaoInterna.abrirSemFinalizar(this, intent)
+                NavegacaoInterna.abrir(this, intent)
             } else {
                 abrirCategoria("F1 Academy")
             }
@@ -2097,7 +2097,7 @@ class MainActivity : AppCompatActivity() {
         val intent = Intent(this, F3Activity::class.java)
         intent.putExtra("ETAPA", evento.etapa)
         intent.comAvisoSessao(nomeSessao, inicioMs)
-        NavegacaoInterna.abrirSemFinalizar(this, intent)
+        NavegacaoInterna.abrir(this, intent)
     }
 
     private fun abrirEventoFormulaEPelaEtapa(etapa: Etapa, nomeSessao: String?, inicioMs: Long) {
@@ -2118,7 +2118,7 @@ class MainActivity : AppCompatActivity() {
         val intent = Intent(this, FormulaEActivity::class.java)
         intent.putExtra("ETAPA", evento.etapa)
         intent.comAvisoSessao(nomeSessao, inicioMs)
-        NavegacaoInterna.abrirSemFinalizar(this, intent)
+        NavegacaoInterna.abrir(this, intent)
     }
 
     private fun abrirEventoIndyCarPelaEtapa(etapa: Etapa, nomeSessao: String?, inicioMs: Long) {
@@ -2158,6 +2158,6 @@ class MainActivity : AppCompatActivity() {
         val intent = Intent(this, IndyCarActivity::class.java)
         intent.putExtra("ETAPA", evento.etapa)
         intent.comAvisoSessao(nomeSessao, inicioMs)
-        NavegacaoInterna.abrirSemFinalizar(this, intent)
+        NavegacaoInterna.abrir(this, intent)
     }
 }
