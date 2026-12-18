@@ -74,10 +74,20 @@ class F1Activity : AppCompatActivity() {
         ExecutoresDoApp.io.execute {
             try {
                 val corrida = buscarCorridaSelecionada()
+                val temporada = corrida?.optString("season", "")?.toIntOrNull()
+                    ?: LocalDate.now(brasilia).year
+                val corridas = runCatching {
+                    carregarCorridasDaTemporada(temporada)
+                }.getOrElse {
+                    registrarFalha("F1Activity.carregarCalendarioParaSwipe", it)
+                    JSONArray()
+                }
+                val listaCorridas = (0 until corridas.length()).map { corridas.getJSONObject(it) }
 
                 runOnUiThread {
                     if (isFinishing || isDestroyed) return@runOnUiThread
                     try {
+                        corridasDaTemporada = listaCorridas
                         if (corrida != null) {
                             mostrarEvento(corrida)
                         } else {
@@ -159,6 +169,7 @@ class F1Activity : AppCompatActivity() {
 
     // false quando o usuário abriu uma corrida específica (não a próxima).
     private var corridaEhProxima = true
+    private var corridasDaTemporada: List<JSONObject> = emptyList()
 
     /**
      * Usa a corrida escolhida pelo usuário (extra "RACE" ou
@@ -396,6 +407,26 @@ class F1Activity : AppCompatActivity() {
 
     private fun mostrarEvento(race: JSONObject) {
         limparDetalhes()
+        val rodadaAtual = race.optString("round", "").toIntOrNull()
+        if (rodadaAtual != null) {
+            SwipeEtapas.anexar(
+                listaDetalhes,
+                corridasDaTemporada.mapNotNull { it.optString("round", "").toIntOrNull() },
+                rodadaAtual
+            ) { proximaRodada ->
+                val proximaCorrida = corridasDaTemporada.firstOrNull {
+                    it.optString("round", "").toIntOrNull() == proximaRodada
+                }
+                val circuitIdProximo = proximaCorrida
+                    ?.optJSONObject("Circuit")?.optString("circuitId", "")
+                if (!circuitIdProximo.isNullOrBlank()) {
+                    val destino = android.content.Intent(this, F1Activity::class.java)
+                        .putExtra("CIRCUIT_ID_F1", circuitIdProximo)
+                        .putExtra("RACE", proximaCorrida.toString())
+                    NavegacaoInterna.abrir(this, destino)
+                }
+            }
+        }
 
         // O nome que a própria fonte dá à corrida, igual ao da tela inicial; só se ela não trouxer
         // nome é que vale a tabela do app.
