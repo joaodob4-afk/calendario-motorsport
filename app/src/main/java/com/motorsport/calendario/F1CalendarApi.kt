@@ -391,7 +391,7 @@ object F1CalendarApi {
                     temporadaDoCalendario(normalizado) == ano &&
                     interpretar(normalizado).size >= MINIMO_CORRIDAS_VALIDAS
                 ) {
-                    gravou = gravarCacheSeguro(app.filesDir, normalizado)
+                    gravou = gravarCacheSeguro(app.filesDir, normalizado) || gravou
                     if (gravou) {
                         respostaDetalhada?.let { salvarValidadoresF1(app, it) }
                         apiRespondeu = true
@@ -413,7 +413,7 @@ object F1CalendarApi {
                         ) {
                             apiRespondeu = true
                             if (!cacheDaTemporadaTemSessoes(app, ano)) {
-                                gravou = gravarCacheSeguro(app.filesDir, basico)
+                                gravou = gravarCacheSeguro(app.filesDir, basico) || gravou
                             }
                             salvarValidadoresF1(app, respostaBasica)
                         }
