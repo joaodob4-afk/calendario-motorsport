@@ -108,6 +108,12 @@ abstract class FormulaJuniorActivity : AppCompatActivity() {
         val evento = eventos.find { it.etapa == etapaEscolhida } ?: proximaEtapa
         etapaEhProxima = evento == null || evento == proximaEtapa
         if (evento != null) {
+            SwipeEtapas.anexar(listaDetalhes, eventos.map { it.etapa }, evento.etapa) { proxima ->
+                NavegacaoInterna.abrir(
+                    this,
+                    android.content.Intent(this, this::class.java).putExtra("ETAPA", proxima)
+                )
+            }
             mostrarEvento(evento)
         } else {
             adicionarTexto(getString(R.string.calendario_indisponivel), 17f, verde, true)
