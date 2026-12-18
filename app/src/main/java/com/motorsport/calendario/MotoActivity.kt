@@ -107,11 +107,11 @@ class MotoActivity : AppCompatActivity() {
         etapaEhProxima = evento == null || evento == proximaEtapa
 
         if (evento != null) {
-            SwipeEtapas.anexar(listaDetalhes, eventos.map { it.etapa }, evento.etapa) { proxima ->
+            SwipeEtapas.anexar(listaDetalhes, eventos.map { it.etapa }, evento.etapa) { proxima, avancando ->
                 val destino = android.content.Intent(this, MotoActivity::class.java)
                     .putExtra(ClasseMoto.EXTRA, classe.rotulo)
                     .putExtra("ETAPA", proxima)
-                NavegacaoInterna.abrir(this, destino)
+                NavegacaoInterna.abrir(this, destino, avancando)
             }
             mostrarEvento(evento)
         } else {
