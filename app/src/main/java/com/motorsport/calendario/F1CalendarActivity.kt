@@ -48,10 +48,13 @@ class F1CalendarActivity : AppCompatActivity() {
 
         // Primeiro mostra o cache disponível. Quando a atualização terminar, recarrega
         // a lista para refletir os horários detalhados recém-gravados.
-        F1CalendarApi.atualizar(this) {
-            if (isFinishing || isDestroyed) return@atualizar
-            mostrarCarregando()
-            carregarCalendario()
+        GerenciadorAtualizacaoCalendarios.atualizar(this, CategoriaId.F1) { resultado ->
+            if (resultado == ResultadoAtualizacaoCalendario.ATUALIZADO &&
+                !isFinishing && !isDestroyed
+            ) {
+                mostrarCarregando()
+                carregarCalendario()
+            }
         }
     }
 
