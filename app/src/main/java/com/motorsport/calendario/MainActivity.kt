@@ -599,53 +599,94 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    /** Baixa as versões novas dos calendários; ao terminar cada uma, a lista é atualizada. */
+    /**
+     * O gerenciador central decide quais fontes atualizar. A MainActivity só aplica
+     * o resultado à lista correspondente, mantendo cada calendário independente.
+     */
     private fun baixarCalendariosNovos() {
-        F2CalendarJson.atualizar(this) {
-            recarregar({ F2CalendarJson.comoEtapas(F2CalendarJson.carregar(applicationContext)) }) { etapasF2Dinamicas = it }
-        }
-
-        F3CalendarJson.atualizar(this) {
-            recarregar({ F3CalendarJson.comoEtapas(F3CalendarJson.carregar(applicationContext)) }) { etapasF3Dinamicas = it }
-        }
-
-        F1AcademyCalendarJson.atualizar(this) {
-            recarregar({ F1AcademyCalendarJson.comoEtapas(F1AcademyCalendarJson.carregar(applicationContext)) }) { etapasF1AcademyDinamicas = it }
-        }
-
-        IndyCarCalendarJson.atualizar(this) {
-            recarregar({ IndyCarCalendarJson.comoEtapas(IndyCarCalendarJson.carregar(applicationContext)) }) { etapasIndyCarDinamicas = it }
-        }
-
-        FormulaECalendarJson.atualizar(this) {
-            recarregar({ FormulaECalendarJson.comoEtapas(FormulaECalendarJson.carregar(applicationContext)) }) { etapasFormulaEDinamicas = it }
-        }
-
-        NascarCupCalendarJson.atualizar(this) {
-            recarregar({ NascarCupCalendarJson.comoEtapas(NascarCupCalendarJson.carregar(applicationContext)) }) { etapasNascarCupDinamicas = it }
-        }
-        NascarXfinityCalendarJson.atualizar(this) {
-            recarregar({ NascarXfinityCalendarJson.comoEtapas(NascarXfinityCalendarJson.carregar(applicationContext)) }) { etapasNascarXfinityDinamicas = it }
-        }
-        NascarTruckCalendarJson.atualizar(this) {
-            recarregar({ NascarTruckCalendarJson.comoEtapas(NascarTruckCalendarJson.carregar(applicationContext)) }) { etapasNascarTruckDinamicas = it }
-        }
-
-        // MotoGP, Moto2, Moto3 e WEC usam as mesmas telas; cada classe tem o seu calendário.
-        // As 4 classes costumam terminar quase juntas: agrupa tudo em uma única recarga.
-        for (classe in ClasseMoto.values()) {
-            MotoCalendarJson.atualizar(this, classe) {
-                if (recargaMotoAgendada) return@atualizar
-                recargaMotoAgendada = true
-                handlerRedesenho.postDelayed({
-                    recargaMotoAgendada = false
-                    recarregar({ MotoCalendarJson.etapasDeTodas(applicationContext) }) { etapasMotoDinamicas = it }
-                }, 800)
+        GerenciadorAtualizacaoCalendarios.atualizarTodas(applicationContext) { categoria, resultado ->
+            // Só relê a lista quando houve gravação. 304, intervalo e falha não causam
+            // trabalho de disco nem redesenho desnecessário.
+            if (resultado != ResultadoAtualizacaoCalendario.ATUALIZADO) {
+                return@atualizarTodas
             }
-        }
+            when (categoria) {
+                CategoriaId.F1 -> recarregar(
+                    { F1CalendarApi.carregarCache(applicationContext) }
+                ) { etapasF1Dinamicas = it }
 
-        F1CalendarApi.atualizar(this) {
-            recarregar({ F1CalendarApi.carregarCache(applicationContext) }) { etapasF1Dinamicas = it }
+                CategoriaId.F2 -> recarregar(
+                    { F2CalendarJson.comoEtapas(F2CalendarJson.carregar(applicationContext)) }
+                ) { etapasF2Dinamicas = it }
+
+                CategoriaId.F3 -> recarregar(
+                    { F3CalendarJson.comoEtapas(F3CalendarJson.carregar(applicationContext)) }
+                ) { etapasF3Dinamicas = it }
+
+                CategoriaId.F1_ACADEMY -> recarregar(
+                    {
+                        F1AcademyCalendarJson.comoEtapas(
+                            F1AcademyCalendarJson.carregar(applicationContext)
+                        )
+                    }
+                ) { etapasF1AcademyDinamicas = it }
+
+                CategoriaId.INDYCAR -> recarregar(
+                    {
+                        IndyCarCalendarJson.comoEtapas(
+                            IndyCarCalendarJson.carregar(applicationContext)
+                        )
+                    }
+                ) { etapasIndyCarDinamicas = it }
+
+                CategoriaId.FORMULA_E -> recarregar(
+                    {
+                        FormulaECalendarJson.comoEtapas(
+                            FormulaECalendarJson.carregar(applicationContext)
+                        )
+                    }
+                ) { etapasFormulaEDinamicas = it }
+
+                CategoriaId.NASCAR_CUP -> recarregar(
+                    {
+                        NascarCupCalendarJson.comoEtapas(
+                            NascarCupCalendarJson.carregar(applicationContext)
+                        )
+                    }
+                ) { etapasNascarCupDinamicas = it }
+
+                CategoriaId.NASCAR_OREILLY -> recarregar(
+                    {
+                        NascarXfinityCalendarJson.comoEtapas(
+                            NascarXfinityCalendarJson.carregar(applicationContext)
+                        )
+                    }
+                ) { etapasNascarXfinityDinamicas = it }
+
+                CategoriaId.NASCAR_TRUCK -> recarregar(
+                    {
+                        NascarTruckCalendarJson.comoEtapas(
+                            NascarTruckCalendarJson.carregar(applicationContext)
+                        )
+                    }
+                ) { etapasNascarTruckDinamicas = it }
+
+                CategoriaId.MOTOGP,
+                CategoriaId.MOTO2,
+                CategoriaId.MOTO3,
+                CategoriaId.WEC -> {
+                    // As quatro classes usam a mesma lista visual; agrupa os callbacks
+                    // para reler os calendários uma única vez após as atualizações.
+                    if (recargaMotoAgendada) return@atualizarTodas
+                    recargaMotoAgendada = true
+                    handlerRedesenho.postDelayed({
+                        recargaMotoAgendada = false
+                        recarregar(
+                            { MotoCalendarJson.etapasDeTodas(applicationContext) }
+                        ) { etapasMotoDinamicas = it }
+                    }, 800)
+                }
+            }
         }
     }
 

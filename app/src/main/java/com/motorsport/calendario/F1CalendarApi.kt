@@ -306,11 +306,21 @@ object F1CalendarApi {
         context: Context,
         aoTerminar: (() -> Unit)? = null
     ) {
+        atualizarComResultado(context) { resultado ->
+            if (resultado == ResultadoAtualizacaoCalendario.ATUALIZADO) aoTerminar?.invoke()
+        }
+    }
+
+    internal fun atualizarComResultado(
+        context: Context,
+        aoConcluir: (ResultadoAtualizacaoCalendario) -> Unit
+    ) {
         val app = context.applicationContext
 
         ExecutoresDoApp.io.execute {
             var gravou = semearDoAsset(app)
             var apiRespondeu = false
+            var ignoradoPeloIntervalo = false
 
             try {
                 val hoje = LocalDate.now()
@@ -332,6 +342,7 @@ object F1CalendarApi {
                     registrarFalha("F1CalendarApi.atualizar.detalhado", e)
                     null
                 }
+                ignoradoPeloIntervalo = respostaDetalhada?.ignoradoIntervalo == true
                 var normalizado = respostaDetalhada?.texto?.let { normalizarProgramacaoDetalhada(it, cacheInicial) }
                 val calendarioParaAvaliar = normalizado ?: cacheInicial?.takeIf {
                     temporadaDoCalendario(it) == ano
@@ -354,6 +365,8 @@ object F1CalendarApi {
                         val normalizadoProximo = respostaProxima?.texto?.let { normalizarProgramacaoDetalhada(it, cacheInicial) }
                         when {
                             respostaProxima?.inalterado == true -> {
+                                ignoradoPeloIntervalo = ignoradoPeloIntervalo ||
+                                    respostaProxima.ignoradoIntervalo
                                 ano = proximoAno
                                 respostaDetalhada = respostaProxima
                                 normalizado = null
@@ -378,7 +391,7 @@ object F1CalendarApi {
                     temporadaDoCalendario(normalizado) == ano &&
                     interpretar(normalizado).size >= MINIMO_CORRIDAS_VALIDAS
                 ) {
-                    gravou = gravarCacheSeguro(app.filesDir, normalizado)
+                    gravou = gravarCacheSeguro(app.filesDir, normalizado) || gravou
                     if (gravou) {
                         respostaDetalhada?.let { salvarValidadoresF1(app, it) }
                         apiRespondeu = true
@@ -389,6 +402,8 @@ object F1CalendarApi {
                     val respostaBasica = baixarCalendarioComValidacao(
                         app, URL_API.format(ano), "basico-$ano", ano
                     )
+                    ignoradoPeloIntervalo = ignoradoPeloIntervalo ||
+                        respostaBasica?.ignoradoIntervalo == true
                     if (respostaBasica?.inalterado == true) {
                         apiRespondeu = true
                     } else {
@@ -398,7 +413,7 @@ object F1CalendarApi {
                         ) {
                             apiRespondeu = true
                             if (!cacheDaTemporadaTemSessoes(app, ano)) {
-                                gravou = gravarCacheSeguro(app.filesDir, basico)
+                                gravou = gravarCacheSeguro(app.filesDir, basico) || gravou
                             }
                             salvarValidadoresF1(app, respostaBasica)
                         }
@@ -413,13 +428,16 @@ object F1CalendarApi {
                 if (atualizarPelaCopiaDoRepositorio(app)) gravou = true
             }
 
-            if (gravou && aoTerminar != null) {
-                Handler(Looper.getMainLooper()).post {
-                    try {
-                        aoTerminar()
-                    } catch (e: Exception) {
-                        registrarFalha("F1CalendarApi.atualizar", e)
-                    }
+            val resultado = ResultadoAtualizacaoCalendario.classificar(
+                gravou = gravou,
+                semAlteracoes = apiRespondeu,
+                ignoradoIntervalo = ignoradoPeloIntervalo
+            )
+            Handler(Looper.getMainLooper()).post {
+                try {
+                    aoConcluir(resultado)
+                } catch (e: Exception) {
+                    registrarFalha("F1CalendarApi.atualizar", e)
                 }
             }
         }
@@ -531,7 +549,8 @@ object F1CalendarApi {
         val lastModified: String?,
         val verificadoEm: Long,
         val chave: String,
-        val inalterado: Boolean = false
+        val inalterado: Boolean = false,
+        val ignoradoIntervalo: Boolean = false
     )
 
     private fun baixarCalendarioComValidacao(
@@ -550,7 +569,11 @@ object F1CalendarApi {
         if (cacheValido && ultimaVerificacao > 0L && agora >= ultimaVerificacao &&
             agora - ultimaVerificacao < INTERVALO_REVALIDACAO_MS
         ) {
-            return RespostaCalendarioF1(null, null, null, agora, chave, inalterado = true)
+            return RespostaCalendarioF1(
+                null, null, null, agora, chave,
+                inalterado = true,
+                ignoradoIntervalo = true
+            )
         }
         if (!cacheValido) {
             preferencias.edit()

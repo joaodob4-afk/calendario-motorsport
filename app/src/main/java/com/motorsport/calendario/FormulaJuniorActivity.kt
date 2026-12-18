@@ -109,7 +109,7 @@ abstract class FormulaJuniorActivity : AppCompatActivity() {
         etapaEhProxima = evento == null || evento == proximaEtapa
         if (evento != null) {
             SwipeEtapas.anexar(listaDetalhes, eventos.map { it.etapa }, evento.etapa) { proxima, avancando ->
-                NavegacaoInterna.abrir(
+                NavegacaoInterna.substituir(
                     this,
                     android.content.Intent(this, this::class.java).putExtra("ETAPA", proxima),
                     avancando

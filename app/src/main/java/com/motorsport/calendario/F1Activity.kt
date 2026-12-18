@@ -423,7 +423,7 @@ class F1Activity : AppCompatActivity() {
                     val destino = android.content.Intent(this, F1Activity::class.java)
                         .putExtra("CIRCUIT_ID_F1", circuitIdProximo)
                         .putExtra("RACE", proximaCorrida.toString())
-                    NavegacaoInterna.abrir(this, destino, avancando)
+                    NavegacaoInterna.substituir(this, destino, avancando)
                 }
             }
         }

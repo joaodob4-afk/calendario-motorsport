@@ -170,7 +170,7 @@ IndyCarCalendarJson.atualizar(this) {
             return
         }
         SwipeEtapas.anexar(listaDetalhes, eventos.map { it.etapa }, evento.etapa) { proxima, avancando ->
-            NavegacaoInterna.abrir(
+            NavegacaoInterna.substituir(
                 this,
                 android.content.Intent(this, IndyCarActivity::class.java).putExtra("ETAPA", proxima),
                 avancando

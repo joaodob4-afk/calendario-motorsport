@@ -40,9 +40,16 @@ internal object MotoCalendarJson {
     internal fun fonteDisponivel(context: Context, classe: ClasseMoto): Boolean =
         fontes.getValue(classe).carregarComResultado(context).fonteValida
 
-    /** Atualiza em segundo plano; um JSON inválido nunca substitui o cache atual. */
+    /** Atualiza em segundo plano; mantém compatibilidade com os consumidores existentes. */
     fun atualizar(context: Context, classe: ClasseMoto, aoTerminar: (() -> Unit)? = null) =
         fontes.getValue(classe).atualizar(context, aoTerminar)
+
+    /** Retorna o resultado individual da classe, sem alterar o cache em caso de falha. */
+    internal fun atualizarComResultado(
+        context: Context,
+        classe: ClasseMoto,
+        aoConcluir: (ResultadoAtualizacaoCalendario) -> Unit
+    ) = fontes.getValue(classe).atualizarComResultado(context, aoConcluir)
 
     /** Etapas das três classes, para a lista da tela inicial. */
     fun etapasDeTodas(context: Context): List<MainActivity.Etapa> =

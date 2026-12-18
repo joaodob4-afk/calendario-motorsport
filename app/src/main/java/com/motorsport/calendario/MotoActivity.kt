@@ -111,7 +111,7 @@ class MotoActivity : AppCompatActivity() {
                 val destino = android.content.Intent(this, MotoActivity::class.java)
                     .putExtra(ClasseMoto.EXTRA, classe.rotulo)
                     .putExtra("ETAPA", proxima)
-                NavegacaoInterna.abrir(this, destino, avancando)
+                NavegacaoInterna.substituir(this, destino, avancando)
             }
             mostrarEvento(evento)
         } else {
