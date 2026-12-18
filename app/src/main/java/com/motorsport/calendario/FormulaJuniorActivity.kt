@@ -108,10 +108,11 @@ abstract class FormulaJuniorActivity : AppCompatActivity() {
         val evento = eventos.find { it.etapa == etapaEscolhida } ?: proximaEtapa
         etapaEhProxima = evento == null || evento == proximaEtapa
         if (evento != null) {
-            SwipeEtapas.anexar(listaDetalhes, eventos.map { it.etapa }, evento.etapa) { proxima ->
+            SwipeEtapas.anexar(listaDetalhes, eventos.map { it.etapa }, evento.etapa) { proxima, avancando ->
                 NavegacaoInterna.abrir(
                     this,
-                    android.content.Intent(this, this::class.java).putExtra("ETAPA", proxima)
+                    android.content.Intent(this, this::class.java).putExtra("ETAPA", proxima),
+                    avancando
                 )
             }
             mostrarEvento(evento)
