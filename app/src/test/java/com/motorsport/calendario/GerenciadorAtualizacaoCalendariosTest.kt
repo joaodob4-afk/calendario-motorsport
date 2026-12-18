@@ -35,4 +35,40 @@ class GerenciadorAtualizacaoCalendariosTest {
             Categorias.todas.map { it.id }
         ))
     }
+    @Test
+    fun classificaDeFormaUniformeOsQuatroResultadosDeAtualizacao() {
+        assertEquals(
+            ResultadoAtualizacaoCalendario.ATUALIZADO,
+            ResultadoAtualizacaoCalendario.classificar(
+                gravou = true,
+                semAlteracoes = false,
+                ignoradoIntervalo = false
+            )
+        )
+        assertEquals(
+            ResultadoAtualizacaoCalendario.SEM_ALTERACOES,
+            ResultadoAtualizacaoCalendario.classificar(
+                gravou = false,
+                semAlteracoes = true,
+                ignoradoIntervalo = false
+            )
+        )
+        assertEquals(
+            ResultadoAtualizacaoCalendario.IGNORADO_INTERVALO,
+            ResultadoAtualizacaoCalendario.classificar(
+                gravou = false,
+                semAlteracoes = false,
+                ignoradoIntervalo = true
+            )
+        )
+        assertEquals(
+            ResultadoAtualizacaoCalendario.FALHOU,
+            ResultadoAtualizacaoCalendario.classificar(
+                gravou = false,
+                semAlteracoes = false,
+                ignoradoIntervalo = false
+            )
+        )
+    }
+
 }
