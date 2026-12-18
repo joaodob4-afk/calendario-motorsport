@@ -223,9 +223,15 @@ abstract class CalendarioFormulaJunior(
     internal fun fonteDisponivel(context: Context): Boolean =
         fonte.carregarComResultado(context).fonteValida
 
-    /** Atualiza em segundo plano; um JSON inválido nunca substitui o cache atual. */
+    /** Atualiza em segundo plano; mantém compatibilidade com os consumidores existentes. */
     fun atualizar(context: Context, aoTerminar: (() -> Unit)? = null) =
         fonte.atualizar(context, aoTerminar)
+
+    /** Retorna também se atualizou, não houve mudança, foi ignorado ou falhou. */
+    internal fun atualizarComResultado(
+        context: Context,
+        aoConcluir: (ResultadoAtualizacaoCalendario) -> Unit
+    ) = fonte.atualizarComResultado(context, aoConcluir)
 
     /** Valida e grava no cache. Devolve false, sem tocar no cache, se for inválido. */
     internal fun gravarCacheSeguro(context: Context, conteudo: String): Boolean =
