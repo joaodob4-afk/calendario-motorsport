@@ -23,7 +23,21 @@ internal enum class ResultadoAtualizacaoCalendario {
     ATUALIZADO,
     SEM_ALTERACOES,
     IGNORADO_INTERVALO,
-    FALHOU
+    FALHOU;
+
+    companion object {
+        /** Prioriza uma gravação efetiva, depois intervalo, resposta sem mudanças e falha. */
+        fun classificar(
+            gravou: Boolean,
+            semAlteracoes: Boolean,
+            ignoradoIntervalo: Boolean
+        ): ResultadoAtualizacaoCalendario = when {
+            gravou -> ATUALIZADO
+            ignoradoIntervalo -> IGNORADO_INTERVALO
+            semAlteracoes -> SEM_ALTERACOES
+            else -> FALHOU
+        }
+    }
 }
 
 internal class FonteDeCalendario<T>(
@@ -174,7 +188,7 @@ internal class FonteDeCalendario<T>(
                 agora - ultimaVerificacao < INTERVALO_REVALIDACAO_MS
 
             if (dentroDoIntervalo) {
-                resultado = ResultadoAtualizacaoCalendario.IGNORADO_INTERVALO
+                resultado = ResultadoAtualizacaoCalendario.classificar(false, false, true)
             } else {
                 if (!cacheValido) {
                     preferencias.edit()
@@ -208,7 +222,7 @@ internal class FonteDeCalendario<T>(
                                 throw java.io.IOException("HTTP 304 sem cache local válido")
                             }
                             salvarValidadores(preferencias, chave, conexao, agora)
-                            resultado = ResultadoAtualizacaoCalendario.SEM_ALTERACOES
+                            resultado = ResultadoAtualizacaoCalendario.classificar(false, true, false)
                         }
                         HttpURLConnection.HTTP_OK -> {
                             val texto = conexao.inputStream
@@ -218,7 +232,7 @@ internal class FonteDeCalendario<T>(
                             val gravou = gravarCacheBaixado(app, texto)
                             if (gravou) {
                                 salvarValidadores(preferencias, chave, conexao, agora)
-                                resultado = ResultadoAtualizacaoCalendario.ATUALIZADO
+                                resultado = ResultadoAtualizacaoCalendario.classificar(true, false, false)
                             } else {
                                 throw java.io.IOException("A resposta remota não passou pela validação ou gravação")
                             }
