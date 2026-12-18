@@ -19,6 +19,13 @@ import java.net.URL
  * Um JSON é válido quando [interpretar] devolve pelo menos uma etapa, sem lançar exceção.
  * Cada categoria só informa de onde vêm os dados e como interpretá-los.
  */
+internal enum class ResultadoAtualizacaoCalendario {
+    ATUALIZADO,
+    SEM_ALTERACOES,
+    IGNORADO_INTERVALO,
+    FALHOU
+}
+
 internal class FonteDeCalendario<T>(
     private val nome: String,
     private val urlJson: String,
@@ -135,14 +142,26 @@ internal class FonteDeCalendario<T>(
     }
 
     /**
-     * Baixa o calendário em segundo plano. Resposta inválida, sem internet ou erro de
-     * gravação nunca alteram o cache anterior. [aoTerminar] roda na tela só se gravou.
+     * Mantém a API antiga: os consumidores existentes só são avisados quando o cache muda.
      */
     fun atualizar(context: Context, aoTerminar: (() -> Unit)? = null) {
+        atualizarComResultado(context) { resultado ->
+            if (resultado == ResultadoAtualizacaoCalendario.ATUALIZADO) aoTerminar?.invoke()
+        }
+    }
+
+    /**
+     * Informa sempre o desfecho real da tentativa, inclusive quando a consulta é dispensada
+     * pelo intervalo de revalidação. O callback é entregue na thread principal.
+     */
+    internal fun atualizarComResultado(
+        context: Context,
+        aoConcluir: (ResultadoAtualizacaoCalendario) -> Unit
+    ) {
         val app = context.applicationContext
 
         ExecutoresDoApp.io.execute {
-            var gravou = false
+            var resultado = ResultadoAtualizacaoCalendario.FALHOU
             var conexao: HttpURLConnection? = null
             val preferencias = app.getSharedPreferences(PREFERENCIAS_HTTP, Context.MODE_PRIVATE)
             val chave = urlJson.hashCode().toString()
@@ -150,73 +169,78 @@ internal class FonteDeCalendario<T>(
             val cacheValido = cachePodeSerRevalidado(app)
             val ultimaVerificacao = preferencias.getLong("$chave.verificado_em", 0L)
 
-            // Só usa o intervalo e os validadores HTTP quando há uma cópia local íntegra.
-            // Sem cache válido, força uma resposta completa para recuperar o arquivo.
-            if (cacheValido && ultimaVerificacao > 0L && agora >= ultimaVerificacao &&
+            val dentroDoIntervalo = cacheValido && ultimaVerificacao > 0L &&
+                agora >= ultimaVerificacao &&
                 agora - ultimaVerificacao < INTERVALO_REVALIDACAO_MS
-            ) return@execute
-            if (!cacheValido) {
-                preferencias.edit()
-                    .remove("$chave.etag")
-                    .remove("$chave.modificado_em")
-                    .remove("$chave.verificado_em")
-                    .apply()
-            }
 
-            try {
-                conexao = URL(urlJson).openConnection() as HttpURLConnection
-                conexao.connectTimeout = 10000
-                conexao.readTimeout = 10000
-                conexao.requestMethod = "GET"
-                conexao.setRequestProperty("Accept", "application/json")
-                // Evita que intermediários reutilizem uma cópia antiga do JSON publicado.
-                conexao.setRequestProperty("Cache-Control", "no-cache")
-                conexao.setRequestProperty("Pragma", "no-cache")
-
-                if (cacheValido) {
-                    preferencias.getString("$chave.etag", null)?.let {
-                        conexao.setRequestProperty("If-None-Match", it)
-                    }
-                    preferencias.getString("$chave.modificado_em", null)?.let {
-                        conexao.setRequestProperty("If-Modified-Since", it)
-                    }
+            if (dentroDoIntervalo) {
+                resultado = ResultadoAtualizacaoCalendario.IGNORADO_INTERVALO
+            } else {
+                if (!cacheValido) {
+                    preferencias.edit()
+                        .remove("$chave.etag")
+                        .remove("$chave.modificado_em")
+                        .remove("$chave.verificado_em")
+                        .apply()
                 }
 
-                when (conexao.responseCode) {
-                    HttpURLConnection.HTTP_NOT_MODIFIED -> {
-                        if (!cacheValido) {
-                            throw java.io.IOException("HTTP 304 sem cache local válido")
-                        }
-                        // A cópia local continua atual; só renovamos o momento da verificação.
-                        salvarValidadores(preferencias, chave, conexao, agora)
-                    }
-                    HttpURLConnection.HTTP_OK -> {
-                        val texto = conexao.inputStream
-                            .bufferedReader(Charsets.UTF_8)
-                            .use { it.readText() }
-
-                        gravou = gravarCacheBaixado(app, texto)
-                        if (gravou) salvarValidadores(preferencias, chave, conexao, agora)
-                    }
-                }
-            } catch (e: Exception) {
-                registrarFalha("$nome.atualizar", e)
-                // Sem internet ou resposta inválida: o cache anterior continua valendo.
-            } finally {
                 try {
-                    conexao?.disconnect()
+                    conexao = URL(urlJson).openConnection() as HttpURLConnection
+                    conexao.connectTimeout = 10000
+                    conexao.readTimeout = 10000
+                    conexao.requestMethod = "GET"
+                    conexao.setRequestProperty("Accept", "application/json")
+                    conexao.setRequestProperty("Cache-Control", "no-cache")
+                    conexao.setRequestProperty("Pragma", "no-cache")
+
+                    if (cacheValido) {
+                        preferencias.getString("$chave.etag", null)?.let {
+                            conexao.setRequestProperty("If-None-Match", it)
+                        }
+                        preferencias.getString("$chave.modificado_em", null)?.let {
+                            conexao.setRequestProperty("If-Modified-Since", it)
+                        }
+                    }
+
+                    when (conexao.responseCode) {
+                        HttpURLConnection.HTTP_NOT_MODIFIED -> {
+                            if (!cacheValido) {
+                                throw java.io.IOException("HTTP 304 sem cache local válido")
+                            }
+                            salvarValidadores(preferencias, chave, conexao, agora)
+                            resultado = ResultadoAtualizacaoCalendario.SEM_ALTERACOES
+                        }
+                        HttpURLConnection.HTTP_OK -> {
+                            val texto = conexao.inputStream
+                                .bufferedReader(Charsets.UTF_8)
+                                .use { it.readText() }
+
+                            val gravou = gravarCacheBaixado(app, texto)
+                            if (gravou) {
+                                salvarValidadores(preferencias, chave, conexao, agora)
+                                resultado = ResultadoAtualizacaoCalendario.ATUALIZADO
+                            } else {
+                                throw java.io.IOException("A resposta remota não passou pela validação ou gravação")
+                            }
+                        }
+                        else -> throw java.io.IOException("HTTP \${conexao.responseCode}")
+                    }
                 } catch (e: Exception) {
                     registrarFalha("$nome.atualizar", e)
-                }
-            }
-
-            if (gravou && aoTerminar != null) {
-                Handler(Looper.getMainLooper()).post {
+                } finally {
                     try {
-                        aoTerminar()
+                        conexao?.disconnect()
                     } catch (e: Exception) {
                         registrarFalha("$nome.atualizar", e)
                     }
+                }
+            }
+
+            Handler(Looper.getMainLooper()).post {
+                try {
+                    aoConcluir(resultado)
+                } catch (e: Exception) {
+                    registrarFalha("$nome.atualizar", e)
                 }
             }
         }
