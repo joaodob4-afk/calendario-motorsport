@@ -17,7 +17,7 @@ internal object SwipeEtapas {
         view: RecyclerView,
         etapas: List<Int>,
         etapaAtual: Int,
-        aoSelecionar: (Int) -> Unit
+        aoSelecionar: (Int, Boolean) -> Unit
     ) {
         val ordenadas = etapas.distinct().sorted()
         val indice = ordenadas.indexOf(etapaAtual)
@@ -64,7 +64,7 @@ internal object SwipeEtapas {
                     if (abs(dx) >= distanciaMinima && abs(dx) > abs(dy) * 1.25f) {
                         val novoIndice = if (dx < 0) indice + 1 else indice - 1
                         if (novoIndice in ordenadas.indices) {
-                            aoSelecionar(ordenadas[novoIndice])
+                            aoSelecionar(ordenadas[novoIndice], dx < 0)
                         }
                     }
                     interceptando = false
