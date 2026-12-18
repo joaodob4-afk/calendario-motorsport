@@ -166,10 +166,11 @@ class FormulaEActivity : AppCompatActivity() {
             mostrarErro(getString(R.string.temporada_terminou, getString(R.string.nome_formula_e)))
             return
         }
-        SwipeEtapas.anexar(listaDetalhes, eventos.map { it.etapa }, evento.etapa) { proxima ->
+        SwipeEtapas.anexar(listaDetalhes, eventos.map { it.etapa }, evento.etapa) { proxima, avancando ->
             NavegacaoInterna.abrir(
                 this,
-                android.content.Intent(this, FormulaEActivity::class.java).putExtra("ETAPA", proxima)
+                android.content.Intent(this, FormulaEActivity::class.java).putExtra("ETAPA", proxima),
+                avancando
             )
         }
         mostrarEvento(evento, evento == proximo)
