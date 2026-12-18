@@ -4,12 +4,33 @@ import android.app.Activity
 import android.content.Intent
 
 /**
- * Abre a etapa seguinte/anterior sem acumular Activities de detalhes na pilha.
- * A direção da transição acompanha a direção do gesto do usuário.
+ * Centraliza as transições entre a página principal, calendários e detalhes.
  */
 internal object NavegacaoInterna {
 
+    /** Abre uma tela filha e encerra a origem, evitando acumular telas de detalhes. */
     fun abrir(activity: Activity, destino: Intent, avancando: Boolean = true) {
+        abrirInterno(activity, destino, avancando, finalizarOrigem = true)
+    }
+
+    /**
+     * Abre uma tela a partir da MainActivity sem encerrá-la.
+     * Assim, Voltar nos detalhes sempre encontra a página principal na pilha.
+     */
+    fun abrirSemFinalizar(
+        activity: Activity,
+        destino: Intent,
+        avancando: Boolean = true
+    ) {
+        abrirInterno(activity, destino, avancando, finalizarOrigem = false)
+    }
+
+    private fun abrirInterno(
+        activity: Activity,
+        destino: Intent,
+        avancando: Boolean,
+        finalizarOrigem: Boolean
+    ) {
         activity.startActivity(destino)
         if (avancando) {
             activity.overridePendingTransition(
@@ -22,7 +43,6 @@ internal object NavegacaoInterna {
                 R.anim.slide_out_right
             )
         }
-        // Mantém apenas a tela de detalhes atual acima da página principal.
-        activity.finish()
+        if (finalizarOrigem) activity.finish()
     }
 }
