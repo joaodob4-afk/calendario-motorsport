@@ -428,12 +428,11 @@ object F1CalendarApi {
                 if (atualizarPelaCopiaDoRepositorio(app)) gravou = true
             }
 
-            val resultado = when {
-                gravou -> ResultadoAtualizacaoCalendario.ATUALIZADO
-                ignoradoPeloIntervalo -> ResultadoAtualizacaoCalendario.IGNORADO_INTERVALO
-                apiRespondeu -> ResultadoAtualizacaoCalendario.SEM_ALTERACOES
-                else -> ResultadoAtualizacaoCalendario.FALHOU
-            }
+            val resultado = ResultadoAtualizacaoCalendario.classificar(
+                gravou = gravou,
+                semAlteracoes = apiRespondeu,
+                ignoradoIntervalo = ignoradoPeloIntervalo
+            )
             Handler(Looper.getMainLooper()).post {
                 try {
                     aoConcluir(resultado)
