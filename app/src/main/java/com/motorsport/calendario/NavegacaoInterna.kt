@@ -9,7 +9,7 @@ import android.content.Intent
  */
 internal object NavegacaoInterna {
 
-    fun abrir(activity: Activity, destino: Intent, avancando: Boolean) {
+    fun abrir(activity: Activity, destino: Intent, avancando: Boolean = true) {
         activity.startActivity(destino)
         if (avancando) {
             activity.overridePendingTransition(
